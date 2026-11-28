@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    Boss = 0x2604, // R10.400, x?
-    Helper = 0x233C, // R0.500, x?
+    Boss = 0x2604, // R10.400, x1
+    Helper = 0x233C, // R0.500, x39 (spawn during fight)
     Agrias1 = 0x262B, // R0.500, x0 (spawn during fight)
     Agrias2 = 0x267D, // R0.500, x3
     Aspersory = 0x2635, // R2.400, x0 (spawn during fight)
@@ -15,6 +15,10 @@ public enum OID : uint
     Ramza = 0x2638, // R0.650, x0 (spawn during fight)
     Ruination = 0x263A, // R3.900, x0 (spawn during fight), Part type
     TheThunderGod = 0x262C, // R0.500, x0 (spawn during fight)
+    HammerfallObj = 0x1EAA61, // R0.500, x0 (spawn during fight), EventObj type
+    TowerfallObj = 0x1EAA62, // R0.500, x0 (spawn during fight), EventObj type
+    ArenaCollision = 0x1EA1A1, // R2.000, x4, EventObj type
+    ControlTowerObj = 0x1EAA63, // R0.500, x0 (spawn during fight), EventObj type
 }
 
 public enum AID : uint
@@ -38,7 +42,7 @@ public enum AID : uint
     DarkEwer = 14538, // DemiFamfrit->self, 3.0s cast, single-target
     DarkCannonade1 = 14541, // DemiFamfrit->self, 5.0s cast, single-target
     DarkCannonade2 = 14542, // Helper->player, no cast, single-target
-    Tsunami = 14672, // DemiFamfrit->self, 15.0s cast, single-target // Ultimate, never cast
+    Tsunami = 14672, // DemiFamfrit->self, 15.0s cast, single-target
 
     DemiAries = 14528, // Boss->self, 3.0s cast, single-target
     TimeEruptionVisual = 14543, // DemiBelias->self, 3.0s cast, single-target
@@ -46,7 +50,7 @@ public enum AID : uint
     TimeEruptionAOESecond = 14545, // Helper->self, 9.0s cast, range 20 width 20 rect
     Eruption1 = 15479, // DemiBelias->self, 3.0s cast, single-target
     Eruption2 = 15480, // Helper->location, 3.0s cast, range 8 circle
-    Hellfire = 14673, // DemiBelias->self, 15.0s cast, single-target // Ultimate, never cast
+    Hellfire = 14673, // DemiBelias->self, 15.0s cast, single-target
 
     DemiLeo = 14529, // Boss->self, 3.0s cast, single-target
     ControlTower1 = 14548, // DemiHashmal->self, 3.0s cast, range 80 circle
@@ -56,7 +60,7 @@ public enum AID : uint
     ExtremeEdge2 = 14555, // DemiHashmal->self, 6.0s cast, range 60+R width 36 rect
     EarthHammer = 14552, // DemiHashmal->self, 5.0s cast, single-target
     Sanction = 14550, // DemiHashmal->self, no cast, range 80 circle
-    Landwaster = 14674, // DemiHashmal->self, 15.0s cast, single-target // Ultimate, never cast
+    Landwaster = 14674, // DemiHashmal->self, 15.0s cast, single-target
 
     CrushWeapon = 14515, // Agrias2->location, 3.0s cast, range 6 circle
     Searchlight = 14513, // Agrias2->location, 3.0s cast, range 6 circle
@@ -93,9 +97,9 @@ public enum SID : uint
 public enum IconID : uint
 {
     Icon43 = 43, // player
-    DoritoStack = 55, // player
+    DoritoStack = 55, // player->self
     Icon90 = 90, // player
-    Icon102 = 102, // player
+    Icon102 = 102, // player->self
     Icon127 = 127, // player
-    Icon139 = 139, // player
+    Icon139 = 139, // player->self
 }

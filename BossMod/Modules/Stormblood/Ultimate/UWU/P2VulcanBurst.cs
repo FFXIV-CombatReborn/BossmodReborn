@@ -4,10 +4,14 @@ abstract class VulcanBurst(BossModule module, uint aid, Actor? source) : Compone
 {
     protected Actor? SourceActor = source;
 
+    private readonly Knockback[] _oneKnockback = new Knockback[1];
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (SourceActor != null)
-            return new Knockback[1] { new(SourceActor.Position, 15f) }; // TODO: activation
+        {
+            _oneKnockback[0] = new(SourceActor.Position, 15f); // TODO: activation
+            return _oneKnockback;
+        }
         return [];
     }
 }

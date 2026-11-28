@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D02ShisuiOfTheVioletTides.D022RubyPrincess;
+﻿namespace BossMod.Stormblood.Dungeon.D02ShisuiOfTheVioletTides.D022RubyPrincess;
 
 public enum OID : uint
 {
@@ -81,10 +81,14 @@ class SeduceOld(BossModule module) : Components.GenericAOEs(module)
         }
     }
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = openChests.Count;
-        var aoes = new AOEInstance[count + 1];
+        var aoesLen = count + 1;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             aoes[i] = new(circle, openChests[i].Center);
@@ -95,7 +99,7 @@ class SeduceOld(BossModule module) : Components.GenericAOEs(module)
             aoe.InvertForbiddenZone = !isold && active;
             aoes[count] = new(aoe, Arena.Center, color: isold || !active ? default : Colors.SafeFromAOE);
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnActorEAnim(Actor actor, uint state)

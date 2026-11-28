@@ -76,29 +76,32 @@ sealed class StatusInfo : CommonEnumInfo
     {
         if (ImGui.MenuItem("Generate enum for boss module"))
         {
-            var sb = new StringBuilder("public enum SID : uint\n{\n");
-            foreach (var (sid, data) in _data)
-            {
-                sb.Append($"    {EnumMemberString(sid, data)}\n");
-            }
+            ImGui.SetClipboardText(EnumText("SID", EnumMembers(false)));
+        }
 
-            sb.Append("\n}\n");
-            ImGui.SetClipboardText(sb.ToString());
+        if (ImGui.MenuItem("Generate merged enum for boss module (keeps existing values)"))
+        {
+            ImGui.SetClipboardText(EnumText("SID", EnumMembers(false), _sidType, SeenValues(_data.Keys)));
         }
 
         if (ImGui.MenuItem("Generate missing enum values for boss module"))
         {
-            var sb = new StringBuilder();
-            foreach (var (sid, data) in _data)
-            {
-                if (_sidType?.GeneratedEnumName(sid) == null)
-                {
-                    sb.AppendLine(EnumMemberString(sid, data));
-                }
-            }
-
-            ImGui.SetClipboardText(sb.ToString());
+            ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
+    }
+
+    private List<string> EnumMembers(bool missingOnly)
+    {
+        var used = ReservedEnumNames(_sidType);
+        var members = new List<string>(_data.Count);
+        foreach (var (sid, data) in _data)
+        {
+            if (!missingOnly || _sidType?.GeneratedEnumName(sid) == null)
+            {
+                members.Add(EnumMemberString(sid, data, used));
+            }
+        }
+        return members;
     }
 
     private static string FormatExtras(HashSet<ushort> extras, string separator, string prefix)
@@ -115,9 +118,9 @@ sealed class StatusInfo : CommonEnumInfo
         return sb.ToString();
     }
 
-    private string EnumMemberString(uint sid, StatusData data)
+    private string EnumMemberString(uint sid, StatusData data, HashSet<string> used)
     {
-        var name = _sidType?.GeneratedEnumName(sid) ?? $"_Gen_{Utils.StringToIdentifier(Service.LuminaRow<Lumina.Excel.Sheets.Status>(sid)?.Name.ToString() ?? $"Status{sid}")}";
+        var name = _sidType?.GeneratedEnumName(sid) ?? UniqueEnumName(ValidIdentifier(Utils.StringToIdentifier(Service.LuminaRow<Lumina.Excel.Sheets.Status>(sid)?.Name.ToString() ?? ""), $"Status{sid}"), used);
         var extrasStr = data.Extras.Count > 0 ? FormatExtras(data.Extras, "/", "0x") : "none";
         return $"{name} = {sid}, // {OIDListString(data.SourceOIDs)}->{OIDListString(data.TargetOIDs)}, extra={extrasStr}";
     }

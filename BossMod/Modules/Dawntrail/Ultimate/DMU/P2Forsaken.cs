@@ -46,6 +46,14 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
 
     public override void Update()
     {
+        if (towers != null && towers.Towers.Count == 2)
+        {
+            var towersSpan = CollectionsMarshal.AsSpan(towers.Towers);
+            var posSW = towersSpan[0].Position;
+            var posSE = towersSpan[1].Position;
+            lastKnownTowerMidPoint = new WPos((posSW.X + posSE.X) * 0.5f, (posSW.Z + posSE.Z) * 0.5f);
+        }
+
         CurrentBaits.Clear();
         baiters.Clear();
 
@@ -96,11 +104,32 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
         }
     }
 
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (aoesLocked || currentBait == BaitType.None || dmuConfig.P2Forsaken == DMUConfig.P2ForsakenStrategy.ForsakenNone)
+        {
+            return;
+        }
+
+        if (shapes?.currentTowerSet == 9 && (dmuConfig.P2Forsaken != DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex ||
+            dmuConfig.P2ForsakenFinalBait == DMUConfig.P2ForsakenFinalBaitStrategy.AtWaymarkA))
+        {
+            hints.Add(currentBait == BaitType.Close
+                ? "Past's End: Bait CLOSE at A (stay)"
+                : "Future's End: Bait FAR at A (cross over)");
+            return;
+        }
+
+        hints.Add(currentBait == BaitType.Close
+            ? "Past's End: Bait CLOSE (between towers)"
+            : "Future's End: Bait FAR (away from towers)");
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
 
-        if (aoesLocked)
+        if (aoesLocked || dmuConfig.P2Forsaken == DMUConfig.P2ForsakenStrategy.ForsakenNone)
         {
             return;
         }
@@ -118,22 +147,20 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
         // Final set displays safe spots differently compared to every other tower set
         if (shapes.currentTowerSet == 9)
         {
-            if (dmuConfig.P2Forsaken is DMUConfig.P2ForsakenStrategy.Meow_Markerless or DMUConfig.P2ForsakenStrategy.Meow_DN_ZENITH_Markers)
+            if (dmuConfig.P2Forsaken is DMUConfig.P2ForsakenStrategy.Meow_Markerless or DMUConfig.P2ForsakenStrategy.Meow_DN_ZENITH_Markers ||
+                dmuConfig.P2ForsakenFinalBait == DMUConfig.P2ForsakenFinalBaitStrategy.AtWaymarkA)
             {
                 var waymark = WorldState.Waymarks.GetFieldMark((int)Waymark.A);
                 if (waymark is Vector3 way)
                 {
                     Arena.ZoneCircleOutline(new WPos(way), 1.0f, Colors.Safe, 2.0f);
+                    return;
                 }
-                return;
             }
 
-            if (dmuConfig.P2Forsaken == DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex)
+            if (dmuConfig.P2Forsaken == DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex && lastKnownTowerMidPoint != null)
             {
-                if (lastKnownTowerMidPoint != null)
-                {
-                    BaitSafeSpot(lastKnownTowerMidPoint.Value);
-                }
+                BaitSafeSpot(lastKnownTowerMidPoint.Value);
             }
             return;
         }
@@ -146,10 +173,9 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
         var posSW = towersSpan[0].Position;
         var posSE = towersSpan[1].Position;
         var midpoint = new WPos((posSW.X + posSE.X) * 0.5f, (posSW.Z + posSE.Z) * 0.5f);
-        lastKnownTowerMidPoint = midpoint;
 
         if (shapes.currentTowerSet == 8)
-        { // Just to collect the lastKnownTowerMidPoint otherwise it will be null
+        {
             return;
         }
 

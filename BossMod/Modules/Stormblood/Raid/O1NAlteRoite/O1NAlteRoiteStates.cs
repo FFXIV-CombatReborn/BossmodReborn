@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Raid.O1NAlteRoite;
+﻿namespace BossMod.Stormblood.Raid.O1NAlteRoite;
 
 sealed class O1NAlteRoiteStates : StateMachineBuilder
 {
@@ -16,7 +16,6 @@ sealed class O1NAlteRoiteStates : StateMachineBuilder
             .ActivateOnEnter<DownburstTornado>()
             .ActivateOnEnter<FireOrbsTimedFollowAOE>()
             .ActivateOnEnter<TwinBoltAOE>()
-            .ActivateOnEnter<BlazeLevinStackSpread>()
-;
+            .ActivateOnEnter<BlazeLevinStackSpread>();
     }
 }

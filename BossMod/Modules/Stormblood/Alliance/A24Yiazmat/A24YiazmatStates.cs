@@ -7,15 +7,22 @@ class A24YiazmatStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<RakeTB>()
             .ActivateOnEnter<RakeSpread>()
-            .ActivateOnEnter<RakeAOE>()
-            .ActivateOnEnter<RakeLoc1>()
-            .ActivateOnEnter<RakeLoc2>()
+            .ActivateOnEnter<RakeLine>()
             .ActivateOnEnter<StoneBreath>()
             .ActivateOnEnter<DustStorm2>()
             .ActivateOnEnter<WhiteBreath>()
+            .ActivateOnEnter<GustFront>()
+            .ActivateOnEnter<MagneticLysis>()
+            .ActivateOnEnter<MagneticLysisPolarity>()
+            .ActivateOnEnter<Cyclone1>()
+            .ActivateOnEnter<CycloneTornadoes>()
+            .ActivateOnEnter<DeathStrike>()
             .ActivateOnEnter<AncientAero>()
+            .ActivateOnEnter<WindAzerTether>()
             .ActivateOnEnter<Karma>()
             .ActivateOnEnter<UnholyDarkness>()
-            .ActivateOnEnter<SolarStorm1>();
+            .ActivateOnEnter<ArchaeodemonTether>()
+            .ActivateOnEnter<SolarStorm1>()
+            .ActivateOnEnter<Adds>();
     }
 }

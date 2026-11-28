@@ -38,7 +38,17 @@ class Gekko2(BossModule module) : Components.GenericAOEs(module)
 
     public override void Update()
     {
-        if (Module.Enemies((uint)OID.Embodiment).All(e => e.IsDeadOrDestroyed))
+        var embodiments = Module.Enemies((uint)OID.Embodiment);
+        var allGone = true;
+        for (var i = 0; i < embodiments.Count; ++i)
+        {
+            if (!embodiments[i].IsDeadOrDestroyed)
+            {
+                allGone = false;
+                break;
+            }
+        }
+        if (allGone)
         {
             _targets.Clear();
             _aoes.Clear();
@@ -65,14 +75,24 @@ class Gekko2(BossModule module) : Components.GenericAOEs(module)
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        foreach (var aoe in ActiveAOEs(slot, actor))
+        if (_yukikazeActive)
+            return;
+        var aoes = ActiveAOEs(slot, actor);
+        for (var a = 0; a < aoes.Length; ++a)
         {
-            var overlapCount = _targets
-                .Where(t => !t.IsDeadOrDestroyed && t.InstanceID != actor.InstanceID)
-                .Count(t => _circle.Check(t.Position, aoe.Origin));
-
-            if (_circle.Check(actor.Position, aoe.Origin) && overlapCount >= 1 && !_yukikazeActive)
-                hints.AddForbiddenZone(_circle.Distance(aoe.Origin, aoe.Rotation), aoe.Activation);
+            ref readonly var aoe = ref aoes[a];
+            if (!_circle.Check(actor.Position, aoe.Origin))
+                continue;
+            // only forbid our circle if it overlaps another live target
+            for (var i = 0; i < _targets.Count; ++i)
+            {
+                var t = _targets[i];
+                if (!t.IsDeadOrDestroyed && t.InstanceID != actor.InstanceID && _circle.Check(t.Position, aoe.Origin))
+                {
+                    hints.AddForbiddenZone(_circle.Distance(aoe.Origin, aoe.Rotation), aoe.Activation);
+                    break;
+                }
+            }
         }
     }
 }

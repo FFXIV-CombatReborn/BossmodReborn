@@ -216,8 +216,8 @@ public enum AID : uint
 
     ForkedLightningFake = 47897, // Helper->players, no cast, range 8 circle
     ForkedLightningReal = 47896, // Helper->player, no cast, range 8 circle
-    CompressedWaterFake = 47898, // Helper->players, no cast, range 8 circle
-    CompressedWaterReal = 47899, // Helper->player, no cast, range 8 circle
+    CompressedWaterReal = 47898, // Helper->players, no cast, range 8 circle (stack when real)
+    CompressedWaterFake = 47899, // Helper->player, no cast, range 8 circle (solo spread when fake)
 
     CursedShriekFake = 47895, // Helper->self, no cast, range 100 circle
     CursedShriekReal = 47894, // Helper->self, no cast, range 100 circle
@@ -241,7 +241,7 @@ public enum AID : uint
 
     _Ability_1 = 50770, // KefkaP5->self, no cast, single-target - TODO Unknown most likely a teleport mid or something to ready for fell forces
 
-    // TODO verify the same skill id always goes to the same target role and check who gets the 3f circle one (currently guessing tank)
+    // 50771 = Tanks (3y), 50772 = Healers (5y), 50773 = DPS (5y)
     FellForces = 50771, // Helper->players, no cast, range 3 circle
     FellForces1 = 50772, // Helper->players, no cast, range 5 circle
     FellForces2 = 50773, // Helper->players, no cast, range 5 circle

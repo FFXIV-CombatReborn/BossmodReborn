@@ -53,43 +53,48 @@ sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
                 case 0x01C:
                     if (state == 0x00020001u)
                     {
-                        activation = WorldState.FutureTime(3d);
+                        activation = WorldState.FutureTime(6d);
                         var center1 = Arena.Center;
                         var shape = new AOEShapeCustom(center1, [new Square(center1, 24.5f)], [new Square(center1, 20f)], [innerSquare]);
                         _aoe = [new(shape, center1, default, activation, shapeDistance: shape.Distance(center1, default))];
                     }
-                    else if (state == 0x00080004u)
+                    else if (state is 0x00080004u or 0x00040004u)
                     {
-                        Arena.Bounds = new ArenaBoundsSquare(24.5f);
+                        _aoe = [];
                         isDefaultArena = false;
+                        UpdateArena();
                     }
                     break;
                 default:
                     ref var w = ref Walls[index - 0x1D];
                     w.isWhite = state == 0x00020001u ? false : state == 0x00800040u ? true : null;
-                    var differenceShapes = new List<Shape>(17);
-                    if (isDefaultArena)
-                    {
-                        differenceShapes.Add(innerSquare);
-                    }
-                    NumWalls = 0;
-                    for (var i = 0; i < 28; ++i)
-                    {
-                        ref readonly var wall = ref Walls[i];
-                        if (wall.isWhite != null)
-                        {
-                            differenceShapes.Add(new Rectangle(wall.position, 3.5f, 1.5f, wall.rotation));
-                            ++NumWalls;
-                        }
-                    }
-
+                    UpdateArena();
                     _wipe ??= Module.FindComponent<WipeBlackWhite>();
                     _wipe?.UpdateAOE();
-                    var center = Arena.Center;
-                    Arena.Bounds = new ArenaBoundsCustom(isDefaultArena ? [new Square(center, 20f)] : [new Square(center, 24.5f)], [.. differenceShapes]);
                     break;
             }
         }
+    }
+
+    private void UpdateArena()
+    {
+        var differenceShapes = new List<Shape>(17);
+        if (isDefaultArena)
+        {
+            differenceShapes.Add(innerSquare);
+        }
+        NumWalls = 0;
+        for (var i = 0; i < 28; ++i)
+        {
+            ref readonly var wall = ref Walls[i];
+            if (wall.isWhite != null)
+            {
+                differenceShapes.Add(new Rectangle(wall.position, 3.5f, 1.5f, wall.rotation));
+                ++NumWalls;
+            }
+        }
+        var center = Arena.Center;
+        Arena.Bounds = differenceShapes.Count == 0 ? new ArenaBoundsSquare(24.5f) : new ArenaBoundsCustom(isDefaultArena ? [new Square(center, 20f)] : [new Square(center, 24.5f)], [.. differenceShapes]);
     }
 
     public override void Update()
@@ -97,9 +102,8 @@ sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
         if (_aoe.Length != 0 && activation < WorldState.CurrentTime)
         {
             _aoe = [];
-            var center = Arena.Center;
-            Arena.Bounds = new ArenaBoundsCustom([new Square(center, 20f)], [innerSquare]);
             isDefaultArena = true;
+            UpdateArena();
         }
     }
 }

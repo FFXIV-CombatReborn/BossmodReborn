@@ -51,12 +51,14 @@ class MagitekTurret(BossModule module) : Components.GenericAOEs(module, (uint)AI
 
     private readonly List<Mine> Mines = [];
 
+    private readonly List<AOEInstance> _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = Mines.Count;
         if (count == 0)
             return [];
-        var aoes = new List<AOEInstance>();
+        var aoes = _aoesBuffer;
+        aoes.Clear();
         for (var i = 0; i < count; ++i)
         {
             var m = Mines[i];

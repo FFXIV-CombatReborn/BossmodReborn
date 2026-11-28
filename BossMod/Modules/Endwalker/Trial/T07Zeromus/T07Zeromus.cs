@@ -381,7 +381,7 @@ sealed class DarkDivides(BossModule module) : Components.UniformStackSpread(modu
     }
 }
 
-sealed class MeteorImpactProximity(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MeteorImpactProximity, 10f); // falloff unverified
+sealed class MeteorImpactProximity(BossModule module) : Components.ProximityAOEs(module, (uint)AID.MeteorImpactProximity, 10f); // falloff unverified
 sealed class MeteorImpactExplosion(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MeteorImpactExplosion, 10f);
 
 sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(module)

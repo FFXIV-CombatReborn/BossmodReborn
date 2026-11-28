@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D02ShisuiOfTheVioletTides.D021Amikiri;
+﻿namespace BossMod.Stormblood.Dungeon.D02ShisuiOfTheVioletTides.D021Amikiri;
 
 public enum OID : uint
 {
@@ -28,8 +28,45 @@ public enum IconID : uint
     DigestiveFluid = 14, // player
 }
 
-class DigestiveFluid(BossModule module) : Components.VoidzoneAtCastTarget(module, 5, (uint)AID.Digest, m => m.Enemies((uint)OID.WaterVoidzone).Where(z => z.EventState != 7), 0.7f);
-class BindVoidzone(BossModule module) : Components.Voidzone(module, 3, m => m.Enemies((uint)OID.BindVoidzone).Where(z => z.EventState != 7));
+class DigestiveFluid(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f, (uint)AID.Digest, GetVoidzones, 0.7f)
+{
+    public static Actor[] GetVoidzones(BossModule module)
+    {
+        var enemies = module.Enemies((uint)OID.WaterVoidzone);
+        var count = enemies.Count;
+        if (count == 0)
+            return [];
+        var voidzones = new Actor[count];
+        var index = 0;
+        for (var i = 0; i < count; ++i)
+        {
+            var z = enemies[i];
+            if (z.EventState != 7)
+                voidzones[index++] = z;
+        }
+        return voidzones[..index];
+    }
+}
+
+class BindVoidzone(BossModule module) : Components.Voidzone(module, 3f, GetVoidzones)
+{
+    public static Actor[] GetVoidzones(BossModule module)
+    {
+        var enemies = module.Enemies((uint)OID.BindVoidzone);
+        var count = enemies.Count;
+        if (count == 0)
+            return [];
+        var voidzones = new Actor[count];
+        var index = 0;
+        for (var i = 0; i < count; ++i)
+        {
+            var z = enemies[i];
+            if (z.EventState != 7)
+                voidzones[index++] = z;
+        }
+        return voidzones[..index];
+    }
+}
 
 class DigestiveFluidBait(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true)
 {
@@ -44,7 +81,14 @@ class DigestiveFluidBait(BossModule module) : Components.GenericBaitAway(module,
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Digest)
-            CurrentBaits.RemoveAll(x => x.Target == WorldState.Actors.Find(spell.MainTargetID));
+        {
+            var id = spell.MainTargetID;
+            for (var i = CurrentBaits.Count - 1; i >= 0; --i)
+            {
+                if (CurrentBaits[i].Target.InstanceID == id)
+                    CurrentBaits.RemoveAt(i);
+            }
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -66,8 +110,15 @@ class DigestiveFluidBait(BossModule module) : Components.GenericBaitAway(module,
 
     public override void Update()
     {
-        if (CurrentBaits.Count > 0 && Module.Enemies((uint)OID.Kamikiri).All(x => x.IsDead)) // if adds die baits get cancelled
-            CurrentBaits.Clear();
+        if (CurrentBaits.Count == 0)
+            return;
+        var adds = Module.Enemies((uint)OID.Kamikiri);
+        for (var i = 0; i < adds.Count; ++i)
+        {
+            if (!adds[i].IsDead)
+                return;
+        }
+        CurrentBaits.Clear();
     }
 }
 

@@ -230,6 +230,7 @@ public sealed class ReplayParserLog : IDisposable
         public readonly ReplayBinaryCodec.RecentEffectsCache RecentEffects = new();
 
         public BinaryReader RawReader => _input;
+        public FourCC PendingTag;
 
         protected override void Dispose(bool disposing)
         {
@@ -239,6 +240,13 @@ public sealed class ReplayParserLog : IDisposable
 
         public override FourCC NextEntry()
         {
+            if (PendingTag != default)
+            {
+                var pending = PendingTag;
+                PendingTag = default;
+                return pending;
+            }
+
             if (CompactV32Mode)
             {
                 var b = _input.BaseStream.ReadByte();
@@ -390,6 +398,10 @@ public sealed class ReplayParserLog : IDisposable
                 catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException)
                 {
                     Service.Log($"Replay {path} truncated near EOF ({ex.Message}); returning partial replay");
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    Service.Log($"Replay {path} could not be fully read after {curOp} entries ({ex.Message}); returning partial replay");
                 }
                 return cancel.IsCancellationRequested ? new() : builder.Finish();
             }
@@ -1167,6 +1179,31 @@ public sealed class ReplayParserLog : IDisposable
             if (i < contents.Length)
             {
                 contents[i] = beast;
+            }
+        }
+
+        if (_version == 31 && count == 3 && _input is BinaryInput { CompactV32Mode: false } bi && contents[0] == 0 && contents[1] == 0 && contents[2] == 0)
+        {
+            var raw = bi.RawReader;
+            var next = raw.ReadBytes(4);
+            if (next.Length == 4)
+            {
+                var nextTag = new FourCC(next);
+                if (_dispatch.ContainsKey(nextTag))
+                {
+                    bi.PendingTag = nextTag;
+                }
+                else
+                {
+                    contents[0] = next[0];
+                    contents[1] = next[1];
+                    contents[2] = next[2];
+                    var rest = raw.ReadBytes(3);
+                    if (rest.Length == 3)
+                    {
+                        bi.PendingTag = new FourCC([next[3], rest[0], rest[1], rest[2]]);
+                    }
+                }
             }
         }
         return new(contents);

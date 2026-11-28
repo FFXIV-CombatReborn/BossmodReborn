@@ -3,7 +3,7 @@
 class MettaGiri(BossModule module) : Components.RaidwideCast(module, (uint)AID.MettaGiri);
 class Yukikaze2(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Yukikaze2, new AOEShapeRect(44.5f, 2f));
 class TinySong(BossModule module) : Components.StackTogether(module, (uint)IconID.DoritoStack, 5f, 1f);
-class BitterEnd2(BossModule module) : Components.Cleave(module, (uint)AID.BitterEnd2, new AOEShapeCone(9.8f, 45f.Degrees()));
+class BitterEnd2(BossModule module) : Components.Cleave(module, (uint)AID.BitterEnd2, new AOEShapeCone(10f, 45f.Degrees()), [(uint)OID.Boss, (uint)OID.Embodiment]);
 class AmeNoMurakumo(BossModule module) : Components.RaidwideCast(module, (uint)AID.AmeNoMurakumo);
 class Masamune(BossModule module) : Components.ChargeAOEs(module, (uint)AID.Masamune, 4f);
 class ZanmaZanmai(BossModule module) : Components.RaidwideCast(module, (uint)AID.ZanmaZanmai, "Raidwide drop to 1 hp");

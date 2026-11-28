@@ -32,7 +32,7 @@ sealed class ColossalImpact(BossModule module) : Components.SimpleAOEGroups(modu
 
 sealed class MagicArtilleryBeta(BossModule module) : Components.BaitAwayCast(module, (uint)AID.MagicArtilleryBeta, 3f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 sealed class MagicArtilleryAlpha(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.MagicArtilleryAlpha, 5f);
-sealed class LightLeap(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LightLeap, 28f);
+sealed class LightLeap(BossModule module) : Components.ProximityAOEs(module, (uint)AID.LightLeap, 28f);
 sealed class MagicBarrage(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MagicBarrage, new AOEShapeRect(61, 2.5f), 6);
 
 [ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 779, NameID = 9955, SortOrder = 1)]

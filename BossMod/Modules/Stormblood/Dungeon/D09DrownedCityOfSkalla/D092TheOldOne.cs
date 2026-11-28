@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D09DrownedCityOfSkalla.D092TheOldOne;
+﻿namespace BossMod.Stormblood.Dungeon.D09DrownedCityOfSkalla.D092TheOldOne;
 
 public enum OID : uint
 {
@@ -56,11 +56,14 @@ sealed class Shatterstone(BossModule module) : BossComponent(module)
         }
     }
 
-    public IEnumerable<Actor> Subservients => Module.Enemies((uint)OID.Subservient).Where(x => !x.IsDeadOrDestroyed);
-
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        Arena.Actors(Subservients, Colors.Enemy);
+        var subs = Module.Enemies((uint)OID.Subservient);
+        for (var i = 0; i < subs.Count; ++i)
+        {
+            if (!subs[i].IsDeadOrDestroyed)
+                Arena.Actor(subs[i]);
+        }
     }
 
     // Move toward the nearest Subservient add. If transfigure then use the dutyaction to  attack.
@@ -69,7 +72,15 @@ sealed class Shatterstone(BossModule module) : BossComponent(module)
         base.AddAIHints(slot, actor, assignment, hints);
         var attackRadius = 4;
 
-        var closestSub = Subservients.MaxBy(x => x.PosRot.Z);
+        // the southernmost live subservient is the one closest to reaching the party
+        Actor? closestSub = null;
+        var subs = Module.Enemies((uint)OID.Subservient);
+        for (var i = 0; i < subs.Count; ++i)
+        {
+            var s = subs[i];
+            if (!s.IsDeadOrDestroyed && (closestSub == null || s.PosRot.Z > closestSub.PosRot.Z))
+                closestSub = s;
+        }
         if (closestSub != null)
         {
             var pos = closestSub.Position;
@@ -84,6 +95,7 @@ sealed class Shatterstone(BossModule module) : BossComponent(module)
 }
 
 sealed class OrderToDetonate(BossModule module) : Components.RaidwideCast(module, (uint)AID.OrderToDetonate);
+sealed class Invincibility(BossModule module) : Components.InvincibleStatus(module, (uint)SID.Invincibility);
 
 sealed class D092TheOldOneStates : StateMachineBuilder
 {
@@ -95,7 +107,8 @@ sealed class D092TheOldOneStates : StateMachineBuilder
             .ActivateOnEnter<SubservientAdds>()
             .ActivateOnEnter<ShiftingLight>()
             .ActivateOnEnter<Shatterstone>()
-            .ActivateOnEnter<OrderToDetonate>();
+            .ActivateOnEnter<OrderToDetonate>()
+            .ActivateOnEnter<Invincibility>();
     }
 }
 

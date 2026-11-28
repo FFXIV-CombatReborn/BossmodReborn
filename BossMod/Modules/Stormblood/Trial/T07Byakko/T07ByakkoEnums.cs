@@ -5,6 +5,7 @@ public enum OID : uint
     Boss = 0x20F7, // R4.300, x1
     Actor1e8ea9 = 0x1E8EA9, // R0.500, x0 (spawn during fight), EventObj type
     Actor1ea87e = 0x1EA87E, // R0.500, x0 (spawn during fight), EventObj type
+    ArenaFeatures = 0x1EA1A1,
     AratamaForce = 0x20F9, // R0.700, x0 (spawn during fight)
     Hakutei1 = 0x20F8, // R4.750, x1
     Hakutei2 = 0x2162, // R4.750, x0 (spawn during fight)

@@ -39,12 +39,16 @@ class AetherochemicalExplosive(BossModule module) : Components.GenericAOEs(modul
     private readonly List<(Actor Actor, bool Primed, DateTime Activation)> Explosives = [];
     private static readonly AOEShapeCircle circle = new(5);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = Explosives.Count;
         if (count == 0)
             return [];
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var e = Explosives[i];
@@ -53,7 +57,7 @@ class AetherochemicalExplosive(BossModule module) : Components.GenericAOEs(modul
                 aoes[i] = new(circle, e.Actor.Position, activation: e.Activation);
             }
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnActorCreated(Actor actor)

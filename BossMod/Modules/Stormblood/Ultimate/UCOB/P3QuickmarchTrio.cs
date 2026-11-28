@@ -206,7 +206,7 @@ sealed class P3MegaflareSpreadStack : Components.UniformStackSpread
 }
 
 sealed class P3MegaflarePuddle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MegaflarePuddle, 6f);
-sealed class P3TempestWing(BossModule module) : Components.TankbusterTether(module, (uint)AID.TempestWing, (uint)TetherID.TempestWing, 5f, 7.3d)
+sealed class P3TempestWing(BossModule module) : Components.TankbusterTether(module, (uint)AID.TempestWingAOE, (uint)TetherID.TempestWing, 5f, 7.3d)
 {
     // determines whether non-tank players should try to avoid tanks
     // disabled by default, since we assume the tethers spawn on random players, meaning non-tanks should plant and let tanks grab tethers from them; should be set to true after some appropriate amount of delay

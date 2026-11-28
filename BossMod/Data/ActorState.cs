@@ -749,6 +749,17 @@ public sealed class ActorState : IEnumerable<Actor>
                     break;
                 }
             }
+            var pk = CollectionsMarshal.AsSpan(actor.PendingKnockbacks);
+            var lenPK = pk.Length;
+            for (var i = 0; i < lenPK; ++i)
+            {
+                ref readonly var p = ref pk[i];
+                if (p.GlobalSequence == Seq && p.TargetIndex == TargetIndex)
+                {
+                    actor.PendingKnockbacks.RemoveAt(i);
+                    break;
+                }
+            }
             ws.Actors.EffectResult.Fire(actor, Seq, TargetIndex);
         }
         public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("ER  "u8).EmitActor(InstanceID).Emit(Seq).Emit(TargetIndex);

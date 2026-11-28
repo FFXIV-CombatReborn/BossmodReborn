@@ -83,7 +83,8 @@ public enum IconID : uint
 sealed class EmanationTrash(BossModule module) : Components.Adds(module, (uint)OID.DreamingKshatriya);
 
 // Half angle is an estimation.
-sealed class TailSlap(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailSlap, new AOEShapeCone(7f, 60f.Degrees()));
+// the Dreaming Kshatriya's tail slap is instant, so show it as an ongoing cleave
+sealed class TailSlap(BossModule module) : Components.Cleave(module, (uint)AID.TailSlap, new AOEShapeCone(7f, 60f.Degrees()), [(uint)OID.DreamingKshatriya]);
 
 sealed class InnerDemonsGaze(BossModule module) : Components.CastGaze(module, (uint)AID.InnerDemons);
 

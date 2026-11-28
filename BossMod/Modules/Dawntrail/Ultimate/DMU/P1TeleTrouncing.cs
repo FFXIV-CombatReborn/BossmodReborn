@@ -1,11 +1,11 @@
-﻿namespace BossMod.Dawntrail.Ultimate.DMU;
+﻿
+using Direction = BossMod.Dawntrail.Ultimate.DMU.P1TeleTrouncingData.Direction;
 
-using Direction = P1TeleTrouncingData.Direction;
-
+namespace BossMod.Dawntrail.Ultimate.DMU;
 sealed class TeleTrouncing : Components.GenericAOEs
 {
-    private readonly record struct arrowDebuff(Direction direction, DateTime activation);
-    private readonly List<List<arrowDebuff>> debuffs = [];
+    private readonly record struct ArrowDebuff(Direction Direction, DateTime Activation);
+    private readonly List<List<ArrowDebuff>> debuffs = [];
     private readonly List<List<(WPos safeSpot, DateTime activation)>> arrowHints = [];
     private readonly List<AOEInstance> arrows = [];
     private readonly AOEShapeCircle shape = new(2.0f);
@@ -13,11 +13,11 @@ sealed class TeleTrouncing : Components.GenericAOEs
 
     public TeleTrouncing(BossModule module) : base(module)
     {
-        for (int i = 0; i < PartyState.MaxPartySize; i++)
+        for (var i = 0; i < PartyState.MaxPartySize; i++)
         {
             debuffs.Add([
-                new arrowDebuff(),
-                new arrowDebuff()
+                new ArrowDebuff(),
+                new ArrowDebuff()
             ]);
 
             arrowHints.Add([]);
@@ -26,7 +26,7 @@ sealed class TeleTrouncing : Components.GenericAOEs
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        Direction direction = (SID)status.ID switch
+        var direction = (SID)status.ID switch
         {
             SID.TelePortentUP or SID.TelePortentUP2 => Direction.UP,
             SID.TelePortentDOWN or SID.TelePortentDOWN2 => Direction.DOWN,
@@ -48,41 +48,41 @@ sealed class TeleTrouncing : Components.GenericAOEs
         var duration = (status.ExpireAt - WorldState.CurrentTime).TotalSeconds;
         if (duration > 8)
         {
-            debuffs[slot][1] = new arrowDebuff(direction, status.ExpireAt);
+            debuffs[slot][1] = new ArrowDebuff(direction, status.ExpireAt);
         }
         else
         {
-            debuffs[slot][0] = new arrowDebuff(direction, status.ExpireAt);
+            debuffs[slot][0] = new ArrowDebuff(direction, status.ExpireAt);
         }
 
         var firstArrow = debuffs[slot][0];
         var secondArrow = debuffs[slot][1];
 
-        if (firstArrow.direction == Direction.NONE || secondArrow.direction == Direction.NONE)
+        if (firstArrow.Direction == Direction.NONE || secondArrow.Direction == Direction.NONE)
         {
             return;
         }
 
-        if (!P1TeleTrouncingData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, firstArrow.direction, secondArrow.direction, out var safeSpots))
+        if (!P1TeleTrouncingData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, firstArrow.Direction, secondArrow.Direction, out var safeSpots))
         {
             return;
         }
 
-        if (safeSpots.arrow1.direction == firstArrow.direction)
+        if (safeSpots.Arrow1.Direction == firstArrow.Direction)
         {
-            arrowHints[slot].Add((safeSpots.arrow1.safeSpot, firstArrow.activation));
-            arrowHints[slot].Add((safeSpots.arrow2.safeSpot, secondArrow.activation));
+            arrowHints[slot].Add((safeSpots.Arrow1.SafeSpot, firstArrow.Activation));
+            arrowHints[slot].Add((safeSpots.Arrow2.SafeSpot, secondArrow.Activation));
         }
         else
         {
-            arrowHints[slot].Add((safeSpots.arrow2.safeSpot, firstArrow.activation));
-            arrowHints[slot].Add((safeSpots.arrow1.safeSpot, secondArrow.activation));
+            arrowHints[slot].Add((safeSpots.Arrow2.SafeSpot, firstArrow.Activation));
+            arrowHints[slot].Add((safeSpots.Arrow1.SafeSpot, secondArrow.Activation));
         }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        Direction direction = (SID)status.ID switch
+        var direction = (SID)status.ID switch
         {
             SID.TelePortentUP or SID.TelePortentUP2 => Direction.UP,
             SID.TelePortentDOWN or SID.TelePortentDOWN2 => Direction.DOWN,
@@ -101,7 +101,18 @@ sealed class TeleTrouncing : Components.GenericAOEs
             return;
         }
 
-        if (arrowHints[slot].Count != 0)
+        if (arrowHints[slot].Count >= 2 && debuffs[slot][0].Direction == debuffs[slot][1].Direction)
+        {
+            // Both arrows share the same direction, so either spot can be dropped first.
+            // Remove whichever spot Arrow 1 was actually dropped on and keep the remaining empty spot for Arrow 2.
+            var d0 = (actor.Position - arrowHints[slot][0].safeSpot).LengthSq();
+            var d1 = (actor.Position - arrowHints[slot][1].safeSpot).LengthSq();
+            var remainingSpot = d1 < d0 ? arrowHints[slot][0].safeSpot : arrowHints[slot][1].safeSpot;
+            var secondActivation = arrowHints[slot][1].activation;
+            arrowHints[slot].Clear();
+            arrowHints[slot].Add((remainingSpot, secondActivation));
+        }
+        else if (arrowHints[slot].Count != 0)
         {
             arrowHints[slot].RemoveAt(0);
         }
@@ -131,6 +142,18 @@ sealed class TeleTrouncing : Components.GenericAOEs
         }
     }
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone || arrowHints[slot].Count == 0)
+        {
+            return;
+        }
+
+        hints.Add(arrowHints[slot].Count >= 2 ? "Arrow 1 (green) -> Arrow 2 (red)" : "Arrow 2 (green)", false);
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
@@ -143,7 +166,12 @@ sealed class TeleTrouncing : Components.GenericAOEs
             return;
         }
 
-        for (int i = 0; i < arrowHints[pcSlot].Count; i++)
+        if (arrowHints[pcSlot].Count >= 2)
+        {
+            Arena.AddLine(arrowHints[pcSlot][0].safeSpot, arrowHints[pcSlot][1].safeSpot, Colors.Safe);
+        }
+
+        for (var i = 0; i < arrowHints[pcSlot].Count; i++)
         {
             Arena.ZoneCircleOutline(arrowHints[pcSlot][i].safeSpot, PositionDrawSize.NORMAL, i == 0 ? Colors.Safe : Colors.Danger, 2.0f);
         }
@@ -188,7 +216,7 @@ sealed class TeleTrouncing : Components.GenericAOEs
 
 sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSpread(module, 5.0f, 5.0f)
 {
-    private readonly WPos tetherSleepSource = new WPos(107.000f, 43.000f);
+    private readonly WPos tetherSleepSource = new(107.000f, 43.000f);
     //private readonly WPos tetherConfusionSource = new WPos(95.000f, 25.000f); - keep for the position as it might be needed later on
     public bool? supportHasSleep = null;
     private static readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
@@ -243,11 +271,40 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
         }
     }
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone || debuffPlayers[slot])
+        {
+            return;
+        }
+
+        if (doubleTroubleTrapStacksTeleTrouncing is { Active: true })
+        {
+            return;
+        }
+
+        if (!dmuConfig.P1TeleTrouncingStaticSpots && supportHasSleep == null)
+        {
+            return;
+        }
+
+        hints.Add(dmuConfig.P1TeleTrouncingStaticSpots
+            ? "Go to static tether spot (Tank/Melee inside, Healer/Ranged outside)"
+            : "Go to tether spot", false);
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
 
         if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
+        {
+            return;
+        }
+
+        if (doubleTroubleTrapStacksTeleTrouncing is { Active: true })
         {
             return;
         }
@@ -264,14 +321,13 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
         }
         var assignment = partyConfig[Raid.Members[pcSlot].ContentId];
 
-        WPos safeSpot = default;
-        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, assignment, dmuConfig.P1TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out safeSpot);
+        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, assignment, dmuConfig.P1TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out var safeSpot);
         if (safeSpot == default)
         {
             return;
         }
 
-        if (supportHasSleep == null || debuffPlayers[pcSlot])
+        if (debuffPlayers[pcSlot])
         {
             return;
         }
@@ -283,6 +339,7 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
     {
         if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
         {
+            base.AddAIHints(slot, actor, assignment, hints);
             return;
         }
 
@@ -292,19 +349,18 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
         }
 
         // Case: if knockbacks are active, we resolve them first then move to our position
-        if (doubleTroubleTrapStacksTeleTrouncing == null || doubleTroubleTrapStacksTeleTrouncing.Active)
+        if (doubleTroubleTrapStacksTeleTrouncing is { Active: true })
         {
             return;
         }
 
-        WPos safeSpot = default;
-        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, assignment, dmuConfig.P1TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out safeSpot);
+        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, assignment, dmuConfig.P1TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out var safeSpot);
         if (safeSpot == default)
         {
             return;
         }
 
-        if (supportHasSleep == null || debuffPlayers[slot])
+        if (debuffPlayers[slot])
         {
             return;
         }
@@ -315,14 +371,27 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
     }
 }
 
-sealed class DoubleTroubleTrapStacksTeleTrouncing : DoubleTroubleTrapStacks
+sealed class DoubleTroubleTrapStacksTeleTrouncing(BossModule module) : DoubleTroubleTrapStacks(module)
 {
+    private WPos GetSafeSpot(Actor actor)
+    {
+        var spots = dmuConfig.P1TeleTrouncing switch
+        {
+            DMUConfig.P1TeleTrouncingStrategy.Freaky_Arrow => P1DoubleTroubleKnockBackData.TeleTrouncingDoubleTroubleSpots,
+            DMUConfig.P1TeleTrouncingStrategy.Modified_Xolo => P1DoubleTroubleKnockBackData.StackSafeSpots,
+            _ => null
+        };
+        if (spots == null || !spots.TryGetValue(actor.Role, out var roleSpots))
+        {
+            return default;
+        }
 
-    public DoubleTroubleTrapStacksTeleTrouncing(BossModule module) : base(module) { }
+        return IsStackTarget(actor) ? roleSpots.stackDebuff : roleSpots.stackHelper;
+    }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (!resolving || !Active)
+        if (!resolving || !Active || Stacks.Count == 0)
         {
             return;
         }
@@ -332,41 +401,18 @@ sealed class DoubleTroubleTrapStacksTeleTrouncing : DoubleTroubleTrapStacks
             return;
         }
 
-        WPos safeSpot = default;
-        DateTime activation = Stacks[0].Activation;
-
-        if (IsStackTarget(actor))
-        {
-            safeSpot = P1DoubleTroubleKnockBackData.TeleTrouncingDoubleTroubleSpots.GetValueOrDefault(actor.Role).stackDebuff;
-        }
-
-        if (!IsStackTarget(actor))
-        {
-            safeSpot = P1DoubleTroubleKnockBackData.TeleTrouncingDoubleTroubleSpots.GetValueOrDefault(actor.Role).stackHelper;
-        }
-
+        var safeSpot = GetSafeSpot(actor);
         if (safeSpot == default)
         {
             return;
         }
 
-        hints.AddForbiddenZone(new SDInvertedCircle(safeSpot, PositionAIRadius.PRECISE), activation);
+        hints.AddForbiddenZone(new SDInvertedCircle(safeSpot, PositionAIRadius.PRECISE), Stacks[0].Activation);
     }
 
     protected override void DrawForegroundHints(int pcSlot, Actor pc)
     {
-        WPos safeSpot = default;
-
-        if (IsStackTarget(pc))
-        {
-            safeSpot = P1DoubleTroubleKnockBackData.TeleTrouncingDoubleTroubleSpots.GetValueOrDefault(pc.Role).stackDebuff;
-        }
-
-        if (!IsStackTarget(pc))
-        {
-            safeSpot = P1DoubleTroubleKnockBackData.TeleTrouncingDoubleTroubleSpots.GetValueOrDefault(pc.Role).stackHelper;
-        }
-
+        var safeSpot = GetSafeSpot(pc);
         if (safeSpot == default)
         {
             return;

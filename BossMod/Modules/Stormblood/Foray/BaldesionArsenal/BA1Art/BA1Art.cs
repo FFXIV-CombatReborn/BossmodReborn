@@ -33,7 +33,7 @@ sealed class LegendaryGeasStay(BossModule module) : Components.StayMove(module)
 {
     public override void OnActorEAnim(Actor actor, uint state)
     {
-        if (actor.OID == (uint)OID.ShadowLinksHelper && actor.Position.AlmostEqual(new(-135f, 750f), 1f))
+        if (actor.OID == (uint)OID.ShadowLinksHelper && actor.LayoutID == 0x76F561u)
         {
             if (state == 0x00010002u)
             {

@@ -45,8 +45,30 @@ sealed class ShockwaveKB(BossModule module) : Components.GenericKnockback(module
     private readonly List<Knockback> _kbs = [with(2)];
     private readonly ArenaChanges _arena = module.FindComponent<ArenaChanges>()!;
     private readonly List<SafeWall> walls = [with(20)];
+    private WPos? safeSpot;
+    private DateTime spotActivation;
+    private WPos firstOrigin;
 
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => _kbs.Count != 0 ? CollectionsMarshal.AsSpan(_kbs)[..1] : [];
+
+    public override void OnActorEAnim(Actor actor, uint state)
+    {
+        if (state == 0x00010002u && safeSpot == null && actor.OID == (uint)OID.Tower)
+        {
+            var towers = Module.Enemies((uint)OID.Tower);
+            var pos = actor.Position;
+            for (var i = towers.Count - 1; i >= 0; --i)
+            {
+                var t = towers[i];
+                if (t != actor && !t.IsDestroyed)
+                {
+                    safeSpot = pos + 8f * (t.Position - pos).Normalized();
+                    spotActivation = WorldState.FutureTime(10.5d);
+                    break;
+                }
+            }
+        }
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -56,6 +78,7 @@ sealed class ShockwaveKB(BossModule module) : Components.GenericKnockback(module
             if (walls.Count == 0)
             {
                 NumCasts = 0;
+                firstOrigin = spell.LocXZ;
                 var center = Arena.Center;
                 var edges = PolygonUtil.EnumerateEdges(CollectionsMarshal.AsSpan(new Polygon(caster.Position, 7.5f, 20).Contour(center)));
                 var len = edges.Length;
@@ -73,10 +96,19 @@ sealed class ShockwaveKB(BossModule module) : Components.GenericKnockback(module
         if (_kbs.Count != 0 && spell.Action.ID == WatchedAction)
         {
             _kbs.RemoveAt(0);
+            safeSpot = null;
             if (_kbs.Count == 0)
             {
                 walls.Clear();
             }
+        }
+    }
+
+    public override void DrawArenaBackground(int pcSlot, Actor pc)
+    {
+        if (safeSpot is WPos spot)
+        {
+            Arena.ZoneCircle(spot, 0.75f, Colors.SafeFromAOE);
         }
     }
 
@@ -105,8 +137,13 @@ sealed class ShockwaveKB(BossModule module) : Components.GenericKnockback(module
             {
                 var loc = kb.Origin;
                 var center = Arena.Center;
+                var isFirst = loc == firstOrigin;
                 // square intentionally smaller for optimal knockbacks
-                if (NumCasts == 0)
+                if (isFirst && safeSpot is WPos spot)
+                {
+                    hints.AddForbiddenZone(new SDInvertedCircle(spot, 0.75f), act);
+                }
+                else if (isFirst)
                 {
                     var dir = (loc - center).Normalized();
                     var landing = center + (center - loc) + 3f * dir;
@@ -117,6 +154,10 @@ sealed class ShockwaveKB(BossModule module) : Components.GenericKnockback(module
                     hints.AddForbiddenZone(new SDKnockbackInAABBSquareAwayFromOrigin(center, loc, 35f, 20f), act);
                 }
             }
+        }
+        else if (safeSpot is WPos spot && !IsImmune(slot, spotActivation))
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(spot, 0.75f), spotActivation);
         }
     }
 }

@@ -4,14 +4,21 @@ sealed class Ex7SuzakuStates : StateMachineBuilder
 {
     public Ex7SuzakuStates(BossModule module) : base(module)
     {
-        DeathPhase(0u, SinglePhase);
+        SimplePhase(0u, Phase1, "P1")
+            .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed || Module.PrimaryActor.CastInfo?.IsSpell(AID.EternalFlame) == true;
+        DeathPhase(1u, Phase2);
     }
 
-    private void SinglePhase(uint id)
+    private void Phase1(uint id)
     {
         ScreamsOfTheDamned(id, 6.1f);
         PhoenixDown(id + 0x10000u, 8.5f);
-        LimitBreakPhase(id + 0x20000u, 6.7f);
+        SimpleState(id + 0xFF0000u, 10000f, "???");
+    }
+
+    private void Phase2(uint id)
+    {
+        LimitBreakPhase(id + 0x20000u, 5.1f);
         Phase2Start(id + 0x30000u, 6.2f);
         Hotspot1(id + 0x40000u, 12.8f);
         Phase2AfterHotspot1(id + 0x50000u, 9.9f);

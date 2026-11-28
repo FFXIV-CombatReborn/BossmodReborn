@@ -15,10 +15,24 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
     {
         base.OnCastStarted(caster, spell);
 
-        if ((spell.Action.ID is (uint)AID.ThrummingThunderIII or (uint)AID.ThrummingThunderIII1) && lightningSafeSpots != null)
+        if (spell.Action.ID is (uint)AID.ThrummingThunderIII or (uint)AID.ThrummingThunderIII1 && lightningSafeSpots != null)
         {
             cacheLightning.Clear();
             cacheLightning.AddRange(lightningSafeSpots.Casters);
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (mechanic == SpreadStack.Stack)
+        {
+            hints.Add(dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin
+                ? "Fire: Stack (Supports SE / DPS NW)"
+                : "Fire: Stack (Supports S / DPS N)");
+        }
+        else if (mechanic == SpreadStack.Spread)
+        {
+            hints.Add("Fire: Spread");
         }
     }
 
@@ -36,8 +50,10 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
         }
         var assignment = partyConfig[Raid.Members[pcSlot].ContentId];
 
-        // Only melee players will have pre-position drawn, other strats don't really have a pre-position spots for range players
-        if (!P1GravenImage3Data.TryGetPrePosition(dmuConfig.P1GravenImage3, assignment, out var prePosition) && mechanic != SpreadStack.Stack)
+        // LPDU has no fixed spread spots for ranged players
+        var hasKefkaBinRange = dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
+                               P1GravenImage3Data.TryGetKefkaBinRangeSpot(assignment, out _);
+        if (!P1GravenImage3Data.TryGetPrePosition(dmuConfig.P1GravenImage3, assignment, out _) && !hasKefkaBinRange && mechanic != SpreadStack.Stack)
         {
             return;
         }
@@ -109,7 +125,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
         // lightning aoes are not active yet => go to pre-position spot
         if (cacheLightning.Count == 0)
         {
-            return prePositionSpot(assignment);
+            return PrePositionSpot(assignment);
         }
 
         // Case: the mechanic is stack: This means we only care about the line going through the boss to stand correctly
@@ -141,7 +157,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
                 var lightningSideways = aoe.Rotation.ToDirection().OrthoL();
                 var side = (safeSpot - aoe.Origin).Dot(lightningSideways);
                 var directionToMove = side >= 0 ? lightningSideways : -lightningSideways;
-                safeSpot = safeSpot + directionToMove * (1.0f - distanceFromLightning);
+                safeSpot += directionToMove * (1.0f - distanceFromLightning);
             }
 
             return safeSpot;
@@ -150,7 +166,41 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
         // Case: the mechanic is spread: the spots are dependent if the player is a melee or range role
         if (mechanic == SpreadStack.Spread)
         {
-            // If the player is assigned a range role they spread freely
+            // Kefkabin Ranged/Healer static cardinals (A/B/C/D) sidestepping out of diagonal lightning
+            if (dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
+                P1GravenImage3Data.TryGetKefkaBinRangeSpot(assignment, out var rangeSpot))
+            {
+                foreach (var aoe in cacheLightning)
+                {
+                    if (aoe.ShapeDistance == null)
+                    {
+                        continue;
+                    }
+
+                    var distanceFromLightning = aoe.ShapeDistance.Distance(rangeSpot);
+                    if (distanceFromLightning >= 1.0f)
+                    {
+                        continue;
+                    }
+
+                    var lightningSideways = aoe.Rotation.ToDirection().OrthoL();
+                    var optPos = rangeSpot + lightningSideways * (1.5f - distanceFromLightning);
+                    var optNeg = rangeSpot - lightningSideways * (1.5f - distanceFromLightning);
+                    // Prefer the side closer to the cardinal / outer edge (away from melees at center)
+                    var safeRange = (optPos - Arena.Center).LengthSq() >= (optNeg - Arena.Center).LengthSq() ? optPos : optNeg;
+                    var maxR = Arena.Bounds.Radius - 1.5f;
+                    var off = safeRange - Arena.Center;
+                    if (off.LengthSq() > maxR * maxR)
+                    {
+                        safeRange = Arena.Center + off.Normalized() * maxR;
+                    }
+                    return safeRange;
+                }
+
+                return rangeSpot;
+            }
+
+            // If the player is assigned a range role under LPDU they spread freely
             if (!P1GravenImage3Data.TryGetPrePosition(dmuConfig.P1GravenImage3, assignment, out var prePosition))
             {
                 return default;
@@ -184,19 +234,25 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
             }
 
             // Case: 1. Melee is not in the lightning at all => no movement needed
-            return prePositionSpot(assignment);
+            return PrePositionSpot(assignment);
         }
 
         return default;
     }
 
     // Handles the pre-position for players before the lightning aoes show up
-    private WPos prePositionSpot(PartyRolesConfig.Assignment assignment)
+    private WPos PrePositionSpot(PartyRolesConfig.Assignment assignment)
     {
         // Case: melee pre-position spot
         if (P1GravenImage3Data.TryGetPrePosition(dmuConfig.P1GravenImage3, assignment, out var meleePrePosition))
         {
             return meleePrePosition;
+        }
+
+        if (dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
+            P1GravenImage3Data.TryGetKefkaBinRangeSpot(assignment, out var rangeSpot))
+        {
+            return rangeSpot;
         }
 
         if (teleTrouncingTethers == null || teleTrouncingTethers.supportHasSleep == null)
@@ -233,6 +289,14 @@ sealed class P1Gaze(BossModule module) : Components.GenericGaze(module)
         {
             ++NumCasts;
             _eye = [];
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (_eye.Length > 0)
+        {
+            hints.Add(_eye[0].Inverted ? "LOOK AT Statue!" : "LOOK AWAY from Statue!");
         }
     }
 

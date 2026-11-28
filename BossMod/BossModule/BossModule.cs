@@ -15,6 +15,7 @@ public abstract class BossModule : IDisposable
     public readonly StateMachine StateMachine;
     public readonly Pathfinding.ObstacleMapManager Obstacles;
     public readonly bool OnlyLoadIfTargetable;
+    public virtual bool ShouldLoad(WPos playerPos) => true;
 
     private readonly EventSubscriptions _subscriptions;
     private ArenaBoundsCustom? _arenaProjectionLayerOwner;

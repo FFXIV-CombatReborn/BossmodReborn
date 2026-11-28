@@ -434,11 +434,12 @@ public sealed class ReplayManagementWindow : UIWindow
 
         prefix ??= "World";
         prefix = Utils.StringToIdentifier(prefix);
+        prefix = KnownDutyPrefix(_ws.CurrentCFCID, prefix) ?? prefix;
 
         var player = _ws.Party.Player();
         if (player != null)
         {
-            prefix += "_" + player.Class + player.Level + "_";
+            prefix += "_" + player.Class + player.Level;
             if (!_config.Anonymize)
             {
                 var nameParts = player.Name.Split(' ');
@@ -451,7 +452,7 @@ public sealed class ReplayManagementWindow : UIWindow
                     shortenedParts.Add(part[..len]);
                 }
 
-                prefix += string.Join("_", shortenedParts);
+                prefix += "_" + string.Join("_", shortenedParts);
             }
         }
 
@@ -477,6 +478,29 @@ public sealed class ReplayManagementWindow : UIWindow
         }
 
         return prefix;
+    }
+
+    private static string? KnownDutyPrefix(uint cfcId, string dutyName)
+    {
+        if (cfcId == default || dutyName.Length == 0)
+        {
+            return null;
+        }
+        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        {
+            if (info.GroupID != cfcId || info.GroupType is BossModuleInfo.GroupType.None or BossModuleInfo.GroupType.ForayFATE or BossModuleInfo.GroupType.Quest
+                or BossModuleInfo.GroupType.Fate or BossModuleInfo.GroupType.Hunt or BossModuleInfo.GroupType.GoldSaucer)
+            {
+                continue;
+            }
+            var parts = info.ModuleType.Namespace?.Split('.');
+            if (parts == null || parts.Length < 3)
+            {
+                continue;
+            }
+            return $"{info.Expansion.ShortName()}_{parts[2]}_{dutyName}";
+        }
+        return null;
     }
 
     private string OpenDirectory(DirectoryInfo dir)

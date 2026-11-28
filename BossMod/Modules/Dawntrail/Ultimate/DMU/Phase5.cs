@@ -17,6 +17,42 @@ sealed class FellForces(DMU module) : Components.GenericBaitStack(module)
     private bool setup = false;
     public int expectedCasts = 9;
     private readonly Actor boss = module.KefkaP5()!;
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (!active || NumCasts >= expectedCasts || dmuConfig.P5Strat != DMUConfig.P5Strategy.KefkaBin)
+        {
+            return;
+        }
+
+        hints.Add(actor.Role switch
+        {
+            Role.Tank => "Fell Forces: Stack North (A)",
+            Role.Healer => "Fell Forces: Stack SW (4)",
+            _ => "Fell Forces: Stack SE (3)",
+        }, false);
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+
+        if (!active || NumCasts >= expectedCasts || dmuConfig.P5Strat != DMUConfig.P5Strategy.KefkaBin)
+        {
+            return;
+        }
+
+        var spot = pc.Role switch
+        {
+            Role.Tank => new WPos(100.0f, 92.0f),
+            Role.Healer => new WPos(95.0f, 106.0f),
+            _ => new WPos(105.5f, 106.0f),
+        };
+        Arena.ZoneCircleOutline(spot, 1.5f, Colors.Safe, 2.0f);
+    }
 
     public override void Update()
     {
@@ -143,7 +179,10 @@ sealed class ChaoticFlood(BossModule module) : Components.SimpleAOEs(module, (ui
         if (spell.Action.ID == (uint)AID.ChaoticFloodAOEDisplay)
         {
             aoesHintsDisplayed++;
-            aoesHints.RemoveAt(0);
+            if (aoesHints.Count > 0)
+            {
+                aoesHints.RemoveAt(0);
+            }
         }
 
         if (spell.Action.ID == (uint)AID.ChaoticFloodAOE)
@@ -158,7 +197,18 @@ sealed class ChaoticFlood(BossModule module) : Components.SimpleAOEs(module, (ui
             }
 
             NumCasts++;
-            aoes.RemoveAt(0);
+            if (aoes.Count > 0)
+            {
+                aoes.RemoveAt(0);
+            }
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (clockwise != null && NumCasts < 8)
+        {
+            hints.Add(clockwise.Value ? "Chaotic Flood: Rotate CW" : "Chaotic Flood: Rotate CCW");
         }
     }
 
@@ -265,11 +315,20 @@ sealed class ChaoticFloodStack(BossModule module) : Components.GenericStackSprea
 
 sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module, centerAtTarget: true)
 {
-    private readonly List<Actor> _closest = new(PartyState.MaxPartySize);
+    private readonly List<Actor> _closest = [with(PartyState.MaxPartySize)];
     private bool active = false;
     private readonly DateTime[] magicVulnerability = new DateTime[PartyState.MaxPartySize];
     private bool firstWave = false;
     private readonly Actor boss = module.KefkaP5()!;
+    private readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
+    private readonly List<(int slot, int prio)> _wave2Baiters = [];
+
+    private static readonly WPos[] wave2BaitSpots = [
+        new(94.0f, 99.5f),
+        new(100.0f, 107.0f),
+        new(106.0f, 101.5f),
+    ];
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -307,6 +366,7 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
     public override void Update()
     {
         CurrentBaits.Clear();
+        _wave2Baiters.Clear();
 
         if (!active)
         {
@@ -328,12 +388,24 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
             targets.RemoveRange(3, targets.Count - 3);
         BitMask forbiddenPlayers = default;
         var party = Raid.WithSlot(true, true, true);
+        var slotsValid = partyConfig.SlotsPerAssignment(Raid).Length > 0;
+        var prioValid = dmuConfig.P5MaddeningOrchestraPriority.Validate();
         for (var i = 0; i < party.Length; ++i)
         {
             var p = party[i];
             if (magicVulnerability[p.Item1] > WorldState.CurrentTime || p.Item2.Role == Role.Tank)
+            {
                 forbiddenPlayers.Set(p.Item1);
+            }
+            else if (!p.Item2.IsDead)
+            {
+                var prio = slotsValid && prioValid
+                    ? dmuConfig.P5MaddeningOrchestraPriority[partyConfig[Raid.Members[p.Item1].ContentId]]
+                    : p.Item1;
+                _wave2Baiters.Add((p.Item1, prio));
+            }
         }
+        _wave2Baiters.Sort((a, b) => a.prio.CompareTo(b.prio));
         foreach (var target in targets)
         {
             CurrentBaits.Add(new(boss.Position, target, DMUShapes.Circle5, forbidden: forbiddenPlayers));
@@ -342,20 +414,113 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
         ForbiddenPlayers = forbiddenPlayers;
     }
 
+    private int Wave2BaitIndex(int slot)
+    {
+        for (var i = 0; i < _wave2Baiters.Count; ++i)
+        {
+            if (_wave2Baiters[i].slot == slot)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+
+        if (!active || dmuConfig.P5Strat == DMUConfig.P5Strategy.P5None)
+        {
+            return;
+        }
+
+        if (!firstWave)
+        {
+            var slots = partyConfig.SlotsPerAssignment(Raid);
+            if (slots.Length == 0)
+            {
+                return;
+            }
+            var assignment = partyConfig[Raid.Members[pcSlot].ContentId];
+            var spot = dmuConfig.P5Strat == DMUConfig.P5Strategy.KefkaBin
+                ? assignment switch
+                {
+                    PartyRolesConfig.Assignment.MT => new WPos(95.5f, 92.0f),
+                    PartyRolesConfig.Assignment.OT => new WPos(104.5f, 92.0f),
+                    PartyRolesConfig.Assignment.H1 => new WPos(96.0f, 109.0f),
+                    PartyRolesConfig.Assignment.H2 => new WPos(104.0f, 109.0f),
+                    PartyRolesConfig.Assignment.M1 => new WPos(89.0f, 96.5f),
+                    PartyRolesConfig.Assignment.R1 => new WPos(91.0f, 103.5f),
+                    PartyRolesConfig.Assignment.M2 => new WPos(111.0f, 96.5f),
+                    PartyRolesConfig.Assignment.R2 => new WPos(109.0f, 103.5f),
+                    _ => default
+                }
+                : assignment switch
+                {
+                    PartyRolesConfig.Assignment.MT => new WPos(95.5f, 92.0f),
+                    PartyRolesConfig.Assignment.OT => new WPos(104.5f, 92.0f),
+                    PartyRolesConfig.Assignment.R1 => new WPos(89.0f, 93.0f),
+                    PartyRolesConfig.Assignment.R2 => new WPos(111.0f, 93.0f),
+                    PartyRolesConfig.Assignment.H1 => new WPos(88.0f, 101.0f),
+                    PartyRolesConfig.Assignment.H2 => new WPos(112.0f, 101.0f),
+                    PartyRolesConfig.Assignment.M1 => new WPos(95.0f, 109.0f),
+                    PartyRolesConfig.Assignment.M2 => new WPos(105.0f, 109.0f),
+                    _ => default
+                };
+            if (spot != default)
+            {
+                Arena.ZoneCircleOutline(spot, 1.5f, Colors.Safe, 2.0f);
+            }
+            return;
+        }
+
+        if (pc.Role == Role.Tank)
+        {
+            Arena.ZoneCircleOutline(new WPos(100.0f, 91.5f), 1.5f, Colors.Safe, 2.0f);
+            return;
+        }
+
+        if (!ForbiddenPlayers[pcSlot])
+        {
+            var idx = Wave2BaitIndex(pcSlot);
+            if (idx >= 0 && idx < wave2BaitSpots.Length)
+            {
+                Arena.ZoneCircleOutline(wave2BaitSpots[idx], 1.5f, Colors.Safe, 2.0f);
+            }
+        }
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         base.AddHints(slot, actor, hints);
 
-        if (!ForbiddenPlayers[slot] && firstWave)
+        if (!active || dmuConfig.P5Strat == DMUConfig.P5Strategy.P5None)
         {
-            if (IsBaitTarget(actor))
-            {
-                hints.Add("Bait!", false);
-            }
-            else
-            {
-                hints.Add("Bait!");
-            }
+            return;
+        }
+
+        if (!firstWave)
+        {
+            hints.Add("Spread in role position", false);
+            return;
+        }
+
+        if (actor.Role == Role.Tank)
+        {
+            hints.Add("Stack North (Shared TB)", false);
+            return;
+        }
+
+        if (!ForbiddenPlayers[slot])
+        {
+            var idx = Wave2BaitIndex(slot);
+            var side = idx switch { 0 => "Left", 1 => "Mid", 2 => "Right", _ => "Close" };
+            hints.Add($"Bait CLOSE ({side})!", !IsBaitTarget(actor));
+        }
+        else
+        {
+            hints.Add("Already hit — Move FAR OUT!", false);
         }
     }
 }
@@ -422,15 +587,29 @@ sealed class ChaoticFlareTB(DMU module) : Components.GenericBaitStack(module, (u
 
 sealed class ChaoticHolyFlareDiffusion(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true, onlyShowOutlines: true)
 {
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
+    private BitMask flareTargets;
+    private BitMask holyTargets;
+
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID is var id && id == (uint)SID.SurpriseHoly)
         {
             CurrentBaits.Add(new(actor, actor, new AOEShapeCircle(6.0f), status.ExpireAt));
+            var slot = Raid.FindSlot(actor.InstanceID);
+            if (slot >= 0)
+            {
+                holyTargets.Set(slot);
+            }
         }
         else if (id == (uint)SID.SurpriseFlare)
         {
             CurrentBaits.Add(new(actor, actor, new AOEShapeCircle(25.0f), status.ExpireAt));
+            var slot = Raid.FindSlot(actor.InstanceID);
+            if (slot >= 0)
+            {
+                flareTargets.Set(slot);
+            }
         }
     }
 
@@ -443,7 +622,51 @@ sealed class ChaoticHolyFlareDiffusion(BossModule module) : Components.GenericBa
             if (NumCasts == 2)
             {
                 CurrentBaits.Clear();
+                flareTargets.Reset();
+                holyTargets.Reset();
             }
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (dmuConfig.P5Strat == DMUConfig.P5Strategy.P5None || CurrentBaits.Count == 0)
+        {
+            return;
+        }
+
+        if (flareTargets[slot])
+        {
+            hints.Add("Flare: Run to NORTH WALL!", false);
+        }
+        else if (holyTargets[slot])
+        {
+            hints.Add("Holy: Max Melee North + Invuln!", false);
+        }
+        else
+        {
+            hints.Add("Move South (away from Flare)", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+
+        if (dmuConfig.P5Strat == DMUConfig.P5Strategy.P5None || CurrentBaits.Count == 0)
+        {
+            return;
+        }
+
+        if (flareTargets[pcSlot])
+        {
+            Arena.ZoneCircleOutline(new WPos(100.0f, 81.5f), 1.5f, Colors.Safe, 2.0f);
+        }
+        else if (holyTargets[pcSlot])
+        {
+            Arena.ZoneCircleOutline(new WPos(100.0f, 91.5f), 1.5f, Colors.Safe, 2.0f);
         }
     }
 }
@@ -458,6 +681,7 @@ sealed class Celestriad(BossModule module) : Components.GenericTowers(module)
     private readonly List<Elements> towerOrder = [Elements.NONE, Elements.NONE, Elements.NONE];
     // Starting debuff is the one we care about; it will disappear by the time we get to final tower set so we will just save it forever as it's only necessary for towers
     private readonly Elements[] debuffs = Utils.MakeArray(PartyState.MaxPartySize, Elements.NONE);
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
 
     public override void OnActorCreated(Actor actor)
     {
@@ -595,8 +819,10 @@ sealed class Celestriad(BossModule module) : Components.GenericTowers(module)
             towerElements[i] = index == default ? Elements.NONE : index.element;
         }
 
-        // Find the dupe element
+        // Find the dupe element and resolve 1st CCW (= 2nd CW) vs 1st CW without North wrap-around bug
         var dupeElement = Elements.NONE;
+        var firstIdx = -1;
+        var secondIdx = -1;
         for (var i = 0; i < towerElements.Length && dupeElement == Elements.NONE; ++i)
         {
             for (var k = i + 1; k < towerElements.Length; ++k)
@@ -604,11 +830,24 @@ sealed class Celestriad(BossModule module) : Components.GenericTowers(module)
                 if (towerElements[i] == towerElements[k])
                 {
                     dupeElement = towerElements[i];
+                    firstIdx = i;
+                    secondIdx = k;
                     break;
                 }
             }
         }
-        var dupeIndex = Array.LastIndexOf(towerElements, dupeElement);
+        var dupeIndex = -1;
+        if (firstIdx >= 0 && secondIdx > firstIdx)
+        {
+            var a1 = (Towers[firstIdx].Position - Arena.Center).ToAngle();
+            var a2 = (Towers[secondIdx].Position - Arena.Center).ToAngle();
+            var cw12 = (a1 - a2).Normalized().Deg;
+            if (cw12 < 0f)
+                cw12 += 360f;
+            var cwFirst = cw12 < 180f ? firstIdx : secondIdx;
+            var cwSecond = cw12 < 180f ? secondIdx : firstIdx;
+            dupeIndex = dmuConfig.P5Strat == DMUConfig.P5Strategy.LPDU ? cwFirst : cwSecond;
+        }
 
         // Set up the forbidden players for each tower
         var set = NumCasts / 4;
@@ -646,22 +885,54 @@ sealed class Celestriad(BossModule module) : Components.GenericTowers(module)
             Towers[i] = tower;
         }
     }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (Towers.Count == 0 || towerOrder.Contains(Elements.NONE))
+        {
+            return;
+        }
+
+        var debuff = debuffs[slot];
+        if (debuff == Elements.NONE)
+        {
+            return;
+        }
+
+        if (debuff == Elements.NO_ELEMENT)
+        {
+            hints.Add(dmuConfig.P5Strat == DMUConfig.P5Strategy.LPDU
+                ? "No Debuff -> 1st CW of double element"
+                : "No Debuff -> 2nd CW (1st CCW) of double element", false);
+        }
+        else
+        {
+            var set = NumCasts / 4;
+            var targetElement = towerOrder[(towerOrder.IndexOf(debuff) + set + 1) % 3];
+            hints.Add($"Soak {targetElement} tower (1st CW if doubled)", false);
+        }
+    }
 }
 
 sealed class CatastrophicChoice(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly List<AOEInstance> aoes = [];
+    private bool? isOut;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.CatastrophicChoiceQuake)
         {
             aoes.Add(new(new AOEShapeCircle(10.0f), caster.Position));
+            isOut = true;
         }
 
         if (spell.Action.ID == (uint)AID.CatastrophicChoiceTornado)
         {
             aoes.Add(new(new AOEShapeDonut(10.0f, 40.0f), caster.Position));
+            isOut = false;
         }
     }
 
@@ -674,6 +945,20 @@ sealed class CatastrophicChoice(BossModule module) : Components.GenericAOEs(modu
             {
                 aoes.RemoveAt(0);
             }
+            if (aoes.Count == 0)
+            {
+                isOut = null;
+            }
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (isOut != null)
+        {
+            hints.Add(isOut.Value
+                ? "Catastrophic Choice: OUT (outer edge of tower)"
+                : "Catastrophic Choice: IN (inner edge of tower)");
         }
     }
 
@@ -799,22 +1084,40 @@ sealed class P5ForsakenGround(BossModule module) : Components.SimpleAOEs(module,
         }
     }
 
+    public override void OnMapEffect(byte index, uint state)
+    {
+        if (state == 0x00080004u)
+        {
+            aoes.Clear();
+        }
+    }
+
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         return CollectionsMarshal.AsSpan(aoes);
     }
 }
 
-sealed class P5ForsakenBait(DMU module) : Components.GenericBaitProximity(module)
+sealed class P5ForsakenBait(BossModule module) : Components.GenericAOEs(module, (uint)AID.ForsakenAOEBait)
 {
-    private bool active = true;
-    private readonly Actor boss = module.KefkaP5()!;
+    private readonly List<AOEInstance> aoes = [];
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
+    private readonly P5ForsakenGround? ground = module.FindComponent<P5ForsakenGround>();
+    private int castingCount;
+
+    private static readonly WPos[] cwStackSpots = [
+        new(94.0f, 106.0f),  // SW (4)
+        new(94.0f, 94.0f),   // NW (1)
+        new(106.0f, 94.0f),  // NE (2)
+        new(106.0f, 106.0f), // SE (3)
+    ];
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ForsakenAOEBait)
         {
-            active = true;
+            aoes.Add(new(DMUShapes.Circle8, caster.Position, actorID: caster.InstanceID));
+            ++castingCount;
         }
     }
 
@@ -822,46 +1125,98 @@ sealed class P5ForsakenBait(DMU module) : Components.GenericBaitProximity(module
     {
         if (spell.Action.ID == (uint)AID.ForsakenAOEBait)
         {
-            CurrentBaits.Clear();
-            NumCasts++;
+            ++NumCasts;
+            if (castingCount > 0)
+            {
+                --castingCount;
+            }
+            var idx = aoes.FindIndex(a => a.ActorID == caster.InstanceID && a.Color != Colors.Danger);
+            if (idx >= 0)
+            {
+                aoes[idx] = aoes[idx] with { Color = Colors.Danger };
+            }
         }
     }
 
-    // Says baited onto an inter/card closest to a random player
-    public override void Update()
+    public override void OnMapEffect(byte index, uint state)
     {
-        if (active)
+        if (state == 0x00080004u)
         {
-            OnlyShowOutlines = false;
-            return;
+            aoes.Clear();
+            castingCount = 0;
+        }
+    }
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(aoes);
+
+    private WPos CurrentSafeSpot()
+    {
+        if (NumCasts == 0 && castingCount == 0)
+        {
+            return new WPos(100.0f, 113.5f);
         }
 
-        CurrentBaits.Clear();
-        OnlyShowOutlines = true;
-
-        Actor? target = null;
-        var bestDistSq = float.MaxValue;
-        var party = Raid.WithoutSlot();
-        for (var i = 0; i < party.Length; ++i)
+        var idx = castingCount > 0 ? Math.Min(NumCasts, cwStackSpots.Length - 1) : Math.Clamp(NumCasts - 1, 0, cwStackSpots.Length - 1);
+        for (var step = 0; step < cwStackSpots.Length; ++step)
         {
-            var p = party[i];
-            var distSq = (p.Position - boss.Position).LengthSq();
-            if (distSq < bestDistSq)
+            var candidate = cwStackSpots[(idx + step) % cwStackSpots.Length];
+            var blocked = DMUHelpers.AnyContains(aoes, candidate);
+            if (!blocked && ground != null)
             {
-                bestDistSq = distSq;
-                target = p;
+                var gAoes = ground.ActiveAOEs(0, default!);
+                for (var g = 0; g < gAoes.Length; ++g)
+                {
+                    if (gAoes[g].Check(candidate))
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+            }
+            if (!blocked)
+            {
+                return candidate;
             }
         }
-        if (target == null)
+
+        return cwStackSpots[idx];
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (dmuConfig.P5Strat != DMUConfig.P5Strategy.KefkaBin || NumCasts >= 4 && castingCount == 0)
         {
             return;
         }
 
-        CurrentBaits.Add(new(target.Position, DMUShapes.Circle8));
+        if (NumCasts == 0 && castingCount == 0)
+        {
+            hints.Add("Bait 1st AoE South (C)", false);
+        }
+        else if (castingCount > 0)
+        {
+            hints.Add("Move to green (CW) & stack!", false);
+        }
+        else
+        {
+            hints.Add("STAY here to bait next AoE!", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (dmuConfig.P5Strat != DMUConfig.P5Strategy.KefkaBin || NumCasts >= 4 && castingCount == 0)
+        {
+            return;
+        }
+
+        Arena.ZoneCircleOutline(CurrentSafeSpot(), 1.5f, Colors.Safe, 2.0f);
     }
 }
 
-sealed class P5ForsakenStack(BossModule module) : Components.StackTogether(module, (uint)IconID.StackShare, 5.0f, 6.0f);
+sealed class P5ForsakenStack(BossModule module) : Components.StackWithIcon(module, (uint)IconID.StackShare, (uint)AID.ForsakenBonds, 6.0f, 5.1f, 8, 8);
 
 /*
     ForsakenAOEBait = 47928, // Helper->self, 5.0s cast, range 8 circle - Bait puddle

@@ -5,6 +5,7 @@ using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.Group;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.Interop;
 
 namespace BossMod;
@@ -12,6 +13,7 @@ namespace BossMod;
 public sealed class DebugObjects
 {
     private readonly UITree _tree = new();
+    private readonly HashSet<nint> _liveObjects = [];
     private bool _showCrap;
     private ulong _selectedID;
 
@@ -132,26 +134,60 @@ public sealed class DebugObjects
 
     public unsafe void DrawUIObjects()
     {
-        var module = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance()->UIModule->GetUI3DModule();
-        ImGui.BeginTable("uiobj", 3, ImGuiTableFlags.Resizable);
+        var uiModule = UIModule.Instance();
+        var module = uiModule != null ? uiModule->GetUI3DModule() : null;
+        if (module == null)
+        {
+            return;
+        }
+
+        _liveObjects.Clear();
+        var gom = GameObjectManager.Instance();
+        if (gom != null)
+        {
+            foreach (var entry in gom->Objects.IndexSorted)
+            {
+                if (entry.Value != null)
+                {
+                    _liveObjects.Add((nint)entry.Value);
+                }
+            }
+        }
+
+        if (!ImGui.BeginTable("uiobj", 3, ImGuiTableFlags.Resizable))
+        {
+            return;
+        }
+
         ImGui.TableSetupColumn("Index");
         ImGui.TableSetupColumn("GameObj");
         ImGui.TableSetupColumn("NamePlateKind");
         ImGui.TableHeadersRow();
-        for (var i = 0; i < 426; ++i)
+        var objectInfos = module->ObjectInfos;
+        var basePtr = (UI3DModule.ObjectInfo*)Unsafe.AsPointer(ref MemoryMarshal.GetReference(objectInfos));
+        var endPtr = basePtr + objectInfos.Length;
+        var sortedInfos = module->SortedObjectInfoPointers;
+        var count = Math.Clamp(module->SortedObjectInfoCount, 0, sortedInfos.Length);
+        for (var i = 0; i < count; ++i)
         {
-            var o = module->ObjectInfos[i].GameObject;
+            var info = sortedInfos[i].Value;
+            if (info == null || info < basePtr || info >= endPtr)
+            {
+                continue;
+            }
+
+            var o = info->GameObject;
             ImGui.TableNextRow();
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{i}: {(ulong)o:X}");
             ImGui.TableNextColumn();
-            if (o != null)
+            if (o != null && _liveObjects.Contains((nint)o))
             {
                 ImGui.TextUnformatted($"{o->BaseId:X} '{o->NameString}' <{o->EntityId:X}>");
             }
 
             ImGui.TableNextColumn();
-            ImGui.TextUnformatted($"{module->ObjectInfos[i].NamePlateObjectKind}");
+            ImGui.TextUnformatted($"{info->NamePlateObjectKind}");
         }
         ImGui.EndTable();
     }

@@ -4,9 +4,13 @@ sealed class P3SeventhUmbralEra(BossModule module) : Components.GenericKnockback
 {
     private readonly DateTime _activation = module.WorldState.FutureTime(5.3d);
 
+    private readonly Knockback[] _oneKnockback = new Knockback[1];
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
-        return new Knockback[1] { new(Arena.Center, 11f, _activation, ignoreImmunes: true) };
+        {
+            _oneKnockback[0] = new(Arena.Center, 11f, _activation, ignoreImmunes: true);
+            return _oneKnockback;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -79,6 +83,20 @@ sealed class P3BahamutPositioning(UCOB module) : BossComponent(module)
         {
             b.DesiredRotation ??= DesiredRotation;
             b.DesiredPosition ??= DesiredPosition;
+        }
+    }
+}
+
+// stay close to bahamut during seventh umbral era
+sealed class P3HugBahamut(UCOB module) : BossComponent(module)
+{
+    private readonly UCOB _module = module;
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_module.BahamutPrime() is { } b)
+        {
+            hints.GoalZones.Add(AIHints.GoalSingleTarget(b.Position, 5f, 0.5f));
         }
     }
 }

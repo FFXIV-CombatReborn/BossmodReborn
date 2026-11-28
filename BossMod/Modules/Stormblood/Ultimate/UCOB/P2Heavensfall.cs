@@ -6,9 +6,13 @@ abstract class Heavensfall(BossModule module) : Components.GenericKnockback(modu
 {
     public DateTime Activation;
 
+    private readonly Knockback[] _oneKnockback = new Knockback[1];
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
-        return new Knockback[1] { new(Arena.Center, 11f, Activation, ignoreImmunes: true) };
+        {
+            _oneKnockback[0] = new(Arena.Center, 11f, Activation, ignoreImmunes: true);
+            return _oneKnockback;
+        }
     }
 }
 

@@ -35,23 +35,27 @@ class Arashi(BossModule module) : Components.GenericAOEs(module)
     private DateTime? Activation;
     private static readonly AOEShapeCircle circle = new(4);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Activation == null)
             return [];
         var musosais = Module.Enemies((uint)OID.Musosai);
         var count = musosais.Count;
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             aoes[i] = new(circle, musosais[i].Position, default, Activation.Value);
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID is (uint)AID.Arashi or (uint)AID.ArashiNoKiku or (uint)AID.ArashiNoMaiogi)
+        if (spell.Action.ID is (uint)AID.ArashiVisual or (uint)AID.ArashiNoKiku or (uint)AID.ArashiNoMaiogi) // the arashi damage itself has no cast; its visual does
             Activation = Module.CastFinishAt(spell);
     }
 

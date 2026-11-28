@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D06AlaMhigo.D061MagitekScorpion;
+﻿namespace BossMod.Stormblood.Dungeon.D06AlaMhigo.D061MagitekScorpion;
 
 public enum OID : uint
 {
@@ -51,6 +51,7 @@ sealed class TailLaser(BossModule module) : Components.GenericAOEs(module)
 sealed class TargetSearch(BossModule module) : Components.GenericAOEs(module)
 {
     private static readonly AOEShapeCircle circle = new(5f);
+    private readonly List<AOEInstance> _aoes = [];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
@@ -59,8 +60,8 @@ sealed class TargetSearch(BossModule module) : Components.GenericAOEs(module)
         if (count == 0)
             return [];
 
-        var aoes = new List<AOEInstance>(count);
-
+        var aoes = _aoes;
+        aoes.Clear();
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];

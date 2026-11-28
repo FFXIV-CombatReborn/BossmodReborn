@@ -60,7 +60,7 @@ public enum SID : uint
 
 public enum IconID : uint
 {
-    _Gen_Icon_lockon5_t0h = 23, // player->self : Knockback icon?
+    YataNoKagami = 23, // player->self, Yata no Kagami knockback target
     _Gen_Icon_com_share0c = 62, // player->self
     StormsplitterIcon = 230, // player->self : Caution Tankbuster: After icon is cast it is followed up with Spell 8227 'Stormsplitter'
     _Gen_Icon_m0372trg_t2j = 112, // AmaNoIwato1->self : 1C20/Ama-no-iwato
@@ -73,7 +73,33 @@ public enum TetherID : uint
 
 sealed class RasenKaikyo(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RasenKaikyo, 6f);
 
-sealed class YataNoKagami(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.YataNoKagami, 20f, kind: Kind.AwayFromOrigin);
+sealed class YataNoKagami(BossModule module) : Components.GenericKnockback(module, (uint)AID.YataNoKagami, stopAtWall: true)
+{
+    private readonly Knockback[] _oneKnockback = new Knockback[1];
+    private Actor? _target;
+    private DateTime _activation;
+
+    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
+        => actor == _target ? _oneKnockback.Single(new(Module.PrimaryActor.Position, 20f, _activation)) : [];
+
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
+    {
+        if (iconID == (uint)IconID.YataNoKagami)
+        {
+            _target = actor;
+            _activation = WorldState.FutureTime(5.3d);
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            _target = null;
+        }
+    }
+}
 
 sealed class Ukehi(BossModule module) : Components.RaidwideCast(module, (uint)AID.Ukehi);
 
@@ -85,7 +111,6 @@ sealed class AmeNoMurakumoRaidwide(BossModule module) : Components.RaidwideInsta
 
 sealed class AmeNoMurakumoRectAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AmeNoMurakumoRectAOE, new AOEShapeRect(65f, 3f));
 
-sealed class Shock(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Shock, 6f);
 
 sealed class AmeNoMurakumoOrbs(BossModule module) : BossComponent(module)
 {
@@ -124,15 +149,50 @@ sealed class AmeNoMurakumoOrbs(BossModule module) : BossComponent(module)
     }
 }
 
-sealed class SeaSplitterCast(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Seasplitter, new AOEShapeRect(41f, 20f));
+sealed class SeaSplitter(BossModule module) : Components.GenericAOEs(module, (uint)AID.Seasplitter)
+{
+    private static readonly AOEShapeRect _shape = new(41f, 20f);
+    private readonly List<AOEInstance> _aoes = [];
 
-sealed class SeaSplitter1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Seasplitter1, new AOEShapeRect(27f, 20f));
-sealed class SeaSplitter2(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Seasplitter2, new AOEShapeRect(27f, 20f));
-sealed class SeaSplitter3(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Seasplitter3, new AOEShapeRect(27f, 20f));
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+            _aoes.Add(new(_shape, caster.Position, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.Seasplitter3)
+        {
+            ++NumCasts;
+            for (var i = _aoes.Count - 1; i >= 0; --i)
+            {
+                if (_aoes[i].ActorID == caster.InstanceID)
+                    _aoes.RemoveAt(i);
+            }
+        }
+    }
+}
 
 sealed class StormSplitter(BossModule module) : Components.IconSharedTankbuster(module, (uint)IconID.StormsplitterIcon, (uint)AID.Stormsplitter, new AOEShapeRect(40f, 2f));
 
-sealed class SheerForce(BossModule module) : Components.RaidwideInstant(module, (uint)AID.SheerForce);
+sealed class SheerForce(BossModule module) : Components.RaidwideInstant(module, (uint)AID.SheerForce, 4d)
+{
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.AmeNoMurakumoWipe)
+            Activation = WorldState.FutureTime(Delay);
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction && NumCasts % 2 == 1)
+            Activation = WorldState.FutureTime(5d);
+    }
+}
 
 sealed class SusanoStates : StateMachineBuilder
 {
@@ -151,12 +211,8 @@ sealed class SusanoStates : StateMachineBuilder
             .ActivateOnEnter<ThePartingClouds>()
             .ActivateOnEnter<AmeNoMurakumoRaidwide>()
             .ActivateOnEnter<AmeNoMurakumoRectAOE>()
-            .ActivateOnEnter<Shock>()
             .ActivateOnEnter<AmeNoMurakumoOrbs>()
-            .ActivateOnEnter<SeaSplitterCast>()
-            .ActivateOnEnter<SeaSplitter1>()
-            .ActivateOnEnter<SeaSplitter2>()
-            .ActivateOnEnter<SeaSplitter3>()
+            .ActivateOnEnter<SeaSplitter>()
             .ActivateOnEnter<StormSplitter>()
             .ActivateOnEnter<SheerForce>()
             ;

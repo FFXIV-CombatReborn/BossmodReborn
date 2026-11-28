@@ -3,7 +3,10 @@
 class HypothermalCombustion(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HypothermalCombustion, 9.04f);
 class DarkBlizzardIII(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.DarkBlizzardIII, 5f);
 class Chill(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Chill, new AOEShapeCone(41f, 10f.Degrees()));
-class BlizzardIV(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BlizzardIV, 15f);
+class BlizzardIV(BossModule module) : Components.ProximityAOEs(module, (uint)AID.BlizzardIV, 15f);
+class BlizzardIVRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.BlizzardIVVisual);
+class Frosting(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Frosting, 8f);
+class Hydrowave(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Hydrowave, 4f);
 
 class FlashFreeze(BossModule module) : Components.Cleave(module, (uint)AID.FlashFreeze, new AOEShapeCone(16.5f, 60f.Degrees()), activeWhileCasting: false)
 {
@@ -40,7 +43,7 @@ class FlashFreeze(BossModule module) : Components.Cleave(module, (uint)AID.Flash
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 281, NameID = 6929)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 281, NameID = 6929, SortOrder = 1)]
 public class A11Mateus(WorldState ws, Actor primary) : BossModule(ws, primary, new(-320f, 240f), new ArenaBoundsSquare(29.5f))
 {
     private static readonly uint[] trash = [(uint)OID.IceAzer, (uint)OID.IceSlave, (uint)OID.FlumeToad, (uint)OID.AquaSphere, (uint)OID.AzureGuard, (uint)OID.BlizzardIII];

@@ -5,7 +5,8 @@ public enum OID : uint
     Boss = 0x2459, // R2.800-6.930, x1
     Helper = 0x233C, // R0.500, x8, 523 type
 
-    Actor1ea9ff = 0x1EA9FF, // R0.500, x0 (spawn during fight), EventObj type
+    Towers = 0x1EA9FF, // R0.500, x0 (spawn during fight), EventObj type
+    RapturousEchoPlatform = 0x1EA1A1,
     RapturousEcho = 0x245C, // R1.500, x0 (spawn during fight)
     ScarletLady = 0x245A, // R1.120, x4
     ScarletPlume = 0x245B, // R1.500, x0 (spawn during fight)
@@ -43,6 +44,7 @@ public enum AID : uint
     PhoenixDown = 12836, // Boss->self, 3.0s cast, single-target
 
     Burn = 12861, // Helper->self, no cast, range 4 circle
+    Immolate = 12862,
     FleetingSummer = 12835, // Boss->self, 3.0s cast, range 40 90-degree cone
     Hotspot = 12856, // Helper->self, 0.9s cast, range 21 ?-degree cone
 

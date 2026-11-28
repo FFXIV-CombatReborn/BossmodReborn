@@ -224,7 +224,7 @@ class Beacon(BossModule module) : Components.Adds(module, (uint)OID.BeaconInTheD
 
 class EmptyShadow(BossModule module) : Components.SimpleAOEs(module, (uint)AID.EmptyShadowAOE, new AOEShapeCircle(10f));
 // big explosion For when Looming emptiness spawns. Went a little small: proximity AOE
-class LoomingEmptinessAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LoomingEmptinessAOE, 42f);
+class LoomingEmptinessAOE(BossModule module) : Components.ProximityAOEs(module, (uint)AID.LoomingEmptinessAOE, 42f);
 
 class Nothingness(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Nothingness, new AOEShapeRect(100f, 2f));
 
