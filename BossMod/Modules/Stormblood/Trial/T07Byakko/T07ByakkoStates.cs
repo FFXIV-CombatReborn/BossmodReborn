@@ -12,10 +12,16 @@ class T07ByakkoStates : StateMachineBuilder
             .ActivateOnEnter<SweepTheLeg3>()
             .ActivateOnEnter<TheRoarOfThunder>()
             .ActivateOnEnter<ImperialGuard>()
-            //.ActivateOnEnter<HighestStakes>() stack marker not being removed properly
+            .ActivateOnEnter<HighestStakes>()
+            .ActivateOnEnter<Bombogenesis>()
+            .ActivateOnEnter<WhiteHerald>()
+            .ActivateOnEnter<SteelClaw>()
+            .ActivateOnEnter<AratamaPuddle>()
+            .ActivateOnEnter<IntermissionAratama>()
+            .ActivateOnEnter<IntermissionArena>()
             .ActivateOnEnter<FireAndLightning>()
             .ActivateOnEnter<DistantClap>()
-            //.ActivateOnEnter<HundredfoldHavoc>() just not appearing, unsure why
+            .ActivateOnEnter<HundredfoldHavoc>()
             .ActivateOnEnter<AratamaForce>();
     }
 }

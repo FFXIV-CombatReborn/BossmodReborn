@@ -15,11 +15,15 @@ abstract class LandslideBase(BossModule module) : Components.GenericAOEs(module)
 
     public bool CastsActive => _aoes.Count > 0;
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (PredictedSource != null)
         {
-            var aoes = new AOEInstance[5];
+            var aoesLen = 5;
+            if (_aoesBuffer.Length < aoesLen)
+                _aoesBuffer = new AOEInstance[aoesLen];
+            var aoes = _aoesBuffer;
             var predPos = PredictedSource.Position;
             var predRot = PredictedSource.Rotation;
             aoes[0] = new(ShapeBoss, predPos, predRot, PredictedActivation);
@@ -27,7 +31,7 @@ abstract class LandslideBase(BossModule module) : Components.GenericAOEs(module)
             aoes[2] = new(ShapeHelper, predPos, predRot - 45f.Degrees(), PredictedActivation);
             aoes[3] = new(ShapeHelper, predPos, predRot + 135f.Degrees(), PredictedActivation);
             aoes[4] = new(ShapeHelper, predPos, predRot - 135f.Degrees(), PredictedActivation);
-            return aoes;
+            return aoes.AsSpan(0, aoesLen);
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -54,7 +58,7 @@ abstract class LandslideBase(BossModule module) : Components.GenericAOEs(module)
                 if (_aoes[i].ActorID == id)
                 {
                     _aoes.RemoveAt(i);
-                    return;
+                    break;
                 }
             }
             ++NumCasts;
@@ -65,7 +69,22 @@ abstract class LandslideBase(BossModule module) : Components.GenericAOEs(module)
 }
 
 sealed class Landslide(BossModule module) : LandslideBase(module);
-sealed class P3Landslide(BossModule module) : LandslideBase(module);
+sealed class P3Landslide(BossModule module) : LandslideBase(module)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+
+        // before the bait: stay on titan's hitbox edge, going into the boss gives us unfavorable odds
+        if (NumCasts == 0 && PredictedSource == null && !CastsActive && ((UWU)Module).Titan() is { } titan && titan.TargetID != actor.InstanceID)
+        {
+            var src = titan.Position;
+            var r = titan.HitboxRadius + 3f + actor.HitboxRadius;
+            var inner = r - 1f;
+            hints.GoalZones.Add(p => p.InDonut(src, inner, r) ? 0.1f : 0f);
+        }
+    }
+}
 
 sealed class P4Landslide(BossModule module) : LandslideBase(module)
 {

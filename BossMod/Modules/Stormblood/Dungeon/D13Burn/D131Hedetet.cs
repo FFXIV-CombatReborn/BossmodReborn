@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D13TheBurn.D131Hedetet;
+﻿namespace BossMod.Stormblood.Dungeon.D13TheBurn.D131Hedetet;
 
 public enum OID : uint
 {
@@ -34,10 +34,11 @@ sealed class ShardstrikeCrystals(BossModule module) : Components.GenericAOEs(mod
 {
     private readonly Shardstrike _st = module.FindComponent<Shardstrike>()!;
     private readonly AOEShapeCircle circle = new(6.6f); // for non players hitbox must not be clipped
+    private readonly List<AOEInstance> _aoes = [];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        if (_st.Stacks.Count == 0)
+        if (_st.Spreads.Count == 0)
             return [];
 
         var enemies = Module.Enemies((uint)OID.DimCrystal);
@@ -45,13 +46,14 @@ sealed class ShardstrikeCrystals(BossModule module) : Components.GenericAOEs(mod
         if (count == 0)
             return [];
 
-        var aoes = new List<AOEInstance>(count);
-
+        // was `aoes[i] = ...` on an empty list, which threw whenever a stack was up while crystals existed
+        var aoes = _aoes;
+        aoes.Clear();
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (!z.IsDead)
-                aoes[i] = new(circle, z.Position, color: Colors.FutureVulnerable);
+                aoes.Add(new(circle, z.Position, color: Colors.FutureVulnerable));
         }
 
         return CollectionsMarshal.AsSpan(aoes);
@@ -59,7 +61,7 @@ sealed class ShardstrikeCrystals(BossModule module) : Components.GenericAOEs(mod
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (_st.Stacks.Count != 0)
+        if (_st.Spreads.Count != 0)
             hints.Add("Avoid clipping crystals!");
     }
 }
@@ -154,13 +156,16 @@ sealed class Hailfire(BossModule module) : Components.GenericAOEs(module)
 sealed class CrystalNeedle(BossModule module) : Components.SingleTargetCast(module, (uint)AID.CrystalNeedle);
 sealed class Shardfall(BossModule module) : Components.CastLineOfSightAOE(module, (uint)AID.Shardfall, 40f)
 {
+    private readonly List<Actor> _blockers = [];
+
     public override ReadOnlySpan<Actor> BlockerActors()
     {
         var boulders = Module.Enemies((uint)OID.DimCrystal);
         var count = boulders.Count;
         if (count == 0)
             return [];
-        var actors = new List<Actor>();
+        var actors = _blockers;
+        actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var b = boulders[i];

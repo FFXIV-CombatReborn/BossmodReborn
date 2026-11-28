@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Foray.Hydatos.ProvenanceWatcher;
+﻿namespace BossMod.Stormblood.Foray.Hydatos.ProvenanceWatcher;
 
 public enum OID : uint
 {
@@ -78,18 +78,22 @@ class Charybdis(BossModule module) : Components.GenericAOEs(module)
 
     private readonly List<(ulong, WPos, DateTime, int)> casters = [];
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = casters.Count;
         if (count == 0)
             return [];
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var c = casters[i];
             aoes[i] = new(circle, c.Item2.Quantized(), default, c.Item3);
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnActorCreated(Actor actor)

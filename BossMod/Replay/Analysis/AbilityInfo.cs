@@ -681,41 +681,94 @@ sealed class AbilityInfo : CommonEnumInfo
     {
         if (ImGui.MenuItem("Generate enum for boss module"))
         {
-            var enumPairs = new List<(string, string)>(_data.Count);
-            foreach (var d in _data)
-            {
-                enumPairs.Add(EnumMemberString(d.Key, d.Value));
-            }
+            ImGui.SetClipboardText(EnumText("AID", EnumMembers(false)));
+        }
 
-            var sb = new StringBuilder("public enum AID : uint\n{\n");
-            foreach (var (key, value) in Utils.DedupKeys(enumPairs))
+        if (ImGui.MenuItem("Generate merged enum for boss module (keeps existing values)"))
+        {
+            var seen = new HashSet<ulong>();
+            foreach (var aid in _data.Keys)
             {
-                sb.AppendLine($"    {key} = {value}");
+                if (aid.Type == ActionType.Spell)
+                {
+                    seen.Add(aid.ID);
+                }
             }
-
-            sb.AppendLine("}");
-            ImGui.SetClipboardText(sb.ToString());
+            ImGui.SetClipboardText(EnumText("AID", EnumMembers(false), _aidType, seen));
         }
 
         if (ImGui.MenuItem("Generate missing enum values for boss module"))
         {
-            var missingPairs = new List<(string, string)>();
-            foreach (var kv in _data)
-            {
-                if (kv.Key.Type != ActionType.Spell || _aidType?.GeneratedEnumName(kv.Key.ID) == null)
-                {
-                    missingPairs.Add(EnumMemberString(kv.Key, kv.Value));
-                }
-            }
-
-            var sb = new StringBuilder();
-            foreach (var (key, value) in Utils.DedupKeys(missingPairs))
-            {
-                sb.AppendLine($"    {key} = {value}");
-            }
-
-            ImGui.SetClipboardText(sb.ToString());
+            ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
+    }
+
+    private List<string> EnumMembers(bool missingOnly)
+    {
+        var entries = new List<(ActionID Aid, ActionData Data, string? Known, string Generated, bool Generic)>(_data.Count);
+        var genericCounts = new Dictionary<string, int>();
+        foreach (var (aid, data) in _data)
+        {
+            var known = aid.Type != ActionType.Spell ? $"// {aid}" : _aidType?.GeneratedEnumName(aid.ID);
+            if (missingOnly && aid.Type == ActionType.Spell && known != null)
+            {
+                continue;
+            }
+            var (generated, generic) = known != null ? ("", false) : GeneratedName(aid);
+            if (generic)
+            {
+                genericCounts[generated] = genericCounts.GetValueOrDefault(generated) + 1;
+            }
+            entries.Add((aid, data, known, generated, generic));
+        }
+
+        var used = ReservedEnumNames(_aidType);
+        var pairs = new List<(string, string)>(entries.Count);
+        foreach (var e in entries)
+        {
+            string name;
+            if (e.Known != null)
+            {
+                name = e.Known;
+            }
+            else if (e.Generic && (genericCounts[e.Generated] > 1 || used.Contains(e.Generated) || used.Contains($"{e.Generated}1")))
+            {
+                var i = 0;
+                do
+                {
+                    name = $"{e.Generated}{++i}";
+                }
+                while (!used.Add(name));
+            }
+            else
+            {
+                name = UniqueEnumName(e.Generated, used);
+            }
+            pairs.Add((name, EnumMemberValue(e.Aid, e.Data)));
+        }
+
+        var members = new List<string>(pairs.Count);
+        foreach (var (key, value) in Utils.DedupKeys(pairs))
+        {
+            members.Add($"{key} = {value}");
+        }
+        return members;
+    }
+
+    private static (string Name, bool Generic) GeneratedName(ActionID aid)
+    {
+        var ldata = Service.LuminaRow<Lumina.Excel.Sheets.Action>(aid.ID);
+        if (ldata == null)
+        {
+            return ($"Ability{aid.ID}", false);
+        }
+        var category = Utils.StringToIdentifier(ldata.Value.ActionCategory.ValueNullable?.Name.ToString() ?? "");
+        if (category == "AutoAttack")
+        {
+            return (category, true);
+        }
+        var name = Utils.StringToIdentifier(ldata.Value.Name.ToString());
+        return name.Length != 0 ? (ValidIdentifier(name, "Ability"), false) : (ValidIdentifier(category, "Ability"), true);
     }
 
     private void AddActionData(Replay replay, Replay.Encounter? enc, Replay.Action action)
@@ -812,11 +865,10 @@ sealed class AbilityInfo : CommonEnumInfo
     private static string CastTimeString(ActionData data, Lumina.Excel.Sheets.Action? ldata)
         => data.CastTime > 0 ? string.Create(CultureInfo.InvariantCulture, $"{data.CastTime:f1}{(ldata?.ExtraCastTime100ms > 0 ? $"+{ldata?.ExtraCastTime100ms * 0.1f:f1}" : "")}s cast") : "no cast";
 
-    private (string Name, string Value) EnumMemberString(ActionID aid, ActionData data)
+    private string EnumMemberValue(ActionID aid, ActionData data)
     {
         var ldata = aid.Type == ActionType.Spell ? Service.LuminaRow<Lumina.Excel.Sheets.Action>(aid.ID) : null;
-        var name = aid.Type != ActionType.Spell ? $"// {aid}" : _aidType?.GeneratedEnumName(aid.ID) ?? $"_{Utils.StringToIdentifier(ldata?.ActionCategory.ValueNullable?.Name.ToString() ?? "")}_{Utils.StringToIdentifier(ldata?.Name.ToString() ?? $"Ability{aid.ID}")}";
-        return (name, $"{aid.ID}, // {OIDListString(data.CasterOIDs)}->{JoinStrings(ActionTargetStrings(data))}, {CastTimeString(data, ldata)}, {(ldata != null ? DescribeShape(ldata.Value) : "????")}");
+        return $"{aid.ID}, // {OIDListString(data.CasterOIDs)}->{JoinStrings(ActionTargetStrings(data))}, {CastTimeString(data, ldata)}, {(ldata != null ? DescribeShape(ldata.Value) : "????")}";
     }
 
     private static string DescribeShape(Lumina.Excel.Sheets.Action data) => data.CastType switch

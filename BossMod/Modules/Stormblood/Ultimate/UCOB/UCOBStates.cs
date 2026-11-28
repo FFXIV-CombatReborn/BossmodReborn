@@ -17,7 +17,7 @@ sealed class UCOBStates : StateMachineBuilder
             .ActivateOnEnter<P1LiquidHell>()
             .Raw.Update = () => Module.FindComponent<Hatch>()?.NumNeurolinkSpawns > 1;
         SimplePhase(2u, Phase1Twintania3, "P1: Twintania pre neurolink 3 (44%-0%)")
-            .OnEnter(() => module.FindComponent<Hatch>()?.Twister = false)
+            .OnEnter(() => module.FindComponent<Hatch>()?.WaitForTwister.Reset())
             .Raw.Update = () => !Module.PrimaryActor.IsTargetable;
         SimplePhase(3u, Phase2, "P2: Nael")
             .ActivateOnEnter<P2HugNael>()
@@ -30,13 +30,16 @@ sealed class UCOBStates : StateMachineBuilder
             .Raw.Update = () => Module.PrimaryActor.IsDestroyed || Module.PrimaryActor.IsDead && _module.Nael() is var nael && nael != null && nael.IsDead;
         SimplePhase(5u, Phase5, "P5: Golden Bahamut")
             .ActivateOnEnter<P5Exaflare>() // exaflares overlap with next mechanics
+            .ActivateOnEnter<P5Preposition>()
             .Raw.Update = () => _module.BahamutPrime() is var baha && (baha == null || baha.IsDestroyed || baha.IsDead);
     }
 
     private void Phase1Twintania1(uint id)
     {
-        P1Plummet(id, 6.2f);
-        P1TwisterFireball(id + 0x10000u, 4.1f);
+        P1Plummet(id, 6.2f)
+            .ActivateOnEnter<P1TwisterFireball>();
+        P1TwisterFireball(id + 0x10000u, 4.1f)
+            .DeactivateOnExit<P1TwisterFireball>();
         P1DeathSentence(id + 0x20000u, 4.1f);
         // repeat
         P1Plummet(id + 0x30000u, 3.2f);
@@ -147,9 +150,9 @@ sealed class UCOBStates : StateMachineBuilder
         P5Enrage(id + 0xE0000u, 2.1f);
     }
 
-    private void P1Plummet(uint id, float delay, bool soak = false)
+    private State P1Plummet(uint id, float delay, bool soak = false)
     {
-        ComponentCondition<P1Plummet>(id, delay, static comp => comp.NumCasts > 0, "Cleave")
+        return ComponentCondition<P1Plummet>(id, delay, static comp => comp.NumCasts > 0, "Cleave")
             .ActivateOnEnter<P1Plummet>()
             .ExecOnEnter<P1Plummet>(comp =>
             {
@@ -167,9 +170,9 @@ sealed class UCOBStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
-    private void P1FireballResolve(uint id, float delay)
+    private State P1FireballResolve(uint id, float delay)
     {
-        ComponentCondition<P1Fireball>(id, delay, static comp => comp.ActiveStacks.Count == 0, "Stack", 1, delay - 0.2f) // note that if target dies, fireball won't happen
+        return ComponentCondition<P1Fireball>(id, delay, static comp => comp.ActiveStacks.Count == 0, "Stack", 1, delay - 0.2f) // note that if target dies, fireball won't happen
             .DeactivateOnExit<P1Fireball>();
     }
 
@@ -181,13 +184,13 @@ sealed class UCOBStates : StateMachineBuilder
         ActorCastEnd(id + 1u, _module.Twintania, 2f, true);
         ComponentCondition<P1Twister>(id + 2u, 0.3f, static comp => comp.Active, "Twisters")
             .ExecOnExit<P1Fireball>(static comp => comp.EnableHints = true, withFireball)
-            .ExecOnEnter<Hatch>(static comp => comp.Twister = false);
+            .ExecOnEnter<Hatch>(static comp => comp.WaitForTwister.Reset());
     }
 
-    private void P1TwisterFireball(uint id, float delay)
+    private State P1TwisterFireball(uint id, float delay)
     {
         P1Twister(id, delay, true);
-        P1FireballResolve(id + 0x10u, 2.8f);
+        return P1FireballResolve(id + 0x10u, 2.8f);
     }
 
     private void P1LiquidHell(uint id, float delay, bool withFireball = false)
@@ -217,7 +220,7 @@ sealed class UCOBStates : StateMachineBuilder
     private void P1GenerateTwister(uint id, float delay)
     {
         P1Generate(id, delay)
-            .ExecOnEnter<Hatch>(static comp => comp.Twister = true);
+            .ExecOnEnter<Hatch>(static comp => comp.WaitForTwister = new(0xFFu));
         P1Twister(id + 0x10u, 1.1f);
     }
 
@@ -267,6 +270,7 @@ sealed class UCOBStates : StateMachineBuilder
             .DeactivateOnExit<P2HeavensfallDalamudDive>()
             .SetHint(StateMachine.StateHint.Tankbuster);
         ActorTargetable(id + 0x31u, _module.Nael, true, 2f, "Boss appears")
+            .ExecOnExit<P2HugNael>(static p => p.Mode = P2HugNael.Pos.QuoteChainLightning1)
             // boss can become targetable in the same frame as the 1st claw hit, so we need to activate early or 1st hit will be missed
             .ActivateOnEnter<P2BahamutsClaw>()
             .ExecOnEnter<Hatch>(static comp => comp.Active = true)
@@ -299,7 +303,8 @@ sealed class UCOBStates : StateMachineBuilder
             .DeactivateOnExit<QuoteIronChariotLunarDynamo>()
             .DeactivateOnExit<QuoteThermionicBeam>()
             .DeactivateOnExit<Quote>()
-            .ExecOnExit<P2BahamutsFavorFireball>(static comp => comp.Show());
+            .ExecOnExit<P2BahamutsFavorFireball>(static comp => comp.Show())
+            .ExecOnExit<P2HugNael>(static n => n.Mode = P2HugNael.Pos.Set1);
 
         ComponentCondition<P2BahamutsFavorDeathstorm>(id + 0x100u, 0.7f, static comp => comp.NumDeathstorms > 0) // wings of salvation 1 bait at the same time
             .ActivateOnEnter<P2BahamutsFavorDeathstorm>(); // dooms are applied ~1.0s after deathstorm cast
@@ -340,6 +345,7 @@ sealed class UCOBStates : StateMachineBuilder
             .ActivateOnEnter<QuoteThermionicBeam>()
             .DeactivateOnExit<QuoteThermionicBeam>();
         ComponentCondition<Quote>(id + 0x250u, 3.1f, static comp => comp.PendingMechanics.Count == 0, "In/out")
+            .ExecOnEnter<P2HugNael>(static p => p.Mode = P2HugNael.Pos.Sets23)
             .ActivateOnEnter<QuoteIronChariotLunarDynamo>()
             .DeactivateOnExit<QuoteIronChariotLunarDynamo>()
             .DeactivateOnExit<Quote>();
@@ -396,7 +402,8 @@ sealed class UCOBStates : StateMachineBuilder
             .ActivateOnEnter<P2BahamutsFavorWingsOfSalvation>();
         ComponentCondition<P2BahamutsFavorDeathstorm>(id + 0x601u, 0.5f, static comp => comp.NumDeathstorms > 2);
         ComponentCondition<P2BahamutsFavorChainLightning>(id + 0x610u, 2.3f, static comp => !comp.Active, "Lightning spread", checkDelay: 2.3f) // lighting target can die early, which would trigger premature transition
-            .DeactivateOnExit<P2BahamutsFavorChainLightning>();
+            .DeactivateOnExit<P2BahamutsFavorChainLightning>()
+            .ExecOnExit<P2HugNael>(static p => p.Mode = P2HugNael.Pos.None);
         ComponentCondition<P2BahamutsFavorWingsOfSalvation>(id + 0x611u, 0.2f, static comp => comp.NumCasts > 0);
         ComponentCondition<P2BahamutsFavorWingsOfSalvation>(id + 0x620u, 1.2f, static comp => comp.Casters.Count > 0); // wings of salvation 2 bait
         // +1.2s: iceball 17
@@ -552,8 +559,7 @@ sealed class UCOBStates : StateMachineBuilder
             .ExecOnEnter<P3MegaflarePuddle>(static comp => comp.Risky = true)
             .ExecOnEnter<P3QuickmarchTrio>(static comp => comp.PuddleDodgeHint = true)
             .ExecOnEnter<Hatch>(static comp => comp.Active = true)
-            .ActivateOnEnter<P3EarthShaker>() // icons appear together with boss reappearing
-            .ExecOnEnter<P3EarthShaker>(s => s.EnableHints = false) // standard strats have tanks get hit by earthshakers, so hints window will get spammy
+            .ActivateOnEnter<P3QuickmarchEarthShaker>() // icons appear together with boss reappearing
             .ActivateOnEnter<P3EarthShakerVoidzone>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
         ComponentCondition<P3MegaflarePuddle>(id + 0x53u, 0.8f, static comp => comp.NumCasts > 0)
@@ -566,13 +572,13 @@ sealed class UCOBStates : StateMachineBuilder
         ComponentCondition<P3MegaflareSpreadStack>(id + 0x56u, 1f, static comp => comp.Stacks.Count == 0, "Enumeration")
             .DeactivateOnExit<P3MegaflareSpreadStack>();
 
-        ComponentCondition<P3EarthShaker>(id + 0x60u, 2.3f, static comp => comp.NumCasts > 0, "Baited cones")
-            .DeactivateOnExit<P3EarthShaker>()
+        ComponentCondition<P3QuickmarchEarthShaker>(id + 0x60u, 2.3f, static comp => comp.NumCasts > 0, "Baited cones")
+            .DeactivateOnExit<P3QuickmarchEarthShaker>()
             .ExecOnExit<P3TempestWing>(static comp => comp.EnableRaidHints = true);
-        ComponentCondition<P3TempestWing>(id + 0x70u, 2f, static comp => comp.NumCasts > 0, "Tethers")
+        ComponentCondition<P3TempestWing>(id + 0x70u, 3.3f, static comp => comp.NumCasts > 0, "Tethers")
             .DeactivateOnExit<P3TempestWing>();
 
-        P3FlareBreath(id + 0x1000u, 3.8f);
+        P3FlareBreath(id + 0x1000u, 2.8f);
         P3Flatten(id + 0x2000u, 4.1f)
             .DeactivateOnExit<P3EarthShakerVoidzone>()
             .DeactivateOnExit<P3QuickmarchTrio>();
@@ -597,20 +603,20 @@ sealed class UCOBStates : StateMachineBuilder
             .DeactivateOnExit<P3MegaflareDive>();
         // +0.7s: 5th liquid hell
 
-        ComponentCondition<P3MegaflareTower>(id + 0x100u, 2.0f, static comp => comp.Towers.Count > 0)
-            .ActivateOnEnter<P3MegaflareTower>()
+        ComponentCondition<P3BlackfireTower>(id + 0x100u, 2.0f, static comp => comp.Towers.Count > 0)
+            .ActivateOnEnter<P3BlackfireTower>()
             .ActivateOnEnter<P2Hypernova>()
-            .ExecOnEnter<P3MegaflareTower>(static comp => comp.EnableHints = false);
+            .ExecOnEnter<P3BlackfireTower>(static comp => comp.EnableHints = false);
         ComponentCondition<P3MegaflareStack>(id + 0x101u, 0.9f, static comp => comp.Active)
             .ActivateOnEnter<P3MegaflareStack>()
-            .ExecOnExit<P3MegaflareTower>(static comp => comp.EnableHints = true);
+            .ExecOnExit<P3BlackfireTower>(static comp => comp.EnableHints = true);
         // +3.2s: hypernova 1
         // +4.8s: hypernova 2
         ComponentCondition<P3MegaflareStack>(id + 0x110u, 5.1f, static comp => !comp.Active, "Enumeration")
             .DeactivateOnExit<P3MegaflareStack>();
         // +1.4s: hypernova 3
-        ComponentCondition<P3MegaflareTower>(id + 0x120u, 1.9f, static comp => comp.NumCasts > 0, "Towers")
-            .DeactivateOnExit<P3MegaflareTower>();
+        ComponentCondition<P3BlackfireTower>(id + 0x120u, 1.9f, static comp => comp.NumCasts > 0, "Towers")
+            .DeactivateOnExit<P3BlackfireTower>();
 
         ActorTargetable(id + 0x200u, _module.BahamutPrime, true, 0.3f, "Boss reappears")
             .ExecOnEnter<Hatch>(static comp => comp.Active = true)
@@ -658,10 +664,12 @@ sealed class UCOBStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.DowntimeEnd);
         ActorCastStart(id + 0x101u, _module.BahamutPrime, AID.Gigaflare, 0.1f, true);
         ComponentCondition<Quote>(id + 0x102u, 1.2f, static comp => comp.PendingMechanics.Count == 0, "Spread")
+            .ActivateOnEnter<P3HugBahamut>()
             .DeactivateOnExit<QuoteMeteorStream>()
             .DeactivateOnExit<Quote>();
         ActorCastEnd(id + 0x103u, _module.BahamutPrime, 4.8f, true, "Raidwide")
-            .SetHint(StateMachine.StateHint.Raidwide);
+            .SetHint(StateMachine.StateHint.Raidwide)
+            .DeactivateOnExit<P3HugBahamut>();
 
         P3FlareBreath(id + 0x1000u, 5.4f);
         P3Flatten(id + 0x2000u, 5.2f);
@@ -744,7 +752,12 @@ sealed class UCOBStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.DowntimeStart);
 
         ComponentCondition<Hatch>(id + 0x20u, 2.2f, static comp => comp.NumTargetsAssigned > 0)
-            .ExecOnEnter<Hatch>(static comp => comp.Reset())
+            .ExecOnEnter<Hatch>(static comp =>
+            {
+                comp.CurrentPhase = Hatch.Phase.Tenstrike;
+                comp.Reset();
+            })
+            .ActivateOnEnter<P3TenstrikeEarthShaker>()
             .ActivateOnEnter<P3TenstrikeMeteorStream>()
             .ExecOnExit<P3TenstrikeMeteorStream>(static comp => comp.HatchAssigned = true);
         ActorCast(id + 0x30u, _module.Twintania, AID.Generate, 0.1f, 3f, true, "Hatch 1");
@@ -761,14 +774,13 @@ sealed class UCOBStates : StateMachineBuilder
         ComponentCondition<P3TenstrikeMeteorStream>(id + 0x58u, 1.0f, static comp => comp.NumCasts > 7)
             .DeactivateOnExit<P3TenstrikeMeteorStream>();
 
-        ComponentCondition<P3EarthShaker>(id + 0x100u, 0.9f, static comp => comp.CurrentBaits.Count > 0)
-            .ActivateOnEnter<P3EarthShaker>();
+        ComponentCondition<P3TenstrikeEarthShaker>(id + 0x100u, 0.9f, static comp => comp.CurrentBaits.Count > 0);
         ActorTargetable(id + 0x110u, _module.BahamutPrime, true, 5.2f, "Boss reappears") // second set of earthshaker icons appear at the same time
             .ActivateOnEnter<P3EarthShakerVoidzone>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
-        ComponentCondition<P3EarthShaker>(id + 0x111u, 0.1f, static comp => comp.NumCasts > 0, "Baited cones 1");
-        ComponentCondition<P3EarthShaker>(id + 0x120u, 5.0f, static comp => comp.NumCasts > 4, "Baited cones 2")
-            .DeactivateOnExit<P3EarthShaker>();
+        ComponentCondition<P3TenstrikeEarthShaker>(id + 0x111u, 0.1f, static comp => comp.NumCasts > 0, "Baited cones 1");
+        ComponentCondition<P3TenstrikeEarthShaker>(id + 0x120u, 5.0f, static comp => comp.NumCasts > 4, "Baited cones 2")
+            .DeactivateOnExit<P3TenstrikeEarthShaker>();
 
         P3Gigaflare(id + 0x1000u, 2.1f);
         P3Flatten(id + 0x2000u, 7.2f)
@@ -791,23 +803,30 @@ sealed class UCOBStates : StateMachineBuilder
         ComponentCondition<P3GrandOctet>(id + 0x34u, 2f, static comp => comp.NumBaitsAssigned >= 6);
         ComponentCondition<P3GrandOctet>(id + 0x40u, 9f, static comp => comp.NumBaitsAssigned >= 7, "Bahamut bait");
         ComponentCondition<P3GrandOctet>(id + 0x50u, 4.3f, static comp => comp.NumCasts >= 7);
-        ComponentCondition<P3MegaflareTower>(id + 0x60u, 1.8f, static comp => comp.Towers.Count > 0)
-            .ActivateOnEnter<P3MegaflareTower>();
+        ComponentCondition<P3GrandOctetTower>(id + 0x60u, 1.8f, static comp => comp.Towers.Count > 0)
+            .ActivateOnEnter<P3GrandOctetTower>();
         ComponentCondition<P3MegaflareStack>(id + 0x61u, 0.9f, static comp => comp.Active)
             .ActivateOnEnter<P3MegaflareStack>();
-        ComponentCondition<P3GrandOctet>(id + 0x70u, 2.3f, static comp => comp.AOEs.Count > 0, "Twintania bait");
+        ComponentCondition<P3GrandOctet>(id + 0x70u, 2.3f, static comp => comp.AOEs.Count > 0, "Twintania bait")
+            .ExecOnExit<P3GrandOctetTower>(static t => t.EnableHints = true);
         ComponentCondition<P3MegaflareStack>(id + 0x71u, 2.8f, static comp => !comp.Active, "Stack")
             .DeactivateOnExit<P3MegaflareStack>();
         ComponentCondition<P3GrandOctet>(id + 0x72u, 1.2f, static comp => comp.NumCasts >= 8)
             .DeactivateOnExit<P3GrandOctet>();
-        ComponentCondition<P3MegaflareTower>(id + 0x73u, 0.8f, static comp => comp.NumCasts > 0, "Towers")
+        ComponentCondition<P3GrandOctetTower>(id + 0x73u, 0.8f, static comp => comp.NumCasts > 0, "Towers")
             .ActivateOnEnter<P3Twister>()
-            .DeactivateOnExit<P3MegaflareTower>();
+            .DeactivateOnExit<P3GrandOctetTower>();
         ComponentCondition<P3Twister>(id + 0x74u, 0.5f, static comp => comp.Active, "Twisters");
 
         ActorTargetable(id + 0x1000u, _module.Twintania, true, 15.9f, "Adds appear")
-            .ExecOnEnter<Hatch>(static comp => comp.Active = true)
+            .ActivateOnEnter<P4AddsPositioning>()
+            .ExecOnEnter<Hatch>(static comp =>
+            {
+                comp.Active = true;
+                comp.CurrentPhase = Hatch.Phase.Adds;
+            })
             .DeactivateOnExit<P3Twister>()
+            .DeactivateOnExit<P3BahamutPositioning>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
     }
 
@@ -815,10 +834,11 @@ sealed class UCOBStates : StateMachineBuilder
     private void P4PlummetBahamutsClaw(uint id, float delay)
     {
         ComponentCondition<P1Plummet>(id, delay, static comp => comp.NumCasts > 0, "Cleave")
-            .ActivateOnEnter<LiquidHell>()
+            .ActivateOnEnter<P3LiquidHell>()
             .ActivateOnEnter<Twister>()
             .ActivateOnEnter<P1Plummet>()
             .ActivateOnEnter<P2BahamutsClaw>() // 1st cast happens at the same time
+            .ExecOnEnter<P1Plummet>(p => p.NextExpected = Module.WorldState.FutureTime(delay))
             .DeactivateOnExit<P1Plummet>();
         ComponentCondition<P2BahamutsClaw>(id + 0x10u, 3.2f, static comp => comp.NumCasts > 4, "5-hit tankbuster end")
             .DeactivateOnExit<P2BahamutsClaw>();
@@ -826,11 +846,11 @@ sealed class UCOBStates : StateMachineBuilder
 
     private void P4LiquidHell(uint id, float delay)
     {
-        ComponentCondition<LiquidHell>(id, delay, static comp => comp.NumCasts >= 1, "Puddle 1");
-        ComponentCondition<LiquidHell>(id + 1u, 1.2f, static comp => comp.NumCasts >= 2);
-        ComponentCondition<LiquidHell>(id + 2u, 1.2f, static comp => comp.NumCasts >= 3);
-        ComponentCondition<LiquidHell>(id + 3u, 1.2f, static comp => comp.NumCasts >= 4);
-        ComponentCondition<LiquidHell>(id + 4u, 1.2f, static comp => comp.NumCasts >= 5, "Puddle 5");
+        ComponentCondition<P3LiquidHell>(id, delay, static comp => comp.NumCasts >= 1, "Puddle 1");
+        ComponentCondition<P3LiquidHell>(id + 1u, 1.2f, static comp => comp.NumCasts >= 2);
+        ComponentCondition<P3LiquidHell>(id + 2u, 1.2f, static comp => comp.NumCasts >= 3);
+        ComponentCondition<P3LiquidHell>(id + 3u, 1.2f, static comp => comp.NumCasts >= 4);
+        ComponentCondition<P3LiquidHell>(id + 4u, 1.2f, static comp => comp.NumCasts >= 5, "Puddle 5");
     }
 
     private void P4Twister(uint id, float delay)
@@ -875,7 +895,7 @@ sealed class UCOBStates : StateMachineBuilder
             .ActivateOnEnter<P2Ravensbeak>()
             .DeactivateOnExit<P1DeathSentence>()
             .DeactivateOnExit<P2Ravensbeak>()
-            .DeactivateOnExit<LiquidHell>() // TODO: reconsider - prep for next cycle
+            .DeactivateOnExit<P3LiquidHell>() // TODO: reconsider - prep for next cycle
             .DeactivateOnExit<Twister>()
             .SetHint(StateMachine.StateHint.Tankbuster);
     }

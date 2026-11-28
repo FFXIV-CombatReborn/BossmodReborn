@@ -105,7 +105,12 @@ sealed class BlackEruption(BossModule module) : Components.GenericAOEs(module)
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var count = aoes.Length;
-        var max = count > 4 ? 4 : count;
+        var deadline = aoes[0].Activation.AddSeconds(1d);
+        var max = 1;
+        while (max < count && aoes[max].Activation <= deadline)
+        {
+            ++max;
+        }
         return aoes[..max];
     }
 
@@ -140,6 +145,10 @@ sealed class BlackEruption(BossModule module) : Components.GenericAOEs(module)
         {
             var aoes = CollectionsMarshal.AsSpan(_aoes);
             var len = aoes.Length;
+            if (len == 0)
+            {
+                return;
+            }
             var pos = spell.LocXZ;
             for (var i = 0; i < len; ++i)
             {
@@ -164,48 +173,37 @@ sealed class BlackEruption(BossModule module) : Components.GenericAOEs(module)
             _aoes.Clear();
             var position = caster.Position;
             var rotation = caster.Rotation;
-            var distance = 3f;
-            var remaining = 24;
             var castFinish = WorldState.CurrentTime;
-            var rays = new (Angle, WDir)[4];
-            for (var i = 0; i < 4; ++i)
-            {
-                var rot = rotation + i * 90f.Degrees();
-                rays[i] = new(rot, rot.ToDirection() * distance);
-            }
-
             var center = Arena.Center;
-            // 24 aoes in total, if more than 2.5y outside of arena radius line ends and other lines become longer
-            for (var i = 1; remaining > 0; ++i)
+            var active = new bool[4] { true, true, true, true };
+            for (var i = 1; i <= 7; ++i)
             {
-                var addedThisStep = false;
-                var activation = castFinish.AddSeconds(i * 2.5d);
-
+                var activation = castFinish.AddSeconds(i * 2.6d);
                 for (var j = 0; j < 4; ++j)
                 {
-                    ref var ray = ref rays[j];
-                    var loc = (position + ray.Item2 * i).Quantized();
-
-                    if (!loc.InCircle(center, 22.5f))
+                    if (!active[j])
                     {
                         continue;
                     }
-                    _aoes.Add(new(_circle, loc, ray.Item1, activation, shapeDistance: _circle.Distance(loc, default)));
-
-                    addedThisStep = true;
-
-                    if (--remaining == 0)
+                    var rot = rotation + j * 90f.Degrees();
+                    var loc = (position + 3f * i * rot.ToDirection()).Quantized();
+                    if (!loc.InCircle(center, 22.85f))
                     {
-                        return;
+                        active[j] = false;
+                        continue;
                     }
-                }
-
-                if (!addedThisStep)
-                {
-                    ReportError($"Failed to place 24 AOEs: only {24 - remaining} positions fit with the current directions and spacing.");
-                    return;
+                    _aoes.Add(new(_circle, loc, rot, activation, shapeDistance: _circle.Distance(loc, default)));
                 }
             }
+        }
+    }
+
+    public override void Update()
+    {
+        if (_aoes.Count != 0)
+        {
+            var now = WorldState.CurrentTime;
+            _aoes.RemoveAll(aoe => aoe.Activation.AddSeconds(2d) < now);
         }
     }
 

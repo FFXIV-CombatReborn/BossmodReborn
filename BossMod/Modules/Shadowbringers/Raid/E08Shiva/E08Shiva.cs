@@ -119,7 +119,7 @@ sealed class Holy(BossModule module) : Components.GenericAOEs(module)
     }
 }
 
-sealed class HolyCenter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Holy2, 15);
+sealed class HolyCenter(BossModule module) : Components.ProximityAOEs(module, (uint)AID.Holy2, 15);
 sealed class LightRampant(BossModule module) : Components.RaidwideCast(module, (uint)AID.LightRampant);
 sealed class EndlessIceAge(BossModule module) : Components.CastHint(module, (uint)AID.EndlessIceAge, "Kill Ice Veil!", true);
 

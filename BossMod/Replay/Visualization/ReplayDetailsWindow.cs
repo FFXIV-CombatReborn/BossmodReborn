@@ -35,6 +35,9 @@ sealed class ReplayDetailsWindow : UIWindow
     private float _pfTargetRadius = 3;
     private Positional _pfPositional = Positional.Any;
     private volatile bool _exporting;
+    private const double CheckpointInterval = 30d;
+    private float _lastScrubX;
+    private readonly List<ReplayPlayer.Checkpoint> _checkpoints = [];
 
     public DateTime CurrentTime
     {
@@ -53,7 +56,7 @@ sealed class ReplayDetailsWindow : UIWindow
         _first = data.Ops[0].Timestamp;
         _last = data.Ops[^1].Timestamp;
         _curTime = initialTime ?? _first;
-        _player.AdvanceTo(_curTime, _mgr.Update);
+        _player.AdvanceTo(_curTime, OnFrameAdvanced);
         _config = new(Service.Config, _player.WorldState, null, null);
         _events = new(data, MoveTo, rotationDB.Plans, this);
         _analysis = new([data]);
@@ -362,11 +365,23 @@ sealed class ReplayDetailsWindow : UIWindow
         var dl = ImGui.GetWindowDrawList();
         var cursor = ImGui.GetCursorScreenPos();
         var w = ImGui.GetWindowWidth() - 2f * ImGui.GetCursorPosX() - 15f;
-        cursor.Y += 4f;
+        const float height = 16f;
+        ImGui.InvisibleButton("###timeline", new(Math.Max(w, 1f), height));
+        var hovered = ImGui.IsItemHovered();
+        var active = ImGui.IsItemActive();
+        var activated = ImGui.IsItemActivated();
+        cursor.Y += height * 0.5f;
+
+        foreach (var e in _player.Replay.Encounters)
+        {
+            var x0 = cursor.X + w * TimelineFraction(e.Time.Start);
+            var x1 = cursor.X + w * TimelineFraction(e.Time.End);
+            dl.AddRectFilled(new(x0, cursor.Y - 3f), new(Math.Max(x1, x0 + 1f), cursor.Y + 3f), (Colors.Safe & 0x00FFFFFFu) | 0x50000000u);
+        }
         dl.AddLine(cursor, cursor + new Vector2(w, 0f), Colors.TextColor2);
 
-        var curp = cursor + new Vector2(w * (float)((_curTime - _first) / (_last - _first)), 0f);
-        dl.AddTriangleFilled(curp, curp + new Vector2(3f, 5f), curp + new Vector2(-3f, 5f), Colors.TextColor2);
+        var curp = cursor + new Vector2(w * TimelineFraction(_curTime), 0f);
+        dl.AddTriangleFilled(curp, curp + new Vector2(4f, 7f), curp + new Vector2(-4f, 7f), Colors.TextColor2);
         foreach (var e in _player.Replay.Encounters)
         {
             DrawCheckpoint(e.Time.Start, Colors.Safe, cursor, w);
@@ -376,18 +391,52 @@ sealed class ReplayDetailsWindow : UIWindow
         {
             DrawCheckpoint(m.Timestamp, Colors.TextColor14, cursor, w);
         }
-        if (ImGui.IsWindowFocused() && (ImGui.IsMouseClicked(ImGuiMouseButton.Left) || ImGui.IsMouseDoubleClicked(ImGuiMouseButton.Left)))
+
+        var mouseX = Math.Clamp(ImGui.GetMousePos().X, cursor.X, cursor.X + w);
+        var mouseTime = _first + (mouseX - cursor.X) / Math.Max(w, 1f) * (_last - _first);
+        var margin = (_last - _first).TotalSeconds * 3d / Math.Max(w, 1f);
+        if (activated)
         {
-            var pos = ImGui.GetMousePos();
-            if (Math.Abs(pos.Y - cursor.Y) <= 3 && pos.X >= cursor.X && pos.X <= cursor.X + w)
+            _playSpeed = 0;
+            var enc = _player.Replay.Encounters.Find(e => Math.Abs((mouseTime - e.Time.Start).TotalSeconds) <= margin);
+            MoveTo(enc?.Time.Start ?? mouseTime);
+            _lastScrubX = mouseX;
+        }
+        else if (active && mouseX != _lastScrubX)
+        {
+            MoveTo(mouseTime);
+            _lastScrubX = mouseX;
+        }
+
+        if (hovered || active)
+        {
+            var hoverTime = active ? _curTime : mouseTime;
+            using var tooltip = ImRaii.Tooltip();
+            ImGui.TextUnformatted($"T+{FormatSpan(hoverTime - _first)}");
+            foreach (var e in _player.Replay.Encounters)
             {
-                var t = _first + (pos.X - cursor.X) / w * (_last - _first);
-                var margin = (_last - _first).TotalSeconds * 3 / w;
-                var enc = _player.Replay.Encounters.Find(e => Math.Abs((t - e.Time.Start).TotalSeconds) <= margin);
-                MoveTo(enc?.Time.Start ?? t);
+                if (hoverTime >= e.Time.Start && hoverTime <= e.Time.End)
+                {
+                    ImGui.TextUnformatted($"{BossModuleRegistry.FindByOID(e.OID)?.ModuleType.Name ?? $"{e.OID:X}"}: pull+{FormatSpan(hoverTime - e.Time.Start)}");
+                }
+            }
+            foreach (var m in _player.Replay.UserMarkers)
+            {
+                if (Math.Abs((hoverTime - m.Timestamp).TotalSeconds) <= margin)
+                {
+                    ImGui.TextUnformatted($"Marker: {m.Text}");
+                }
             }
         }
-        ImGui.Dummy(new(w, 8));
+    }
+
+    private float TimelineFraction(DateTime timestamp) => _last > _first ? (float)Math.Clamp((timestamp - _first) / (_last - _first), 0d, 1d) : 0f;
+
+    private static string FormatSpan(TimeSpan span)
+    {
+        var sign = span < TimeSpan.Zero ? "-" : "";
+        span = span.Duration();
+        return $"{sign}{(int)span.TotalMinutes}:{span.Seconds:D2}.{span.Milliseconds:D3}";
     }
 
     private void DrawCheckpoint(DateTime timestamp, uint color, Vector2 cursor, float w)
@@ -690,10 +739,59 @@ sealed class ReplayDetailsWindow : UIWindow
             _zmm = new(_player.WorldState);
             _hintsBuilder = new(_player.WorldState, _mgr, _zmm, null);
             _rmm = new(_rotationDB, _mgr, _hints);
+            ReplayPlayer.Checkpoint? checkpoint = null;
+            for (var i = _checkpoints.Count - 1; i >= 0; --i)
+            {
+                if (_checkpoints[i].Timestamp <= t)
+                {
+                    checkpoint = _checkpoints[i];
+                    break;
+                }
+            }
+            if (checkpoint != null)
+            {
+                _player.ApplyCheckpoint(checkpoint);
+                _mgr.Update();
+            }
         }
-        _player.AdvanceTo(t, _mgr.Update);
+        _player.AdvanceTo(t, OnFrameAdvanced);
         _curTime = t;
         ResetPF();
+    }
+
+    private void OnFrameAdvanced()
+    {
+        _mgr.Update();
+        var now = _player.WorldState.CurrentTime;
+        if ((_checkpoints.Count == 0 || now >= _checkpoints[^1].Timestamp.AddSeconds(CheckpointInterval)) && CanCheckpoint())
+        {
+            _checkpoints.Add(_player.CreateCheckpoint());
+        }
+    }
+
+    private bool CanCheckpoint()
+    {
+        if (_zmm.ActiveModule != null)
+        {
+            return false;
+        }
+        for (var i = 0; i < _mgr.LoadedModules.Count; ++i)
+        {
+            var m = _mgr.LoadedModules[i];
+            if (m.StateMachine.ActiveState != null || m.Components.Count != 0)
+            {
+                return false;
+            }
+        }
+        for (var i = 0; i < _mgr.PendingModules.Count; ++i)
+        {
+            var m = _mgr.PendingModules[i];
+            if (m.StateMachine.ActiveState != null || m.Components.Count != 0)
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private void Rewind(float seconds)

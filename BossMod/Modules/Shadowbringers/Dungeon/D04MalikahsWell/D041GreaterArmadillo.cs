@@ -25,7 +25,7 @@ public enum AID : uint
 
 class StoneFlail(BossModule module) : Components.SingleTargetCast(module, (uint)AID.StoneFlail);
 class FallingRock(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FallingRock, 4f);
-class FlailSmash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FlailSmash, 10f);
+class FlailSmash(BossModule module) : Components.ProximityAOEs(module, (uint)AID.FlailSmash, 10f);
 class HeadToss(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.HeadToss, 6f, 4, 4);
 class Earthshake(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Earthshake, new AOEShapeDonut(10f, 20f));
 class Rehydration(BossModule module) : Components.CastInterruptHint(module, (uint)AID.Rehydration, showNameInHint: true);

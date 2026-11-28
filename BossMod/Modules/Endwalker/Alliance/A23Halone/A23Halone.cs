@@ -3,7 +3,7 @@
 sealed class RainOfSpearsFirst(BossModule module) : Components.CastCounter(module, (uint)AID.RainOfSpearsFirst);
 sealed class RainOfSpearsRest(BossModule module) : Components.CastCounter(module, (uint)AID.RainOfSpearsRest);
 sealed class SpearsThree(BossModule module) : Components.BaitAwayCast(module, (uint)AID.SpearsThreeAOE, 5f);
-sealed class WrathOfHalone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WrathOfHaloneAOE, 25f); // TODO: verify falloff
+sealed class WrathOfHalone(BossModule module) : Components.ProximityAOEs(module, (uint)AID.WrathOfHaloneAOE, 25f); // TODO: verify falloff
 sealed class GlacialSpearSmall(BossModule module) : Components.Adds(module, (uint)OID.GlacialSpearSmall);
 sealed class GlacialSpearLarge(BossModule module) : Components.Adds(module, (uint)OID.GlacialSpearLarge);
 sealed class IceDart(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.IceDart, 6f);

@@ -2,8 +2,8 @@
 
 sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module, 5, 5, 4, 8)
 {
-    private readonly WPos stackSource = new WPos(102.500f, 22.500f);
-    private readonly WPos spreadSource = new WPos(126.000f, 41.500f);
+    private readonly WPos stackSource = new(102.500f, 22.500f);
+    private readonly WPos spreadSource = new(126.000f, 41.500f);
     private readonly List<Spread> spreadsIncoming = [];
     private BitMask spreadTethers = default;
     public P1GravitasData.Side side = P1GravitasData.Side.NONE;
@@ -60,6 +60,27 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
         }
     }
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (dmuConfig.P1GravenImage2 == DMUConfig.P1GravenImage2Strategy.GravenImage2None)
+        {
+            return;
+        }
+
+        if (Stacks.Count != 0)
+        {
+            hints.Add(side == P1GravitasData.Side.NORTH ? "Stack NORTH for puddles" : "Stack SOUTH for puddles", false);
+            return;
+        }
+
+        if (Spreads.Count != 0)
+        {
+            hints.Add(spreadTethers[slot] ? "Spread (G1 Left / G2 Right)" : "Stay Center", false);
+        }
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
@@ -78,7 +99,7 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
 
         if (Stacks.Count != 0)
         {
-            var safeSpot = getStackSafeSpot();
+            var safeSpot = GetStackSafeSpot();
             if (safeSpot == default)
             {
                 return;
@@ -130,7 +151,7 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
         // Position for stack
         if (Stacks.Count != 0)
         {
-            var safeSpot = getStackSafeSpot();
+            var safeSpot = GetStackSafeSpot();
             if (safeSpot == default)
             {
                 return;
@@ -192,7 +213,7 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
         hints.AddForbiddenZone(new SDInvertedCircle(Module.Center, PositionAIRadius.PRECISE), Spreads[0].Activation);
     }
 
-    private WPos getStackSafeSpot()
+    private WPos GetStackSafeSpot()
     {
         if (!P1GravitasData.TryGetPuddleSpot(dmuConfig.P1GravenImage2, side, out var safeSpot))
         {
@@ -218,14 +239,14 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
         }
 
         // The safespot will not move back to the orignal position after gravtiationalWave has finished, this is intended so casters don't have to re-position
-        // again potentially losing a GCD - the safeSpot is 0.5f difference so they don't need to be dead center on the position
+        // again potentially losing a GCD - the safeSpot is 1.5f difference so they don't get clipped by the center cleave
         if (gravitationalWave != null)
         {
             foreach (var aoe in gravitationalWave.aoes)
             {
                 // Check which side the cast is happening
-                var tempSafeSpot = safeSpot + new WDir(-0.5f, 0);
-                cachedSafeSpot = aoe.Check(tempSafeSpot) ? safeSpot + new WDir(0.5f, 0) : tempSafeSpot;
+                var tempSafeSpot = safeSpot + new WDir(-1.5f, 0);
+                cachedSafeSpot = aoe.Check(tempSafeSpot) ? safeSpot + new WDir(1.5f, 0) : tempSafeSpot;
             }
         }
 
@@ -313,13 +334,7 @@ sealed class GravitasPuddles : Components.PersistentInvertibleVoidzone
 
         // Cases for which puddles the player should soak - setup like this so it can be changed later on for other strats if needed
         // true = soak north puddles
-        var soakNorthPuddles = (actor.Class.IsSupport(), doubleTroublePlayers[slot]) switch
-        {
-            (false, false) => true, // DPS with no debuff -> takes north puddles
-            (false, true) => false, // DPS with debuff -> takes south puddles
-            (true, false) => false, // SUPPORT with no debuff -> takes south puddles
-            (true, true) => true, // SUPPORT with debuff -> takes north puddles
-        };
+        var soakNorthPuddles = ShouldSoakNorth(slot, actor);
 
         _puddleGroups.Clear();
         foreach (var puddle in Sources(Module))
@@ -339,6 +354,72 @@ sealed class GravitasPuddles : Components.PersistentInvertibleVoidzone
 
         hints.AddForbiddenZone(new SDUnion([.. _puddleGroups]), InvertResolveAt);
     }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (!Inverted || dmuConfig.P1DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
+        {
+            return;
+        }
+
+        var knockbacks = Module.FindComponent<DoubleTroubleTrapStacksGravitas>();
+        if (knockbacks != null && knockbacks.resolving)
+        {
+            return;
+        }
+
+        var soakNorth = ShouldSoakNorth(pcSlot, pc);
+        foreach (var puddle in Sources(Module))
+        {
+            if ((puddle.Position.Z < Module.Center.Z) == soakNorth)
+            {
+                Arena.ZoneCircleOutline(puddle.Position, Shape.Radius, Colors.Safe, 2.0f);
+            }
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!Inverted || dmuConfig.P1DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
+        {
+            return;
+        }
+
+        var knockbacks = Module.FindComponent<DoubleTroubleTrapStacksGravitas>();
+        if (knockbacks != null && knockbacks.resolving)
+        {
+            return;
+        }
+
+        var soakNorth = ShouldSoakNorth(slot, actor);
+        var hasMatching = false;
+        var inside = false;
+        foreach (var puddle in Sources(Module))
+        {
+            if ((puddle.Position.Z < Module.Center.Z) == soakNorth)
+            {
+                hasMatching = true;
+                if (actor.Position.InCircle(puddle.Position, Shape.Radius))
+                {
+                    inside = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasMatching)
+        {
+            hints.Add(soakNorth ? "Soak NORTH puddles!" : "Soak SOUTH puddles!", !inside);
+        }
+    }
+
+    private bool ShouldSoakNorth(int slot, Actor actor) => (actor.Class.IsSupport(), doubleTroublePlayers[slot]) switch
+    {
+        (false, false) => true, // DPS with no debuff -> takes north puddles
+        (false, true) => false, // DPS with debuff -> takes south puddles
+        (true, false) => false, // SUPPORT with no debuff -> takes south puddles
+        (true, true) => true, // SUPPORT with debuff -> takes north puddles
+    };
 
     private static List<Actor> GetVoidzones(BossModule module) => puddles;
     private readonly List<ShapeDistance> _puddleGroups = [];
@@ -402,17 +483,12 @@ sealed class GravitationalWave(BossModule module) : Components.GenericAOEs(modul
     }
 }
 
-sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
+sealed class DoubleTroubleTrapStacksGravitas(BossModule module) : DoubleTroubleTrapStacks(module)
 {
-    private readonly GravitationalWave? gravitationalWave;
-    private readonly record struct safeSpots(WPos front, WPos back);
-    private safeSpots? northSafeSpots;
-    private safeSpots? southSafeSpots;
-
-    public DoubleTroubleTrapStacksGravitas(BossModule module) : base(module)
-    {
-        gravitationalWave = module.FindComponent<GravitationalWave>();
-    }
+    private readonly GravitationalWave? gravitationalWave = module.FindComponent<GravitationalWave>();
+    private readonly record struct SafeSpots(WPos Front, WPos Back);
+    private SafeSpots? northSafeSpots;
+    private SafeSpots? southSafeSpots;
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -443,7 +519,7 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
 
         if (northSafeSpots == null || southSafeSpots == null)
         {
-            setupSafeSpots();
+            SetupSafeSpots();
             return;
         }
 
@@ -452,18 +528,18 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
         {
             return;
         }
-        DateTime activation = Stacks[0].Activation;
+        var activation = Stacks[0].Activation;
 
         if (IsStackTarget(actor))
         {
             if (actor.Class.IsSupport())
             {
-                safeSpot = northSafeSpots.Value.back;
+                safeSpot = northSafeSpots.Value.Back;
             }
 
             if (actor.Class.IsDD())
             {
-                safeSpot = southSafeSpots.Value.back;
+                safeSpot = southSafeSpots.Value.Back;
             }
         }
 
@@ -471,12 +547,12 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
         {
             if (actor.Class.IsSupport())
             {
-                safeSpot = northSafeSpots.Value.front;
+                safeSpot = northSafeSpots.Value.Front;
             }
 
             if (actor.Class.IsDD())
             {
-                safeSpot = southSafeSpots.Value.front;
+                safeSpot = southSafeSpots.Value.Front;
             }
         }
 
@@ -485,7 +561,7 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
             return;
         }
 
-        safeSpot = adjustSafeSpot(safeSpot);
+        safeSpot = AdjustSafeSpot(safeSpot);
         hints.AddForbiddenZone(new SDInvertedCircle(safeSpot, PositionAIRadius.PRECISE), activation);
     }
 
@@ -493,7 +569,7 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
     {
         if (northSafeSpots == null || southSafeSpots == null)
         {
-            setupSafeSpots();
+            SetupSafeSpots();
             return;
         }
 
@@ -503,12 +579,12 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
         {
             if (pc.Class.IsSupport())
             {
-                safeSpot = northSafeSpots.Value.back;
+                safeSpot = northSafeSpots.Value.Back;
             }
 
             if (pc.Class.IsDD())
             {
-                safeSpot = southSafeSpots.Value.back;
+                safeSpot = southSafeSpots.Value.Back;
             }
         }
 
@@ -516,12 +592,12 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
         {
             if (pc.Class.IsSupport())
             {
-                safeSpot = northSafeSpots.Value.front;
+                safeSpot = northSafeSpots.Value.Front;
             }
 
             if (pc.Class.IsDD())
             {
-                safeSpot = southSafeSpots.Value.front;
+                safeSpot = southSafeSpots.Value.Front;
             }
         }
 
@@ -530,27 +606,27 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
             return;
         }
 
-        safeSpot = adjustSafeSpot(safeSpot);
+        safeSpot = AdjustSafeSpot(safeSpot);
         Arena.ZoneCircleOutline(safeSpot, PositionDrawSize.NORMAL, Colors.Safe, 2.0f);
     }
 
     // Handles checking which strategy to use for setting up the safe spots
-    private void setupSafeSpots()
+    private void SetupSafeSpots()
     {
         switch (dmuConfig.P1DoubleTrouble)
         {
             case DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleLPDU:
-                setupSafeSpotsLPDU();
+                SetupSafeSpotsLPDU();
                 break;
             case DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleKefkaBin:
-                setupSafeSpotsKefkaBin();
+                SetupSafeSpotsKefkaBin();
                 break;
         }
     }
 
     // Creates the safe spot hints of where people should stand to resolve the knockbacks. Caches the safe spots since it's a lot of working out that
     // only needs to run once.
-    private void setupSafeSpotsLPDU()
+    private void SetupSafeSpotsLPDU()
     {
         if (gravitationalWave == null || gravitationalWave.side == GravitationalWave.Sides.NONE)
         {
@@ -603,7 +679,7 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
             var directionClockwise = (toCenter + 45.0f.Degrees()).ToDirection();
             var directionCounterClockwise = (toCenter - 45.0f.Degrees()).ToDirection();
             var isEast = side == GravitationalWave.Sides.RIGHT;
-            var frontDirection = directionClockwise.X >= directionCounterClockwise.X == isEast ? directionClockwise : directionCounterClockwise;
+            var frontDirection = (directionClockwise.X >= directionCounterClockwise.X) == isEast ? directionClockwise : directionCounterClockwise;
 
             // Looks at the frontDirection and if the puddle is too close, it will move it along a bit more that direction to avoid the puddle
             var spread = 0.0f;
@@ -623,17 +699,17 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
 
             if (puddles == northPuddles)
             {
-                northSafeSpots = new safeSpots(frontSafeSpot, backSafeSpot);
+                northSafeSpots = new SafeSpots(frontSafeSpot, backSafeSpot);
             }
             else
             {
-                southSafeSpots = new safeSpots(frontSafeSpot, backSafeSpot);
+                southSafeSpots = new SafeSpots(frontSafeSpot, backSafeSpot);
             }
         }
     }
 
     // Similar to setupSafeSpotsLPDU but for a different strategy
-    private void setupSafeSpotsKefkaBin()
+    private void SetupSafeSpotsKefkaBin()
     {
         var puddleActors = Module.Enemies((uint)OID.GravitasPuddles);
         if (puddleActors.Count == 0)
@@ -692,17 +768,17 @@ sealed class DoubleTroubleTrapStacksGravitas : DoubleTroubleTrapStacks
 
             if (puddles == northPuddles)
             {
-                northSafeSpots = new safeSpots(nonDebuffSafeSpot, debuffSafeSpot);
+                northSafeSpots = new SafeSpots(nonDebuffSafeSpot, debuffSafeSpot);
             }
             else
             {
-                southSafeSpots = new safeSpots(nonDebuffSafeSpot, debuffSafeSpot);
+                southSafeSpots = new SafeSpots(nonDebuffSafeSpot, debuffSafeSpot);
             }
         }
     }
 
     // Handles moving the safe spot left / right if it's inside the GravitationalWave aoe so its easier to see for some strats
-    private WPos adjustSafeSpot(WPos safeSpot)
+    private WPos AdjustSafeSpot(WPos safeSpot)
     {
         if (gravitationalWave == null || gravitationalWave.aoes.Count == 0)
         {

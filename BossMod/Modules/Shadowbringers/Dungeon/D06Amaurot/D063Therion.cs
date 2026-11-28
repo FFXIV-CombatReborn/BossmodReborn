@@ -31,7 +31,7 @@ public enum AID : uint
 
 sealed class ShadowWreck(BossModule module) : Components.RaidwideCast(module, (uint)AID.ShadowWreck);
 sealed class Misfortune(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Misfortune, 6f);
-sealed class ThereionCharge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TherionCharge, 20f);
+sealed class ThereionCharge(BossModule module) : Components.ProximityAOEs(module, (uint)AID.TherionCharge, 20f);
 
 sealed class Border(BossModule module) : Components.GenericAOEs(module, warningText: "Platform will be removed during next Apokalypsis!")
 {

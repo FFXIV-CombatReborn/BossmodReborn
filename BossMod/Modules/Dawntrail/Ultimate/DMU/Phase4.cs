@@ -89,7 +89,6 @@ sealed class GrandCrossOrder(BossModule module) : BossComponent(module)
                 foreach (var entry in grandCross)
                 {
                     entry.playerBuffs[slot].RemoveAll(b => b.buff == sid);
-                    Service.Log("Slot:" + slot + "Removed status effect: " + status.ID + " at world time: " + status.ExpireAt);
                 }
             }
         }
@@ -305,6 +304,7 @@ sealed class AntiLight(BossModule module) : BossComponent(module)
     private uint? spellID = null;
     private bool swapped = false;
     private readonly GrandCrossOrder? grandCrossOrder = module.FindComponent<GrandCrossOrder>();
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     public int NumCasts = 0;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -378,24 +378,23 @@ sealed class AntiLight(BossModule module) : BossComponent(module)
         }
     }
 
-    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    private (Actor? correctSide, Actor? wrongSide) ResolveSides(int slot)
     {
         if (grandCrossOrder == null || whiteAntiLight == null || blackAntiLight == null || tellingTruth == null || spellID == null)
         {
-            return;
+            return (null, null);
         }
 
-        var buffs = grandCrossOrder.GetCurrentPlayerBuffs(pcSlot, 2); // Sets are 0, 1, 2, and AntiLight is always the final set
+        var buffs = grandCrossOrder.GetCurrentPlayerBuffs(slot, 2); // Sets are 0, 1, 2, and AntiLight is always the final set
         if (buffs == null)
         {
-            return;
+            return (null, null);
         }
 
-        // TODO This should never happen - most likely can be removed, as buffs will always be there by the time casters are set
         if (!HasBuff(buffs, (uint)SID.BeyondDeath) && !HasBuff(buffs, (uint)SID.BeyondDeath1) &&
             !HasBuff(buffs, (uint)SID.AllaganField))
         {
-            return;
+            return (null, null);
         }
 
         Actor? correctSide = null;
@@ -417,13 +416,42 @@ sealed class AntiLight(BossModule module) : BossComponent(module)
 
         if (correctSide == null || wrongSide == null)
         {
-            return;
+            return (null, null);
         }
 
         // Fake = swap
         if (tellingTruth == false)
         {
             (correctSide, wrongSide) = (wrongSide, correctSide);
+        }
+
+        return (correctSide, wrongSide);
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!dmuConfig.P4KefkaSaysHints)
+        {
+            return;
+        }
+
+        var (correctSide, _) = ResolveSides(slot);
+        if (correctSide == null)
+        {
+            return;
+        }
+
+        hints.Add(correctSide == whiteAntiLight
+            ? "Stand in WHITE side (avoid mid line)"
+            : "Stand in BLACK side (avoid mid line)", false);
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        var (correctSide, wrongSide) = ResolveSides(pcSlot);
+        if (correctSide == null || wrongSide == null)
+        {
+            return;
         }
 
         var shape = new AOEShapeRect(47.0f, 10.5f);
@@ -447,6 +475,7 @@ sealed class AntiLight(BossModule module) : BossComponent(module)
 sealed class ForkedWater(BossModule module) : Components.UniformStackSpread(module, 8.0f, 8.0f, 3, 3)
 {
     private readonly GrandCrossOrder? grandCrossOrder = module.FindComponent<GrandCrossOrder>();
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     public int NumCasts = 0; // 4 casts will always go off, better to watch this to know if the aoes are active or not
     public bool active = true; // Used to hide everything until it need to be shown if overlap with other mechancis
 
@@ -525,6 +554,11 @@ sealed class ForkedWater(BossModule module) : Components.UniformStackSpread(modu
             base.DrawArenaForeground(pcSlot, pc);
         }
 
+        if (!dmuConfig.P4KefkaSaysHints || Stacks.Count == 0 && Spreads.Count == 0)
+        {
+            return;
+        }
+
         // Stacks + nothing players
         var hasStack = false;
         for (var i = 0; i < Stacks.Count; ++i)
@@ -548,12 +582,12 @@ sealed class ForkedWater(BossModule module) : Components.UniformStackSpread(modu
         {
             if (pc.Class.IsSupport())
             {
-                Arena.ZoneCircleOutline(new WPos(100.0f, 88.0f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
+                Arena.ZoneCircleOutline(new WPos(100.0f, 90.5f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
             }
 
             if (pc.Class.IsDD())
             {
-                Arena.ZoneCircleOutline(new WPos(100.0f, 112.0f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
+                Arena.ZoneCircleOutline(new WPos(100.0f, 109.5f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
             }
         }
 
@@ -562,12 +596,12 @@ sealed class ForkedWater(BossModule module) : Components.UniformStackSpread(modu
         {
             if (pc.Class.IsSupport())
             {
-                Arena.ZoneCircleOutline(new WPos(88.0f, 100.0f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
+                Arena.ZoneCircleOutline(new WPos(91.5f, 100.0f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
             }
 
             if (pc.Class.IsDD())
             {
-                Arena.ZoneCircleOutline(new WPos(112.0f, 100.0f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
+                Arena.ZoneCircleOutline(new WPos(108.5f, 100.0f), 1.0f, active ? Colors.Safe : Colors.Danger, 2.0f);
             }
         }
     }
@@ -577,6 +611,31 @@ sealed class ForkedWater(BossModule module) : Components.UniformStackSpread(modu
         if (active)
         {
             base.AddHints(slot, actor, hints);
+        }
+
+        if (!dmuConfig.P4KefkaSaysHints || Stacks.Count == 0 && Spreads.Count == 0)
+        {
+            return;
+        }
+
+        var isSpread = false;
+        for (var i = 0; i < Spreads.Count; ++i)
+        {
+            if (Spreads[i].Target == actor)
+            {
+                isSpread = true;
+                break;
+            }
+        }
+        if (isSpread)
+        {
+            var side = actor.Class.IsSupport() ? "West" : "East";
+            hints.Add(active ? $"SPREAD {side} (Max Melee)!" : $"Next: SPREAD {side} (Max Melee)", active);
+        }
+        else
+        {
+            var side = actor.Class.IsSupport() ? "North" : "South";
+            hints.Add(active ? $"STACK {side}!" : $"Next: STACK {side}", false);
         }
     }
 }
@@ -598,9 +657,6 @@ sealed class AccelerationBomb(BossModule module) : Components.StayMove(module)
             {
                 PlayerStates[slot] = default;
                 ++NumCasts;
-
-                Service.Log($"Slot {slot} resetting");
-                Service.Log($"NumCasts {NumCasts}");
             }
         }
     }
@@ -610,7 +666,6 @@ sealed class AccelerationBomb(BossModule module) : Components.StayMove(module)
         foreach (var (slot, _) in Raid.WithSlot(true, true, true))
         {
             PlayerStates[slot] = default;
-            //Service.Logger.Info($"Slot {slot} resetting"); // todo debug - remove later
         }
 
         if (grandCrossOrder == null)
@@ -628,13 +683,11 @@ sealed class AccelerationBomb(BossModule module) : Components.StayMove(module)
             if (tellingTruth == true)
             {
                 PlayerStates[slot] = new(Requirement.Stay, expireAt);
-                Service.Log($"Slot {slot} real bomb - stay still, which expires at {expireAt}"); // todo debug - remove later
             }
 
             if (tellingTruth == false)
             {
                 PlayerStates[slot] = new(Requirement.Move, expireAt);
-                Service.Log($"Slot {slot} fake bomb - move, which expires at {expireAt}"); // todo debug - remove later
             }
         }
     }
@@ -644,6 +697,7 @@ sealed class AccelerationBomb(BossModule module) : Components.StayMove(module)
 sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
 {
     private readonly GrandCrossOrder? grandCrossOrder = module.FindComponent<GrandCrossOrder>();
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     private readonly List<(int slot, DateTime expireAt, bool inverted, Actor player)> pendingGazes = [];
 
     private bool HasPendingGaze(Actor pc)
@@ -692,8 +746,20 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
+        base.AddHints(slot, actor, hints);
+
         if (grandCrossOrder == null || NumCasts >= 2)
         {
+            return;
+        }
+
+        if (pendingGazes.Count > 0)
+        {
+            var lookDir = pendingGazes[0].inverted ? "Look AT" : "Look AWAY";
+            var side = actor.Class.IsSupport() ? "North" : "South";
+            hints.Add(HasPendingGaze(actor)
+                ? $"YOU ARE GAZE: Inside hitbox ({side}) — {lookDir}"
+                : $"Party: Outside hitbox ({side}) — {lookDir}", false);
             return;
         }
 
@@ -707,27 +773,19 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
         {
             if (player.slot == slot)
             {
-                hints.Add("You're Gaze");
+                hints.Add("You're Gaze", false);
             }
         }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        if (eyes.Count == 0)
+        if (pendingGazes.Count == 0)
         {
             return;
         }
 
-        if (!eyes[0].Inverted)
-        {
-            hints.Add("Look away from gaze players");
-        }
-
-        if (eyes[0].Inverted)
-        {
-            hints.Add("Look at gaze players");
-        }
+        hints.Add(pendingGazes[0].inverted ? "Look at gaze players" : "Look away from gaze players");
     }
 
     public override void Update()
@@ -765,6 +823,11 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
+
+        if (!dmuConfig.P4KefkaSaysHints || pendingGazes.Count == 0)
+        {
+            return;
+        }
 
         // Special case: If lightning safe spots is null it means we are on the 2nd gaze which are just north and south spots instead
         if (lightningSafeSpots == null)
@@ -809,6 +872,7 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
             var rect = (AOEShapeRect)aoe.Shape;
             var forward = (aoe.Rotation + rect.DirectionOffset).ToDirection();
             var safeSpot = new WPos(0.0f, 0.0f);
+            var matched = false;
 
             // Case 1: Either of these coordinates means we figure out the bad spot and go left of it
             //         so the lightning aoe will be around [117.662, 89.372] or [89.372, 82.292]
@@ -817,6 +881,7 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
             {
                 var edgeCenter = aoe.Origin - forward.OrthoL() * rect.HalfWidth;
                 safeSpot = edgeCenter + forward * (Module.Center - edgeCenter).Dot(forward) - forward.OrthoL();
+                matched = true;
             }
 
             // Case 2: The safe spots are in the question mark areas, this means we figure out the bad spot and go right of it
@@ -826,6 +891,12 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
             {
                 var edgeCenter = aoe.Origin + forward.OrthoL() * rect.HalfWidth;
                 safeSpot = edgeCenter + forward * (Module.Center - edgeCenter).Dot(forward) + forward.OrthoL();
+                matched = true;
+            }
+
+            if (!matched)
+            {
+                continue;
             }
 
             // Support gaze player
@@ -890,7 +961,9 @@ sealed class InfernoBaits(BossModule module) : Components.GenericAOEs(module)
 sealed class Inferno(BossModule module) : Components.GenericBaitProximity(module, onlyShowOutlines: true)
 {
     private readonly TsunamiInfernoOrder? tsunamiInfernoOrder = module.FindComponent<TsunamiInfernoOrder>();
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     public bool active = false;
+    private bool? isPuddle;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -898,6 +971,7 @@ sealed class Inferno(BossModule module) : Components.GenericBaitProximity(module
         {
             CurrentBaits.Clear();
             active = true;
+            isPuddle = spell.Action.ID == (uint)AID.StrayFlamesP4Puddle;
         }
     }
 
@@ -914,6 +988,7 @@ sealed class Inferno(BossModule module) : Components.GenericBaitProximity(module
             return;
         }
 
+        isPuddle = players[0].tellingTruth == true;
         CurrentBaits.Clear();
 
         foreach (var (slot, expireAt, tellingTruth) in players)
@@ -938,11 +1013,31 @@ sealed class Inferno(BossModule module) : Components.GenericBaitProximity(module
         }
     }
 
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (dmuConfig.P4KefkaSaysHints && isPuddle != null)
+        {
+            hints.Add(isPuddle.Value
+                ? "Inferno: REAL (Puddle) — Bait Mid then MOVE OUT"
+                : "Inferno: FAKE (Donut) — Bait Mid & STAY IN");
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (dmuConfig.P4KefkaSaysHints && isPuddle != null)
+        {
+            hints.Add(isPuddle.Value
+                ? "Inferno: Puddle — Bait Mid then MOVE OUT"
+                : "Inferno: Donut — Bait Mid & STAY IN", false);
+        }
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
 
-        if (!active)
+        if (!active && dmuConfig.P4KefkaSaysHints)
         {
             Arena.ZoneCircleOutline(new WPos(100.0f, 100.0f), 1.0f, Colors.Safe, 2.0f);
         }
@@ -984,7 +1079,9 @@ sealed class TsunamiBaits(BossModule module) : Components.GenericAOEs(module)
 sealed class Tsunami(BossModule module) : Components.GenericBaitProximity(module, onlyShowOutlines: true)
 {
     private readonly TsunamiInfernoOrder? tsunamiInfernoOrder = module.FindComponent<TsunamiInfernoOrder>();
+    private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     public bool active = false;
+    private bool? isPuddle;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -992,6 +1089,7 @@ sealed class Tsunami(BossModule module) : Components.GenericBaitProximity(module
         {
             CurrentBaits.Clear();
             active = true;
+            isPuddle = spell.Action.ID == (uint)AID.StraySprayP4Puddle;
         }
     }
 
@@ -1008,6 +1106,7 @@ sealed class Tsunami(BossModule module) : Components.GenericBaitProximity(module
             return;
         }
 
+        isPuddle = players[0].tellingTruth == false;
         CurrentBaits.Clear();
 
         foreach (var (slot, expireAt, tellingTruth) in players)
@@ -1032,11 +1131,31 @@ sealed class Tsunami(BossModule module) : Components.GenericBaitProximity(module
         }
     }
 
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (dmuConfig.P4KefkaSaysHints && isPuddle != null)
+        {
+            hints.Add(isPuddle.Value
+                ? "Tsunami: FAKE (Puddle) — Bait Mid then MOVE OUT"
+                : "Tsunami: REAL (Donut) — Bait Mid & STAY IN");
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (dmuConfig.P4KefkaSaysHints && isPuddle != null)
+        {
+            hints.Add(isPuddle.Value
+                ? "Tsunami: Puddle — Bait Mid then MOVE OUT"
+                : "Tsunami: Donut — Bait Mid & STAY IN", false);
+        }
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
 
-        if (!active)
+        if (!active && dmuConfig.P4KefkaSaysHints)
         {
             Arena.ZoneCircleOutline(new WPos(100.0f, 100.0f), 1.0f, Colors.Safe, 2.0f);
         }

@@ -1,10 +1,11 @@
-namespace BossMod.Stormblood.Foray.BaldesionArsenal.BA3AbsoluteVirtue;
+﻿namespace BossMod.Stormblood.Foray.BaldesionArsenal.BA3AbsoluteVirtue;
 
 sealed class BrightDarkAuroraExplosion(BossModule module) : Components.GenericAOEs(module)
 {
     private static readonly AOEShapeCircle circle = new(8f);
     private readonly List<(Actor source, ulong target)> tetherByActor = [with(8)];
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = tetherByActor.Count;
@@ -23,7 +24,10 @@ sealed class BrightDarkAuroraExplosion(BossModule module) : Components.GenericAO
             }
         }
         var countAdj = isActorTarget ? count - 1 : count;
-        var aoes = new AOEInstance[countAdj];
+        var aoesLen = countAdj;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
@@ -31,7 +35,7 @@ sealed class BrightDarkAuroraExplosion(BossModule module) : Components.GenericAO
             if (tether.target != actor.InstanceID)
                 aoes[index++] = new(circle, tetherByActor[i].source.Position.Quantized(), risky: !isActorTarget);
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)

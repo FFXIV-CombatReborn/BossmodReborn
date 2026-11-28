@@ -152,11 +152,11 @@ public class P1GravitasData
 public class P1TeleTrouncingData
 {
     public enum Direction { NONE, UP, DOWN, LEFT, RIGHT }
-    public readonly record struct arrowSpot(Direction direction, WPos safeSpot);
-    public readonly record struct arrowPair(arrowSpot arrow1, arrowSpot arrow2);
+    public readonly record struct ArrowSpot(Direction Direction, WPos SafeSpot);
+    public readonly record struct ArrowPair(ArrowSpot Arrow1, ArrowSpot Arrow2);
     private static (Direction, Direction) Normalize(Direction a, Direction b) => a <= b ? (a, b) : (b, a);
 
-    public static bool TryGetSafeSpots(DMUConfig.P1TeleTrouncingStrategy strategy, Direction a, Direction b, out arrowPair pair)
+    public static bool TryGetSafeSpots(DMUConfig.P1TeleTrouncingStrategy strategy, Direction a, Direction b, out ArrowPair pair)
     {
         var strategyPicked = strategy switch
         {
@@ -174,7 +174,7 @@ public class P1TeleTrouncingData
         return strategyPicked.TryGetValue(Normalize(a, b), out pair);
     }
 
-    private static readonly Dictionary<(Direction, Direction), arrowPair> freakyArrowSafeSpots = new()
+    private static readonly Dictionary<(Direction, Direction), ArrowPair> freakyArrowSafeSpots = new()
     {
         [Normalize(Direction.DOWN, Direction.DOWN)] = new(new(Direction.DOWN, new WPos(112.000f, 94.000f)), new(Direction.DOWN, new WPos(112.000f, 100.000f))),
         [Normalize(Direction.LEFT, Direction.LEFT)] = new(new(Direction.LEFT, new WPos(106.000f, 112.000f)), new(Direction.LEFT, new WPos(100.000f, 112.000f))),
@@ -186,7 +186,7 @@ public class P1TeleTrouncingData
         [Normalize(Direction.DOWN, Direction.LEFT)] = new(new(Direction.DOWN, new WPos(112.000f, 106.000f)), new(Direction.LEFT, new WPos(112.000f, 112.000f))),
     };
 
-    private static readonly Dictionary<(Direction, Direction), arrowPair> modifiedXoloSafeSpots = new()
+    private static readonly Dictionary<(Direction, Direction), ArrowPair> modifiedXoloSafeSpots = new()
     {
         [Normalize(Direction.DOWN, Direction.DOWN)] = new(new(Direction.DOWN, new WPos(87.750f, 88.030f)), new(Direction.DOWN, new WPos(87.750f, 93.570f))),
         [Normalize(Direction.LEFT, Direction.LEFT)] = new(new(Direction.LEFT, new WPos(112.135f, 87.993f)), new(Direction.LEFT, new WPos(106.579f, 87.922f))),
@@ -216,7 +216,7 @@ public class P1TeleTrouncingTethersData
             return false;
         }
 
-        var role = getRole(assignment);
+        var role = GetRole(assignment);
 
         // If using static spot strategy - MT/OT/M1/M2 always take sleep position (inwards)
         if (isStatic)
@@ -231,7 +231,7 @@ public class P1TeleTrouncingTethersData
     }
 
     // TODO if this is used for other stuff considering moving so it can be used in multiple places
-    private static Role getRole(PartyRolesConfig.Assignment assignment)
+    private static Role GetRole(PartyRolesConfig.Assignment assignment)
     {
         var role = assignment switch
         {
@@ -319,6 +319,17 @@ public class P1GravenImage3Data
         [PartyRolesConfig.Assignment.M2] = new WPos(94.000f, 106.000f),
         [PartyRolesConfig.Assignment.MT] = new WPos(104.500f, 95.500f),
         [PartyRolesConfig.Assignment.OT] = new WPos(106.000f, 106.000f),
+    };
+
+    public static bool TryGetKefkaBinRangeSpot(PartyRolesConfig.Assignment assignment, out WPos spot)
+        => rangeSpotsKefkaBin.TryGetValue(assignment, out spot);
+
+    private static readonly Dictionary<PartyRolesConfig.Assignment, WPos> rangeSpotsKefkaBin = new()
+    {
+        [PartyRolesConfig.Assignment.R1] = new WPos(100.000f, 88.000f),
+        [PartyRolesConfig.Assignment.H2] = new WPos(112.000f, 100.000f),
+        [PartyRolesConfig.Assignment.H1] = new WPos(100.000f, 112.000f),
+        [PartyRolesConfig.Assignment.R2] = new WPos(88.000f, 100.000f),
     };
 
     private static readonly Dictionary<PartyRolesConfig.Assignment, (WPos dpsTookArrows, WPos supportTookArrows)> rangePrePositions = new()

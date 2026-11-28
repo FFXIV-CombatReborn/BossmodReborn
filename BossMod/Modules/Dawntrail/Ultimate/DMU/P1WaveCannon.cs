@@ -20,6 +20,26 @@ sealed class WaveCannon : Components.BaitAwayEveryone
         }
     }
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (CurrentBaits.Count == 0 || !dmuConfig.P1WaveCannonHints || !dmuConfig.P1WaveCannonAssignment.Validate())
+        {
+            return;
+        }
+
+        var slots = partyConfig.SlotsPerAssignment(Raid);
+        if (slots.Length == 0)
+        {
+            return;
+        }
+
+        var assignment = partyConfig[Raid.Members[slot].ContentId];
+        var order = dmuConfig.P1WaveCannonAssignment[assignment];
+        hints.Add($"Wave Cannon conga spot #{order + 1} (W->E)", false);
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (CurrentBaits.Count == 0)
@@ -109,12 +129,12 @@ sealed class WaveCannonTowers(BossModule module) : Components.CastTowers(module,
             var slots = partyConfig.SlotsPerAssignment(Raid);
             if (slots.Length == 0)
             {
-                setupDefaultForbiddenPlayers();
+                SetupDefaultForbiddenPlayers();
                 return;
             }
 
             // Case: party assignment are set up so we can solve it correctly
-            setupSpecificForbiddenPlayers();
+            SetupSpecificForbiddenPlayers();
         }
     }
 
@@ -136,7 +156,7 @@ sealed class WaveCannonTowers(BossModule module) : Components.CastTowers(module,
         forbiddenInverted.Clear();
         forbidden.Clear();
 
-        for (int i = 0; i < len; i++)
+        for (var i = 0; i < len; i++)
         {
             ref readonly var tower = ref towers[i];
             if (tower.ForbiddenSoakers[slot])
@@ -166,7 +186,7 @@ sealed class WaveCannonTowers(BossModule module) : Components.CastTowers(module,
             hints.AddForbiddenZone(new SDIntersection([.. forbiddenInverted]), towers[0].Activation);
         }
 
-        for (int i = 0; i < forbidden.Count; i++)
+        for (var i = 0; i < forbidden.Count; i++)
         {
             var (zone, activation) = forbidden[i];
             hints.AddForbiddenZone(zone, activation);
@@ -180,14 +200,51 @@ sealed class WaveCannonTowers(BossModule module) : Components.CastTowers(module,
         }
     }
 
-    private void setupDefaultForbiddenPlayers()
+    public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        for (int i = 0; i < Towers.Count; i++)
+        base.AddHints(slot, actor, hints);
+
+        if (Towers.Count == 0)
+        {
+            return;
+        }
+
+        if (debuffs[slot] > Towers[0].Activation)
+        {
+            hints.Add("Magic Vuln - avoid towers", false);
+            return;
+        }
+
+        var insideAssigned = false;
+        var hasAssigned = false;
+        var towers = ActiveTowers(slot, actor);
+        for (var i = 0; i < towers.Length; i++)
+        {
+            if (!towers[i].ForbiddenSoakers[slot])
+            {
+                hasAssigned = true;
+                if (towers[i].IsInside(actor))
+                {
+                    insideAssigned = true;
+                    break;
+                }
+            }
+        }
+
+        if (hasAssigned && !insideAssigned)
+        {
+            hints.Add("Soak your assigned tower");
+        }
+    }
+
+    private void SetupDefaultForbiddenPlayers()
+    {
+        for (var i = 0; i < Towers.Count; i++)
         {
             var tower = Towers[i];
             BitMask forbiddenPlayers = default;
 
-            for (int k = 0; k < debuffs.Length; k++)
+            for (var k = 0; k < debuffs.Length; k++)
             {
                 var playerDebuff = debuffs[k];
                 if (playerDebuff > tower.Activation)
@@ -201,13 +258,19 @@ sealed class WaveCannonTowers(BossModule module) : Components.CastTowers(module,
         }
     }
 
-    private void setupSpecificForbiddenPlayers()
+    private void SetupSpecificForbiddenPlayers()
     {
+        if (!dmuConfig.P1WaveCannonAssignment.Validate())
+        {
+            SetupDefaultForbiddenPlayers();
+            return;
+        }
+
         var activation = Towers[0].Activation;
         List<(int slot, int order)> soakers = [];
 
         // Find the four players without debuffs
-        for (int i = 0; i < debuffs.Length; i++)
+        for (var i = 0; i < debuffs.Length; i++)
         {
             if (debuffs[i] > activation)
             {
@@ -221,7 +284,7 @@ sealed class WaveCannonTowers(BossModule module) : Components.CastTowers(module,
 
         soakers.Sort((a, b) => a.order.CompareTo(b.order));
 
-        for (int i = 0; i < Towers.Count; i++)
+        for (var i = 0; i < Towers.Count; i++)
         {
             var tower = Towers[i];
             BitMask forbiddenPlayers = default;

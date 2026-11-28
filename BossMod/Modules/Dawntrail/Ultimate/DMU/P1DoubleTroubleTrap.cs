@@ -5,7 +5,6 @@ class DoubleTroubleTrapStacks(BossModule module) : Components.UniformStackSpread
     // Used for when we are interested in showing the mechanic, not really needed since we can just use the base Active variable, but helps with
     // handling the state machine and keeping the DoubleTroubleTrap components together so it is clear what is happening
     public bool resolving = false;
-    private readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
     protected readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     public int NumCasts = 0;
 
@@ -48,7 +47,7 @@ class DoubleTroubleTrapStacks(BossModule module) : Components.UniformStackSpread
     {
         if (status.ID == (uint)SID.DoubleTroubleTrap)
         {
-            Stacks.RemoveAt(0);
+            Stacks.RemoveAll(s => s.Target == actor);
             NumCasts++;
         }
     }
@@ -78,6 +77,11 @@ class DoubleTroubleTrapStacks(BossModule module) : Components.UniformStackSpread
         }
 
         base.AddHints(slot, actor, hints);
+
+        if (dmuConfig.P1DoubleTrouble != DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
+        {
+            hints.Add(IsStackTarget(actor) ? "Confetti debuff: stand OUTSIDE to bait KB" : "Helper: stand INSIDE to get knocked across", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Raid.O3NHalicarnassus;
+﻿namespace BossMod.Stormblood.Raid.O3NHalicarnassus;
 
 public enum OID : uint
 {
@@ -85,11 +85,14 @@ class TheGame(BossModule module) : Components.GenericAOEs(module)
     private readonly List<AOEInstance> _aoes = [];
     private static readonly AOEShapeRect rect = new(5f, 5f, 5f);
 
+    private readonly List<int> _safeTilesBuffer = [];
+    private readonly List<AOEInstance> _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_aoes.Count > 0)
         {
-            var safeTiles = new List<int>();
+            var safeTiles = _safeTilesBuffer;
+            safeTiles.Clear();
 
             switch (actor.Role)
             {
@@ -105,7 +108,8 @@ class TheGame(BossModule module) : Components.GenericAOEs(module)
                     safeTiles.Add(10);
                     break;
             }
-            var aoes = new List<AOEInstance>();
+            var aoes = _aoesBuffer;
+            aoes.Clear();
             for (var i = 0; i < 16; ++i)
             {
                 if (!safeTiles.Contains(i))

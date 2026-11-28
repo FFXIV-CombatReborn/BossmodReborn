@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Ultimate.UCOB;
+﻿namespace BossMod.Stormblood.Ultimate.UCOB;
 
 sealed class P3BlackfireTrio(BossModule module) : Components.CastCounter(module, (uint)AID.BlackfireTrio)
 {
@@ -128,7 +128,7 @@ sealed class P3BlackfireLiquidHell(BossModule module) : LiquidHellBase(module)
     }
 }
 
-sealed class P3MegaflareTower(BossModule module) : Components.CastTowers(module, (uint)AID.MegaflareTower, 3f)
+sealed class P3BlackfireTower(BossModule module) : Components.CastTowers(module, (uint)AID.MegaflareTower, 3f)
 {
     BitMask _stackTargets;
     bool _assigned;

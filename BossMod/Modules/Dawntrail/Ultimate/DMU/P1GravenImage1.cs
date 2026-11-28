@@ -165,6 +165,33 @@ class FlagrantFire(BossModule module) : Components.UniformStackSpread(module, 6.
         }
     }
 
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (tellingTheTruth == TellingTheTruth.Unknown)
+        {
+            return;
+        }
+
+        if (mechanic == SpreadStack.Stack)
+        {
+            hints.Add("Fire: Stack (Supports W / DPS E)");
+        }
+        else if (mechanic == SpreadStack.Spread)
+        {
+            hints.Add("Fire: Spread");
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+
+        if (PulseWave != null && PulseWave.affectedPlayers[slot] && dmuConfig.P1GravenImage1KnockbackAdditionalHints && SafeSpot(slot, actor) != default)
+        {
+            hints.Add("Stand on green circle to KB into safe spot", false);
+        }
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);

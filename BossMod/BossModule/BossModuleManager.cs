@@ -103,6 +103,10 @@ public sealed class BossModuleManager : IDisposable
                 {
                     continue;
                 }
+                if (!m.ShouldLoad(new(playerPos.X, playerPos.Z)))
+                {
+                    continue;
+                }
                 if ((playerPos - prim.PosRot.AsVector3()).LengthSquared() <= maxSq)
                 {
                     var countL = LoadedModules.Count;
@@ -159,7 +163,7 @@ public sealed class BossModuleManager : IDisposable
                 // unload module because player is out of desired range, but exclude instanced content, otherwise module may unload in situations such as Necron prisons
                 // SpawnIndex of -99 means demo module, we do not want to unlead that either
                 var isOpenWorld = WorldState.CurrentCFCID == 0u;
-                if ((!isOpenWorld && !isActive || isOpenWorld) && (playerPos - actor.PosRot.AsVector3()).LengthSquared() > maxSq && actor.SpawnIndex != -99)
+                if ((!isOpenWorld && !isActive || isOpenWorld) && ((playerPos - actor.PosRot.AsVector3()).LengthSquared() > maxSq || !m.ShouldLoad(new(playerPos.X, playerPos.Z))) && actor.SpawnIndex != -99)
                 {
                     MoveModuleToPending(i--);
                     continue;
@@ -213,7 +217,7 @@ public sealed class BossModuleManager : IDisposable
     private void LoadModule(BossModule m, bool oidExists = false)
     {
         var maxDist = Config.MaxLoadDistance;
-        if (ModuleEligible(m) && !oidExists && WorldState.Party[0]?.PosRot.AsVector3() is Vector3 playerPos && (playerPos - m.PrimaryActor.PosRot.AsVector3()).LengthSquared() <= maxDist * maxDist)
+        if (ModuleEligible(m) && !oidExists && WorldState.Party[0]?.PosRot.AsVector3() is Vector3 playerPos && m.ShouldLoad(new(playerPos.X, playerPos.Z)) && (playerPos - m.PrimaryActor.PosRot.AsVector3()).LengthSquared() <= maxDist * maxDist)
         {
             LoadedModules.Add(m);
             Service.Log($"[BMM] Boss module '{m.GetType()}' loaded for actor {m.PrimaryActor}");

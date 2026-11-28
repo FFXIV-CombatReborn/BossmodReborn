@@ -35,3 +35,17 @@ sealed class P5Exaflare(BossModule module) : Components.Exaflare(module, 6f)
         }
     }
 }
+
+// make ranged stay close to bahamut during exaflares, and go to the center while he is untargetable
+sealed class P5Preposition(UCOB module) : BossComponent(module)
+{
+    private readonly UCOB _module = module;
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_module.BahamutPrime() is { } p)
+        {
+            hints.GoalZones.Add(p.IsTargetable ? AIHints.GoalSingleTarget(p.Position, p.HitboxRadius + 5f, 0.1f) : AIHints.GoalSingleTarget(Arena.Center, 5f));
+        }
+    }
+}

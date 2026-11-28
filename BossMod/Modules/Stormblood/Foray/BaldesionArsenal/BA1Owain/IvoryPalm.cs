@@ -1,9 +1,10 @@
-namespace BossMod.Stormblood.Foray.BaldesionArsenal.BA1Owain;
+﻿namespace BossMod.Stormblood.Foray.BaldesionArsenal.BA1Owain;
 
 sealed class IvoryPalm(BossModule module) : Components.GenericGaze(module)
 {
     public readonly List<(Actor target, Actor source)> Tethers = [with(2)];
 
+    private readonly Eye[] _oneEye = new Eye[1];
     public override ReadOnlySpan<Eye> ActiveEyes(int slot, Actor actor)
     {
         var count = Tethers.Count;
@@ -18,7 +19,10 @@ sealed class IvoryPalm(BossModule module) : Components.GenericGaze(module)
             if (tether.target == actor && !tether.source.IsDead) // apparently tethers don't get removed immediately upon death
             {
                 var loc = tether.source.Position.Quantized();
-                return new Eye[1] { new(loc, inverted: true, eyeCenter: loc) };
+                {
+                    _oneEye[0] = new(loc, inverted: true, eyeCenter: loc);
+                    return _oneEye;
+                }
             }
         }
         return [];
