@@ -16,7 +16,6 @@ class A23Construct7States : StateMachineBuilder
             .ActivateOnEnter<Ignite1>()
             .ActivateOnEnter<Ignite2>()
             .ActivateOnEnter<Lithobrake>()
-            .ActivateOnEnter<LithobrakeRaidwide>()
             .ActivateOnEnter<Incinerate>()
             .ActivateOnEnter<Subtract>()
             .ActivateOnEnter<Ventilate>()
@@ -25,7 +24,7 @@ class A23Construct7States : StateMachineBuilder
             .ActivateOnEnter<AccelerationBomb>()
             .ActivateOnEnter<PolarityTether>()
             .ActivateOnEnter<Dispose>()
-            .ActivateOnEnter<Adds>()
+            .ActivateOnEnter<Teleporter>()
             .Raw.Update = () => module.PrimaryActor.IsDead || module.PrimaryActor.HPMP.CurHP == default;
     }
 }

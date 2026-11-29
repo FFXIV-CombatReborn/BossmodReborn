@@ -9,12 +9,10 @@ class Pulverize1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Pu
 class Pulverize2(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Pulverize2, 12);
 class Ignite1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Ignite1, new AOEShapeRect(104.2f, 10f));
 class Ignite2(BossModule module) : Components.SpreadFromIcon(module, (uint)IconID.Icon138, (uint)AID.Ignite2, 10f, 5.0d);
-class Lithobrake(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.Lithobrake1, (uint)AID.Lithobrake2], 15f);
-class LithobrakeRaidwide(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.Lithobrake1, (uint)AID.Lithobrake2]);
+class Lithobrake(BossModule module) : Components.ProximityAOEs(module, (uint)AID.Lithobrake2, 15f);
 class Incinerate(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.Incinerate1, (uint)AID.Incinerate2, (uint)AID.Incinerate3, (uint)AID.Incinerate4]);
 class Subtract(BossModule module) : Components.RaidwideCast(module, (uint)AID.Subtract);
 class Ventilate(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Ventilate, 8f);
-class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.Construct711, (uint)OID.Construct712, (uint)OID.Construct713]);
 
 class Triboelectricity(BossModule module) : Components.Voidzone(module, 8f, GetCogs)
 {
@@ -71,13 +69,14 @@ class AccelerationBomb(BossModule module) : Components.StayMove(module)
 class PolarityTether(BossModule module) : BossComponent(module)
 {
     private readonly List<(Actor a, Actor b)> _tethers = [];
+    private const float StretchDistance = 24f;
     private readonly int[] _charge = new int[PartyState.MaxAllianceSize];
     private DateTime _deadline;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Ferrofluid)
-            _deadline = Module.CastFinishAt(spell);
+            _deadline = Module.CastFinishAt(spell, 2.1d);
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -174,7 +173,7 @@ class PolarityTether(BossModule module) : BossComponent(module)
             return;
 
         if (stretch)
-            hints.Add("Stretch tether away from partner!", actor.Position.InCircle(partner.Position, 22f));
+            hints.Add("Stretch tether away from partner!", actor.Position.InCircle(partner.Position, StretchDistance));
         else
             hints.Add("Stack with tether partner!", !actor.Position.InCircle(partner.Position, 5f));
     }
@@ -186,7 +185,7 @@ class PolarityTether(BossModule module) : BossComponent(module)
 
         var deadline = _deadline != default ? _deadline : WorldState.FutureTime(4d);
         if (stretch)
-            hints.AddForbiddenZone(new SDCircle(partner.Position, 22f), deadline);
+            hints.AddForbiddenZone(new SDCircle(partner.Position, StretchDistance), deadline);
         else
             hints.AddForbiddenZone(new SDInvertedCircle(partner.Position, 5f), deadline);
     }
@@ -206,7 +205,7 @@ class PolarityTether(BossModule module) : BossComponent(module)
             if (c1 != 0 && c2 != 0)
             {
                 var stretch = c1 != c2;
-                var bad = stretch ? a.Position.InCircle(b.Position, 22f) : !a.Position.InCircle(b.Position, 5f);
+                var bad = stretch ? a.Position.InCircle(b.Position, StretchDistance) : !a.Position.InCircle(b.Position, 5f);
                 color = bad ? Colors.Danger : Colors.Safe;
             }
             Arena.AddLine(a.Position, b.Position, color);
@@ -286,38 +285,141 @@ class Dispose(BossModule module) : Components.GenericRotatingAOE(module)
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team (LTS)", PrimaryActorOID = (uint)OID.Construct, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 550, NameID = 7237, SortOrder = 3)]
-public class A23Construct7(WorldState ws, Actor primary) : BossModule(ws, primary, new(800, -141), _mainBounds)
+sealed class Teleporter(BossModule module) : BossComponent(module)
 {
-    private static readonly ArenaBoundsSquare _mainBounds = new(30f);
-    private static readonly ArenaBoundsCustom _tartarusBounds = BuildTartarusBounds();
+    private readonly A23Construct7 bossmod = (A23Construct7)module;
 
-    private static ArenaBoundsCustom BuildTartarusBounds()
+    private bool ShouldTeleport(Actor actor) => bossmod.PlatformCleared && !actor.IsDead && actor.FindStatus((uint)SID.AccelerationBomb) == null;
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        WPos center = new(800f, 800f);
-        WPos[] platforms = [new(822.5f, 813f), new(800f, 774f), new(777.5f, 813f)];
-        var shapes = new Shape[6];
+        if (ShouldTeleport(actor))
+            hints.Add("Go to the teleporter!");
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (ShouldTeleport(actor))
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(A23Construct7.TeleporterPosition, 1f));
+            hints.GoalZones.Add(AIHints.GoalSingleTarget(A23Construct7.TeleporterPosition, 1f, 10f));
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (bossmod.PlatformCleared)
+            Arena.AddCircleUnfilled(A23Construct7.TeleporterPosition, 1f, Colors.Safe, 2f);
+    }
+}
+
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team (LTS)", PrimaryActorOID = (uint)OID.Construct, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 550, NameID = 7237, SortOrder = 3)]
+public sealed class A23Construct7(WorldState ws, Actor primary) : BossModule(ws, primary, MainCenter, mainBounds)
+{
+    public static readonly WPos MainCenter = new(800f, -141f);
+    public static readonly WPos TeleporterPosition = new(800f, 800f);
+    public static readonly WPos[] PlatformCenters = [new(822.5f, 813f), new(800f, 774f), new(777.5f, 813f)];
+    private static readonly uint[] platformAdds = [(uint)OID.Construct711, (uint)OID.Construct712, (uint)OID.Construct713];
+    private static readonly ArenaBoundsSquare mainBounds = new(30f);
+    private static readonly ArenaBoundsCircle platformBounds = new(15f);
+    private static readonly ArenaBoundsCustom[] exitBounds = BuildExitBounds();
+
+    public int Platform = -1;
+    public bool PlatformCleared;
+
+    private static ArenaBoundsCustom[] BuildExitBounds()
+    {
+        var bounds = new ArenaBoundsCustom[3];
         for (var i = 0; i < 3; ++i)
         {
-            shapes[i] = new Polygon(platforms[i], 15f, 64);
-            shapes[i + 3] = new RectangleSE(center, platforms[i], 4f);
+            var platform = PlatformCenters[i];
+            bounds[i] = new([new Polygon(platform, 15f, 64), new RectangleSE(platform, TeleporterPosition, 4f), new Polygon(TeleporterPosition, 4f, 32)]);
         }
-        return new(shapes);
+        return bounds;
+    }
+
+    public static int PlatformIndex(WPos pos)
+    {
+        var best = 0;
+        var bestDistSq = float.MaxValue;
+        for (var i = 0; i < 3; ++i)
+        {
+            var distSq = (PlatformCenters[i] - pos).LengthSq();
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                best = i;
+            }
+        }
+        return best;
     }
 
     protected override void UpdateModule()
     {
-        var inTartarus = Raid.Player()?.Position.Z > 400f;
-        Arena.Center = inTartarus ? _tartarusBounds.Center : new(800f, -141f);
-        Arena.Bounds = inTartarus ? _tartarusBounds : _mainBounds;
+        if (Raid.Player() is not Actor player)
+            return;
+
+        if (player.Position.Z < 400f)
+        {
+            Platform = -1;
+            PlatformCleared = false;
+            ChangeArena(MainCenter, mainBounds);
+            return;
+        }
+
+        if (Platform < 0)
+            Platform = PlatformIndex(player.Position);
+
+        if (!PlatformCleared)
+        {
+            var adds = Enemies(platformAdds[Platform]);
+            var count = adds.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                if (adds[i].IsDead)
+                {
+                    PlatformCleared = true;
+                    break;
+                }
+            }
+        }
+
+        if (PlatformCleared)
+        {
+            var bounds = exitBounds[Platform];
+            ChangeArena(bounds.Center, bounds);
+        }
+        else
+            ChangeArena(PlatformCenters[Platform], platformBounds);
+    }
+
+    private void ChangeArena(WPos center, ArenaBounds bounds)
+    {
+        Arena.Bounds = bounds;
+        Arena.Center = center;
+    }
+
+    protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Platform < 0)
+            return;
+
+        var platformAdd = platformAdds[Platform];
+        var count = hints.PotentialTargets.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var e = hints.PotentialTargets[i];
+            var oid = e.Actor.OID;
+            if (oid != platformAdd && oid is (uint)OID.Construct711 or (uint)OID.Construct712 or (uint)OID.Construct713)
+                e.Priority = AIHints.Enemy.PriorityUndesirable;
+        }
     }
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (!PrimaryActor.IsDeadOrDestroyed)
             Arena.Actor(PrimaryActor);
-        Arena.Actors(Enemies((uint)OID.Construct711));
-        Arena.Actors(Enemies((uint)OID.Construct712));
-        Arena.Actors(Enemies((uint)OID.Construct713));
+        if (Platform >= 0)
+            Arena.Actors(Enemies(platformAdds[Platform]));
     }
 }
