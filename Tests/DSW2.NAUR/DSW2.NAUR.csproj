@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="System.Numerics" />
+    <Compile Include="../../BossMod/Modules/Endwalker/Ultimate/DSW2/NaurHeavensflameRecovery.cs" Link="NaurHeavensflameRecovery.cs" />
+  </ItemGroup>
+</Project>
