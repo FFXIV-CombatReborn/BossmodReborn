@@ -1,11 +1,12 @@
 ﻿namespace BossMod.Stormblood.Alliance.A23Construct7;
 
-sealed class ComputationMode(BossModule module) : BossComponent(module)
+sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
 {
+    private const float TowerRadius = 5.5f, SafeTowerRadius = 4.5f;
     private bool _active;
     private (int mod, DateTime deadline)? _pred;
     private readonly int[] _hpBoost = new int[PartyState.MaxAllianceSize];
-    private readonly List<ShapeDistance> _zones = new(4);
+    private readonly List<AOEInstance> _aoes = [with(4)];
 
     private static readonly (int value, WPos position)[] _towers =
     [
@@ -14,14 +15,85 @@ sealed class ComputationMode(BossModule module) : BossComponent(module)
         (3, new(806f, -137f)),
         (4, new(817.5f, -137f))
     ];
+    private static readonly AOEShapeCircle _tower = new(TowerRadius);
+    private static readonly AOEShapeCustom[] _outsideTowers = BuildOutsideTowers();
+    private static readonly SDInvertedUnion[] _insideTowers = BuildInsideTowers();
+
+    private static AOEShapeCustom[] BuildOutsideTowers()
+    {
+        var center = A23Construct7.MainCenter;
+        var shapes = new AOEShapeCustom[16];
+        for (var mask = 1; mask < 16; ++mask)
+        {
+            List<Shape> holes = [with(4)];
+            for (var i = 0; i < 4; ++i)
+            {
+                if ((mask & (1 << i)) != 0)
+                    holes.Add(new Circle(_towers[i].position, TowerRadius));
+            }
+            shapes[mask] = new(center, [new Square(center, 30f)], holes);
+        }
+        return shapes;
+    }
+
+    private static SDInvertedUnion[] BuildInsideTowers()
+    {
+        var zones = new SDInvertedUnion[16];
+        for (var mask = 1; mask < 16; ++mask)
+        {
+            List<ShapeDistance> circles = [with(4)];
+            for (var i = 0; i < 4; ++i)
+            {
+                if ((mask & (1 << i)) != 0)
+                    circles.Add(new SDCircle(_towers[i].position, SafeTowerRadius));
+            }
+            zones[mask] = new([.. circles]);
+        }
+        return zones;
+    }
+
+    private int SafeTowers(int slot, Actor actor)
+    {
+        var mask = 0;
+        for (var i = 0; i < 4; ++i)
+        {
+            if (Ok(slot, actor, _towers[i].value))
+                mask |= 1 << i;
+        }
+        return mask;
+    }
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
+    {
+        if (_pred is not var (_, deadline) || !Applies(slot, actor))
+            return [];
+        _aoes.Clear();
+        if (Ok(slot, actor, 0))
+        {
+            for (var i = 0; i < 4; ++i)
+                _aoes.Add(new(_tower, _towers[i].position, default, deadline));
+        }
+        else if (SafeTowers(slot, actor) is var mask && mask != 0)
+        {
+            var center = A23Construct7.MainCenter;
+            _aoes.Add(new(_outsideTowers[mask], center, default, deadline, shapeDistance: _insideTowers[mask]));
+        }
+        return CollectionsMarshal.AsSpan(_aoes);
+    }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
-        if (!_active)
+        base.DrawArenaBackground(pcSlot, pc);
+        if (!_active && _pred == null)
             return;
-        var safeOutside = Ok(pcSlot, pc, 0);
-        foreach (var (value, position) in _towers)
-            Arena.ZoneCircleOutline(position, 5.5f, Ok(pcSlot, pc, value) && !safeOutside ? Colors.Safe : Colors.Border);
+        var safe = Applies(pcSlot, pc) && !Ok(pcSlot, pc, 0) ? SafeTowers(pcSlot, pc) : 0;
+        for (var i = 0; i < 4; ++i)
+        {
+            var position = _towers[i].position;
+            if ((safe & (1 << i)) != 0)
+                Arena.ZoneCircle(position, TowerRadius, Colors.SafeFromAOE);
+            Arena.ZoneCircleOutline(position, TowerRadius, Colors.Border);
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
@@ -79,6 +151,8 @@ sealed class ComputationMode(BossModule module) : BossComponent(module)
             _pred = null;
     }
 
+    private bool Applies(int slot, Actor actor) => _pred != null && slot >= 0 && slot < _hpBoost.Length && actor.HPMP.MaxHP - (uint)_hpBoost[slot] < 10u;
+
     private bool Ok(int slot, Actor actor, int towerValue)
     {
         if (_pred is not var (mod, _) || slot < 0 || slot >= _hpBoost.Length)
@@ -93,28 +167,9 @@ sealed class ComputationMode(BossModule module) : BossComponent(module)
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (_pred == null || slot < 0 || slot >= _hpBoost.Length)
+        if (!Applies(slot, actor))
             return;
         if (!Ok(slot, actor, _hpBoost[slot]))
             hints.Add(Ok(slot, actor, 0) ? "Move out of math circles!" : "Move into safe math circle!");
-    }
-
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
-    {
-        if (_pred is not var (_, deadline))
-            return;
-        _zones.Clear();
-        var safeOutside = Ok(slot, actor, 0);
-        foreach (var (value, position) in _towers)
-        {
-            if (Ok(slot, actor, value) != safeOutside)
-                _zones.Add(new SDCircle(position, safeOutside ? 5.5f : 4.5f));
-        }
-        if (_zones.Count == 0)
-            return;
-        if (safeOutside)
-            hints.AddForbiddenZone(new SDUnion([.. _zones]), deadline);
-        else
-            hints.AddForbiddenZone(new SDInvertedUnion([.. _zones]), deadline);
     }
 }

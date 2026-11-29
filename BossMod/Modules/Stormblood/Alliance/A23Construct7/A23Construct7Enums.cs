@@ -51,6 +51,8 @@ public enum AID : uint
     Tartarus = 11363, // Construct->Helper, no cast, range 100 circle, knockback 20
     TartarusMode = 11352, // Construct->self, 5.0s cast, single-target
     Ventilate = 11369, // Construct->self, 10.0s cast, range 8 circle, knockback 2
+    UnknownAbility1 = 11370, // Construct->self, no cast, single-target
+    UnknownAbility2 = 11371, // Construct->self, no cast, single-target
     Triboelectricity = 11373, // LooseCog->self, no cast, range 8 circle
     BallisticMissile = 11442, // Construct712->self, 6.0s cast, single-target
     MissileExplosion = 11375, // Missile->self, no cast, range 3 circle
