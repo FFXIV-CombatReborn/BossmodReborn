@@ -6,9 +6,12 @@ class A35DiabolosStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<Nightmare>()
-            .ActivateOnEnter<NightTerror>()
             .ActivateOnEnter<RuinousOmen1>()
             .ActivateOnEnter<RuinousOmen2>()
-            .ActivateOnEnter<UltimateTerror>();
+            .ActivateOnEnter<UltimateTerror>()
+            .ActivateOnEnter<NightTerror>()
+            .ActivateOnEnter<AutoAttackCleave>()
+            .ActivateOnEnter<VoidCall>()
+            .ActivateOnEnter<Adds>();
     }
 }

@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D15Xelphatol.D151NuzalHueloc;
+﻿namespace BossMod.Heavensward.Dungeon.D15Xelphatol.D151NuzalHueloc;
 
 public enum OID : uint
 {
@@ -32,8 +32,15 @@ sealed class Airstone(BossModule module) : BossComponent(module)
 {
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (Module.Enemies((uint)OID.Airstone).Any(x => !x.IsDead))
-            hints.Add("Destroy the airstones to remove invincibility!");
+        var stones = Module.Enemies((uint)OID.Airstone);
+        for (var i = 0; i < stones.Count; ++i)
+        {
+            if (!stones[i].IsDead)
+            {
+                hints.Add("Destroy the airstones to remove invincibility!");
+                return;
+            }
+        }
     }
 }
 

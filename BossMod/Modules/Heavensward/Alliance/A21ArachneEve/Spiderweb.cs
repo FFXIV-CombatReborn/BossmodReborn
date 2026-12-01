@@ -2,34 +2,30 @@ namespace BossMod.Heavensward.Alliance.A21ArachneEve;
 
 sealed class SpiderWeb(BossModule module) : BossComponent(module)
 {
-    private readonly bool[] isSpiderWebArena = new bool[PartyState.MaxAllianceSize];
+    private bool _isSpiderWebArena;
 
-    public override void DrawArenaBackground(int pcSlot, Actor pc)
+    public override void Update()
     {
-        if (pc.Position.InCircle(new(16f, -55f), 30f))
+        if (Module.Raid.Player() is Actor pc && pc.Position.InCircle(new(16f, -55f), 30f))
         {
             var y = pc.PosRot.Y;
-            var status = isSpiderWebArena[pcSlot];
-            if (!status && y > 10f)
+            if (!_isSpiderWebArena && y > 10f)
             {
                 BuildSpiderweb();
-                SetArenaStatus(pcSlot, true);
+                _isSpiderWebArena = true;
             }
-            else if (status && y < 10f)
+            else if (_isSpiderWebArena && y < 10f)
             {
                 var arena = A21ArachneEve.BuildArena();
                 Arena.Bounds = arena.arena;
                 Arena.Center = arena.center;
-                SetArenaStatus(pcSlot, false);
+                _isSpiderWebArena = false;
             }
         }
     }
 
-    private void SetArenaStatus(int slot, bool status) => isSpiderWebArena[slot] = status;
-
     private void BuildSpiderweb()
     {
-        // extracted from collision data - material ID: 0002700A
         WPos[] verticesHole1 = [new(29.48507f, -81.26209f), new(33.57198f, -79.1205f), new(36.32985f, -76.86601f), new(36.56158f, -75.94496f),
         new(36.45509f, -75.44612f), new(36.0412f, -74.96638f), new(35.21034f, -74.77068f), new(33.41146f, -75.28911f), new(31.02655f, -76.18025f),
         new(28.36747f, -77.232f), new(24.73944f, -78.52534f), new(21.79821f, -80.24445f), new(21.38703f, -80.93793f), new(21.71251f, -81.70696f),

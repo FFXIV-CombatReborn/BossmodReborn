@@ -19,6 +19,7 @@ internal static class SettingsRenderer
         public readonly M3ColorChoice[]? Choices = layout?.Choices;
         public readonly float Step = layout?.Step ?? 0f;
         public readonly float Factor = layout?.Factor ?? 1f;
+        public readonly Func<ConfigNode, bool>? EnabledWhen = layout?.EnabledWhen;
         public readonly (float Min, float Max, bool Logarithmic)? Slider = layout is { Min: { } min, Max: { } max } ? (min, max, false)
             : meta.Slider is { } slider ? (slider.Min, slider.Max, slider.Logarithmic) : null;
         public string Section = "";
@@ -82,6 +83,10 @@ internal static class SettingsRenderer
                 M3Widgets.SectionLabel(label);
             }
 
+            if (fields == null)
+            {
+                view.Layout?.SectionLead?.Invoke(node, group.Label ?? "", tree, ws);
+            }
             DrawFields(node, root, tree, ws, view, group.Roots, fields);
             if (fields == null)
             {
@@ -135,6 +140,7 @@ internal static class SettingsRenderer
             var cardIcon = named ? group.Icon : shown == 0 ? icon : FontAwesomeIcon.None;
             using (M3Card.Begin($"{typeName}#{i}", cardTitle, cardIcon, M3.AccentFor(shown + accentOffset)))
             {
+                view.Layout?.SectionLead?.Invoke(node, group.Label ?? "", tree, ws);
                 DrawFields(node, root, tree, ws, view, group.Roots, null);
                 view.Layout?.SectionExtras?.Invoke(node, group.Label ?? "", tree, ws);
                 if (i == last && view.HasCustom)
@@ -391,7 +397,7 @@ internal static class SettingsRenderer
     }
 
     private static bool IsEnabled(ConfigNode node, NodeView view, FieldView field)
-        => field.Depends is not { Length: > 0 } depends || (IsDependencyEnabled(node, view, depends, view.Metadata.Fields.Length) ?? true);
+        => (field.EnabledWhen?.Invoke(node) ?? true) && (field.Depends is not { Length: > 0 } depends || (IsDependencyEnabled(node, view, depends, view.Metadata.Fields.Length) ?? true));
 
     private static bool? IsDependencyEnabled(ConfigNode node, NodeView view, string fieldName, int remainingDepth)
     {
@@ -400,7 +406,13 @@ internal static class SettingsRenderer
             return null;
         }
 
-        var parentDepends = view.FieldsByName.TryGetValue(fieldName, out var dependencyView) ? dependencyView.Depends : dependency.Display?.Depends;
+        view.FieldsByName.TryGetValue(fieldName, out var dependencyView);
+        if (dependencyView?.EnabledWhen is { } enabledWhen && !enabledWhen(node))
+        {
+            return false;
+        }
+
+        var parentDepends = dependencyView != null ? dependencyView.Depends : dependency.Display?.Depends;
         if (parentDepends is { Length: > 0 })
         {
             var parentEnabled = IsDependencyEnabled(node, view, parentDepends, remainingDepth - 1);

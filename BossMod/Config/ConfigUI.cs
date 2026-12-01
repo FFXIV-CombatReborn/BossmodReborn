@@ -134,40 +134,6 @@ public sealed class ConfigUI : IDisposable
         DrawNodes(_roots);
     }
 
-    private static readonly (string, string)[] _availableAICommands =
-    [
-        ( "on", "Enables the AI." ),
-        ( "off", "Disables the AI." ),
-        ( "toggle", "Toggles the AI on/off." ),
-        ( "targetmaster", "Toggles the focus on target leader." ),
-        ( "follow slotX", "Follows the specified slot, eg. Slot1." ),
-        ( "follow name", "Follows the specified party member by name." ),
-        ( "ui", "Toggles the AI menu." ),
-        ( "forbidactions", "Toggles the forbidding of actions. (only for autorotation)" ),
-        ( "forbidactions on/off", "Sets forbid actions to on or off. (only for autorotation)" ),
-        ( "forbidmovement", "Toggles the forbidding of movement." ),
-        ( "forbidmovement on/off", "Sets forbid movement to on or off." ),
-        ( "idlewhilemounted", "Toggles the idling while mounted." ),
-        ( "idlewhilemounted on/off", "Sets idle while mounted to on or off." ),
-        ( "followcombat", "Toggles following during combat." ),
-        ( "followcombat on/off", "Sets following following during combat to on or off." ),
-        ( "followmodule", "Toggles following during active boss module." ),
-        ( "followmodule on/off", "Sets following following during active boss module to on or off." ),
-        ( "followoutofcombat", "Toggles following during out of combat." ),
-        ( "followoutofcombat on/off", "Sets following target out of combat to on or off." ),
-        ( "followtarget", "Toggles following targets during combat." ),
-        ( "followtarget on/off", "Sets following target during combat to on or off." ),
-        ( "positional X", "Switch to positional when following targets. (any, rear, flank, front)" ),
-        ( "maxdistancetarget X", "Sets max distance to target. (default = 2.6)" ),
-        ( "maxdistanceslot X", "Sets max distance to slot. (default = 1)" ),
-        ( "mindistance X", "Sets min distance to hitbox. (default = 0)" ),
-        ( "prefdistance X", "Sets preferred distance to forbidden zones. (default = 0)" ),
-        ( "movedelay X", "Sets AI movement decision delay. (default = 0)" ),
-        ( "obstaclemaps", "Toggles loading obstacle maps." ),
-        ( "obstaclemaps on/off", "Sets the loading of obstacle maps to on or off." ),
-        ( "setpresetname X", "Sets an autorotation preset for the AI, eg. setpresetname vbm default." )
-    ];
-
     private static readonly (string, string)[] _autorotationCommands =
     [
         ( "ar clear", "Clear current preset; autorotation will do nothing unless plan is active" ),
@@ -195,11 +161,12 @@ public sealed class ConfigUI : IDisposable
     {
         ImGui.Text("Available Commands:");
         ImGui.Separator();
-        ImGui.Text("AI:");
+        ImGui.Text("Automovement:");
         ImGui.Separator();
-        for (var i = 0; i < 30; ++i)
+        var aiCommands = AI.AIManager.Commands;
+        for (var i = 0; i < aiCommands.Length; ++i)
         {
-            ref var text = ref _availableAICommands[i];
+            ref readonly var text = ref aiCommands[i];
             ImGui.Text($"/bmrai {text.Item1}: {text.Item2}");
         }
         ImGui.Separator();

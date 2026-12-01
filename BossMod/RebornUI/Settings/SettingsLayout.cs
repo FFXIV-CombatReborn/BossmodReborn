@@ -22,13 +22,14 @@ internal static class SettingsLayout
         public Section[]? Sections { get; init; }
         public Dictionary<string, Field> Fields { get; init; } = [];
         public Action<ConfigNode, UITree, WorldState>? Custom { get; init; }
+        public Action<ConfigNode, string, UITree, WorldState>? SectionLead { get; init; }
         public Action<ConfigNode, string, UITree, WorldState>? SectionExtras { get; init; }
     }
 
     public sealed record class Section(string Label, FontAwesomeIcon Icon, string[] Fields, string? StripPrefix = null);
 
     public sealed record class Field(string? Label = null, string? Tooltip = null, string? Depends = null, string? Format = null, string[]? Options = null, float? Min = null, float? Max = null,
-        M3ColorChoice[]? Choices = null, float Step = 0f, float Factor = 1f);
+        M3ColorChoice[]? Choices = null, float Step = 0f, float Factor = 1f, Func<ConfigNode, bool>? EnabledWhen = null);
 
     private static readonly string[] _maturityOptions = ["Dummy (dev work only)", "Work in progress", "Contributed", "Verified", "AI support"];
 
@@ -44,6 +45,13 @@ internal static class SettingsLayout
     ];
 
     private const string ThemeSection = "Theme";
+    private const string AIMovementSection = "Automovement";
+    private const string AIFollowingSection = "Following";
+    private const string AIPresetSection = "AI autorotation";
+
+    private static bool FullMovement(ConfigNode node) => ((AIConfig)node).MovementMode == AIMovementMode.Full;
+
+    private static bool PositionalsUsed(ConfigNode node) => node is AIConfig { MovementMode: AIMovementMode.PositionalOnly } or AIConfig { FollowTarget: true };
 
     private static void DrawResetSizes(InterfaceConfig config)
     {
@@ -260,30 +268,59 @@ internal static class SettingsLayout
         [typeof(AIConfig)] = new()
         {
             Icon = FontAwesomeIcon.Robot,
-            Description = "The AI that follows a party member and moves to the safe spots the boss modules find",
-            Tags = ["ai", "follow"],
+            Description = "The AI that follows a party member, moves to the safe spots the boss modules find, or only handles positionals",
+            Tags = ["ai", "follow", "positional", "movement"],
             Sections =
             [
                 new("Interface", FontAwesomeIcon.Desktop, [nameof(AIConfig.DrawUI), nameof(AIConfig.ShowDTR), nameof(AIConfig.EchoToChat)]),
-                new("Following", FontAwesomeIcon.Users,
+                new(AIMovementSection, FontAwesomeIcon.Robot,
                 [
-                    nameof(AIConfig.FollowSlot), nameof(AIConfig.FocusTargetMaster), nameof(AIConfig.FollowDuringCombat), nameof(AIConfig.FollowDuringActiveBossModule),
-                    nameof(AIConfig.FollowOutOfCombat), nameof(AIConfig.MaxDistanceToSlot), nameof(AIConfig.FollowTarget), nameof(AIConfig.DesiredPositional),
-                    nameof(AIConfig.FollowRSRDesiredPositional), nameof(AIConfig.MaxDistanceToTarget), nameof(AIConfig.MinDistance), nameof(AIConfig.PreferredDistance),
+                    nameof(AIConfig.FollowSlot), nameof(AIConfig.MovementMode), nameof(AIConfig.ForbidMovement), nameof(AIConfig.ForbidAIMovementMounted),
                 ]),
-                new("Restrictions", FontAwesomeIcon.Ban, [nameof(AIConfig.ForbidActions), nameof(AIConfig.ForbidMovement), nameof(AIConfig.ManualTarget), nameof(AIConfig.ForbidAIMovementMounted)]),
-                new("Behaviour", FontAwesomeIcon.SlidersH, [nameof(AIConfig.AutoAFK), nameof(AIConfig.AFKModeTimer), nameof(AIConfig.MoveDelay), nameof(AIConfig.DisableObstacleMaps), nameof(AIConfig.BroadcastToSlaves)]),
+                new(AIFollowingSection, FontAwesomeIcon.Users,
+                [
+                    nameof(AIConfig.FollowDuringCombat), nameof(AIConfig.FollowDuringActiveBossModule), nameof(AIConfig.FollowOutOfCombat), nameof(AIConfig.MaxDistanceToSlot),
+                    nameof(AIConfig.FocusTargetMaster), nameof(AIConfig.FollowTarget), nameof(AIConfig.MaxDistanceToTarget), nameof(AIConfig.MinDistance),
+                ]),
+                new("Positionals", FontAwesomeIcon.Crosshairs, [nameof(AIConfig.DesiredPositional), nameof(AIConfig.FollowRSRDesiredPositional)]),
+                new("Advanced", FontAwesomeIcon.Cogs, [nameof(AIConfig.MoveDelay), nameof(AIConfig.PreferredDistance), nameof(AIConfig.DisableObstacleMaps), nameof(AIConfig.BroadcastToSlaves)]),
+                new(AIPresetSection, FontAwesomeIcon.Bolt, [nameof(AIConfig.ForbidActions), nameof(AIConfig.ManualTarget), nameof(AIConfig.AutoAFK), nameof(AIConfig.AFKModeTimer)]),
             ],
             Fields = new()
             {
-                [nameof(AIConfig.FollowSlot)] = new(Tooltip: "Party slot of the player to follow, from 0 (usually yourself) to 7.", Min: 0, Max: 7),
-                [nameof(AIConfig.MaxDistanceToSlot)] = new(Tooltip: "How close to stay to the followed player."),
-                [nameof(AIConfig.FollowTarget)] = new(Tooltip: "In combat, follow the target instead of the followed player, at the distances below."),
-                [nameof(AIConfig.DesiredPositional)] = new(Depends: nameof(AIConfig.FollowTarget)),
-                [nameof(AIConfig.FollowRSRDesiredPositional)] = new(Depends: nameof(AIConfig.FollowTarget)),
-                [nameof(AIConfig.MaxDistanceToTarget)] = new(Depends: nameof(AIConfig.FollowTarget)),
-                [nameof(AIConfig.ManualTarget)] = new(Tooltip: "Allows manual targeting with an active AI autorotation."),
-                [nameof(AIConfig.AFKModeTimer)] = new(Depends: nameof(AIConfig.AutoAFK)),
+                [nameof(AIConfig.FollowDuringCombat)] = new(EnabledWhen: FullMovement),
+                [nameof(AIConfig.FollowDuringActiveBossModule)] = new(Depends: nameof(AIConfig.FollowDuringCombat)),
+                [nameof(AIConfig.FollowOutOfCombat)] = new(EnabledWhen: FullMovement),
+                [nameof(AIConfig.MaxDistanceToSlot)] = new(Format: "%.1f y", Step: 0.1f, EnabledWhen: FullMovement),
+                [nameof(AIConfig.FollowTarget)] = new(EnabledWhen: FullMovement),
+                [nameof(AIConfig.MaxDistanceToTarget)] = new(Depends: nameof(AIConfig.FollowTarget), Format: "%.1f y", Step: 0.1f),
+                [nameof(AIConfig.MinDistance)] = new(Depends: nameof(AIConfig.FollowTarget), Format: "%.1f y", Step: 0.1f),
+                [nameof(AIConfig.DesiredPositional)] = new(EnabledWhen: PositionalsUsed),
+                [nameof(AIConfig.FollowRSRDesiredPositional)] = new(EnabledWhen: PositionalsUsed),
+                [nameof(AIConfig.AFKModeTimer)] = new(Depends: nameof(AIConfig.AutoAFK), Format: "%.0f s", Step: 1f),
+                [nameof(AIConfig.MoveDelay)] = new(Format: "%.2f s", Step: 0.05f),
+                [nameof(AIConfig.PreferredDistance)] = new(Format: "%.1f y", Step: 0.1f),
+            },
+            SectionLead = static (_, section, _, _) =>
+            {
+                if (AIManager.Instance is not { } ai)
+                {
+                    return;
+                }
+
+                if (section == AIMovementSection)
+                {
+                    AIControls.EnabledRow(ai, true);
+                }
+                else if (section == AIFollowingSection && !FullMovement(Service.Config.Get<AIConfig>()))
+                {
+                    M3Widgets.Banner("##ai_following_off", "Following is off while Movement is set to Positional only.", M3Severity.Info, FontAwesomeIcon.InfoCircle);
+                    ImGui.Dummy(new(0f, M3.Space1));
+                }
+                else if (section == AIPresetSection)
+                {
+                    AIControls.PresetRow(ai, "A BossMod autorotation preset for the AI to run. Not supported by Combat Reborn; leave it on None when you use Rotation Solver Reborn.");
+                }
             },
         },
 

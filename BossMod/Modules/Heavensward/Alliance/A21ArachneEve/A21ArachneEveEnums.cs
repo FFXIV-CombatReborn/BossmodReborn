@@ -2,75 +2,76 @@
 
 public enum OID : uint
 {
-    Boss = 0x1637, // R7.500, x?
-    ArachneEveHelper = 0x1677, // R0.500, x?, 523 type
-    Keyknot = 0x1676, // R1.500, x?
-    Webmaiden = 0x1672, // R3.600, x?
-    EarthAether = 0x1675, // R1.000, x?
-    DeepEarthAether = 0x167B, // R2.000, x?
-    SpittingSpider = 0x1673, // R3.000, x?
-    SkitteringSpider = 0x1674, // R3.000, x?
+    Boss = 0x1637,
+    ArachneEveHelper = 0x1677,
+    Keyknot = 0x1676,
+    Webmaiden = 0x1672,
+    EarthAether = 0x1675,
+    DeepEarthAether = 0x167B,
+    SpittingSpider = 0x1673,
+    SkitteringSpider = 0x1674,
+    WebPuddle = 0x1EA085,
+    BilePuddle = 0x1EA083,
 }
 
 public enum AID : uint
 {
-    AutoAttack1 = 872, // Boss/SpittingSpider/SkitteringSpider->player, no cast, single-target
-    AutoAttack2 = 870, // Webmaiden->player, no cast, single-target
+    AutoAttack1 = 872,
+    AutoAttack2 = 870,
 
-    ArachneWeb = 6238, // Boss->location, no cast, range 6 circle
-    BitterBile = 6214, // SpittingSpider->self, no cast, single-target
+    ArachneWeb = 6238,
+    BitterBile = 6214,
 
-    DarkSpike = 6179, // Boss->player, 2.5s cast, single-target
+    DarkSpike = 6179,
 
-    DigestiveFluid = 6208, // SpittingSpider->player, 1.0s cast, single-target
-    FrondAffeared = 6202, // Boss->self, 3.0s cast, range 60 circle
-    Hatch = 6209, // EarthAether->self, no cast, range 4+R circle
-    Implosion = 6195, // Boss->self, 10.0s cast, range 80 circle
-    Pitfall1 = 6181, // Boss->self, 5.5s cast, range 60 circle
-    Pitfall2 = 6213, // Boss->self, no cast, range 60 circle
-    RealmShaker = 6206, // Webmaiden->self, no cast, range 6+R circle
+    DigestiveFluid = 6208,
+    FrondAffeared = 6202,
+    Hatch = 6209,
+    Implosion = 6195,
+    Pitfall1 = 6181,
+    Pitfall2 = 6213,
+    RealmShaker = 6206,
 
-    ShadowBurst = 6200, // Boss->players, 4.0s cast, range 8 circle
-    SilkenSpray = 6180, // Boss->self, 2.5s cast, range 17+R 60-degree cone
+    ShadowBurst = 6200,
+    SilkenSpray = 6180,
 
-    Silkscreen = 6204, // Webmaiden->self, 2.5s cast, range 15+R width 4 rect
-    SpiderThread = 6201, // SkitteringSpider->player, 5.0s cast, range 6 circle
-    StickyWicket1 = 6215, // Boss->self, no cast, single-target
-    StickyWicket2 = 6207, // ArachneEveHelper->players, no cast, ???
-    TheWidowsEmbrace = 6280, // ArachneEveHelper->self, no cast, range 60 circle
-    TheWidowsKiss = 6210, // ArachneEveHelper->self, no cast, range 60 circle
-    Tremblor1 = 6199, // ArachneEveHelper->self, 2.5s cast, range 10+R circle
-    Tremblor2 = 6198, // ArachneEveHelper->self, 2.5s cast, range 20+R circle
-    Tremblor3 = 6197, // ArachneEveHelper->self, 2.5s cast, range 30+R circle
-    Unknown = 6281, // ArachneEveHelper->self, 4.0s cast, range 60+R circle
+    Silkscreen = 6204,
+    SpiderThread = 6201,
+    StickyWicket1 = 6215,
+    StickyWicket2 = 6207,
+    TheWidowsEmbrace = 6280,
+    TheWidowsKiss = 6210,
+    Tremblor1 = 6199,
+    Tremblor2 = 6198,
+    Tremblor3 = 6197,
+    Unknown = 6281,
 }
 
 public enum SID : uint
 {
-    Heavy = 14, // Boss->player, extra=0x1E
-    DigestiveFluid = 1073, // none->player, extra=0x1E/0x32
-    Seized = 961, // ArachneEveHelper->player, extra=0x0
-    MeatAndMead = 360, // none->player, extra=0xA
-    ProperCare = 362, // none->player, extra=0x14
-    Digesting = 645, // SpittingSpider->player, extra=0x1
-    VulnerabilityUp = 202, // ArachneEveHelper->player, extra=0x1/0x2
-    Hysteria = 296, // Boss->player, extra=0x0
-    Weakness = 43, // none->player, extra=0x0
-    Transcendent = 418, // none->player, extra=0x0
-    DamageUp = 443, // none->ArachneEveHelper/Boss, extra=0x1/0x2
-
+    Heavy = 14,
+    DigestiveFluid = 1073,
+    Seized = 961,
+    MeatAndMead = 360,
+    ProperCare = 362,
+    Digesting = 645,
+    VulnerabilityUp = 202,
+    Hysteria = 296,
+    Weakness = 43,
+    Transcendent = 418,
+    DamageUp = 443,
 }
 
 public enum IconID : uint
 {
-    Icon23 = 23, // player
-    Icon60 = 60, // player
-    Icon13 = 13, // player
-    Icon62 = 62, // player
+    Icon23 = 23,
+    Icon60 = 60,
+    Icon13 = 13,
+    Icon62 = 62,
 }
 
 public enum TetherID : uint
 {
-    Tether44 = 44, // player->player
-    Tether49 = 49, // SkitteringSpider->player
+    Tether44 = 44,
+    Tether49 = 49,
 }

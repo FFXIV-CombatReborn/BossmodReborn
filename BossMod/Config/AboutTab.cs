@@ -49,6 +49,7 @@ public sealed class AboutTab(DirectoryInfo? replayDir)
         DrawSection("Automovement system",
         [
             "Automatically moves your character based on safe zones determined by a fight's module, visible on the radar.",
+            "Positional only mode just moves you to your target's flank or rear and leaves mechanics to you.",
             "Should not be used in when playing with unknown players.",
             "Can be hooked by other plugins to automate entire duties.",
         ]);

@@ -23,19 +23,8 @@ internal sealed class DTRProvider : IDisposable
         _ai = ai;
 
         _autorotationEntry.OnClick = _ => _wantOpenPopup = true;
-        _aiEntry.Tooltip = "Left Click => Toggle Enabled";
-
-        _aiEntry.OnClick = _ =>
-        {
-            if (_ai.Beh == null)
-            {
-                _ai.SwitchToFollow(_aiConfig.FollowSlot);
-            }
-            else
-            {
-                _ai.SwitchToIdle();
-            }
-        };
+        _aiEntry.Tooltip = "Click to turn automovement on or off";
+        _aiEntry.OnClick = _ => AIControls.SetEnabled(_ai, _ai.Beh == null);
     }
 
     public void Dispose()
@@ -57,10 +46,9 @@ internal sealed class DTRProvider : IDisposable
 
         var show2 = _aiConfig.ShowDTR;
         _aiEntry.Shown = show2;
-        var beh = _ai.Beh;
         if (show2)
         {
-            _aiEntry.Text = "AI: " + (beh == null ? "Off" : "On");
+            _aiEntry.Text = "AI: " + AIControls.ShortStatus(_ai);
         }
 
         if (_wantOpenPopup && _mgr.Player != null)

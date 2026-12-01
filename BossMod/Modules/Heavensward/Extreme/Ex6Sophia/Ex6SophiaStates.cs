@@ -1,0 +1,331 @@
+namespace BossMod.Heavensward.Extreme.Ex6Sophia;
+
+sealed class Ex6SophiaStates : StateMachineBuilder
+{
+    public Ex6SophiaStates(BossModule module) : base(module)
+    {
+        SimplePhase(0u, Phase1, "Before adds (until 83%)")
+            .ActivateOnEnter<OnrushPrediction>()
+            .ActivateOnEnter<LightDewPrediction>()
+            .Raw.Update = () => Module.PrimaryActor.IsDestroyed || !Module.PrimaryActor.IsTargetable;
+        SimplePhase(1u, Phase2, "Adds + next few mechanics (until 75%)")
+            .Raw.Update = () => Module.PrimaryActor.IsDestroyed || (Module.PrimaryActor.CastInfo?.Action.ID ?? 0u) == (uint)AID.ThunderCone;
+        SimplePhase(2u, Phase3, "Skippable mechanics (until 68%)")
+            .Raw.Update = () => Module.PrimaryActor.IsDestroyed || Module.Enemies((uint)OID.AionTeleos).Count != 0;
+        DeathPhase(3u, Phase4);
+    }
+
+    private void Phase1(uint id)
+    {
+        ThunderCone(id, 8.2f);
+        Gnosis(id + 0x10000u, 7.4f);
+        ArmsOfWisdom(id + 0x18000u, 14.3f);
+        Execute(id + 0x20000u, 19.3f);
+        ArmsOfWisdom(id + 0x30000u, 6.2f);
+        SimpleState(id + 0x40000u, 15.4f, "Add phase (83% short circuit)");
+    }
+
+    private void Phase2(uint id)
+    {
+        CloudyHeavensScalesOfWisdom(id, 0.1f);
+        Proximity(id + 0x10000u, 5.2f);
+        ThunderDonutAero(id + 0x20000u, 1.5f);
+        Quasar(id + 0x30000u, 3.2f);
+        Cintamani(id + 0x40000u, 4.7f, false);
+        ArmsOfWisdom(id + 0x50000u, 2.2f);
+        SimpleState(id + 0x60000u, 4.5f, "Frontal cone (75% short circuit)");
+    }
+
+    private void Phase3(uint id)
+    {
+        ThunderCone(id, 0f);
+        QuasarOnrush(id + 0x10000u, 3.2f);
+        PairsCintamani(id + 0x20000u, 10.1f);
+        ArmsOfWisdom(id + 0x30000u, 3.1f);
+        SimpleState(id + 0x40000u, 8.6f, "Raidwide x3 (68% short circuit)");
+    }
+
+    private void Phase4(uint id)
+    {
+        Cintamani(id, 3.9f, true);
+        ExecuteArmsOfWisdomLightDew(id + 0x10000u, 3.1f);
+        Cintamani(id + 0x20000u, 10.5f, true);
+        ArmsOfWisdom(id + 0x30000u, 3.1f);
+        QuasarLightDew(id + 0x40000u, 3.2f);
+
+        ThunderDonut(id + 0x100000u, 9.3f);
+        ArmsOfWisdom(id + 0x110000u, 4.2f);
+        QuasarOnrushLightDew(id + 0x120000u, 3.3f);
+        Cintamani(id + 0x130000u, 7.2f, true);
+        ArmsOfWisdom(id + 0x140000u, 3.1f);
+        ThunderCone(id + 0x150000u, 4.2f);
+        PairsGnosis(id + 0x160000u, 5.1f);
+        ArmsOfWisdom(id + 0x170000u, 8.3f);
+        PairsQuasar(id + 0x180000u, 11.2f);
+        Cintamani(id + 0x190000u, 5.7f, true);
+        ArmsOfWisdom(id + 0x1A0000u, 3.1f);
+        ExecuteProximityArmsOfWisdomPairs(id + 0x1B0000u, 4.2f);
+        Cintamani(id + 0x1C0000u, 12.2f, true);
+        ArmsOfWisdom(id + 0x1D0000u, 3.1f);
+        QuasarLightDew(id + 0x1E0000u, 3.2f);
+
+        ThunderDonut(id + 0x200000u, 9.3f);
+        ArmsOfWisdom(id + 0x210000u, 4.2f);
+        QuasarOnrushLightDew(id + 0x220000u, 3.3f);
+        Cintamani(id + 0x230000u, 7.2f, true);
+        ArmsOfWisdom(id + 0x240000u, 3.1f);
+        ThunderCone(id + 0x250000u, 4.2f);
+        PairsEnrage(id + 0x260000u, 8.1f);
+    }
+
+    private void PairsEnrage(uint id, float delay)
+    {
+        ComponentCondition<Pairs>(id, delay, static comp => comp.Active)
+            .ActivateOnEnter<Pairs>();
+        ComponentCondition<Pairs>(id + 1u, 5f, static comp => !comp.Active, "Color pairs")
+            .DeactivateOnExit<Pairs>();
+        SimpleState(id + 0x100u, 0.3f, "Enrage");
+    }
+
+    private void ArmsOfWisdom(uint id, float delay)
+    {
+        Cast(id, AID.ArmsOfWisdom, delay, 4f, "Tankbuster")
+            .ActivateOnEnter<ArmsOfWisdom>()
+            .DeactivateOnExit<ArmsOfWisdom>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
+    }
+
+    private void Gnosis(uint id, float delay)
+    {
+        ActorCast(id, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.Gnosis, delay, 3f, false, "Knockback")
+            .ActivateOnEnter<Gnosis>()
+            .DeactivateOnExit<Gnosis>();
+    }
+
+    private void Cintamani(uint id, float delay, bool triple)
+    {
+        ComponentCondition<Cintamani>(id, delay, static comp => comp.NumCasts > 0, "Raidwide (1)")
+            .ActivateOnEnter<Cintamani>()
+            .SetHint(StateMachine.StateHint.Raidwide);
+        ComponentCondition<Cintamani>(id + 0x10u, triple ? 4.1f : 2.1f, comp => comp.NumCasts >= (triple ? 3 : 2), triple ? "Raidwide (3)" : "Raidwide (2)")
+            .DeactivateOnExit<Cintamani>()
+            .SetHint(StateMachine.StateHint.Raidwide);
+    }
+
+    private void ThunderCone(uint id, float delay)
+    {
+        Cast(id, AID.ThunderCone, delay, 3f, "Frontal cone")
+            .ActivateOnEnter<ThunderCone>()
+            .DeactivateOnExit<ThunderCone>();
+    }
+
+    private void ThunderDonut(uint id, float delay)
+    {
+        Cast(id, AID.ThunderDonut, delay, 3f, "Donut")
+            .ActivateOnEnter<ThunderDonut>()
+            .DeactivateOnExit<ThunderDonut>();
+    }
+
+    private void Aero(uint id, float delay)
+    {
+        Cast(id, AID.Aero, delay, 3f, "Circle")
+            .ActivateOnEnter<Aero>()
+            .DeactivateOnExit<Aero>();
+    }
+
+    private void RandomThunder(uint id, float delay)
+    {
+        CastMulti(id, [AID.ThunderDonut, AID.ThunderCone], delay, 3f, "Donut/cone")
+            .ActivateOnEnter<ThunderDonut>()
+            .ActivateOnEnter<ThunderCone>()
+            .DeactivateOnExit<ThunderDonut>()
+            .DeactivateOnExit<ThunderCone>();
+    }
+
+    private void ThunderDonutAero(uint id, float delay)
+    {
+        CastMulti(id, [AID.ThunderDonut, AID.Aero], delay, 3f, "Donut/circle")
+            .ActivateOnEnter<ThunderDonut>()
+            .ActivateOnEnter<Aero>()
+            .DeactivateOnExit<ThunderDonut>()
+            .DeactivateOnExit<Aero>();
+    }
+
+    private void Execute(uint id, float delay)
+    {
+        RandomThunder(id, delay);
+        Aero(id + 0x100u, 3.2f);
+        Cast(id + 0x200u, AID.Execute, 5.2f, 5f, "Repeat by copies")
+            .ActivateOnEnter<ExecuteDonut>()
+            .ActivateOnEnter<ExecuteAero>()
+            .ActivateOnEnter<ExecuteCone>()
+            .DeactivateOnExit<ExecuteDonut>()
+            .DeactivateOnExit<ExecuteAero>()
+            .DeactivateOnExit<ExecuteCone>();
+    }
+
+    private void ExecuteArmsOfWisdomLightDew(uint id, float delay)
+    {
+        ThunderDonut(id, delay);
+        Aero(id + 0x100u, 3.1f);
+        ArmsOfWisdom(id + 0x200u, 5.2f);
+
+        CastStart(id + 0x300u, AID.Execute, 7.3f);
+        ActorCastStart(id + 0x301u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.LightDewShort, 2.1f)
+            .ActivateOnEnter<ExecuteDonut>()
+            .ActivateOnEnter<ExecuteAero>()
+            .ActivateOnEnter<ExecuteCone>();
+        ActorCastEnd(id + 0x302u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, 2f, false, "Line")
+            .ActivateOnEnter<LightDewShort>()
+            .DeactivateOnExit<LightDewShort>();
+        CastEnd(id + 0x303u, 0.9f, "Repeat by copies")
+            .DeactivateOnExit<ExecuteDonut>()
+            .DeactivateOnExit<ExecuteAero>()
+            .DeactivateOnExit<ExecuteCone>();
+    }
+
+    private void CloudyHeavensScalesOfWisdom(uint id, float delay)
+    {
+        Targetable(id, true, delay);
+        Cast(id + 0x10u, AID.CloudyHeavens, 2.1f, 3f, "Raidwide")
+            .SetHint(StateMachine.StateHint.Raidwide);
+        ComponentCondition<Demiurges>(id + 0x1000u, 1.5f, static comp => comp.AddsActive, "Adds appear")
+            .ActivateOnEnter<Demiurges>();
+        ComponentCondition<Demiurges>(id + 0x2000u, 80f, static comp => !comp.AddsActive, "Adds enrage", 100f)
+            .ActivateOnEnter<DivineSpark>()
+            .ActivateOnEnter<GnosticRant>()
+            .ActivateOnEnter<GnosticSpear>()
+            .ActivateOnEnter<RingOfPain>()
+            .DeactivateOnExit<Demiurges>()
+            .DeactivateOnExit<DivineSpark>()
+            .DeactivateOnExit<GnosticRant>()
+            .DeactivateOnExit<GnosticSpear>()
+            .SetHint(StateMachine.StateHint.DowntimeStart);
+
+        ComponentCondition<ScalesOfWisdom>(id + 0x3000u, 2.4f, static comp => comp.Distance > 0, "", 5)
+            .ActivateOnEnter<ScalesOfWisdom>();
+        ComponentCondition<ScalesOfWisdom>(id + 0x3001u, 8.0f, static comp => comp.NumCasts > 0, "Tilt 1");
+        ComponentCondition<ScalesOfWisdom>(id + 0x3002u, 5.0f, static comp => comp.NumCasts > 1, "Tilt 2");
+        ComponentCondition<ScalesOfWisdom>(id + 0x3003u, 4.5f, static comp => comp.RaidwideDone, "Raidwide")
+            .DeactivateOnExit<ScalesOfWisdom>()
+            .SetHint(StateMachine.StateHint.Raidwide);
+
+        Targetable(id + 0x4000u, true, 5.5f, "Boss reappears")
+            .DeactivateOnExit<RingOfPain>();
+    }
+
+    private void Proximity(uint id, float delay)
+    {
+        Cast(id, AID.Quasar1, delay, 2.7f);
+        ComponentCondition<QuasarProximity>(id + 0x10u, 1f, static comp => comp.Casters.Count > 0, "Proximity baits")
+            .ActivateOnEnter<QuasarProximity>();
+        ComponentCondition<QuasarProximity>(id + 0x11u, 5f, static comp => comp.Casters.Count == 0, "Proximity resolve")
+            .DeactivateOnExit<QuasarProximity>();
+    }
+
+    private void Quasar(uint id, float delay)
+    {
+        Cast(id, AID.Quasar1, delay, 2.7f);
+        ComponentCondition<Quasar>(id + 0x10u, 1f, static comp => comp.WeightLeft + comp.WeightRight > 0)
+            .ActivateOnEnter<Quasar>();
+        ComponentCondition<Quasar>(id + 0x20u, 7.8f, static comp => comp.NumCasts > 0, "Tilt")
+            .DeactivateOnExit<Quasar>();
+    }
+
+    private void QuasarOnrush(uint id, float delay)
+    {
+        Cast(id, AID.Quasar2, delay, 3f);
+        Targetable(id + 0x10u, false, 0.9f, "Boss disappear");
+        ComponentCondition<Quasar>(id + 0x20u, 0.1f, static comp => comp.WeightLeft + comp.WeightRight > 0)
+            .ActivateOnEnter<Quasar>();
+        Cast(id + 0x30u, AID.Onrush, 3.2f, 3, "Half room aoe")
+            .ActivateOnEnter<Onrush>()
+            .DeactivateOnExit<Onrush>();
+        ComponentCondition<Quasar>(id + 0x40u, 1.6f, static comp => comp.NumCasts > 0, "Tilt")
+            .DeactivateOnExit<Quasar>();
+        Targetable(id + 0x50u, true, 3.6f, "Boss reappear");
+    }
+
+    private void QuasarLightDew(uint id, float delay)
+    {
+        Cast(id, AID.Quasar1, delay, 2.7f);
+        ComponentCondition<Quasar>(id + 0x10u, 1f, static comp => comp.WeightLeft + comp.WeightRight > 0)
+            .ActivateOnEnter<Quasar>();
+        ComponentCondition<Quasar>(id + 0x20u, 7.8f, static comp => comp.NumCasts > 0, "Tilt")
+            .DeactivateOnExit<Quasar>();
+        ActorCast(id + 0x30u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.LightDewShort, 0.5f, 2f, false, "Line")
+            .ActivateOnEnter<LightDewShort>()
+            .DeactivateOnExit<LightDewShort>();
+    }
+
+    private void QuasarOnrushLightDew(uint id, float delay)
+    {
+        Cast(id, AID.Quasar2, delay, 3f);
+        Targetable(id + 0x10u, false, 0.9f, "Boss disappear");
+        ComponentCondition<Quasar>(id + 0x20u, 0f, static comp => comp.WeightLeft + comp.WeightRight > 0)
+            .ActivateOnEnter<Quasar>();
+        ActorCastStart(id + 0x30u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.LightDewLong, 3.3f);
+        CastStart(id + 0x31u, AID.Onrush, 3.0f)
+            .ActivateOnEnter<LightDewLong>();
+        ComponentCondition<Quasar>(id + 0x40u, 1.5f, static comp => comp.NumCasts > 0, "Tilt")
+            .ActivateOnEnter<Onrush>()
+            .DeactivateOnExit<Quasar>();
+        CastEnd(id + 0x42u, 1.5f, "Half room aoe")
+            .DeactivateOnExit<Onrush>();
+        ActorCastEnd(id + 0x43u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, 1f, false, "Line")
+            .DeactivateOnExit<LightDewLong>();
+        Targetable(id + 0x50u, true, 4.2f, "Boss reappear");
+    }
+
+    private void PairsCintamani(uint id, float delay)
+    {
+        ComponentCondition<Pairs>(id, delay, static comp => comp.Active)
+            .ActivateOnEnter<Pairs>();
+        ComponentCondition<Pairs>(id + 1u, 5f, static comp => !comp.Active, "Color pairs")
+            .DeactivateOnExit<Pairs>();
+        Cintamani(id + 0x100u, 0.2f, false);
+    }
+
+    private void PairsGnosis(uint id, float delay)
+    {
+        ComponentCondition<Pairs>(id, delay, static comp => comp.Active)
+            .ActivateOnEnter<Pairs>();
+        ComponentCondition<Pairs>(id + 1u, 5f, static comp => !comp.Active, "Color pairs")
+            .DeactivateOnExit<Pairs>();
+        Gnosis(id + 0x100u, 1.3f);
+    }
+
+    private void PairsQuasar(uint id, float delay)
+    {
+        ComponentCondition<Pairs>(id, delay, static comp => comp.Active)
+            .ActivateOnEnter<Pairs>();
+        Cast(id + 0x10u, AID.Quasar1, 1.1f, 2.7f);
+        ComponentCondition<Quasar>(id + 0x20u, 1f, static comp => comp.WeightLeft + comp.WeightRight > 0)
+            .ActivateOnEnter<Quasar>();
+        ComponentCondition<Pairs>(id + 0x21u, 0.2f, static comp => !comp.Active, "Color pairs")
+            .DeactivateOnExit<Pairs>();
+        ComponentCondition<Quasar>(id + 0x30u, 7.6f, static comp => comp.NumCasts > 0, "Tilt")
+            .DeactivateOnExit<Quasar>();
+    }
+
+    private void ExecuteProximityArmsOfWisdomPairs(uint id, float delay)
+    {
+        ThunderCone(id, delay);
+        Aero(id + 0x1000u, 3.1f);
+        Proximity(id + 0x2000u, 3.2f);
+        ArmsOfWisdom(id + 0x3000u, 2.5f);
+
+        ComponentCondition<Pairs>(id + 0x4000u, 7.1f, static comp => comp.Active)
+            .ActivateOnEnter<Pairs>();
+        CastStart(id + 0x4001u, AID.Execute, 2.1f);
+        ComponentCondition<Pairs>(id + 0x4002u, 2.9f, static comp => !comp.Active, "Color pairs")
+            .ActivateOnEnter<ExecuteDonut>()
+            .ActivateOnEnter<ExecuteAero>()
+            .ActivateOnEnter<ExecuteCone>()
+            .DeactivateOnExit<Pairs>();
+        CastEnd(id + 0x4003u, 2.1f, "Repeat by copies")
+            .DeactivateOnExit<ExecuteDonut>()
+            .DeactivateOnExit<ExecuteAero>()
+            .DeactivateOnExit<ExecuteCone>();
+    }
+}

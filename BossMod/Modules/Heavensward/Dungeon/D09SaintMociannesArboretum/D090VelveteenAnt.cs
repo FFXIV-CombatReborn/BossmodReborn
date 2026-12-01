@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D09SaintMociannesArboretum.D090VelveteenAnt;
+﻿namespace BossMod.Heavensward.Dungeon.D09SaintMociannesArboretum.D090VelveteenAnt;
 
 public enum OID : uint
 {
@@ -98,7 +98,7 @@ sealed class D090VelveteenAntStates : StateMachineBuilder
             .ActivateOnEnter<FinalSting>()
             .ActivateOnEnter<PoisonBreathStickyThread>()
             .ActivateOnEnter<WallRemoval>()
-            .Raw.Update = () => AllDeadOrDestroyed(D090VelveteenAnt.All) || Module.Raid.Player()!.Position.InCircle(new(-268f, -134f), 20f);
+            .Raw.Update = () => AllDeadOrDestroyed(D090VelveteenAnt.All) || Module.Raid.Player() is Actor player && player.Position.InCircle(new(-268f, -134f), 20f);
     }
 }
 

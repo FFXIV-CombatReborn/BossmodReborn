@@ -2,16 +2,19 @@
 
 public enum OID : uint
 {
-    Boss = 0x2D73, // R4.130, Shiva
-    Helper = 0x233C, // R0.500
-    FrozenMirror = 0x2DA0, // R1.000
-    Mothercrystal = 0x2D86, // R1.000
-    EarthenAether = 0x2D78, // R0.960
-    AqueousAether = 0x2D77, // R0.960
-    ElectricAether = 0x2D76, // R0.960
-    LuminousAether = 0x2E13, // R0.960
-    Gaia = 0x2D96, // R1.000
-    IceVeil = 0x2D83, // R5.000
+    Boss = 0x2D73, // R4.130, x1
+    Helper = 0x233C, // R0.500, x21, Helper type
+    Gaia = 0x2D96, // R1.000, x1
+    Mothercrystal = 0x2D86, // R1.000, x2
+    FrozenMirror = 0x2DA0, // R1.000, x8
+    Actor1ea1a1 = 0x1EA1A1, // R0.500-2.000, x3, EventObj type
+    Exit = 0x1E850B, // R0.500, x1, EventObj type
+    Actor1eafad = 0x1EAFAD, // R0.500, x0 (spawn during fight), EventObj type
+    EarthenAether = 0x2D78, // R0.960, x0 (spawn during fight)
+    AqueousAether = 0x2D77, // R0.960, x0 (spawn during fight)
+    ElectricAether = 0x2D76, // R0.960, x0 (spawn during fight)
+    LuminousAether = 0x2E13, // R0.960, x0 (spawn during fight)
+    IceVeil = 0x2D83, // R5.000, x0 (spawn during fight)
 }
 
 public enum AID : uint
@@ -19,70 +22,89 @@ public enum AID : uint
     AutoAttack = 19923, // Boss->player, no cast, single-target
     AbsoluteZero = 19927, // Boss->self, 5.0s cast, range 40 circle
     RedressHoly = 20303, // Boss->self, 4.0s cast, single-target
-    ShiningArmor = 19953, // Helper->self, no cast, range 40 circle (gaze)
-    ScytheKick = 19939, // Boss->self, 5.0s cast, range 4-20 donut
+    ShiningArmor = 19953, // Helper->self, no cast, range 40 circle
+    AxeKick = 19938, // Boss->self, 5.0s cast, range 16 circle
     RedressIce = 20302, // Boss->self, 4.0s cast, single-target
     ThinIce = 19992, // Helper->self, 5.0s cast, range 40 circle
     FrostArmor = 19952, // Helper->self, no cast, single-target
-    DrivingFrost = 19932, // Boss->self, 5.0s cast, range 40 90-degree cone
+    DrivingFrost = 19932, // Boss->self, 5.0s cast, range 40 90.000-degree cone
     DoubleSlap = 19930, // Boss->player, 5.0s cast, single-target
     DiamondFrost = 19937, // Boss->self, 5.0s cast, range 40 circle
     FrigidWater = 19976, // Helper->location, no cast, range 40 circle
+    FrigidStone = 20070, // Helper->location, no cast, range 5 circle
     IcicleImpact = 19978, // Helper->location, 8.0s cast, range 10 circle
     FrigidEruption = 19977, // Helper->location, 2.0s cast, range 5 circle
-    HeavenlyStrike = 19928, // Boss->self, 5.0s cast, range 40 circle (knockback)
+    HeavenlyStrike = 19928, // Boss->self, 5.0s cast, range 40 circle
     MirrorMirror = 19924, // Boss->self, 3.0s cast, single-target
-    BitingFrost = 19931, // Boss->self, 5.0s cast, range 30 270-degree cone
-    ReflectedBitingFrost = 19966, // FrozenMirror->self, 5.0s cast, range 30 270-degree cone
-    ReflectedDrivingFrost = 19967, // FrozenMirror->self, 5.0s cast, range 40 90-degree cone
-    AxeKick = 19938, // Boss->self, 5.0s cast, range 16 circle
+    BitingFrost = 19931, // Boss->self, 5.0s cast, range 30 270.000-degree cone
+    ReflectedBitingFrost = 19966, // FrozenMirror->self, 5.0s cast, range 30 270.000-degree cone
+    ScytheKick = 19939, // Boss->self, 5.0s cast, range 4-20 donut
     ShivaJump = 19800, // Boss->location, no cast, single-target
-    ShatteredWorld = 19945, // Boss->self, 10.0s cast, range 40 circle (phase transition)
+    ShatteredWorld = 19945, // Boss->self, 10.0s cast, range 40 circle
     HeartAsunder = 19986, // Mothercrystal->location, no cast, range 20 circle
     Stoneskin = 19951, // EarthenAether->self, 4.0s cast, single-target
     ShockSpikes = 19950, // ElectricAether->self, no cast, single-target
-    EarthenReach = 20090, // EarthenAether->Mothercrystal, no cast, single-target
-    AetherReach = 20091, // Aqueous/Electric->Mothercrystal, no cast, single-target
     Rush = 20424, // LuminousAether->self, 5.0s cast, single-target
+    RushHit = 20425, // LuminousAether->players, no cast, range 4 circle
     LuminousReach = 20426, // LuminousAether->Mothercrystal, no cast, single-target
-    RushHit = 20425, // LuminousAether->player, no cast, range 4 circle
-    Skyfall = 19988, // Helper->location, no cast, range 100 circle (enrage)
-    FrigidStone = 20070, // Helper->location, no cast, range 5 circle
+    AetherReach = 20091, // ElectricAether->Mothercrystal, no cast, single-target
+    EarthenReach = 20090, // EarthenAether->Mothercrystal, no cast, single-target
     Skyfall2 = 19987, // Helper->location, no cast, range 100 circle
-    Holy = 19949, // Boss->location, 8.0s cast, eight outer meteors
-    Holy2 = 19948, // Boss->location, 8.0s cast, single center meteor
-    HolyDivided = 19985, // Helper->location, no cast, individual meteor
-    HolyHit = 19984, // Helper->location, no cast, center meteor resolve
+    Holy = 19949, // Boss->location, 8.0s cast, range 40 circle
+    HolyDivided = 19985, // Helper->location, no cast, range 40 circle
     LightRampant = 19944, // Boss->self, 5.0s cast, range 40 circle
     ThePathOfLight = 19929, // Boss->self, 5.0s cast, single-target
-    ThePathOfLightCone = 19979, // Helper->self, no cast, range 40 cone
-    BrightHunger = 19980, // Helper->location, no cast, range 4 circle (towers)
+    ThePathOfLightCone = 19979, // Helper->self, no cast, range 40 ?-degree cone
+    BrightHunger = 19980, // Helper->location, no cast, range 4 circle
     ReflectedAxeKick = 19968, // FrozenMirror->self, 5.0s cast, range 16 circle
-    TwinStillness = 19933, // Boss->self, 5.0s cast, range 30 270-degree cone (then 90 behind)
-    TwinSilence = 19934, // Boss->self, 5.0s cast, range 40 90-degree cone (then 270 front)
-    TwinSecond = 19955, // Helper->self, 7.0s cast, range 40 90-degree cone (Twin Stillness follow-up telegraph)
-    TwinStillnessSecond = 19936, // Boss->self, no cast, second hit
+    TwinStillness = 19933, // Boss->self, 5.0s cast, range 30 270.000-degree cone
+    TwinSecond = 19955, // Helper->self, 7.0s cast, range 40 90.000-degree cone
+    TwinStillnessSecond = 19936, // Boss->self, no cast, range 40 ?-degree cone
+    ReflectedDrivingFrost = 19967, // FrozenMirror->self, 5.0s cast, range 40 90.000-degree cone
+    SpitefulDance = 19940, // Boss->self, 5.0s cast, range 16 circle
+    Weaponskill1 = 19957, // Helper->self, 9.0s cast, range 4-20 donut
+    SpitefulDance1 = 19943, // Boss->self, no cast, range ?-20 donut
+    Holy2 = 19948, // Boss->location, 8.0s cast, range 40 circle
+    HolyHit = 19984, // Helper->location, no cast, range 40 circle
+    TwinSilence = 19934, // Boss->self, 5.0s cast, range 40 90.000-degree cone
+    Weaponskill2 = 19954, // Helper->self, 7.0s cast, range 30 270.000-degree cone
+    TwinSilence1 = 19935, // Boss->self, no cast, range 30 ?-degree cone
     AbsoluteZeroHit = 20008, // Boss->self, no cast, range 40 circle
     AbsoluteZeroHitTarget = 20009, // Helper->player, no cast, single-target
-    EndlessIceAge = 19991, // IceVeil->self, 45.0s cast, range 40 circle (enrage)
+    EndlessIceAge = 19991, // IceVeil->self, 45.0s cast, range 40 circle
+    InescapableIllumination = 19981,
+    Skyfall = 19988,
 }
 
 public enum SID : uint
 {
-    ThinIce = 911, // none->player
+    Status2273 = 2273, // Boss->Boss, extra=0x179
+    Stun = 149, // Helper->player, extra=0x0
+    VulnerabilityUp = 1789, // Boss/FrozenMirror/Helper->player, extra=0x1/0x2/0x4/0x5/0x3
+    ThinIce = 911, // none->player, extra=0xA0
+    Status2234 = 2234, // none->EarthenAether/AqueousAether/ElectricAether, extra=0x0/0x32/0x19
+    DownForTheCount = 1963, // Boss/Helper->player, extra=0xEC7
+    Bleeding = 320, // none->player, extra=0x0
+    ShockSpikes = 2263, // ElectricAether->ElectricAether, extra=0x64
+    Stoneskin = 151, // EarthenAether->EarthenAether, extra=0x0
+    GraceOfLight = 2262, // none->player, extra=0x0
+    Status2279 = 2279, // none->player, extra=0x182C/0x182E/0x182F/0x182D
+    Status2056 = 2056, // none->Boss, extra=0xAB
 }
 
 public enum IconID : uint
 {
-    Gaze = 214, // Boss
-    Proximity = 87, // player -> FrigidWater
-    Eruption = 197, // player -> FrigidEruption
-    PathOfLight = 23, // player -> The Path of Light cone
+    Gaze = 214, // Boss->self
+    Icon_loc05sp_05af = 96, // player->self
+    Proximity = 87, // player->self
+    Eruption = 197, // player->self
+    PathOfLight = 23, // player->self
 }
 
 public enum TetherID : uint
 {
     Luminous = 84, // LuminousAether->Mothercrystal/player
+    Tether_chn_d1041_0v = 112, // Gaia->IceVeil
 }
 
 sealed class AbsoluteZero(BossModule module) : Components.RaidwideCast(module, (uint)AID.AbsoluteZero);
@@ -131,7 +153,7 @@ sealed class BrightHunger(BossModule module) : Components.GenericTowers(module, 
 
     public override void OnMapEffect(byte index, uint state)
     {
-        if (state != 0x00020001)
+        if (state is not 0x00020001 and not 0x00080004 and not 0x00040004)
             return;
 
         var (dir, min) = index switch
@@ -148,7 +170,11 @@ sealed class BrightHunger(BossModule module) : Components.GenericTowers(module, 
         if (min == 0)
             return;
 
-        Towers.Add(new(Module.Center + 8 * dir.ToDirection(), 4, min, min, _forbidden, WorldState.FutureTime(8)));
+        var pos = Module.Center + 8 * dir.ToDirection();
+        if (state == 0x00020001)
+            Towers.Add(new(pos, 4, min, min, _forbidden, WorldState.FutureTime(8)));
+        else
+            RemoveTowers(pos);
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -168,12 +194,23 @@ sealed class BrightHunger(BossModule module) : Components.GenericTowers(module, 
             UpdateForbidden();
         }
 
+        if (spell.Action.ID == (uint)AID.InescapableIllumination)
+        {
+            Towers.Clear();
+            return;
+        }
+
         if (spell.Action.ID != (uint)AID.BrightHunger)
             return;
         ++NumCasts;
+        RemoveTowers(spell.TargetXZ);
+    }
+
+    private void RemoveTowers(WPos pos)
+    {
         for (var i = Towers.Count - 1; i >= 0; --i)
         {
-            if (Towers[i].Position.AlmostEqual(spell.TargetXZ, 1f))
+            if (Towers[i].Position.AlmostEqual(pos, 1f))
                 Towers.RemoveAt(i);
         }
     }

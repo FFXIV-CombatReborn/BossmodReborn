@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D02SohmAl.D022Myath;
+﻿namespace BossMod.Heavensward.Dungeon.D02SohmAl.D022Myath;
 
 public enum OID : uint
 {
@@ -46,6 +46,7 @@ class ThirdLegForward(BossModule module) : Components.Cleave(module, (uint)AID.T
 
 class RazorScales(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RazorScales, new AOEShapeCone(64.9f, 30f.Degrees()));
 class PrimordialRoar(BossModule module) : Components.RaidwideCast(module, (uint)AID.PrimordialRoar);
+class TheLastSong(BossModule module) : Components.RaidwideCast(module, (uint)AID.TheLastSong);
 class MadDashSpread(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.MadDash, 6f);
 class MadDashStack(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.MadDashStack, 6f, 4, 4);
 
@@ -56,6 +57,7 @@ class D022MyathStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<MadDashStack>()
             .ActivateOnEnter<MadDashSpread>()
+            .ActivateOnEnter<TheLastSong>()
             .ActivateOnEnter<ThirdLegForward>()
             .ActivateOnEnter<ThirdLegForward>()
             .ActivateOnEnter<RazorScales>()

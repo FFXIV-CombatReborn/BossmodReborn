@@ -3,7 +3,6 @@
 class MeteorImpact(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MeteorImpact, 20);
 class HolyKB(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.Holy, 3);
 class Holy(BossModule module) : Components.RaidwideCast(module, (uint)AID.Holy);
-class ExecrationAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ExecrationAOE, new AOEShapeRect(40.5f, 5));
 
 class AccelerationBomb(BossModule module) : Components.StayMove(module)
 {
@@ -24,7 +23,186 @@ class AccelerationBomb(BossModule module) : Components.StayMove(module)
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "The Combat Reborn Team", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 168u, NameID = 4896u)]
+class BlackHole(BossModule module) : Components.RaidwideCast(module, (uint)AID.BlackHole);
+class Assimilation(BossModule module) : Components.CastGaze(module, (uint)AID.Assimilation);
+class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.SingularityFragment, (uint)OID.SingularityEcho, (uint)OID.SingularityRipple, (uint)OID.Ozmashade]);
+
+class Meteor(BossModule module) : Components.UniformStackSpread(module, default, 15f)
+{
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
+    {
+        if (iconID == (uint)IconID.Icon57)
+            AddSpread(actor, WorldState.FutureTime(9.5d));
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.MeteorImpact)
+            Spreads.Clear();
+    }
+
+    public override void Update()
+    {
+        if (Spreads.Count > 0 && WorldState.CurrentTime > Spreads[0].Activation)
+            Spreads.Clear();
+    }
+}
+
+class MeteorStack(BossModule module) : Components.StackWithIcon(module, (uint)IconID.Icon62, (uint)AID.Meteor, 10f, 5.7d, maxStackSize: 8)
+{
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID != (uint)AID.Meteor)
+            return;
+        ++NumFinishedStacks;
+        var count = Stacks.Count;
+        if (count == 0)
+            return;
+        var bestIdx = 0;
+        var bestDistSq = (Stacks[0].Target.Position - spell.TargetXZ).LengthSq();
+        for (var i = 1; i < count; ++i)
+        {
+            var d = (Stacks[i].Target.Position - spell.TargetXZ).LengthSq();
+            if (d < bestDistSq)
+            {
+                bestDistSq = d;
+                bestIdx = i;
+            }
+        }
+        Stacks.RemoveAt(bestIdx);
+    }
+
+    public override void Update()
+    {
+        base.Update();
+        var cutoff = WorldState.CurrentTime.AddSeconds(-3d);
+        for (var i = Stacks.Count - 1; i >= 0; --i)
+        {
+            if (Stacks[i].Activation < cutoff)
+                Stacks.RemoveAt(i);
+        }
+    }
+}
+
+class Tornado(BossModule module) : Components.BaitAwayCast(module, (uint)AID.Tornado, 6f, endsOnCastEvent: true);
+
+class FlareStar(BossModule module) : Components.GenericAOEs(module)
+{
+    private readonly List<AOEInstance> _aoes = [];
+    private static readonly AOEShapeDonut _shape = new(17.5f, 40f);
+    private static readonly WPos _center = new(280f, -410f);
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
+
+    public override void Update()
+    {
+        if (_aoes.Count > 0 && WorldState.CurrentTime > _aoes[0].Activation.AddSeconds(2d))
+            _aoes.Clear();
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.Transfiguration1)
+        {
+            _aoes.Clear();
+            _aoes.Add(new(_shape, _center, default, WorldState.FutureTime(8.7d)));
+        }
+        else if (spell.Action.ID == (uint)AID.FlareStar1)
+        {
+            if (_aoes.Count == 0)
+                _aoes.Add(new(_shape, _center, default, WorldState.FutureTime(1.6d)));
+        }
+        else if (spell.Action.ID is (uint)AID.FlareStar2 or (uint)AID.Transfiguration2)
+        {
+            _aoes.Clear();
+        }
+    }
+}
+
+class Execration(BossModule module) : Components.GenericAOEs(module)
+{
+    private readonly List<AOEInstance> _aoes = [];
+    private static readonly AOEShapeRect _shape = new(40.5f, 5f);
+    private static readonly WPos _center = new(280f, -410f);
+    private static readonly Angle[] _angles = [0f.Degrees(), 120f.Degrees(), -120f.Degrees()];
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
+
+    public override void Update()
+    {
+        if (_aoes.Count > 0 && WorldState.CurrentTime > _aoes[0].Activation.AddSeconds(2d))
+            _aoes.Clear();
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.Transfiguration)
+        {
+            _aoes.Clear();
+            var act = WorldState.FutureTime(8.8d);
+            for (var i = 0; i < _angles.Length; ++i)
+                _aoes.Add(new(_shape, _center, _angles[i], act));
+        }
+        else if (spell.Action.ID == (uint)AID.Execration1)
+        {
+            if (_aoes.Count == 0)
+            {
+                var act = WorldState.FutureTime(1.9d);
+                for (var i = 0; i < _angles.Length; ++i)
+                    _aoes.Add(new(_shape, _center, _angles[i], act));
+            }
+        }
+        else if (spell.Action.ID is (uint)AID.ExecrationAOE or (uint)AID.Transfiguration3)
+        {
+            _aoes.Clear();
+        }
+    }
+}
+
+class OzmasphereOrbs(BossModule module) : BossComponent(module)
+{
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        var orbs = Module.Enemies((uint)OID.Ozmasphere);
+        var count = orbs.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var orb = orbs[i];
+            if (!orb.IsDead && !orb.IsDestroyed)
+            {
+                Arena.AddCircleUnfilled(orb.Position, 6f, Colors.Danger);
+                Arena.AddCircleUnfilled(orb.Position, 1.5f, Colors.Object);
+            }
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        var orbs = Module.Enemies((uint)OID.Ozmasphere);
+        var count = orbs.Count;
+        var any = false;
+        var near = false;
+        for (var i = 0; i < count; ++i)
+        {
+            var orb = orbs[i];
+            if (!orb.IsDead && !orb.IsDestroyed)
+            {
+                any = true;
+                if (actor.Position.InCircle(orb.Position, 6.5f))
+                {
+                    near = true;
+                    break;
+                }
+            }
+        }
+        if (any && actor.Role == Role.Tank)
+            hints.Add("Soak Ozmasphere orbs!", false);
+        else if (near && actor.Role != Role.Tank)
+            hints.Add("Move away from Ozmasphere orb!", true);
+    }
+}
+
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team (LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 168u, NameID = 4896u, SortOrder = 4)]
 public sealed class A24Ozma : BossModule
 {
     public A24Ozma(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }
@@ -33,8 +211,6 @@ public sealed class A24Ozma : BossModule
 
     public static (WPos center, ArenaBoundsCustom arena) BuildArena()
     {
-        // extracted from collision data - material ID: 00027006 is the visible collision, true collision is material ID: 00005000 - we are using the true collision here
-        // the true collision got a larger area so it might be benefitial
         WPos[] verticesInner = [new(279.33658f, -428.48758f), new(279.60031f, -428.32523f), new(280.00012f, -428.24234f), new(280.40009f, -428.32529f),
         new(280.6636f, -428.48758f), new(281.75537f, -428.41602f), new(281.99567f, -428.22061f), new(282.38123f, -428.08627f), new(282.7886f, -428.11627f),
         new(283.07095f, -428.2428f), new(284.14413f, -428.02933f), new(284.35678f, -427.80429f), new(284.72147f, -427.62073f), new(285.12936f, -427.59732f),
@@ -126,6 +302,22 @@ public sealed class A24Ozma : BossModule
         new(305.49313f, -410.96689f), new(305.8476f, -410.57782f), new(306.01892f, -409.99994f)];
         ArenaBoundsCustom arena = new([new PolygonCustom(verticesOuter)], [new PolygonCustom(verticesInner)]);
         return (arena.Center, arena);
+    }
+
+    protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var count = hints.PotentialTargets.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var e = hints.PotentialTargets[i];
+            e.Priority = e.Actor.OID switch
+            {
+                (uint)OID.SingularityFragment => 3,
+                (uint)OID.SingularityEcho or (uint)OID.SingularityRipple or (uint)OID.Ozmashade => 2,
+                (uint)OID.Boss => 0,
+                _ => e.Priority
+            };
+        }
     }
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
