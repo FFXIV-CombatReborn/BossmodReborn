@@ -6,6 +6,7 @@ class A32FerdiadHollowStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<Blackbolt>()
+            .ActivateOnEnter<BlackWind>()
             .ActivateOnEnter<Blackfire2>()
             .ActivateOnEnter<JestersJig1>()
             .ActivateOnEnter<JestersReap>()
@@ -13,14 +14,14 @@ class A32FerdiadHollowStates : StateMachineBuilder
             .ActivateOnEnter<JongleursX>()
             .ActivateOnEnter<JugglingSphere>()
             .ActivateOnEnter<JugglingSphere2>()
-            .ActivateOnEnter<AtmosAOE1>()
-            .ActivateOnEnter<AtmosAOE2>()
-            .ActivateOnEnter<AtmosDonut>()
+            .ActivateOnEnter<LuckyPierrot2>()
+            .ActivateOnEnter<WormholeExplosion>()
+            .ActivateOnEnter<DebilitatorPuddles>()
+            .ActivateOnEnter<Icefall>()
+            .ActivateOnEnter<AbyssalScythe>()
             .ActivateOnEnter<PetrifyingEye>()
             .ActivateOnEnter<Flameflow1>()
-            .ActivateOnEnter<Flameflow2>()
-            .ActivateOnEnter<Flameflow3>()
-            .ActivateOnEnter<Unknown4>()
-            .ActivateOnEnter<Unknown6>();
+            .ActivateOnEnter<LuckyPierrot1>()
+            .ActivateOnEnter<Adds>();
     }
 }

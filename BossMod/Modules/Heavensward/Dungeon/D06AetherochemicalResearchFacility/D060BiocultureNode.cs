@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D06AetherochemicalResearchFacility.D060BiocultureNode;
+﻿namespace BossMod.Heavensward.Dungeon.D06AetherochemicalResearchFacility.D060BiocultureNode;
 
 public enum OID : uint
 {
@@ -187,7 +187,7 @@ public sealed class D060BiocultureNode : BossModule
     public static readonly uint[] Trash2 = [(uint)OID.Boss, (uint)OID.CulturedChimera, (uint)OID.BiocultureNode, (uint)OID.CulturedReptoid, (uint)OID.CulturedMirrorknight,
     (uint)OID.Biohazard];
 
-    protected override bool CheckPull() => Arena.InBounds(Raid.Player()!.Position);
+    protected override bool CheckPull() => Raid.Player() is Actor player && Arena.InBounds(player.Position);
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {

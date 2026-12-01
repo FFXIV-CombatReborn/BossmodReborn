@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D08FractalContinuum.D080CrimsonControlUnit;
+﻿namespace BossMod.Heavensward.Dungeon.D08FractalContinuum.D080CrimsonControlUnit;
 
 public enum OID : uint
 {
@@ -92,9 +92,9 @@ public sealed class D080CrimsonControlUnit : BossModule
     private static readonly uint[] trash = [(uint)OID.ImmortalizedDeathClaw, (uint)OID.RetooledEnforcementDroid, (uint)OID.ClockworkPredator, (uint)OID.ClockworkReservoir,
     (uint)OID.ImmortalizedInterceptorDrone];
 
-    public override bool CheckReset() => !Arena.InBounds(Raid.Player()!.Position);
+    public override bool CheckReset() => Raid.Player() is Actor player && !Arena.InBounds(player.Position);
 
-    protected override bool CheckPull() => Arena.InBounds(Raid.Player()!.Position) && IsAnyActorInCombat(trash);
+    protected override bool CheckPull() => Raid.Player() is Actor player && Arena.InBounds(player.Position) && IsAnyActorInCombat(trash);
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {

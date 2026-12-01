@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D08FractalContinuum.D082Minotaur;
+﻿namespace BossMod.Heavensward.Dungeon.D08FractalContinuum.D082Minotaur;
 
 public enum OID : uint
 {
@@ -163,7 +163,7 @@ public sealed class D082Minotaur : BossModule
             var e = hints.PotentialTargets[i];
             e.Priority = e.Actor.OID switch
             {
-                (uint)OID.FlawedShabti or (uint)OID.ContinuumConservator or (uint)OID.Urstrix or (uint)OID.FlawedShabti => 1,
+                (uint)OID.FlawedShabti or (uint)OID.ContinuumConservator or (uint)OID.Urstrix or (uint)OID.FlawedNaga => 1,
                 _ => 0
             };
         }

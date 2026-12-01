@@ -38,6 +38,7 @@ internal sealed class HomePage(DirectoryInfo? replayDir, Action<string> navigate
         new("Automovement", FontAwesomeIcon.Robot, nameof(AI.AIConfig), "Automovement settings",
         [
             "Moves your character to the safe spots that a fight module shows on the radar.",
+            "Positional only mode just moves you to your target's flank or rear and ignores mechanics.",
             "Shouldn't be used when playing with players you don't know.",
         ]),
         new("Replays", FontAwesomeIcon.Film, nameof(ReplayManagementConfig), "Replay settings",

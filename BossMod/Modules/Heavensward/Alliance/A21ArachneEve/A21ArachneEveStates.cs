@@ -11,9 +11,18 @@ sealed class A21ArachneEveStates : StateMachineBuilder
             .ActivateOnEnter<ShadowBurst>()
             .ActivateOnEnter<SpiderThread>()
             .ActivateOnEnter<FrondAffeared>()
-            .ActivateOnEnter<TheWidowsEmbrace>()
-            .ActivateOnEnter<TheWidowsKiss>()
             .ActivateOnEnter<Pitfall>()
-            .ActivateOnEnter<Tremblor>();
+            .ActivateOnEnter<Tremblor>()
+            .ActivateOnEnter<Silkscreen>()
+            .ActivateOnEnter<Implosion>()
+            .ActivateOnEnter<EmergeRaidwide>()
+            .ActivateOnEnter<StickyWicket>()
+            .ActivateOnEnter<StickyWicketChains>()
+            .ActivateOnEnter<SpiderThreadTether>()
+            .ActivateOnEnter<EarthAetherOrbs>()
+            .ActivateOnEnter<ArachneWeb>()
+            .ActivateOnEnter<BilePuddle>()
+            .ActivateOnEnter<WebPuddle>()
+            .ActivateOnEnter<Adds>();
     }
 }

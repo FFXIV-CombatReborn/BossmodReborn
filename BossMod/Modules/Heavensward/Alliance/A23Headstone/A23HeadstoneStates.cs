@@ -7,6 +7,9 @@ class A23HeadstoneStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<TremblingEpigraph>()
             .ActivateOnEnter<FlaringEpigraph>()
-            .ActivateOnEnter<BigBurst>();
+            .ActivateOnEnter<FlaringEpigraphShield>()
+            .ActivateOnEnter<BigBurst>()
+            .ActivateOnEnter<Epigraph>()
+            .ActivateOnEnter<Adds>();
     }
 }

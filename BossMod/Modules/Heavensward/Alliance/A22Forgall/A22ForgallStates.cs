@@ -8,8 +8,23 @@ class A22ForgallStates : StateMachineBuilder
             .ActivateOnEnter<BrandOfTheFallen>()
             .ActivateOnEnter<MegiddoFlame2>()
             .ActivateOnEnter<DarkEruption2>()
+            .ActivateOnEnter<DarkEruptionBait>()
             .ActivateOnEnter<MortalRay>()
             .ActivateOnEnter<Mow>()
-            .ActivateOnEnter<TailDrive>();
+            .ActivateOnEnter<TailDrive>()
+            .ActivateOnEnter<RottenBreath>()
+            .ActivateOnEnter<Necropurge>()
+            .ActivateOnEnter<ShriveledTalonTether>()
+            .ActivateOnEnter<VoidCall>()
+            .ActivateOnEnter<Voidblood>()
+            .ActivateOnEnter<SweetSteel>()
+            .ActivateOnEnter<BeguilingMist>()
+            .ActivateOnEnter<EvilMist>()
+            .ActivateOnEnter<HellWind>()
+            .ActivateOnEnter<ManaExplosion>()
+            .ActivateOnEnter<MegaDeath>()
+            .ActivateOnEnter<MegaDeathPuddles>()
+            .ActivateOnEnter<PunishingRay>()
+            .ActivateOnEnter<Adds>();
     }
 }

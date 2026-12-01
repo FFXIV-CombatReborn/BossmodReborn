@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D13SohrKhai.D131ChieftainMoglin;
+﻿namespace BossMod.Heavensward.Dungeon.D13SohrKhai.D131ChieftainMoglin;
 
 public enum OID : uint
 {
@@ -128,7 +128,8 @@ class PomPraise(BossModule module) : BossComponent(module)
         {
             var smallMoogles = Module.Enemies(D131ChieftainMoglin.SmallMoogles);
             var count = smallMoogles.Count;
-            var relevantMoogles = new List<Actor>(count);
+            var relevantMoogles = RelevantMoogles;
+            relevantMoogles.Clear();
             for (var i = 0; i < count; ++i)
             {
                 var moogle = smallMoogles[i];
@@ -144,7 +145,6 @@ class PomPraise(BossModule module) : BossComponent(module)
                     }
                 }
             }
-            RelevantMoogles = relevantMoogles;
         }
     }
 

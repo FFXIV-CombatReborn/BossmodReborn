@@ -1,4 +1,4 @@
-namespace BossMod.Shadowbringers.Extreme.Ex6EmeraldWeapon;
+namespace BossMod.Shadowbringers.Extreme.Ex7EmeraldWeapon;
 
 public enum OID : uint
 {
@@ -107,9 +107,9 @@ sealed class DivideEtImpera(BossModule module) : Components.GenericBaitAway(modu
     }
 }
 
-sealed class Ex6EmeraldWeaponStates : StateMachineBuilder
+sealed class Ex7EmeraldWeaponStates : StateMachineBuilder
 {
-    public Ex6EmeraldWeaponStates(BossModule module) : base(module)
+    public Ex7EmeraldWeaponStates(BossModule module) : base(module)
     {
         TrivialPhase()
             .ActivateOnEnter<Raidwides>()
@@ -143,7 +143,7 @@ sealed class Ex6EmeraldWeaponStates : StateMachineBuilder
 }
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LTS", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 763, NameID = 9696, PlanLevel = 80)]
-public sealed class Ex6EmeraldWeapon(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f))
+public sealed class Ex7EmeraldWeapon(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f))
 {
     private static readonly uint[] _enemies = [(uint)OID.BossP2, (uint)OID.BlackWolfsImage, (uint)OID.CeruleumSphere, (uint)OID.Nitrosphere];
 

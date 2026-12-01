@@ -1,4 +1,4 @@
-namespace BossMod.Heavensward.Dungeon.D17BaelsarsWall.D173TheGriffin;
+﻿namespace BossMod.Heavensward.Dungeon.D17BaelsarsWall.D173TheGriffin;
 
 public enum OID : uint
 {
@@ -95,10 +95,14 @@ class RestraintCollar(BossModule module) : BossComponent(module)
 class BigBoot(BossModule module) : Components.GenericKnockback(module, (uint)AID.BigBoot, stopAtWall: true)
 {
     private Actor? _target;
+    private readonly Knockback[] _oneKnockback = new Knockback[1];
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_target != null && _target == actor)
-            return new Knockback[1] { new(Module.PrimaryActor.Position, 15f, ignoreImmunes: true) };
+        {
+            _oneKnockback[0] = new(Module.PrimaryActor.Position, 15f, ignoreImmunes: true);
+            return _oneKnockback;
+        }
         return [];
     }
 
@@ -179,6 +183,7 @@ class D173TheGriffinStates : StateMachineBuilder
             .ActivateOnEnter<SanguineBlade>()
             .ActivateOnEnter<ClawOfTheGriffin>()
             .ActivateOnEnter<BeakOfTheGriffin>()
+            .ActivateOnEnter<Lionshead>()
             .ActivateOnEnter<FlashPowder>();
     }
 }

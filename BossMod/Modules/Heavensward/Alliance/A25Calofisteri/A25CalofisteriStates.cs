@@ -5,15 +5,17 @@ class A25CalofisteriStates : StateMachineBuilder
     public A25CalofisteriStates(BossModule module) : base(module)
     {
         TrivialPhase()
-            .ActivateOnEnter<AuraBurst>()
             .ActivateOnEnter<DepthCharge>()
             .ActivateOnEnter<Extension2>()
-            .ActivateOnEnter<FeintParticleBeam1>()
+            .ActivateOnEnter<FeintParticleBeam>()
             .ActivateOnEnter<Penetration>()
             .ActivateOnEnter<Graft>()
-            .ActivateOnEnter<Haircut1>()
-            .ActivateOnEnter<Haircut2>()
-            .ActivateOnEnter<SplitEnd1>()
-            .ActivateOnEnter<SplitEnd2>();
+            .ActivateOnEnter<AuraBurst>()
+            .ActivateOnEnter<DancingMad>()
+            .ActivateOnEnter<Garrotte>()
+            .ActivateOnEnter<Haircut>()
+            .ActivateOnEnter<BloodiedNail>()
+            .ActivateOnEnter<LivingLocks>()
+            .ActivateOnEnter<Adds>();
     }
 }

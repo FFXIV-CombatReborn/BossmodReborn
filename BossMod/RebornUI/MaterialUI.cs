@@ -44,7 +44,7 @@ internal static class MaterialUI
             _folds.Add(rotationHost);
         }
 
-        var aiHost = FoldHost.Wrap<AIManagementWindow>("Automovement", new(560f, 340f), new() { MinimumSize = new(300f, 160f), MaximumSize = new(5000f, 5000f) },
+        var aiHost = FoldHost.Wrap<AIManagementWindow>("Automovement", new(460f, 540f), new() { MinimumSize = new(300f, 160f), MaximumSize = new(5000f, 5000f) },
             () => AIStatus(ai), null, new FoldHost.HostAction(FontAwesomeIcon.Cog, "Open the automovement settings", () => OpenSettings(nameof(AIConfig))));
         if (aiHost != null)
         {
@@ -137,12 +137,7 @@ internal static class MaterialUI
 
     private static (string, Vector4?) AIStatus(AIManager ai)
     {
-        if (ai.Beh == null)
-        {
-            return ("Off", null);
-        }
-
-        var master = ai.WorldState.Party[ai.MasterSlot];
-        return (master != null ? $"On, following {master.Name} (slot {ai.MasterSlot + 1})" : "On", M3.Severity(M3Severity.Success));
+        var (text, severity) = AIControls.Status(ai);
+        return (text, severity is { } s ? M3.Severity(s) : null);
     }
 }
