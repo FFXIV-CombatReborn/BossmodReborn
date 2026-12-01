@@ -9,7 +9,7 @@ sealed class P6HotWingTail(BossModule module) : Components.GenericAOEs(module)
 
     public int NumAOEs => _aoes.Count; // 0 if not started, 1 if tail, 2 if wings
 
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoes.Count != 0 ? CollectionsMarshal.AsSpan(_aoes)[..1] : [];
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
