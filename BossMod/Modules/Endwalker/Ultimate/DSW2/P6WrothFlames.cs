@@ -109,8 +109,32 @@ sealed class P6AkhMornVoidzone(BossModule module) : Components.Voidzone(module, 
 
 sealed class P6SpreadingEntangledFlames(BossModule module) : Components.UniformStackSpread(module, 4f, 5f, 2)
 {
+    private readonly DSW2Config _config = Service.Config.Get<DSW2Config>();
+    private readonly P6WrothAssignments? _assignments = module.FindComponent<P6WrothAssignments>();
     private readonly P6HotWingTail? _wingTail = module.FindComponent<P6HotWingTail>();
     private readonly bool _voidzonesNorth = module.Enemies((uint)OID.VoidzoneAhkMorn).Sum(z => z.PosRot.Z - module.Center.Z) < 0;
+    private bool? _tail;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID is (uint)AID.HotTail or (uint)AID.HotTailAOE)
+            _tail = true;
+        else if (spell.Action.ID is (uint)AID.HotWing or (uint)AID.HotWingAOE)
+            _tail = false;
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (!_config.P6WrothNaurAssignments || _assignments == null)
+            return;
+        if (_assignments.MissingRoles)
+            hints.Add("Set party roles for Wroth assignments!");
+        else if (_assignments.Recovery)
+            hints.Add("Wroth recovery: check surviving stack partners!");
+        if (_assignments.IncompleteSigns)
+            hints.Add("Incomplete pair markers: using role priority!");
+    }
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
@@ -153,9 +177,20 @@ sealed class P6SpreadingEntangledFlames(BossModule module) : Components.UniformS
     }
 
     // note: this assumes standard positions (spreads = black debuffs = under black dragon nidhogg, etc)
-    // TODO: consider assigning concrete spots to each player
     private WPos[] SafeSpots(Actor actor)
     {
+        if (_config.P6WrothNaurAssignments)
+        {
+            // Keep the final row after Hot Wing/Tail resolves. NumAOEs falls to
+            // zero before the debuffs explode and cannot identify the pattern.
+            if (_tail == null || _assignments == null || _assignments.MissingRoles || !Active)
+                return [];
+            var assigned = _assignments.Slot(actor);
+            ReadOnlySpan<float> positions = [-19f, -12f, -5f, 2f, 10f, 18f];
+            return assigned is >= 0 and < 6
+                ? [Arena.Center + new WDir(positions[assigned], _tail.Value ? (_voidzonesNorth ? 15f : -15f) : 0)]
+                : [];
+        }
         if (_wingTail == null)
             return [];
 

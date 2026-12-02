@@ -567,7 +567,8 @@ sealed class DSW2States : StateMachineBuilder
 
     private void P6WrothFlames(uint id, float delay)
     {
-        ActorCast(id, _module.NidhoggP6, AID.WrothFlames, delay, 2.5f, true);
+        ActorCast(id, _module.NidhoggP6, AID.WrothFlames, delay, 2.5f, true)
+            .ActivateOnEnter<P6WrothAssignments>();
         ActorTargetable(id + 0x10u, _module.HraesvelgrP6, false, 0.5f, "Hraesvelgr disappears");
         // +1.0s: 4x spreading flames, 2x entangling flames
         ActorTargetable(id + 0x20u, _module.HraesvelgrP6, true, 1.3f);
@@ -594,6 +595,7 @@ sealed class DSW2States : StateMachineBuilder
         ComponentCondition<P6HotWingTail>(id + 0x90u, 1.0f, static comp => comp.NumCasts > 0, "Sides/center");
         ComponentCondition<P6SpreadingEntangledFlames>(id + 0xA0u, 0.9f, static comp => !comp.Active, "Stack/spread")
             .DeactivateOnExit<P6SpreadingEntangledFlames>()
+            .DeactivateOnExit<P6WrothAssignments>()
             .DeactivateOnExit<P6HotWingTail>();
 
         ComponentCondition<P6MortalVow>(id + 0x100u, 4.0f, static comp => comp.Progress > 2, "Mortal vow pass 2")
