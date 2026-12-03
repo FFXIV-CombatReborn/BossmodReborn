@@ -8200,9 +8200,16 @@ public static unsafe partial class Dx11ArenaRenderer
 
         try
         {
-            var outputTarget = _worldOverlayOutputRenderTarget;
+            // The resolve shader outputs straight alpha. In stream-safe mode, use Dalamud's
+            // current target and source-alpha blend state instead of the native UI texture.
+            var streamSafe = BossModule.WindowConfig.StreamSafeWorldOverlays;
+            var outputTarget = streamSafe ? oldRenderTarget : _worldOverlayOutputRenderTarget;
+            if (outputTarget == null)
+            {
+                return;
+            }
             _context->OMSetRenderTargets(1u, &outputTarget, null);
-            _context->OMSetBlendState(null, null, uint.MaxValue);
+            _context->OMSetBlendState(streamSafe ? oldBlendState : null, streamSafe ? oldBlendFactor : null, uint.MaxValue);
             _context->OMSetDepthStencilState(_stencilDisabledState, 0u);
 
             var scissor = new RECT { left = 0, top = 0, right = width, bottom = height };

@@ -130,7 +130,7 @@ internal static class SettingsLayout
                 ]),
                 new("3D world projection", FontAwesomeIcon.Cube,
                 [
-                    nameof(BossModuleConfig.ProjectRadarInto3DWorld), nameof(BossModuleConfig.ShowActorTrianglesIn3DWorld), nameof(BossModuleConfig.EnableArenaOutlineIn3DWorld),
+                    nameof(BossModuleConfig.ProjectRadarInto3DWorld), nameof(BossModuleConfig.StreamSafeWorldOverlays), nameof(BossModuleConfig.ShowActorTrianglesIn3DWorld), nameof(BossModuleConfig.EnableArenaOutlineIn3DWorld),
                     nameof(BossModuleConfig.EnableTextIconBillboards), nameof(BossModuleConfig.BillboardHeightOffset), nameof(BossModuleConfig.TextBillboardFontSize),
                     nameof(BossModuleConfig.IconBillboardFontSize),
                 ]),
