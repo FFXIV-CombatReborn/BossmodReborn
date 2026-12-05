@@ -194,7 +194,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
         AttachImageNode(addon);
 
         var uiHidden = (unitManager->Flags & AtkUnitManagerFlags.UiHidden) != 0;
-        var visible = namePlate->IsVisible && !uiHidden;
+        var visible = namePlate->IsVisible && !uiHidden && !BossModule.WindowConfig.StreamSafeWorldOverlays;
         if (_lastVisible != visible)
         {
             ((AtkResNode*)_imageNode)->ToggleVisibility(visible);
