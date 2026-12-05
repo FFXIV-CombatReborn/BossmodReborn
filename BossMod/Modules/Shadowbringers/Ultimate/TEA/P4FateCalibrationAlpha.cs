@@ -152,7 +152,7 @@ sealed class P4FateCalibrationAlphaSacrament(BossModule module) : Components.Gen
 
     private void InitSafeSpots()
     {
-        var safeClone = Module.Enemies((uint)OID.PerfectAlexander).FirstOrDefault(a => a != ((TEA)Module).PerfectAlex() && _casters.FindIndex(c => c.caster == a) < 0);
+        var safeClone = Module.Enemies((uint)OID.PerfectAlexander).Find(a => a != ((TEA)Module).PerfectAlex() && _casters.FindIndex(c => c.caster == a) < 0);
         var debuffs = Module.FindComponent<P4FateCalibrationAlphaDebuffs>();
         if (safeClone == null || debuffs == null)
             return;

@@ -150,7 +150,9 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count == 9)
         {
-            mater ??= Module.Enemies((uint)OID.PyrobolusMater)[0].Position;
+            mater ??= Module.Enemies((uint)OID.PyrobolusMater) is [var materActor, ..] ? materActor.Position : null;
+            if (mater == null)
+                return aoes;
             var pos = mater.Value;
             WPos furthest = default;
             var maxDistSq = float.MinValue;
@@ -205,7 +207,9 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
         var count = _aoes.Count;
         if (count == 9)
         {
-            mater ??= Module.Enemies((uint)OID.PyrobolusMater)[0].Position;
+            mater ??= Module.Enemies((uint)OID.PyrobolusMater) is [var materActor, ..] ? materActor.Position : null;
+            if (mater == null)
+                return;
             var pos = mater.Value;
             var aoes = CollectionsMarshal.AsSpan(_aoes);
             WPos furthest = default;

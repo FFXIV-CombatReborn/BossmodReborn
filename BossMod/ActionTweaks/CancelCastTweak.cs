@@ -7,6 +7,8 @@ public sealed class CancelCastTweak(WorldState ws, AIHints hints)
     private static readonly ActionTweaksConfig _config = Service.Config.Get<ActionTweaksConfig>();
     private readonly WorldState _ws = ws;
     private DateTime _nextCancelAllowed;
+    private ActionID _lastRaiseAction;
+    private bool _lastIsRaise;
 
     public void Reset()
     {
@@ -63,7 +65,12 @@ public sealed class CancelCastTweak(WorldState ws, AIHints hints)
             return false;
         }
 
-        var isRaise = Service.LuminaRow<Lumina.Excel.Sheets.Action>(cast.Action.SpellId())?.DeadTargetBehaviour == 1;
+        if (_lastRaiseAction != cast.Action)
+        {
+            _lastRaiseAction = cast.Action;
+            _lastIsRaise = Service.LuminaRow<Lumina.Excel.Sheets.Action>(cast.Action.SpellId())?.DeadTargetBehaviour == 1;
+        }
+        var isRaise = _lastIsRaise;
         if (!isRaise)
         {
             return target.IsDead;

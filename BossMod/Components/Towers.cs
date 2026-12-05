@@ -48,14 +48,14 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
         public readonly int NumInside(BossModule module)
         {
             var count = 0;
-            var party = module.Raid.WithSlot();
-            var len = party.Length;
-            for (var i = 0; i < len; ++i)
+            var raid = module.Raid;
+            for (var i = 0; i < PartyState.MaxAllies; ++i)
             {
-                ref var indexActor = ref party[i];
-                if (!ForbiddenSoakers[indexActor.Item1]
-                    && module.ActorMatchesArenaProjectionLayer(indexActor.Item2, ArenaProjectionLayer, RestrictToArenaProjectionLayer)
-                    && Shape.Check(indexActor.Item2.Position, Position, Rotation))
+                var actor = raid[i];
+                if (actor != null && !actor.IsDead
+                    && !ForbiddenSoakers[i]
+                    && module.ActorMatchesArenaProjectionLayer(actor, ArenaProjectionLayer, RestrictToArenaProjectionLayer)
+                    && Shape.Check(actor.Position, Position, Rotation))
                 {
                     ++count;
                 }
@@ -253,36 +253,52 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
             return;
         }
 
+        Span<int> towerNumInside = len <= 64 ? stackalloc int[len] : new int[len];
+        Span<bool> towerIsInside = len <= 64 ? stackalloc bool[len] : new bool[len];
+        Span<bool> towerApplicable = len <= 64 ? stackalloc bool[len] : new bool[len];
+        for (var i = 0; i < len; ++i)
+        {
+            ref readonly var t = ref towers[i];
+            if (TowerAppliesToArenaProjectionLayer(actor, t))
+            {
+                towerApplicable[i] = true;
+                towerNumInside[i] = t.NumInside(Module);
+                towerIsInside[i] = t.IsInside(actor);
+            }
+        }
+
         var forbiddenInverted = new List<ShapeDistance>(len);
-        var forbiddenInvertedLayer = -2; // -2 = empty, -1 = unlayered/mixed
+        var forbiddenInvertedLayer = -2;
         var forbidden = new List<(ShapeDistance Shape, int? Layer)>(len);
 
         if (PrioritizeInsufficient)
         {
             Tower? mostRelevantTower = null;
+            var mostRelevantNumInside = 0;
             var pos = actor.Position;
             for (var i = 0; i < len; ++i)
             {
-                ref readonly var t = ref towers[i];
-                if (!TowerAppliesToArenaProjectionLayer(actor, t))
+                if (!towerApplicable[i])
                 {
                     continue;
                 }
+                ref readonly var t = ref towers[i];
                 if (t.ForbiddenSoakers[slot])
                 {
                     continue;
                 }
-                var numInside = t.NumInside(Module);
+                var numInside = towerNumInside[i];
                 var max = t.MaxSoakers;
-                if (numInside == 0 || numInside > max || numInside == 1 && t.IsInside(actor))
+                if (numInside == 0 || numInside > max || numInside == 1 && towerIsInside[i])
                 {
                     continue;
                 }
 
-                if (mostRelevantTower == null || mostRelevantTower is Tower towe && towe.NumInside(Module) is var num && numInside >= num
-                    && (t.Position - pos).LengthSq() < (towe.Position - pos).LengthSq())
+                if (mostRelevantTower == null || numInside >= mostRelevantNumInside
+                    && (t.Position - pos).LengthSq() < (mostRelevantTower.Value.Position - pos).LengthSq())
                 {
                     mostRelevantTower = t;
+                    mostRelevantNumInside = numInside;
                 }
             }
             if (mostRelevantTower is Tower tow)
@@ -295,12 +311,13 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
         var inTower = false;
         for (var i = 0; i < len; ++i)
         {
-            ref readonly var t = ref towers[i];
-            if (!TowerAppliesToArenaProjectionLayer(actor, t))
+            if (!towerApplicable[i])
             {
                 continue;
             }
-            if (t.IsInside(actor) && t.CorrectAmountInside(Module))
+            ref readonly var t = ref towers[i];
+            var numInside = towerNumInside[i];
+            if (towerIsInside[i] && numInside >= t.MinSoakers && numInside <= t.MaxSoakers)
             {
                 inTower = true;
                 break;
@@ -312,12 +329,11 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
         {
             for (var i = 0; i < len; ++i)
             {
-                ref readonly var t = ref towers[i];
-                if (!TowerAppliesToArenaProjectionLayer(actor, t))
+                if (!towerApplicable[i])
                 {
                     continue;
                 }
-                if (t.InsufficientAmountInside(Module))
+                if (towerNumInside[i] < towers[i].MaxSoakers)
                 {
                     missingSoakers = true;
                     break;
@@ -328,13 +344,13 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
         {
             for (var i = 0; i < len; ++i)
             {
-                ref readonly var t = ref towers[i];
-                if (!TowerAppliesToArenaProjectionLayer(actor, t))
+                if (!towerApplicable[i])
                 {
                     continue;
                 }
-                var isInside = t.IsInside(actor);
-                var numInside = t.NumInside(Module);
+                ref readonly var t = ref towers[i];
+                var isInside = towerIsInside[i];
+                var numInside = towerNumInside[i];
                 var max = t.MaxSoakers;
                 var correctAmount = numInside >= t.MinSoakers && numInside <= max;
                 var forbiddenSlot = t.ForbiddenSoakers[slot];
@@ -365,23 +381,23 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
         }
 
         BitMask mask = default;
-        var actors = Module.Raid.WithSlot();
-        var acount = actors.Length;
+        var raid = Module.Raid;
         for (var i = 0; i < len; ++i)
         {
-            ref readonly var t = ref towers[i];
-            if (!TowerAppliesToArenaProjectionLayer(actor, t))
+            if (!towerApplicable[i])
             {
                 continue;
             }
-            for (var j = 0; j < acount; ++j)
+            ref readonly var t = ref towers[i];
+            for (var j = 0; j < PartyState.MaxAllies; ++j)
             {
-                ref var indexActor = ref actors[j];
-                if (!t.ForbiddenSoakers[indexActor.Item1]
-                    && Module.ActorMatchesArenaProjectionLayer(indexActor.Item2, t.ArenaProjectionLayer, t.RestrictToArenaProjectionLayer)
-                    && t.IsInside(indexActor.Item2))
+                var p = raid[j];
+                if (p != null && !p.IsDead
+                    && !t.ForbiddenSoakers[j]
+                    && Module.ActorMatchesArenaProjectionLayer(p, t.ArenaProjectionLayer, t.RestrictToArenaProjectionLayer)
+                    && t.IsInside(p))
                 {
-                    mask.Set(indexActor.Item1);
+                    mask.Set(j);
                 }
             }
         }

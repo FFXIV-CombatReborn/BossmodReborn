@@ -43,9 +43,22 @@ sealed class BestialRoar(BossModule module) : Components.RaidwideCast(module, (u
 sealed class SinisterGleam(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SinisterGleam, new AOEShapeCone(60f, 90f.Degrees()));
 sealed class Jettatura(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Jettatura, 8f);
 
-sealed class DemonicEyeCircle(BossModule module) : Components.Voidzone(module, 2f, module => module.Enemies((uint)OID.DemonicEyeCircle).Where(z => z.Renderflags == 0), 2f);
+sealed class DemonicEyeCircle(BossModule module) : Components.Voidzone(module, 2f, static m => Visible(m, (uint)OID.DemonicEyeCircle), 2f)
+{
+    public static List<Actor> Visible(BossModule module, uint oid)
+    {
+        var enemies = module.Enemies(oid);
+        var result = new List<Actor>(enemies.Count);
+        for (var i = 0; i < enemies.Count; ++i)
+        {
+            if (enemies[i].Renderflags == 0)
+                result.Add(enemies[i]);
+        }
+        return result;
+    }
+}
 
-sealed class DemonicEyeDonut(BossModule module) : Components.Voidzone(module, 2f, module => Service.Config.Get<CatoblepasPieceConfig>().PopDonut ? [] : module.Enemies((uint)OID.DemonicEyeDonut).Where(z => z.Renderflags == 0), 2f);
+sealed class DemonicEyeDonut(BossModule module) : Components.Voidzone(module, 2f, static m => Service.Config.Get<CatoblepasPieceConfig>().PopDonut ? [] : DemonicEyeCircle.Visible(m, (uint)OID.DemonicEyeDonut), 2f);
 
 sealed class DemonicEyes(BossModule module) : BossComponent(module)
 {

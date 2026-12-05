@@ -62,3 +62,4 @@ sealed class WeightofNothing(BossModule module) : Components.BaitAwayCast(module
 
 sealed class CurseoftheFlesh(BossModule module) : Components.CleansableDebuff(module, (uint)SID.Disease);
 sealed class Nothingness(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Nothingness, new AOEShapeRect(100f, 2f));
+sealed class SelfDestruct(BossModule module) : Components.RaidwideCast(module, (uint)AID.SelfDestruct);

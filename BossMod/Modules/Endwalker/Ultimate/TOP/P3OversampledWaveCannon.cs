@@ -119,7 +119,19 @@ sealed class P3OversampledWaveCannon(BossModule module) : BossComponent(module)
             if (++_numPlayerAngles == 3)
             {
                 int n = 0, m = 0;
-                foreach (var sg in Service.Config.Get<TOPConfig>().P3MonitorsAssignments.Resolve(Raid).OrderBy(sg => sg.group))
+                var assignments = Service.Config.Get<TOPConfig>().P3MonitorsAssignments.Resolve(Raid);
+                for (var i = 1; i < assignments.Count; ++i)
+                {
+                    var cur = assignments[i];
+                    var j = i;
+                    while (j > 0 && assignments[j - 1].group > cur.group)
+                    {
+                        assignments[j] = assignments[j - 1];
+                        --j;
+                    }
+                    assignments[j] = cur;
+                }
+                foreach (var sg in assignments)
                 {
                     _playerOrder[sg.slot] = IsMonitor(sg.slot) ? ++m : ++n;
                     if (IsMonitor(sg.slot))

@@ -510,7 +510,7 @@ sealed class ReplayDetailsWindow : UIWindow
         }
 
         var numIncoming = 0;
-        foreach (var i in actor.IncomingEffects)
+        foreach (var i in actor.IncomingEffectSlots)
         {
             if (i.GlobalSequence != 0)
             {
@@ -542,10 +542,10 @@ sealed class ReplayDetailsWindow : UIWindow
                 {
                     ImGui.TextUnformatted($"[dispel] {Utils.StatusString(s.StatusId)}{fromString("by", s.Effect.SourceInstanceID)}");
                 }
-                var lenE = actor.IncomingEffects.Length;
+                var lenE = actor.IncomingEffectSlots.Length;
                 for (var i = 0; i < lenE; ++i)
                 {
-                    ref var inc = ref actor.IncomingEffects[i];
+                    ref readonly var inc = ref actor.IncomingEffectSlots[i];
                     if (inc.GlobalSequence != default)
                     {
                         ImGui.TextUnformatted($"[incoming {i}] {inc.GlobalSequence}/{inc.TargetIndex} {inc.Action}{fromString("from", inc.SourceInstanceID)}");

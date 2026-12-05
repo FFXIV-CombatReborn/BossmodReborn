@@ -115,46 +115,146 @@ public static class RefSort
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Sort<T, TComparer>(Span<T> span, TComparer comparer) where TComparer : struct, IRefComparer<T>
-        => QuickSort(span, 0, span.Length - 1, comparer);
+    {
+        if (span.Length <= 1)
+        {
+            return;
+        }
+        IntroSort(span, 0, span.Length - 1, 2 * BitOperations.Log2((uint)span.Length), comparer);
+    }
 
-    private static void QuickSort<T, TComparer>(Span<T> span, int left, int right, TComparer comparer) where TComparer : struct, IRefComparer<T>
+    private static void IntroSort<T, TComparer>(Span<T> span, int left, int right, int depthLimit, TComparer comparer) where TComparer : struct, IRefComparer<T>
     {
         while (left < right)
         {
-            var pivot = Partition(span, left, right, comparer);
-
-            if (pivot - left < right - pivot)
+            var size = right - left + 1;
+            if (size <= 16)
             {
-                QuickSort(span, left, pivot - 1, comparer);
-                left = pivot + 1;
+                InsertionSort(span, left, right, comparer);
+                return;
+            }
+
+            if (depthLimit == 0)
+            {
+                HeapSort(span.Slice(left, size), comparer);
+                return;
+            }
+            --depthLimit;
+
+            var mid = left + ((right - left) >> 1);
+            if (comparer.Compare(ref span[mid], ref span[left]) < 0)
+            {
+                Swap(ref span[mid], ref span[left]);
+            }
+            if (comparer.Compare(ref span[right], ref span[left]) < 0)
+            {
+                Swap(ref span[right], ref span[left]);
+            }
+            if (comparer.Compare(ref span[right], ref span[mid]) < 0)
+            {
+                Swap(ref span[right], ref span[mid]);
+            }
+
+            var pivot = span[mid];
+            var lt = left;
+            var i = left;
+            var gt = right;
+            while (i <= gt)
+            {
+                var cmp = comparer.Compare(ref span[i], ref pivot);
+                if (cmp < 0)
+                {
+                    if (lt != i)
+                    {
+                        Swap(ref span[lt], ref span[i]);
+                    }
+                    ++lt;
+                    ++i;
+                }
+                else if (cmp > 0)
+                {
+                    if (i != gt)
+                    {
+                        Swap(ref span[i], ref span[gt]);
+                    }
+                    --gt;
+                }
+                else
+                {
+                    ++i;
+                }
+            }
+
+            if (lt - left < right - gt)
+            {
+                if (left < lt - 1)
+                {
+                    IntroSort(span, left, lt - 1, depthLimit, comparer);
+                }
+                left = gt + 1;
             }
             else
             {
-                QuickSort(span, pivot + 1, right, comparer);
-                right = pivot - 1;
+                if (gt + 1 < right)
+                {
+                    IntroSort(span, gt + 1, right, depthLimit, comparer);
+                }
+                right = lt - 1;
             }
         }
     }
 
-    private static int Partition<T, TComparer>(Span<T> span, int left, int right, TComparer comparer) where TComparer : struct, IRefComparer<T>
+    private static void InsertionSort<T, TComparer>(Span<T> span, int left, int right, TComparer comparer) where TComparer : struct, IRefComparer<T>
     {
-        ref var pivot = ref span[right];
-        var storeIndex = left;
-
-        for (var i = left; i < right; ++i)
+        for (var i = left + 1; i <= right; ++i)
         {
-            if (comparer.Compare(ref span[i], ref pivot) < 0)
+            var key = span[i];
+            var j = i - 1;
+            while (j >= left && comparer.Compare(ref span[j], ref key) > 0)
             {
-                if (storeIndex != i)
-                {
-                    Swap(ref span[storeIndex], ref span[i]);
-                }
-                ++storeIndex;
+                span[j + 1] = span[j];
+                --j;
             }
+            span[j + 1] = key;
         }
+    }
 
-        Swap(ref span[storeIndex], ref span[right]);
-        return storeIndex;
+    private static void HeapSort<T, TComparer>(Span<T> span, TComparer comparer) where TComparer : struct, IRefComparer<T>
+    {
+        var n = span.Length;
+        for (var i = (n >> 1) - 1; i >= 0; --i)
+        {
+            SiftDown(span, i, n, comparer);
+        }
+        for (var i = n - 1; i > 0; --i)
+        {
+            Swap(ref span[0], ref span[i]);
+            SiftDown(span, 0, i, comparer);
+        }
+    }
+
+    private static void SiftDown<T, TComparer>(Span<T> span, int i, int n, TComparer comparer) where TComparer : struct, IRefComparer<T>
+    {
+        var val = span[i];
+        while (true)
+        {
+            var child = (i << 1) + 1;
+            if (child >= n)
+            {
+                break;
+            }
+            if (child + 1 < n && comparer.Compare(ref span[child + 1], ref span[child]) > 0)
+            {
+                ++child;
+            }
+            if (comparer.Compare(ref span[child], ref val) <= 0)
+            {
+                break;
+            }
+            span[i] = span[child];
+            i = child;
+        }
+        span[i] = val;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

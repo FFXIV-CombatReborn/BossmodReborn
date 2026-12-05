@@ -40,7 +40,7 @@ class P3BahamutMoon(BossModule module) : Components.Voidzone(module, 8f, GetVoid
 
         if (_knockbackHappened)
         {
-            hints.GoalZones.Add(AIHints.GoalSingleTarget(Arena.Center, Sources(Module).Any() ? 10f : 6f));
+            hints.GoalZones.Add(AIHints.GoalSingleTarget(Arena.Center, HasSources() ? 10f : 6f));
         }
     }
 

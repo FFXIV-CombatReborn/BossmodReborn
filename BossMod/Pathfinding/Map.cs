@@ -22,6 +22,7 @@ public sealed class Map
 
     private int[] _teleEdgeOffsets = [];
     private TeleEdge[] _teleEdges = [];
+    private int _teleCellCount;
     private bool[] _teleShadow = []; // cells that partially intersect a teleporter
     public bool HasTeleporters;
 
@@ -81,6 +82,7 @@ public sealed class Map
         MaxY = Height - 1;
 
         HasTeleporters = false;
+        _teleCellCount = 0;
     }
 
     public void Init(Map source, WPos center)
@@ -114,6 +116,7 @@ public sealed class Map
         MaxY = source.MaxY;
 
         HasTeleporters = false;
+        _teleCellCount = 0;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -218,8 +221,18 @@ public sealed class Map
         var h = Height;
         var cellCount = w * h;
 
-        _teleEdgeOffsets = cellCount > 0 ? new int[cellCount + 1] : [];
-        _teleEdges = [];
+        _teleCellCount = cellCount;
+        if (cellCount > 0)
+        {
+            if (_teleEdgeOffsets.Length < cellCount + 1)
+            {
+                _teleEdgeOffsets = new int[cellCount + 1];
+            }
+            else
+            {
+                Array.Clear(_teleEdgeOffsets, 0, cellCount + 1);
+            }
+        }
         if (_teleShadow.Length < cellCount)
         {
             _teleShadow = new bool[cellCount];
@@ -444,7 +457,17 @@ public sealed class Map
             }
             offs[cellCount] = total;
 
-            _teleEdges = total > 0 ? new TeleEdge[total] : [];
+            if (total > 0)
+            {
+                if (_teleEdges.Length < total)
+                {
+                    _teleEdges = new TeleEdge[total];
+                }
+                else
+                {
+                    Array.Clear(_teleEdges, 0, total);
+                }
+            }
             HasTeleporters = total > 0;
             if (total == 0)
             {
@@ -488,20 +511,18 @@ public sealed class Map
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool HasTeleEdges(int index)
     {
-        // fast "is entrance cell?" check, avoids per-step range work
         var offs = _teleEdgeOffsets;
-        // offs length is cellCount+1; entrance if range size > 0
-        return offs.Length > 1 && (uint)index < (uint)(offs.Length - 1) && offs[index] != offs[index + 1];
+        return _teleCellCount > 0 && (uint)index < (uint)_teleCellCount && offs[index] != offs[index + 1];
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ReadOnlySpan<TeleEdge> TeleEdgesForIndex(int index)
     {
-        var off = _teleEdgeOffsets;
-        if ((uint)index >= (uint)off.Length - 1)
+        if ((uint)index >= (uint)_teleCellCount)
         {
             return [];
         }
+        var off = _teleEdgeOffsets;
         var start = off[index];
         var count = off[index + 1] - start;
         return new(_teleEdges, start, count);

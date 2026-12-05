@@ -10,7 +10,12 @@ sealed class P3Inception4Cleaves(BossModule module) : Components.GenericBaitAway
         CurrentBaits.Clear();
         var source = bossmod.CruiseChaser();
         if (source != null)
-            CurrentBaits.AddRange(Raid.WithoutSlot(false, true, true).SortedByRange(source.Position).Take(3).Select(t => new Bait(source, t, _shape)));
+        {
+            List<Actor> sorted = [];
+            Raid.WithoutSlot(false, true, true).SortedByRange(source.Position, sorted);
+            for (var i = 0; i < sorted.Count && i < 3; ++i)
+                CurrentBaits.Add(new(source, sorted[i], _shape));
+        }
     }
 }
 

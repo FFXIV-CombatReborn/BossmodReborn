@@ -14,8 +14,13 @@ sealed class P1Ratzon(BossModule module) : BossComponent(module)
         if ((_greenTargets | _purpleTargets).None())
             return;
 
-        var clippedByGreen = Raid.WithSlot(false, true, true).Exclude(slot).IncludedInMask(_greenTargets).InRadius(actor.Position, _greenRadius).Any();
-        var clippedByPurple = Raid.WithSlot(false, true, true).Exclude(slot).IncludedInMask(_purpleTargets).InRadius(actor.Position, _purpleRadius).Any();
+        var party = Raid.WithSlot(false, true, true);
+        var green = _greenTargets;
+        green.Clear(slot);
+        var purple = _purpleTargets;
+        purple.Clear(slot);
+        var clippedByGreen = party.AnyInRadius(green, actor.Position, _greenRadius);
+        var clippedByPurple = party.AnyInRadius(purple, actor.Position, _purpleRadius);
         hints.Add($"Spread! (debuff: {(_greenTargets[slot] ? "green" : _purpleTargets[slot] ? "purple" : "none")})", clippedByGreen || clippedByPurple);
     }
 

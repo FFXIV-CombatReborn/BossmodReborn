@@ -1,6 +1,37 @@
 namespace BossMod.Shadowbringers.Extreme.Ex8DiamondWeapon;
 
 sealed class DiamondRain(BossModule module) : Components.RaidwideCast(module, (uint)AID.DiamondRainVisual, "Raidwide: light parties on separate platforms!");
+sealed class DiamondFlash(BossModule module) : Components.LineStack(module, default, (uint)AID.DiamondFlash, 5.1d, 40f, 3f, markerIsFinalTarget: false, iconID: (uint)IconID.DiamondFlash)
+{
+    private DateTime _purgeActivation;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        base.OnCastStarted(caster, spell);
+        if (spell.Action.ID is (uint)AID.AdamantPurgeRightDiamondFlash or (uint)AID.AdamantPurgeLeftDiamondFlash)
+            _purgeActivation = Module.CastFinishAt(spell, 11d);
+    }
+
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
+    {
+        if (iconID == IconId && (WorldState.Actors.Find(targetID) ?? actor) is Actor target)
+            CurrentBaits.Add(new(Module.PrimaryActor, target, new AOEShapeRect(Range, HalfWidth), WorldState.FutureTime(ActionDelay)));
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == (uint)AID.DiamondFlash)
+            _purgeActivation = default;
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (_purgeActivation != default && CurrentBaits.Count == 0)
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _purgeActivation);
+    }
+}
 sealed class Outrage(BossModule module) : Components.RaidwideCast(module, (uint)AID.Outrage);
 sealed class AuriDoomstead(BossModule module) : Components.BaitAwayCast(module, (uint)AID.AuriDoomstead, new AOEShapeCircle(5f), true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 sealed class PhotonBurst(BossModule module) : Components.BaitAwayCast(module, (uint)AID.PhotonBurst, new AOEShapeCircle(20f), true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
@@ -435,6 +466,7 @@ sealed class Ex8DiamondWeaponStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<ArenaChanges>()
             .ActivateOnEnter<DiamondRain>()
+            .ActivateOnEnter<DiamondFlash>()
             .ActivateOnEnter<Outrage>()
             .ActivateOnEnter<AuriDoomstead>()
             .ActivateOnEnter<PhotonBurst>()

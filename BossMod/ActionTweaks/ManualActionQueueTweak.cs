@@ -26,22 +26,27 @@ public sealed class ManualActionQueueTweak(WorldState ws, AIHints hints)
 
     public void RemoveExpired()
     {
-        if (_emergencyMode && _queue[0].Expired(ws.CurrentTime))
+        if (_queue.Count == 0)
+        {
+            return;
+        }
+
+        var now = ws.CurrentTime;
+        if (_emergencyMode && _queue[0].Expired(now))
         {
             Service.Log($"[MAO] Emergency {_queue[0].Action} expired");
             _emergencyMode = false;
         }
 
-        bool checkExpired(Entry e)
+        for (var i = _queue.Count - 1; i >= 0; --i)
         {
-            if (e.Expired(ws.CurrentTime))
+            ref readonly var e = ref _queue.Ref(i);
+            if (e.Expired(now))
             {
                 Service.Log($"[MAO] Action {e.Action} @ {e.Target} expired");
-                return true;
+                _queue.RemoveAt(i);
             }
-            return false;
         }
-        _queue.RemoveAll(checkExpired);
     }
 
     public void FillQueue(ActionQueue queue)

@@ -15,7 +15,7 @@ sealed class P3FiendishWail(BossModule module) : Components.CastCounter(module, 
             return;
 
         var wantToSoak = _physResistMask.Any() ? _physResistMask[slot] : actor.Role == Role.Tank;
-        var soaking = _towers.InRadius(actor.Position, _radius).Any();
+        var soaking = _towers.AnyInRadius(actor.Position, _radius);
         if (wantToSoak)
             hints.Add("Soak the tower!", !soaking);
         else

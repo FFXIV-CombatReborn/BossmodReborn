@@ -28,13 +28,13 @@ class UnlitCyclone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.
 class UnlitCycloneAdds(BossModule module) : Components.SimpleAOEs(module, (uint)AID.UnlitCycloneAdds, 9f);
 
 class Skydrive(BossModule module) : Components.BaitAwayIcon(module, 5f, 23u, (uint)AID.Skydrive);
-class SkydrivePuddle(BossModule module) : Components.Voidzone(module, 5f, m => m.Enemies(0x1EA19Cu).Where(x => x.EventState != 7));
+class SkydrivePuddle(BossModule module) : Components.Voidzone(module, 5f, static m => Components.Voidzone.ActiveEventObjects(m, 0x1EA19Cu));
 class RollingBlade(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RollingBladeCircle, 7f);
 class RollingBladeCone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RollingBladeCone, new AOEShapeCone(60f, 15f.Degrees()));
 
 class BladeOfLight(BossModule module) : BossComponent(module)
 {
-    public Actor? Blade => WorldState.Actors.FirstOrDefault(x => x.OID == 0x1EA19Eu && x.IsTargetable);
+    public Actor? Blade => WorldState.Actors.FirstMatching(x => x.OID == 0x1EA19Eu && x.IsTargetable);
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -46,9 +46,9 @@ class BladeOfLight(BossModule module) : BossComponent(module)
 class Adds(BossModule module) : Components.AddsMulti(module, [0x17CEu, 0x17CFu, 0x17D0u, 0x17D1u]);
 class TargetPriorityHandler(BossModule module) : BossComponent(module)
 {
-    private Actor? Knight => Module.Enemies((uint)OID.KnightOfDarkness).FirstOrDefault();
-    private Actor? Covered => WorldState.Actors.FirstOrDefault(s => s.OID != 0x18D6u && s.FindStatus((uint)SID.Invincibility) != null);
-    private Actor? BladeOfLight => WorldState.Actors.FirstOrDefault(s => s.OID == (uint)OID.BladeOfLight && s.IsTargetable);
+    private Actor? Knight => Module.Enemies((uint)OID.KnightOfDarkness) is [var knight, ..] ? knight : null;
+    private Actor? Covered => WorldState.Actors.FirstMatching(s => s.OID != 0x18D6u && s.FindStatus((uint)SID.Invincibility) != null);
+    private Actor? BladeOfLight => WorldState.Actors.FirstMatching(s => s.OID == (uint)OID.BladeOfLight && s.IsTargetable);
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {

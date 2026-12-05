@@ -50,6 +50,7 @@ public enum AID : uint
     HemitheossFlareAOE = 30983, // Helper->players, 5.0s cast, range 6 circle spread
     Flameviper = 30984, // Boss->self/player, 5.0s cast, range 60 width 5 rect
     AutoAttack = 30985, // Boss->player, no cast, single-target
+    BlazingFootfalls2 = 30986, // Boss->location, 12.0s cast, single-target
     TrailblazePreview = 30987, // Helper->self, 2.5s cast, range 42 width 42 rect, covers the whole arena
     QuadrupedalImpactMarker = 30988, // Helper->location, 2.5s cast, range 60 circle, marks the next landing spot in order
     Trailblaze = 30989, // Helper->self, 0.6s cast, range 42 width 42 rect
@@ -75,6 +76,46 @@ public enum TetherID : uint
 sealed class ScorchingFang(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ScorchingFang, new AOEShapeRect(42, 7));
 sealed class SunsPinion(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SunsPinion, new AOEShapeRect(14, 21));
 sealed class AbyssalFires(BossModule module) : Components.ProximityAOEs(module, (uint)AID.AbyssalFires, 15);
+
+sealed class AbyssalFiresVoidzone(BossModule module) : Components.GenericAOEs(module, default, "GTFO from voidzone!")
+{
+    private static readonly AOEShapeCircle _shape = new(4f);
+    private readonly List<AOEInstance> _aoes = [];
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
+    {
+        _aoes.Clear();
+        var puddles = Module.Enemies((uint)OID.MagitekArmor);
+        var count = puddles.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var p = puddles[i];
+            if (p.EventState == 0 && !_off.Contains(p.InstanceID))
+            {
+                _aoes.Add(new(_shape, p.Position));
+            }
+        }
+        return CollectionsMarshal.AsSpan(_aoes);
+    }
+
+    private readonly HashSet<ulong> _off = [];
+
+    public override void OnActorEAnim(Actor actor, uint state)
+    {
+        if (actor.OID == (uint)OID.MagitekArmor && state == 0x00040008u)
+        {
+            _off.Add(actor.InstanceID);
+        }
+    }
+
+    public override void OnActorDestroyed(Actor actor)
+    {
+        if (actor.OID == (uint)OID.MagitekArmor)
+        {
+            _off.Remove(actor.InstanceID);
+        }
+    }
+}
 sealed class TorchFlame(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TorchFlame, new AOEShapeRect(10, 5));
 sealed class Gorgoneion(BossModule module) : Components.CastHint(module, (uint)AID.Gorgoneion, "Kill the gorgons!");
 sealed class Gorgons(BossModule module) : Components.Adds(module, (uint)OID.Gorgon, 1);
@@ -157,73 +198,83 @@ sealed class ChthonicVent(BossModule module) : Components.GenericAOEs(module)
 
     private void Add(WPos pos)
     {
-        if (!_centers.Any(c => c.AlmostEqual(pos, 2)))
+        if (_centers.FindIndex(c => c.AlmostEqual(pos, 2)) < 0)
             _centers.Add(pos);
     }
 }
 
 sealed class BlazingFootfalls(BossModule module) : Components.GenericKnockback(module)
 {
-    private static readonly AOEShapeRect _side = new(21, 10.5f, 21);
+    private static readonly AOEShapeRect _side = new(21f, 10.5f, 21f);
     private readonly List<(WPos pos, DateTime activation)> _spots = [];
     private (WPos origin, Angle dir, DateTime activation)? _charge;
-
+    private DateTime _chargeEnd;
     private readonly List<Knockback> _kbBuffer = [];
+
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         _kbBuffer.Clear();
         if (_charge is var (origin, dir, activation))
         {
-            var mid = origin + (Module.Center - origin).Dot(dir.ToDirection()) * dir.ToDirection();
-            _kbBuffer.Add(new(mid + 10.5f * dir.ToDirection().OrthoL(), 10, activation, _side, dir, Kind.DirLeft));
-            _kbBuffer.Add(new(mid + 10.5f * dir.ToDirection().OrthoR(), 10, activation, _side, dir, Kind.DirRight));
+            var d = dir.ToDirection();
+            var mid = origin + (Module.Center - origin).Dot(d) * d;
+            _kbBuffer.Add(new(mid + 10.5f * d.OrthoL(), 10f, activation, _side, dir, Kind.DirLeft, ignoreImmunes: true));
+            _kbBuffer.Add(new(mid + 10.5f * d.OrthoR(), 10f, activation, _side, dir, Kind.DirRight, ignoreImmunes: true));
         }
-        foreach (var s in _spots)
-            _kbBuffer.Add(new(s.pos, 20, s.activation));
+        else if (_spots.Count > 0)
+        {
+            var (pos, act) = _spots[0];
+            _kbBuffer.Add(new(pos, 22f, act, ignoreImmunes: true));
+        }
         return CollectionsMarshal.AsSpan(_kbBuffer);
     }
 
-    private const float LaneHalfWidth = 1.5f;
-    private const float LaneOffset = 3.5f;
-    private const float WallMargin = 3;
-
-    private (WPos mid, WDir normal, float side)? Lane()
+    private (WPos center, Angle dir)? SafeBox()
     {
-        if (_charge is not var (origin, dir, _))
+        if (_charge is not var (origin, dir, _) || _spots.Count == 0)
+        {
             return null;
+        }
         var d = dir.ToDirection();
         var mid = origin + (Module.Center - origin).Dot(d) * d;
         var normal = d.OrthoL();
-        var side = 0f;
-        for (var i = 0; i < _spots.Count; ++i)
+        var side = Math.Sign(normal.Dot(_spots[0].pos - mid));
+        if (side == 0)
         {
-            var off = normal.Dot(_spots[i].pos - mid);
-            if (Math.Abs(off) > 2f)
-            {
-                side = off;
-                break;
-            }
+            return null;
         }
-        return (mid, normal, Math.Sign(side));
+        var along = d.Dot(_spots[0].pos - mid);
+        return (mid + along * d + side * 4.5f * normal, dir);
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
-
-        if (Lane() is var (mid, normal, side))
+        if (_charge is var (_, dir, activation))
         {
-            hints.AddForbiddenZone(new SDInvertedRect(Arena.Center, default(Angle), 20f - WallMargin, 20f - WallMargin, 20f - WallMargin), _charge?.activation ?? default);
-            var target = normal.Dot(mid.ToWDir()) + side * LaneOffset;
-            hints.GoalZones.Add(p => Math.Max(0f, 1f - Math.Abs(normal.Dot(p.ToWDir()) - target) / LaneHalfWidth) * 10f);
+            if (SafeBox() is var (center, boxDir))
+            {
+                hints.AddForbiddenZone(new SDInvertedRect(center, boxDir, 6f, 6f, 3.5f), activation);
+            }
+            else
+            {
+                hints.AddForbiddenZone(new SDInvertedRect(Arena.Center, dir, 19f, 19f, 9f), activation);
+            }
+        }
+        else if (_spots.Count > 0)
+        {
+            var (pos, act) = _spots[0];
+            hints.AddForbiddenZone(new SDKnockbackInAABBSquareAwayFromOrigin(Arena.Center, pos, 22f, 19f), act);
         }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         base.DrawArenaBackground(pcSlot, pc);
-        if (Lane() is var (mid, normal, side) && _charge is var (_, dir, _))
-            Arena.ZoneRect(mid + side * LaneOffset * normal, dir, 21, 21, LaneHalfWidth, Colors.SafeFromAOE);
+        if (SafeBox() is var (center, dir))
+        {
+            Arena.ZoneRect(center, dir, 6f, 6f, 3.5f, Colors.SafeFromAOE);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -231,10 +282,23 @@ sealed class BlazingFootfalls(BossModule module) : Components.GenericKnockback(m
         switch (spell.Action.ID)
         {
             case (uint)AID.BlazingFootfalls:
-                _charge = (caster.Position, Angle.FromDirection(spell.LocXZ - caster.Position), Module.CastFinishAt(spell, 0.6f));
+            case (uint)AID.BlazingFootfalls2:
+                _chargeEnd = Module.CastFinishAt(spell);
+                _charge = (caster.Position, Angle.FromDirection(spell.LocXZ - caster.Position), _chargeEnd.AddSeconds(0.7d));
+                _spots.Clear();
                 break;
             case (uint)AID.QuadrupedalImpactMarker:
-                _spots.Add((spell.LocXZ, Module.CastFinishAt(spell, 6.7f)));
+                _spots.Add((spell.LocXZ, _chargeEnd.AddSeconds(3.05d + 2.7d * _spots.Count)));
+                break;
+            case (uint)AID.QuadrupedalImpactAOE:
+                if (_spots.Count > 0)
+                {
+                    _spots[0] = (spell.LocXZ, Module.CastFinishAt(spell));
+                }
+                else
+                {
+                    _spots.Add((spell.LocXZ, Module.CastFinishAt(spell)));
+                }
                 break;
         }
     }
@@ -249,7 +313,9 @@ sealed class BlazingFootfalls(BossModule module) : Components.GenericKnockback(m
             case (uint)AID.QuadrupedalImpactAOE:
                 ++NumCasts;
                 if (_spots.Count > 0)
+                {
                     _spots.RemoveAt(0);
+                }
                 break;
         }
     }
@@ -263,6 +329,7 @@ sealed class P8NHephaistosStates : StateMachineBuilder
             .ActivateOnEnter<ScorchingFang>()
             .ActivateOnEnter<SunsPinion>()
             .ActivateOnEnter<AbyssalFires>()
+            .ActivateOnEnter<AbyssalFiresVoidzone>()
             .ActivateOnEnter<ChthonicVent>()
             .ActivateOnEnter<TorchFlame>()
             .ActivateOnEnter<Petrifaction>()

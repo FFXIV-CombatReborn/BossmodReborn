@@ -714,12 +714,12 @@ public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(w
 
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (Service.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.OccupiedInQuestEvent])
+        if (slot == PartyState.PlayerSlot && Service.Condition?[Dalamud.Game.ClientState.Conditions.ConditionFlag.OccupiedInQuestEvent] == true)
             _occupied = true;
 
         var stream = CarStream(actor);
         var backOnCart = stream == null && !OnRoof(actor.Position) && MainBounds.Contains(actor.Position - MainCenter);
-        if (_occupied && backOnCart)
+        if (slot == PartyState.PlayerSlot && _occupied && backOnCart)
             _occupied = false;
 
         if (stream != null)

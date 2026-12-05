@@ -89,7 +89,7 @@ public class AethericShadow(WorldState ws, Actor primary) : BossModule(ws, prima
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (actor.FindStatus((uint)DNC.SID.ClosedPosition) == null && Raid.WithoutSlot(false, false).Exclude(actor).FirstOrDefault() is Actor partner)
+        if (actor.FindStatus((uint)DNC.SID.ClosedPosition) == null && Array.Find(Raid.WithoutSlot(false, false), p => p != actor) is Actor partner)
         {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(DNC.AID.ClosedPosition), partner, ActionQueue.Priority.VeryHigh);
         }

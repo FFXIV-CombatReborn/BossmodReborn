@@ -21,6 +21,7 @@ public enum AID : uint
 
     TempersFlare = 26435, // Boss->self, 5.0s cast, range 60 circle //Raidwide
     TemperTemperSpread = 26432, // Helper->player, 5.0s cast, range 5 circle //Spread mechanic
+    HeartOnFireIV = 26434, // Boss->player, 5.0s cast, single-target
 
     UnknownAbility1 = 26426, // RelativelySmallFace->self, no cast, single-target
     UnknownAbility2 = 26427, // RelativelySmallFace->self, no cast, single-target
@@ -106,6 +107,7 @@ sealed class FaceLines(BossModule module) : Components.GenericAOEs(module)
 }
 
 class TempersFlare(BossModule module) : Components.RaidwideCast(module, (uint)AID.TempersFlare);
+class HeartOnFireIV(BossModule module) : Components.SingleTargetCast(module, (uint)AID.HeartOnFireIV);
 
 class D071FaceStates : StateMachineBuilder
 {
@@ -116,7 +118,8 @@ class D071FaceStates : StateMachineBuilder
             .ActivateOnEnter<MixedFeelings>()
             .ActivateOnEnter<FaceLines>()
             .ActivateOnEnter<TemperTemperSpread>()
-            .ActivateOnEnter<TempersFlare>();
+            .ActivateOnEnter<TempersFlare>()
+            .ActivateOnEnter<HeartOnFireIV>();
     }
 }
 

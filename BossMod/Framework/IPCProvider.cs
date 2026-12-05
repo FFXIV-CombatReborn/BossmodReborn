@@ -9,10 +9,12 @@ namespace BossMod;
 
 sealed class IPCProvider : IDisposable
 {
+    private static readonly JsonSerializerOptions _jsonOptions = Serialization.BuildSerializationOptions();
     private Action? _disposeActions;
 
     public IPCProvider(BossModuleManager bossmod, AIHints hints, RotationModuleManager autorotation, ActionManagerEx amex, MovementOverride movement, AIManager ai, ObstacleMapManager obstacles)
     {
+        var aiConfig = Service.Config.Get<AIConfig>();
         Register("HasModuleByDataId", static (uint dataId) => BossModuleRegistry.FindByOID(dataId) != null);
 
         // Timeline IPC endpoints for external plugin integration (e.g. RotationSolverReborn)
@@ -197,7 +199,7 @@ sealed class IPCProvider : IDisposable
         Register("Hints.ShouldCleansePlayers", () => hints.ShouldCleanse.Raw);
         Register("Hints.InteractWithTargetOID", () => hints.InteractWithTarget?.InstanceID ?? 0ul);
         Register("Hints.RecommendedPositional", () => (int)hints.RecommendedPositional.Pos);
-        Register("AI.PauseMovement", static (bool pause) => Service.Config.Get<AIConfig>().ForbidMovement = pause);
+        Register("AI.PauseMovement", (bool pause) => aiConfig.ForbidMovement = pause);
         Register("AI.NaviTargetPos", () =>
         {
             var pos = ai.Controller.NaviTargetPos;
@@ -317,7 +319,7 @@ sealed class IPCProvider : IDisposable
         Register("Presets.Get", (string name) =>
         {
             var preset = autorotation.Database.Presets.FindPresetByName(name);
-            return preset != null ? JsonSerializer.Serialize(preset, Serialization.BuildSerializationOptions()) : null;
+            return preset != null ? JsonSerializer.Serialize(preset, _jsonOptions) : null;
         });
         Register("Presets.Create", (string presetSerialized, bool overwrite) =>
         {
@@ -338,7 +340,7 @@ sealed class IPCProvider : IDisposable
                 node = conv(node, version, finfo);
             }
 
-            var p = node.AsArray()[0].Deserialize<Preset>(Serialization.BuildSerializationOptions());
+            var p = node.AsArray()[0].Deserialize<Preset>(_jsonOptions);
             if (p == null)
             {
                 return false;
@@ -519,22 +521,6 @@ sealed class IPCProvider : IDisposable
 
             return true;
         });
-
-        Register("AI.SetPreset", (string name) =>
-        {
-            Preset? found = null;
-            foreach (var p in autorotation.Database.Presets.AllPresets)
-            {
-                if (p.Name.Trim().Equals(name.Trim(), StringComparison.OrdinalIgnoreCase))
-                {
-                    found = p;
-                    break;
-                }
-            }
-
-            ai.SetAIPreset(found);
-        });
-        Register("AI.GetPreset", () => ai.GetAIPreset);
 
         Register("AI.SetPreset", (string name) =>
         {

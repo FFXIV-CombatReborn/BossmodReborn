@@ -120,7 +120,7 @@ sealed class AddEnrage(BossModule module) : BossComponent(module)
 
     public override void Update()
     {
-        if (_enrage != default && Module.Enemies((uint)OID.ForgivenShame).All(static e => e.IsDead) && Module.Enemies((uint)OID.ForgivenVenery).All(static e => e.IsDead))
+        if (_enrage != default && Module.Enemies((uint)OID.ForgivenShame).TrueForAll(static e => e.IsDead) && Module.Enemies((uint)OID.ForgivenVenery).TrueForAll(static e => e.IsDead))
             _enrage = default;
     }
 

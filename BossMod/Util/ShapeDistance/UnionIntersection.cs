@@ -1,5 +1,21 @@
 namespace BossMod;
 
+public sealed class SDIntersection2(ShapeDistance a, ShapeDistance b) : ShapeDistance
+{
+    private readonly ShapeDistance _a = a;
+    private readonly ShapeDistance _b = b;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override float Distance(in WPos p) => Math.Max(_a.Distance(p), _b.Distance(p));
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override bool Contains(in WPos p) => _a.Contains(p) && _b.Contains(p);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
+        => _a.RowIntersectsShape(rowStart, dx, width, cushion) && _b.RowIntersectsShape(rowStart, dx, width, cushion);
+}
+
 public sealed class SDIntersection : ShapeDistance // max distance func
 {
     private readonly ShapeDistance[] zones;
@@ -29,10 +45,32 @@ public sealed class SDIntersection : ShapeDistance // max distance func
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool Contains(in WPos p) => Distance(p) <= 0f;
+    public override bool Contains(in WPos p)
+    {
+        var array = zones;
+        for (var i = 0; i < length; ++i)
+        {
+            if (!array[i].Contains(p))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
+    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
+    {
+        var array = zones;
+        for (var i = 0; i < length; ++i)
+        {
+            if (!array[i].RowIntersectsShape(rowStart, dx, width, cushion))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
 }
 
 public sealed class SDUnion : ShapeDistance // min distance func
@@ -78,7 +116,18 @@ public sealed class SDUnion : ShapeDistance // min distance func
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
+    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
+    {
+        var array = zones;
+        for (var i = 0; i < length; ++i)
+        {
+            if (array[i].RowIntersectsShape(rowStart, dx, width, cushion))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }
 
 public sealed class SDInvertedUnion : ShapeDistance // -min distance func

@@ -48,19 +48,30 @@ public sealed class RotationSolverRebornModule : IDisposable
         }
     }
 
+    private bool _isInstalled;
+    private long _nextInstalledCheckMs;
+
     public bool IsInstalled
     {
         get
         {
-            var installedPlugins = _pluginInterface.InstalledPlugins;
-            foreach (var x in installedPlugins)
+            var now = Environment.TickCount64;
+            if (now >= _nextInstalledCheckMs)
             {
-                if (x.IsLoaded && x.Name.Equals(rsr, StringComparison.OrdinalIgnoreCase))
+                _nextInstalledCheckMs = now + 1000;
+                var found = false;
+                var installedPlugins = _pluginInterface.InstalledPlugins;
+                foreach (var x in installedPlugins)
                 {
-                    return true;
+                    if (x.IsLoaded && x.Name.Equals(rsr, StringComparison.OrdinalIgnoreCase))
+                    {
+                        found = true;
+                        break;
+                    }
                 }
+                _isInstalled = found;
             }
-            return false;
+            return _isInstalled;
         }
     }
 

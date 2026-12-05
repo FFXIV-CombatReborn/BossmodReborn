@@ -6,6 +6,11 @@ public enum OID : uint
     SecretShark = 0x3028, //R=3.0 
     KeeperOfKeys = 0x3034, // R3.23
     FuathTrickster = 0x3033, // R0.75
+    SecretOnion = 0x301D, // R0.84
+    SecretEgg = 0x301E, // R0.84
+    SecretGarlic = 0x301F, // R0.84
+    SecretTomato = 0x3020, // R0.84
+    SecretQueen = 0x3021, // R0.84
     Helper = 0x233C
 }
 
@@ -28,7 +33,11 @@ public enum AID : uint
     Mash = 21767, // KeeperOfKeys->self, 3.0s cast, range 13 width 4 rect
     Inhale = 21770, // KeeperOfKeys->self, no cast, range 20 120-degree cone, attract 25 between hitboxes, shortly before Spin
     Spin = 21769, // KeeperOfKeys->self, 4.0s cast, range 11 circle
-    Scoop = 21768 // KeeperOfKeys->self, 4.0s cast, range 15 120-degree cone
+    Scoop = 21768, // KeeperOfKeys->self, 4.0s cast, range 15 120-degree cone
+    PluckAndPrune = 6449, // SecretEgg->self, 3.5s cast, range 6+R circle
+    PungentPirouette = 6450, // SecretGarlic->self, 3.5s cast, range 6+R circle
+    HeirloomScream = 6451, // SecretTomato->self, 3.5s cast, range 6+R circle
+    Pollen = 6452 // SecretQueen->self, 3.5s cast, range 6+R circle
 }
 
 public enum IconID : uint
@@ -93,6 +102,7 @@ sealed class AquaticLance(BossModule module) : Components.SpreadFromCastTargets(
 sealed class Spin(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Spin, 11f);
 sealed class Mash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Mash, new AOEShapeRect(13f, 2f));
 sealed class Scoop(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Scoop, new AOEShapeCone(15f, 60f.Degrees()));
+sealed class MandragoraAOEs(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.PluckAndPrune, (uint)AID.PungentPirouette, (uint)AID.HeirloomScream, (uint)AID.Pollen], 6.84f);
 
 sealed class SecretCladoselacheStates : StateMachineBuilder
 {
@@ -108,6 +118,7 @@ sealed class SecretCladoselacheStates : StateMachineBuilder
             .ActivateOnEnter<Spin>()
             .ActivateOnEnter<Mash>()
             .ActivateOnEnter<Scoop>()
+            .ActivateOnEnter<MandragoraAOEs>()
             .Raw.Update = () => AllDeadOrDestroyed(SecretCladoselache.All);
     }
 }

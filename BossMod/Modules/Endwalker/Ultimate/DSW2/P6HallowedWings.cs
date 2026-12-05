@@ -42,7 +42,7 @@ sealed class P6CauterizeN : Components.GenericAOEs
 
     public P6CauterizeN(BossModule module) : base(module, (uint)AID.CauterizeN)
     {
-        var caster = module.Enemies((uint)OID.NidhoggP6).FirstOrDefault();
+        var caster = module.Enemies((uint)OID.NidhoggP6) is [var nidhogg, ..] ? nidhogg : null;
         if (caster != null)
         {
             AOE = [new(_shape, caster.Position.Quantized(), caster.Rotation, WorldState.FutureTime(8.6d))];
@@ -59,16 +59,19 @@ abstract class P6HallowedPlume(BossModule module) : Components.GenericBaitAway(m
     private Actor? _caster;
 
     private static readonly AOEShapeCircle _shape = new(10f);
+    private readonly List<Actor> _sorted = [];
 
     public override void Update()
     {
         CurrentBaits.Clear();
         if (_caster != null)
         {
-            var players = Raid.WithoutSlot(false, true, true).SortedByRange(_caster.Position);
-            var targets = _far ? players.TakeLast(2) : players.Take(2);
-            foreach (var t in targets)
-                CurrentBaits.Add(new(_caster, t, _shape));
+            Raid.WithoutSlot(false, true, true).SortedByRange(_caster.Position, _sorted);
+            var count = _sorted.Count;
+            var start = _far ? Math.Max(0, count - 2) : 0;
+            var end = Math.Min(count, start + 2);
+            for (var i = start; i < end; ++i)
+                CurrentBaits.Add(new(_caster, _sorted[i], _shape));
         }
     }
 

@@ -205,6 +205,7 @@ class ThirtyCries(BossModule module) : Components.StackWithIcon(module, (uint)Ic
 abstract class MarrowDrain(BossModule module, uint aid) : Components.SimpleAOEs(module, aid, new AOEShapeCone(10.44f, 60.Degrees()));
 class MarrowDrain1(BossModule module) : MarrowDrain(module, (uint)AID.MarrowDrain1);
 class MarrowDrain2(BossModule module) : MarrowDrain(module, (uint)AID.MarrowDrain2);
+class MarrowDrain3(BossModule module) : MarrowDrain(module, (uint)AID.MarrowDrain3);
 
 class BigHug(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BigHug, new AOEShapeRect(5.25f, 1.5f));
 class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.Connla2, (uint)OID.ShadowLimb, (uint)OID.ShadowcourtJester, (uint)OID.ChimeraPoppet, (uint)OID.ShadowcourtHound]);

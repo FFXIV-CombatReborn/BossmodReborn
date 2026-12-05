@@ -227,9 +227,35 @@ public sealed class ClientState
     public uint ElementalLevelSynced => GetContentValue(2);
     public uint ResistanceRank => GetContentValue(5);
 
+    private static readonly sbyte[] _classExpArrayIndices = InitClassExpArrayIndices();
+
+    private static sbyte[] InitClassExpArrayIndices()
+    {
+        var arr = new sbyte[64];
+        Array.Fill(arr, sbyte.MinValue);
+        return arr;
+    }
+
     public int ClassJobLevel(Class c)
     {
-        var index = Service.LuminaRow<Lumina.Excel.Sheets.ClassJob>((uint)c)?.ExpArrayIndex ?? -1;
+        var id = (uint)c;
+        sbyte index;
+        if (id < (uint)_classExpArrayIndices.Length)
+        {
+            index = _classExpArrayIndices[id];
+            if (index == sbyte.MinValue)
+            {
+                index = Service.LuminaRow<Lumina.Excel.Sheets.ClassJob>(id)?.ExpArrayIndex ?? -1;
+                if (Service.LuminaGameData != null)
+                {
+                    _classExpArrayIndices[id] = index;
+                }
+            }
+        }
+        else
+        {
+            index = Service.LuminaRow<Lumina.Excel.Sheets.ClassJob>(id)?.ExpArrayIndex ?? -1;
+        }
         return ClassJobLevels.BoundSafeAt(index, (short)-1);
     }
 
@@ -441,10 +467,13 @@ public sealed class ClientState
         // TODO: update cooldowns only if 'timestop' status is not active...
         foreach (ref var cd in Cooldowns.AsSpan())
         {
-            cd.Elapsed += dt;
-            if (cd.Elapsed >= cd.Total)
+            if (cd.Total > 0f)
             {
-                cd.Elapsed = cd.Total = default;
+                cd.Elapsed += dt;
+                if (cd.Elapsed >= cd.Total)
+                {
+                    cd.Elapsed = cd.Total = default;
+                }
             }
         }
     }

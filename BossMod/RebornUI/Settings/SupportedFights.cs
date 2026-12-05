@@ -1,6 +1,8 @@
 using BossMod.RebornUI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Textures;
+using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Utility;
 using RebornMaterial;
@@ -10,6 +12,35 @@ namespace BossMod;
 public sealed partial class ModuleViewer
 {
     private enum MaterialFilterAction { None, Toggle, Solo, Enable, Disable }
+    private static readonly Dictionary<uint, ISharedImmediateTexture> _iconTextureCache = [];
+    private static readonly string[] _expansionFilterIds = BuildFilterIds("expansion-", (int)BossModuleInfo.Expansion.Count);
+    private static readonly string[] _categoryFilterIds = BuildFilterIds("category-", (int)BossModuleInfo.Category.Count);
+
+    private static string[] BuildFilterIds(string prefix, int count)
+    {
+        var arr = new string[count];
+        for (var i = 0; i < count; ++i)
+        {
+            arr[i] = $"{prefix}{i}";
+        }
+        return arr;
+    }
+
+    private static IDalamudTextureWrap? GetIconWrap(uint icon)
+    {
+        if (Service.Texture == null)
+        {
+            return null;
+        }
+        if (!_iconTextureCache.TryGetValue(icon, out var shared))
+        {
+            shared = Service.Texture.GetFromGameIcon(icon);
+            _iconTextureCache[icon] = shared;
+        }
+        return shared.GetWrapOrDefault();
+    }
+
+    internal static void ResetIconCache() => _iconTextureCache.Clear();
 
     internal void DrawMaterial(WorldState ws)
     {
@@ -58,7 +89,7 @@ public sealed partial class ModuleViewer
         {
             ref var expansion = ref Expansions[(int)e];
             var (anyEnabled, allEnabled) = _moduleConfig.ExpansionEnabledState(e);
-            var action = DrawMaterialFilterRow($"expansion-{e}", expansion.name, expansion.icon, !_filterExpansions[(int)e], anyEnabled, allEnabled, "expansion");
+            var action = DrawMaterialFilterRow(_expansionFilterIds[(int)e], expansion.name, expansion.icon, !_filterExpansions[(int)e], anyEnabled, allEnabled, "expansion");
             switch (action)
             {
                 case MaterialFilterAction.Toggle:
@@ -79,7 +110,7 @@ public sealed partial class ModuleViewer
         {
             ref var category = ref Categories[(int)c];
             var (anyEnabled, allEnabled) = _moduleConfig.CategoryEnabledState(c);
-            var action = DrawMaterialFilterRow($"category-{c}", category.name, category.icon, !_filterCategories[(int)c], anyEnabled, allEnabled, "category");
+            var action = DrawMaterialFilterRow(_categoryFilterIds[(int)c], category.name, category.icon, !_filterCategories[(int)c], anyEnabled, allEnabled, "category");
             switch (action)
             {
                 case MaterialFilterAction.Toggle:
@@ -113,7 +144,7 @@ public sealed partial class ModuleViewer
         M3Tooltip.Hovered(anyEnabled != allEnabled ? $"Some modules in this {kind} are disabled. Click to enable all." : allEnabled ? $"Disable all modules in this {kind}." : $"Enable all modules in this {kind}.");
 
         ImGui.SetCursorScreenPos(new(start.X + hit + M3.Space1, start.Y));
-        var texture = Service.Texture?.GetFromGameIcon(icon).GetWrapOrDefault();
+        var texture = GetIconWrap(icon);
         var room = ImGui.GetContentRegionAvail().X - (M3Widgets.ChipWidth("", texture: texture) + 1f);
         var label = M3Navigation.Truncate(name, MathF.Max(16f * M3.Scale, room));
         var tooltip = label != name ? $"{name}\nClick to show or hide. Right-click to show only this one." : "Click to show or hide. Right-click to show only this one.";
@@ -297,7 +328,7 @@ public sealed partial class ModuleViewer
 
     private static void DrawMaterialIcon(ImDrawListPtr drawList, uint icon, Vector2 min, float size)
     {
-        if (Service.Texture?.GetFromGameIcon(icon).GetWrapOrDefault() is { } wrap)
+        if (GetIconWrap(icon) is { } wrap)
         {
             drawList.AddImage(wrap.Handle, min, min + new Vector2(size));
         }

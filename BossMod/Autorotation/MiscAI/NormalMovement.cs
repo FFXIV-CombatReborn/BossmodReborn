@@ -198,7 +198,7 @@ public sealed class NormalMovement : RotationModule
         }
 
         // fallback so that we can automatically start some quest battles xddd (the RP rotation is a component on the module, which isn't active until we pull, so no goal zone)
-        if (Hints.GoalZones.Count == 0 && primaryTarget is { IsAlly: false, IsDead: false } && Player.Statuses.Any(static s => RotationModuleManager.TransformationStatuses.Contains(s.ID)))
+        if (Hints.GoalZones.Count == 0 && primaryTarget is { IsAlly: false, IsDead: false } && RotationModuleManager.HasTransformationStatus(Player))
         {
             Hints.GoalZones.Add(Hints.GoalSingleTarget(primaryTarget, Player, World.Actors, 3f));
         }

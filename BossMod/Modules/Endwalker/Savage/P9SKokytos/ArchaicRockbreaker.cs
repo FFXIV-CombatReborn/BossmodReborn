@@ -164,7 +164,7 @@ sealed class ArchaicDemolish(BossModule module) : Components.UniformStackSpread(
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ArchaicDemolish)
-            AddStacks(Raid.WithoutSlot(true, true, true).Where(a => a.Role == Role.Healer), Module.CastFinishAt(spell, 1.2d));
+            AddStacks(Array.FindAll(Raid.WithoutSlot(true, true, true), a => a.Role == Role.Healer), Module.CastFinishAt(spell, 1.2d));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

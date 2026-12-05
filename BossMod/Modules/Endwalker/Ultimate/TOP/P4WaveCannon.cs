@@ -55,7 +55,15 @@ sealed class P4WaveCannonStack : BossComponent
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (Imminent && Raid.WithSlot(true, true, true).IncludedInMask(_targets).WhereActor(p => _shape.Check(actor.Position, Arena.Center, Angle.FromDirection(p.Position - Arena.Center))).Count() is var clips && clips != 1)
+        if (!Imminent)
+            return;
+        var clips = 0;
+        foreach (var (s, p) in Raid.WithSlot(true, true, true))
+        {
+            if (_targets[s] && _shape.Check(actor.Position, Arena.Center, Angle.FromDirection(p.Position - Arena.Center)))
+                ++clips;
+        }
+        if (clips != 1)
             hints.Add(clips == 0 ? "Share the stack!" : "GTFO from second stack!");
     }
 

@@ -1239,7 +1239,7 @@ sealed class SlapHappyBaits(BossModule module) : Components.GenericBaitStack(mod
         {
             isPartyStack = true;
             isRoleStack = false;
-            var target = WorldState.Actors.Find(caster.TargetID) ?? Raid.WithoutSlot().FirstOrDefault();
+            var target = WorldState.Actors.Find(caster.TargetID) ?? (Raid.WithoutSlot() is [var first, ..] ? first : null);
             if (target == null)
             {
                 return;

@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Endwalker.Savage.P9SKokytos;
 
-class Charibdys(BossModule module) : Components.VoidzoneAtCastTarget(module, 6, (uint)AID.CharybdisAOE, m => m.Enemies((uint)OID.Charybdis).Where(v => v.EventState != 7), 0.6f);
+class Charibdys(BossModule module) : Components.VoidzoneAtCastTarget(module, 6, (uint)AID.CharybdisAOE, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.Charybdis), 0.6f);
 
 class Comet(BossModule module) : Components.Adds(module, (uint)OID.Comet)
 {
@@ -131,7 +131,15 @@ class EclipticMeteor(BossModule module) : Components.GenericLineOfSightAOE(modul
     {
         if (iconID == (uint)IconID.EclipticMeteor)
         {
-            Modify(actor.Position, Module.Enemies((uint)OID.Comet).Where(c => c != actor && !Comet.IsFinished(c)).Select(c => (c.Position, c.HitboxRadius)));
+            var comets = Module.Enemies((uint)OID.Comet);
+            List<(WPos, float)> blockers = new(comets.Count);
+            for (var i = 0; i < comets.Count; ++i)
+            {
+                var c = comets[i];
+                if (c != actor && !Comet.IsFinished(c))
+                    blockers.Add((c.Position, c.HitboxRadius));
+            }
+            Modify(actor.Position, blockers);
         }
     }
 }

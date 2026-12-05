@@ -91,42 +91,69 @@ class DismissalRuling(BossModule module, uint aid) : Components.SimpleKnockbacks
 {
     private const float MaxLanding = 18.5f;
 
-    public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
+    private bool LandingFatalOrOutOfSigil(int slot, WPos pos)
     {
         if ((pos - Arena.Center).Length() > MaxLanding)
-        {
             return true;
-        }
 
         return Module.FindComponent<DarkAndLight>()?.Sigil(slot) is var (c, r) && (pos - c).Length() > r - 0.5f;
     }
 
+    public override bool DestinationUnsafe(int slot, Actor actor, WPos pos) => LandingFatalOrOutOfSigil(slot, pos) || (pos - Arena.Center).Length() < MinLanding;
+
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        base.AddAIHints(slot, actor, assignment, hints);
         if (Casters.Count == 0)
             return;
-        if (Module.FindComponent<DarkAndLight>()?.Sigil(slot) is var (c, _))
+        ref readonly var kb = ref CollectionsMarshal.AsSpan(Casters)[0];
+        if (IsImmune(slot, kb.Activation))
+            return;
+        var origin = kb.Origin;
+        var maxStart = MaxLanding - Distance;
+        if (Module.FindComponent<DarkAndLight>()?.Sigil(slot) is var (c, r))
         {
-            var spot = c + 5 * (Module.Center - c).Normalized();
+            hints.AddForbiddenZone(new SDKnockbackInCircleAwayFromOriginIntoCircle(Arena.Center, origin, Distance, MaxLanding, c, r - 0.5f), kb.Activation);
+            if (MinStart > 0f)
+                hints.AddForbiddenZone(new SDCircle(origin, MinStart), kb.Activation);
+            var spot = c + 5.5f * (Arena.Center - c).Normalized();
             hints.GoalZones.Add(p => Math.Max(0f, 1f - (p - spot).Length() / 4f) * 5f);
         }
-        else if (PullToCenter)
+        else if (MinStart > 0f)
         {
-            var center = Module.Center;
+            hints.AddForbiddenZone(new SDInvertedDonut(origin, MinStart, maxStart), kb.Activation);
+        }
+        else
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(origin, maxStart), kb.Activation);
+            var center = Arena.Center;
             hints.GoalZones.Add(p => Math.Max(0f, 1f - (p - center).Length() / 8f) * 5f);
+        }
+        if ((kb.Activation - WorldState.CurrentTime).TotalSeconds < 1.5d && LandingFatalOrOutOfSigil(slot, AwayFromSource(actor.Position, origin, Distance)))
+        {
+            hints.ActionsToExecute.Push(ActionDefinitions.Armslength, actor, ActionQueue.Priority.High);
+            hints.ActionsToExecute.Push(ActionDefinitions.Surecast, actor, ActionQueue.Priority.High);
         }
     }
 
-    protected virtual bool PullToCenter => false;
+    protected virtual float MinLanding => 0f;
+    protected virtual float MinStart => 0f;
 }
-sealed class DismissalRulingLight(BossModule module) : DismissalRuling(module, (uint)AID.DismissalRulingLightAOE);
-
-sealed class DismissalRulingDark(BossModule module) : DismissalRuling(module, (uint)AID.DismissalRulingDarkAOE)
+sealed class DismissalRulingLight(BossModule module) : DismissalRuling(module, (uint)AID.DismissalRulingLightAOE)
 {
-    protected override bool PullToCenter => true;
+    protected override float MinLanding => 13f;
+    protected override float MinStart => 2.5f;
 }
-sealed class InnerLight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.InnerLight, 13);
+
+sealed class DismissalRulingDark(BossModule module) : DismissalRuling(module, (uint)AID.DismissalRulingDarkAOE);
+sealed class InnerLight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.InnerLight, 13)
+{
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
+    {
+        var kb = Module.FindComponent<DismissalRulingLight>();
+        Risky = kb == null || kb.Casters.Count == 0 || kb.IsImmune(slot, kb.Casters[0].Activation);
+        return base.ActiveAOEs(slot, actor);
+    }
+}
 sealed class OuterDark(BossModule module) : Components.SimpleAOEs(module, (uint)AID.OuterDark, new AOEShapeDonut(8, 50));
 sealed class Lightburst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LightburstAOE, 13);
 sealed class DarkPerimeter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DarkPerimeterAOE, new AOEShapeDonut(8, 50));

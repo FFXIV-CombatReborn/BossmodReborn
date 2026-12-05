@@ -2,7 +2,7 @@
 
 class Blackbolt(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.Blackbolt, 6, 8);
 class Blackfire2(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Blackfire2, 14f);
-class JestersJig1(BossModule module) : Components.RaidwideCast(module, (uint)AID.JestersJig1);
+class JestersJig(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.JestersJig1, (uint)AID.JestersJig2, 2.0d);
 class JestersReap(BossModule module) : Components.SimpleAOEs(module, (uint)AID.JestersReap, new AOEShapeCone(13.4f, 60.Degrees()));
 class JestersReward(BossModule module) : Components.SimpleAOEs(module, (uint)AID.JestersReward, new AOEShapeCone(31.4f, 90.Degrees()));
 class JongleursX(BossModule module) : Components.SingleTargetCast(module, (uint)AID.JongleursX);

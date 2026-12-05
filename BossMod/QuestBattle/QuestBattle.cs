@@ -58,7 +58,7 @@ public sealed class QuestObjective(WorldState ws)
 
             if (Connections.Count > 0)
             {
-                return Utils.Vec3String(Connections.Last().Position);
+                return Utils.Vec3String(Connections[^1].Position);
             }
 
             return "<none>";
@@ -103,7 +103,11 @@ public sealed class QuestObjective(WorldState ws)
 
     public QuestObjective WithConnections(params Vector3[] connections)
     {
-        Connections.AddRange(connections.Select(c => new Waypoint(c)));
+        Connections.EnsureCapacity(Connections.Count + connections.Length);
+        for (var i = 0; i < connections.Length; ++i)
+        {
+            Connections.Add(new Waypoint(connections[i]));
+        }
         return this;
     }
     public QuestObjective WithConnections(params Waypoint[] connections)
@@ -225,7 +229,7 @@ public sealed class QuestObjective(WorldState ws)
         .WithInteract(oid)
         .CompleteOnState7(oid);
 
-    public override string ToString() => $"{Name}{(Connections.Count == 0 ? "" : Utils.Vec3String(Connections.Last().Position))}";
+    public override string ToString() => $"{Name}{(Connections.Count == 0 ? "" : Utils.Vec3String(Connections[^1].Position))}";
 
     public void CompleteIf(bool c) => Completed |= c;
 }
@@ -372,6 +376,7 @@ public abstract class QuestBattle : ZoneModule
                 if (CurrentObjective is QuestObjective obj && obj.NavigationStrategy is NavigationStrategy.Stop or NavigationStrategy.Pause)
                 {
                     CurrentWaypoints.Clear();
+                    PathfindTask = null;
                 }
             }
             else
@@ -402,7 +407,8 @@ public abstract class QuestBattle : ZoneModule
 
             if (restartPathfind)
             {
-                TryPathfind(player.PosRot.XYZ(), curObjective.Connections[CurrentObjectiveNavigationProgress..]);
+                var connections = curObjective.Connections;
+                TryPathfind(player.PosRot.XYZ(), connections[Math.Min(CurrentObjectiveNavigationProgress, connections.Count)..]);
             }
 
             if (!Paused && !World.Party.Members[playerSlot].InCutscene)
@@ -471,7 +477,17 @@ public abstract class QuestBattle : ZoneModule
 
             if (ImGui.Button("Copy all"))
             {
-                ImGui.SetClipboardText(string.Join(", ", _debugWaymarks.Select(w => $"new({w.X:F2}f, {w.Z:F2}f)")));
+                var sb = new StringBuilder();
+                for (var i = 0; i < _debugWaymarks.Count; ++i)
+                {
+                    if (i > 0)
+                    {
+                        sb.Append(", ");
+                    }
+                    var w = _debugWaymarks[i];
+                    sb.Append($"new({w.X:F2}f, {w.Z:F2}f)");
+                }
+                ImGui.SetClipboardText(sb.ToString());
             }
 
             foreach (var w in _debugWaymarks)
@@ -507,6 +523,7 @@ public abstract class QuestBattle : ZoneModule
         CurrentObjectiveNavigationProgress = 0;
         Log($"next objective: {obj}");
         CurrentWaypoints.Clear();
+        PathfindTask = null;
         return obj != null && (!_combatFlag || obj.NavigationStrategy == NavigationStrategy.Continue);
     }
 
@@ -526,24 +543,25 @@ public abstract class QuestBattle : ZoneModule
             return;
         }
 
-        PathfindTask = Task.Run(() => TryPathfind([new Waypoint(start), .. connections]));
+        List<Waypoint> points = [new Waypoint(start), .. connections];
+        PathfindTask = Task.Run(() => TryPathfind(points, 0));
     }
 
-    private async Task<List<NavigationWaypoint>> TryPathfind(IEnumerable<Waypoint> connectionPoints)
+    private async Task<List<NavigationWaypoint>> TryPathfind(List<Waypoint> connectionPoints, int startIndex)
     {
         while (!MeshIsReady())
         {
             Log($"navmesh is not ready - waiting");
             await Task.Delay(500).ConfigureAwait(true);
         }
-        var points = connectionPoints.Take(3).ToList();
-        if (points.Count < 2)
+        var remaining = connectionPoints.Count - startIndex;
+        if (remaining < 2)
         {
-            Log($"pathfind called with too few points (need 2, got {string.Join(", ", points)})");
+            Log($"pathfind called with too few points (need 2, got {remaining})");
             return [];
         }
-        var start = points[0];
-        var end = points[1];
+        var start = connectionPoints[startIndex];
+        var end = connectionPoints[startIndex + 1];
 
         List<NavigationWaypoint> thesePoints;
 
@@ -558,20 +576,38 @@ public abstract class QuestBattle : ZoneModule
 
             var ptVecs = await task.ConfigureAwait(true);
             // returned path always contains the destination point twice for whatever reason
-            ptVecs.RemoveAt(ptVecs.Count - 1);
+            if (ptVecs.Count > 1)
+            {
+                ptVecs.RemoveAt(ptVecs.Count - 1);
+            }
+            if (ptVecs.Count == 0)
+            {
+                Log($"Pathfind returned empty path");
+                return [];
+            }
 
-            Log(string.Join(", ", ptVecs.Select(Utils.Vec3String)));
-            thesePoints = [.. ptVecs.Take(ptVecs.Count - 1).Select(p => new NavigationWaypoint(p, false))];
-            thesePoints.Add(new NavigationWaypoint(ptVecs.Last(), true));
+            var count = ptVecs.Count;
+            var sb = new StringBuilder();
+            thesePoints = new(count);
+            for (var i = 0; i < count; ++i)
+            {
+                if (i > 0)
+                {
+                    sb.Append(", ");
+                }
+                sb.Append(Utils.Vec3String(ptVecs[i]));
+                thesePoints.Add(new NavigationWaypoint(ptVecs[i], i == count - 1));
+            }
+            Log(sb.ToString());
         }
         else
         {
             thesePoints = [new(start.Position, false), new(end.Position, true)];
         }
 
-        if (points.Count > 2)
+        if (remaining > 2)
         {
-            thesePoints.AddRange(await TryPathfind(connectionPoints.Skip(1)).ConfigureAwait(true));
+            thesePoints.AddRange(await TryPathfind(connectionPoints, startIndex + 1).ConfigureAwait(true));
         }
 
         return thesePoints;
@@ -622,9 +658,19 @@ public abstract class QuestBattle : ZoneModule
 
     private void Dash(Actor player, Vector3 direction, AIHints hints)
     {
-        if (!_config.UseDash || player.MountId > 0 || player.Statuses.Any(s => (ActionsProhibitedStatus)s.ID is ActionsProhibitedStatus.OutOfTheAction or ActionsProhibitedStatus.InEvent || Autorotation.RotationModuleManager.IsTransformStatus(s)))
+        if (!_config.UseDash || player.MountId > 0)
         {
             return;
+        }
+
+        var statuses = player.Statuses;
+        for (var i = 0; i < statuses.Length; ++i)
+        {
+            var s = statuses[i];
+            if ((ActionsProhibitedStatus)s.ID is ActionsProhibitedStatus.OutOfTheAction or ActionsProhibitedStatus.InEvent || s.ID != 0u && Autorotation.RotationModuleManager.IsTransformStatus(s))
+            {
+                return;
+            }
         }
 
         var moveDistance = direction.Length();

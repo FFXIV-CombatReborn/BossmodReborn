@@ -60,7 +60,7 @@ sealed class A10MultiLegMediumModelStates : StateMachineBuilder
             .ActivateOnEnter<HighFrequencyLaser>()
             .ActivateOnEnter<FrontalSomersault>()
             .ActivateOnEnter<EnergyBomb>()
-            .Raw.Update = () => AllDestroyed(A10MultiLegMediumModel.Trash);
+            .Raw.Update = () => AllDeadOrDestroyed(A10MultiLegMediumModel.Trash);
     }
 }
 

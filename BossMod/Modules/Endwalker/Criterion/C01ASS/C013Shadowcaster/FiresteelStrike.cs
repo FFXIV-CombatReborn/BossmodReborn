@@ -64,7 +64,8 @@ sealed class FiresteelStrike : Components.UniformStackSpread
                 if (++NumJumps == 2)
                 {
                     // players that were not jumped on are now interceptors
-                    _interceptors.AddRange(Spreads.Select(s => s.Target));
+                    for (var i = 0; i < Spreads.Count; ++i)
+                        _interceptors.Add(Spreads[i].Target);
                     Spreads.Clear();
                 }
                 break;
@@ -90,6 +91,13 @@ sealed class FiresteelStrike : Components.UniformStackSpread
         var toTarget = target.Position - Module.PrimaryActor.Position;
         var angle = Angle.FromDirection(toTarget);
         var distSq = toTarget.LengthSq();
-        return _interceptors.InShape(_cleaveShape, Module.PrimaryActor.Position, angle).Any(a => (a.Position - Module.PrimaryActor.Position).LengthSq() < distSq);
+        var origin = Module.PrimaryActor.Position;
+        for (var i = 0; i < _interceptors.Count; ++i)
+        {
+            var a = _interceptors[i];
+            if ((a.Position - origin).LengthSq() < distSq && _cleaveShape.Check(a.Position, origin, angle))
+                return true;
+        }
+        return false;
     }
 }

@@ -38,7 +38,15 @@ class PortalsAOE(BossModule module, uint aid, uint movedOID, double activationDe
         if (dest == null)
             return;
 
-        var movedActor = _movedActors.FirstOrDefault(a => a.Position.AlmostEqual(actor.Position, 1f));
+        Actor? movedActor = null;
+        foreach (var a in _movedActors)
+        {
+            if (a.Position.AlmostEqual(actor.Position, 1f))
+            {
+                movedActor = a;
+                break;
+            }
+        }
         if (movedActor != null)
             _aoes.Add(new(_shape, dest.Value, movedActor.Rotation, WorldState.FutureTime(_activationDelay)));
     }

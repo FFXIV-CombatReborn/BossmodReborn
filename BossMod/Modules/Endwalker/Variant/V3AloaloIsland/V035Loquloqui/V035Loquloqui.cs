@@ -151,7 +151,18 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
 
         var i = _aoes.FindIndex(a => a.Origin.AlmostEqual(origin, 3f));
         if (i < 0 && _aoes.Count > 0)
-            i = _aoes.Select((a, idx) => (a, idx)).MinBy(t => (t.a.Origin - origin).LengthSq()).idx;
+        {
+            var bestDistSq = float.MaxValue;
+            for (var j = 0; j < _aoes.Count; ++j)
+            {
+                var distSq = (_aoes[j].Origin - origin).LengthSq();
+                if (distSq < bestDistSq)
+                {
+                    bestDistSq = distSq;
+                    i = j;
+                }
+            }
+        }
         if (i >= 0)
             _aoes.RemoveAt(i);
     }
@@ -242,7 +253,12 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
         }
 
         // only add tethered ones since there's a bunch inactive at all times
-        var walls = Module.Enemies((uint)OID.PetalMarkerB).Where(w => w.Tether.ID == (uint)TetherID.Flourish).Select(w => w.Position).ToList();
+        List<WPos> walls = [];
+        foreach (var w in Module.Enemies((uint)OID.PetalMarkerB))
+        {
+            if (w.Tether.ID == (uint)TetherID.Flourish)
+                walls.Add(w.Position);
+        }
         if (walls.Count == 0)
             return;
 
@@ -279,7 +295,10 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
             distSq[bestL] = bestD;
         }
 
-        var order = Enumerable.Range(0, _aoes.Count).OrderBy(i => distSq[i]).ToArray();
+        var order = new int[_aoes.Count];
+        for (var j = 0; j < order.Length; ++j)
+            order[j] = j;
+        Array.Sort(order, (a, b) => distSq[a] != distSq[b] ? distSq[a].CompareTo(distSq[b]) : a.CompareTo(b));
         var half = order.Length / 2;
         for (var r = 0; r < order.Length; ++r)
         {

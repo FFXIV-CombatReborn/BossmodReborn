@@ -28,7 +28,11 @@ sealed class P2BeyondDefense(BossModule module) : Components.UniformStackSpread(
             switch (CurMechanic)
             {
                 case Mechanic.Spread:
-                    AddSpreads(Raid.WithoutSlot(false, true, true).SortedByRange(_source.Position).Take(2), _activation);
+                    List<Actor> sorted = [];
+                    Raid.WithoutSlot(false, true, true).SortedByRange(_source.Position, sorted);
+                    if (sorted.Count > 2)
+                        sorted.RemoveRange(2, sorted.Count - 2);
+                    AddSpreads(sorted, _activation);
                     break;
                 case Mechanic.Stack:
                     if (Raid.WithoutSlot(false, true, true).ClosestTo(_source.Position) is var target && target != null)

@@ -42,6 +42,7 @@ public enum AID : uint
     PulseLaserVisual = 21831,
     PulseLaser = 21832,
     BitStorm = 21834,
+    DivideEtImperaHit1 = 21838,
     BitPlasma = 21839,
     Aetheroplasm = 21841,
     EmeraldShot = 21844,
@@ -54,13 +55,18 @@ public enum AID : uint
     PrimusTerminusEstVisual = 21858,
     PrimusTerminusEstLine = 21862,
     SecundusTerminusEstVisual = 21863,
+    SecundusTerminusEstExplosion1 = 21864,
+    SecundusTerminusEstExplosion2 = 21865,
     SecundusTerminusEst = 21866,
     TertiusTerminusEstVisual = 21867,
     TertiusTerminusEstCircle = 21868,
     TertiusTerminusEst = 21869,
     DivideEtImpera = 21871,
+    DivideEtImperaHit2 = 21872,
+    DivideEtImperaAOE = 23458,
     PrimusTerminusEstCircle = 19262,
     DisruptionField = 23298,
+    DisruptionFieldPull = 23299,
     MagitekMagnetism1 = 23301,
     MagitekMagnetism2 = 23302,
     Explosion = 23300,
@@ -81,6 +87,25 @@ sealed class EmeraldCrusherKnockback(BossModule module) : Components.SimpleKnock
 sealed class Sidescathe(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.Sidescathe1, (uint)AID.Sidescathe2, (uint)AID.Sidescathe3, (uint)AID.Sidescathe4], new AOEShapeRect(50f, 12.5f));
 sealed class PulseLaser(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PulseLaser, new AOEShapeRect(50f, 3f));
 sealed class DivideEtImpera(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DivideEtImpera, new AOEShapeCone(40f, 15f.Degrees()));
+sealed class DivideEtImperaTankbuster(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster)
+{
+    private static readonly AOEShapeCircle _shape = new(4f);
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID is (uint)AID.DivideEtImperaVisual1 or (uint)AID.DivideEtImperaVisual2 && WorldState.Actors.Find(caster.TargetID) is Actor target)
+            CurrentBaits.Add(new(caster, target, _shape, Module.CastFinishAt(spell, 0.2d)));
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID is (uint)AID.DivideEtImperaHit1 or (uint)AID.DivideEtImperaHit2)
+        {
+            ++NumCasts;
+            CurrentBaits.Clear();
+        }
+    }
+}
 sealed class ShotsFired(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ShotsFired, new AOEShapeRect(50f, 2.5f));
 sealed class PrimusTerminusEstCircle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PrimusTerminusEstCircle, 5f);
 sealed class TertiusTerminusEstCircle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TertiusTerminusEstCircle, 5f);
@@ -121,6 +146,7 @@ sealed class T06EmeraldWeaponStates : StateMachineBuilder
             .ActivateOnEnter<Sidescathe>()
             .ActivateOnEnter<PulseLaser>()
             .ActivateOnEnter<DivideEtImpera>()
+            .ActivateOnEnter<DivideEtImperaTankbuster>()
             .ActivateOnEnter<ShotsFired>()
             .ActivateOnEnter<PrimusTerminusEstCircle>()
             .ActivateOnEnter<TertiusTerminusEstCircle>()

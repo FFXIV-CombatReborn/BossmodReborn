@@ -64,7 +64,7 @@ sealed class CentaurDiflare(BossModule module) : Components.UniformStackSpread(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ConceptualDiflare)
-            AddStacks(Raid.WithoutSlot(false, true, true).Where(a => a.Role == Role.Healer));
+            AddStacks(Array.FindAll(Raid.WithoutSlot(false, true, true), a => a.Role == Role.Healer));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

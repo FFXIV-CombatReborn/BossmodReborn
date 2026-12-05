@@ -36,7 +36,7 @@ class Epigraph(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Epig
 
 class DrawOvoo : BossComponent
 {
-    private Actor? Ovoo => WorldState.Actors.FirstOrDefault(o => o.OID == 0x1EA4E1);
+    private Actor? Ovoo => WorldState.Actors.FirstMatching(o => o.OID == 0x1EA4E1);
 
     public DrawOvoo(BossModule module) : base(module)
     {
@@ -66,7 +66,7 @@ class ActivateOvoo(BossModule module) : BossComponent(module)
                 e.Priority = AIHints.Enemy.PriorityForbidden;
         }
 
-        var ovoo = WorldState.Actors.FirstOrDefault(x => x.OID == 0x1EA4E1);
+        var ovoo = WorldState.Actors.FirstMatching(x => x.OID == 0x1EA4E1);
         if (!beingAttacked && (ovoo?.IsTargetable ?? false))
             hints.InteractWithTarget = ovoo;
     }
@@ -93,7 +93,12 @@ class ProtectSadu(BossModule module) : BossComponent(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var chuluu = WorldState.Actors.Where(x => (OID)x.OID == OID.StellarChuluu1).Select(x => x.InstanceID).ToList();
+        var chuluu = new HashSet<ulong>();
+        foreach (var x in WorldState.Actors)
+        {
+            if ((OID)x.OID == OID.StellarChuluu1)
+                chuluu.Add(x.InstanceID);
+        }
 
         for (var i = 0; i < hints.PotentialTargets.Count; ++i)
         {
@@ -117,14 +122,14 @@ class OvooStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<ActivateOvoo>()
             .ActivateOnEnter<DrawOvoo>()
-            .Raw.Update = () => Module.WorldState.Actors.Any(x => x.OID == (uint)OID.MagnaiTheOlder && x.IsTargetable) || DutyEnd();
+            .Raw.Update = () => Module.WorldState.Actors.AnyMatching(x => x.OID == (uint)OID.MagnaiTheOlder && x.IsTargetable) || DutyEnd();
         TrivialPhase(1)
             .ActivateOnEnter<ProtectOvoo>()
             .ActivateOnEnter<ActivateOvoo>()
             .ActivateOnEnter<ViolentEarth>()
             .ActivateOnEnter<DispellingWind>()
             .ActivateOnEnter<Epigraph>()
-            .Raw.Update = () => Module.WorldState.Actors.Any(x => x.OID == (uint)OID.Grynewaht && x.IsTargetable) || DutyEnd();
+            .Raw.Update = () => Module.WorldState.Actors.AnyMatching(x => x.OID == (uint)OID.Grynewaht && x.IsTargetable) || DutyEnd();
         TrivialPhase(2)
             .ActivateOnEnter<DiffractiveLaser>()
             .ActivateOnEnter<AugmentedSuffering>()
@@ -139,6 +144,13 @@ public class Ovoo(WorldState ws, Actor primary) : BossModule(ws, primary, new(35
 {
     protected override bool CheckPull() => Raid.Player()?.Position.InCircle(PrimaryActor.Position, 15) ?? false;
 
-    protected override void DrawEnemies(int pcSlot, Actor pc) => Arena.Actors(WorldState.Actors.Where(x => !x.IsAlly));
+    protected override void DrawEnemies(int pcSlot, Actor pc)
+    {
+        foreach (var a in WorldState.Actors)
+        {
+            if (!a.IsAlly)
+                Arena.Actor(a);
+        }
+    }
 }
 

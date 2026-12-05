@@ -26,6 +26,7 @@ class A34ScathachStates : StateMachineBuilder
             .ActivateOnEnter<ConnlaSeparation>()
             .ActivateOnEnter<MarrowDrain1>()
             .ActivateOnEnter<MarrowDrain2>()
+            .ActivateOnEnter<MarrowDrain3>()
             .ActivateOnEnter<Pitfall>()
             .ActivateOnEnter<FullSwing>()
             .ActivateOnEnter<BigHug>()

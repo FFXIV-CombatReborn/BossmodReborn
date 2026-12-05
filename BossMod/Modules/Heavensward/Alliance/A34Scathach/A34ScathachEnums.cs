@@ -26,6 +26,7 @@ public enum AID : uint
     Manos = 7379,
     MarrowDrain1 = 3342,
     MarrowDrain2 = 3340,
+    MarrowDrain3 = 3341,
 
     NoxAOEFirst = 7458,
     NoxAOERest = 7457,

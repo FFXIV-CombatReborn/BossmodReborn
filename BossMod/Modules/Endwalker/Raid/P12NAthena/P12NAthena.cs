@@ -282,12 +282,23 @@ sealed class UnnaturalEnchainment(BossModule module) : Components.GenericAOEs(mo
 sealed class Tiles(BossModule module) : BossComponent(module)
 {
     private static readonly ArenaBoundsSquare _square = new(20);
+    private static readonly ArenaBoundsCustom _octagon = new([new Polygon(new(100f, 100f), PalladionArenaEdge.OctagonRadius, 8)]);
     private int _removed;
+    private bool _octagonActive;
 
     public static WDir TileCenter(int i) => new((i & 1) == 0 ? -10 : 10, -15 + 10 * (i >> 1));
 
     public override void OnMapEffect(byte index, uint state)
     {
+        if (index == 10)
+        {
+            var octagon = state == 0x00020001 || (state != 0x00080004 && _octagonActive);
+            if (octagon == _octagonActive)
+                return;
+            _octagonActive = octagon;
+            UpdateBounds();
+            return;
+        }
         if (index > 7)
             return;
         var prev = _removed;
@@ -297,6 +308,17 @@ sealed class Tiles(BossModule module) : BossComponent(module)
             _removed &= ~(1 << index);
         if (prev == _removed)
             return;
+        UpdateBounds();
+    }
+
+    private void UpdateBounds()
+    {
+        if (_octagonActive)
+        {
+            Arena.Bounds = _octagon;
+            Arena.Center = _octagon.Center;
+            return;
+        }
         if (_removed == 0)
         {
             Arena.Bounds = _square;
@@ -322,7 +344,7 @@ sealed class Tiles(BossModule module) : BossComponent(module)
 
 sealed class PalladionArenaEdge(BossModule module) : Components.GenericAOEs(module, default, "Stay inside the octagon!")
 {
-    private const float OctagonRadius = 13.5f;
+    public const float OctagonRadius = 13.5f;
     private const float ShowLead = 5;
     private static readonly AOEShapeCustom _shape = BuildShape();
     private bool _active;
@@ -346,7 +368,7 @@ sealed class PalladionArenaEdge(BossModule module) : Components.GenericAOEs(modu
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_active && _activation > WorldState.CurrentTime)
-            hints.Add("Raidwide, then the floor outside the octagon bleeds");
+            hints.Add("Raidwide, then the floor outside the octagon is lethal");
     }
 
     public override void OnMapEffect(byte index, uint state)
@@ -354,9 +376,6 @@ sealed class PalladionArenaEdge(BossModule module) : Components.GenericAOEs(modu
         switch (index, state)
         {
             case (10, 0x00020001):
-                _active = true;
-                _activation = WorldState.CurrentTime;
-                break;
             case (10, 0x00080004):
             case (9, 0x00080004):
             case (8, 0x00080004):

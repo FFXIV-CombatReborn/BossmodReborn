@@ -22,7 +22,7 @@ sealed class Demiurges(BossModule module) : Components.DirectionalParry(module, 
 sealed class DivineSpark(BossModule module) : Components.CastGaze(module, (uint)AID.DivineSpark);
 sealed class GnosticRant(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GnosticRant, new AOEShapeCone(40f, 135f.Degrees()));
 sealed class GnosticSpear(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GnosticSpear, new AOEShapeRect(20.75f, 2f));
-sealed class RingOfPain(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f, (uint)AID.RingOfPain, m => m.Enemies((uint)OID.RingOfPain).Where(z => z.EventState != 7), 1.7f);
+sealed class RingOfPain(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f, (uint)AID.RingOfPain, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.RingOfPain), 1.7f);
 
 sealed class Infusion(BossModule module) : Components.GenericWildCharge(module, 5f, (uint)AID.Infusion)
 {

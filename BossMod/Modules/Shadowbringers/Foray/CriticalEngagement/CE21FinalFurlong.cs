@@ -56,7 +56,7 @@ sealed class GraspingRancor : Components.SimpleAOEs
         base.AddHints(slot, actor, hints);
         if (Casters.Count > 0)
         {
-            var hand = _hands.FirstOrDefault(h => h.Tether.Target == actor.InstanceID);
+            var hand = _hands.Find(h => h.Tether.Target == actor.InstanceID);
             if (hand != null)
             {
                 var shouldBeFrozen = Shape.Check(hand.Position, Casters[0].Origin, default);
@@ -68,7 +68,7 @@ sealed class GraspingRancor : Components.SimpleAOEs
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        var hand = _hands.FirstOrDefault(h => h.Tether.Target == pc.InstanceID);
+        var hand = _hands.Find(h => h.Tether.Target == pc.InstanceID);
         if (hand != null)
         {
             var isFrozen = hand.Tether.ID == (uint)TetherID.Frozen;

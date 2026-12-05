@@ -19,6 +19,7 @@ class A22ForgallStates : StateMachineBuilder
             .ActivateOnEnter<Voidblood>()
             .ActivateOnEnter<SweetSteel>()
             .ActivateOnEnter<BeguilingMist>()
+            .ActivateOnEnter<VoidFireIV>()
             .ActivateOnEnter<EvilMist>()
             .ActivateOnEnter<HellWind>()
             .ActivateOnEnter<ManaExplosion>()

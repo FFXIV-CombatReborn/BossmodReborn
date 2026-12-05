@@ -54,10 +54,10 @@ sealed class Magma(BossModule module) : Components.SimpleAOEs(module, (uint)AID.
 //Magma1 = 46917, // Helper->location, 3.0s cast, range 5 circle
 sealed class Magma1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Magma1, 5f);
 
-sealed class MagmaPuddle(BossModule module) : Components.Voidzone(module, 5.0f, m => m.Enemies((uint)OID.MagmaPuddle).Where(z => z.EventState != 7));
+sealed class MagmaPuddle(BossModule module) : Components.Voidzone(module, 5.0f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.MagmaPuddle));
 
 //VoidZone under OgrePiece during BurningWard Invincible shield.
-sealed class BurningWardPuddle(BossModule module) : Components.Voidzone(module, 5.0f, m => m.Enemies((uint)OID.BurningWardPuddle).Where(z => z.EventState != 7));
+sealed class BurningWardPuddle(BossModule module) : Components.Voidzone(module, 5.0f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.BurningWardPuddle));
 
 sealed class WispAdds(BossModule module)
     : Components.AddsMulti(module, [(uint)OID.WispPiece, (uint)OID.GreatWispPiece], 1)
@@ -82,7 +82,7 @@ sealed class RaidWideFires(BossModule module)
     : Components.RaidwideCasts(module, [(uint)AID.Allfire]);
 
 // Ball of Fire chases the player and explodes into an r10 circle on contact or after 15s, so keep out of its full explosion radius.
-sealed class BallOfFireVoidZone(BossModule module) : Components.Voidzone(module, 10.0f, m => m.Enemies((uint)OID.BallOfFire).Where(z => z.EventState != 7));
+sealed class BallOfFireVoidZone(BossModule module) : Components.Voidzone(module, 10.0f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.BallOfFire));
 
 // When Ball of Fire explodes it is a large r10 circle.
 sealed class ArmOfPurgatory(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ArmOfPurgatory, 10f);

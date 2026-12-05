@@ -131,7 +131,7 @@ sealed class UnmovingTroika2(BossModule module) : Components.SimpleAOEs(module, 
 
 // radius are estimates
 sealed class LunarHalo(BossModule module)
-    : Components.SimpleAOEs(module, (uint)AID.LunarHalo, new AOEShapeDonut(6f, 14f));
+    : Components.SimpleAOEs(module, (uint)AID.LunarHalo, new AOEShapeDonut(4f, 16f));
 
 /*
  * When the boss does the moon phases the arena is split into two halves.

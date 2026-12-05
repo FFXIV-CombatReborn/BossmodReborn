@@ -57,7 +57,10 @@ class TwoThousandMinaSlash : Components.GenericLineOfSightAOE
     {
         var blockers = Module.Enemies((uint)OID.LooseBoulder);
 
-        Modify(ActiveCaster?.CastInfo?.LocXZ, blockers.Select(b => (b.Position, b.HitboxRadius)), Module.CastFinishAt(ActiveCaster?.CastInfo));
+        var blockerData = new List<(WPos, float)>(blockers.Count);
+        for (var i = 0; i < blockers.Count; ++i)
+            blockerData.Add((blockers[i].Position, blockers[i].HitboxRadius));
+        Modify(ActiveCaster?.CastInfo?.LocXZ, blockerData, Module.CastFinishAt(ActiveCaster?.CastInfo));
         Safezones.Clear();
         AddSafezone(NextExplosion, default);
     }
@@ -76,7 +79,7 @@ class ZoomIn(BossModule module) : Components.LineStack(module, aidMarker: (uint)
 class PassageOfArms(BossModule module) : BossComponent(module)
 {
     private ActorCastInfo? EnrageCast => Module.PrimaryActor.CastInfo is { Action.ID: 16604 } castInfo ? castInfo : null;
-    private Actor? Paladin => WorldState.Actors.FirstOrDefault(x => x.FindStatus((uint)SID.WingedShield) != null);
+    private Actor? Paladin => WorldState.Actors.FirstMatching(x => x.FindStatus((uint)SID.WingedShield) != null);
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -115,5 +118,12 @@ class BovianStates : StateMachineBuilder
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69162, NameID = 8363)]
 public class Bovian(WorldState ws, Actor primary) : BossModule(ws, primary, new(-440, -691), new ArenaBoundsCircle(20))
 {
-    protected override void DrawEnemies(int pcSlot, Actor pc) => Arena.Actors(WorldState.Actors.Where(x => !x.IsAlly));
+    protected override void DrawEnemies(int pcSlot, Actor pc)
+    {
+        foreach (var a in WorldState.Actors)
+        {
+            if (!a.IsAlly)
+                Arena.Actor(a);
+        }
+    }
 }

@@ -366,6 +366,18 @@ public sealed class Definitions : Defs
         d.Spell(PhantomID.StepForth)!.TransformAngle = (ws, _, _) => _config.AlignDashToCamera ? ws.Client.CameraAzimuth + 180f.Degrees() : null;
 
         // Occult Jump has a ridiculous position lock of almost 2.5s
-        d.Spell(PhantomID.OccultJump)!.AllowExecute = (_, player, _, hints) => !hints.ForbiddenZones.Any(z => z.shapeDistance.Contains(player.Position));
+        d.Spell(PhantomID.OccultJump)!.AllowExecute = static (_, player, _, hints) =>
+        {
+            var zones = CollectionsMarshal.AsSpan(hints.ForbiddenZones);
+            var pos = player.Position;
+            for (var i = 0; i < zones.Length; ++i)
+            {
+                if (zones[i].shapeDistance.Contains(pos))
+                {
+                    return false;
+                }
+            }
+            return true;
+        };
     }
 }

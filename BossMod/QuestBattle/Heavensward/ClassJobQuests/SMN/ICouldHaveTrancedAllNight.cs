@@ -10,7 +10,7 @@ internal class ICouldHaveTrancedAllNight(WorldState ws) : QuestBattle(ws)
             h.Priority = h.Actor.OID == 0x1321 ? 0 : 1;
         }
 
-        hints.InteractWithTarget = World.Actors.FirstOrDefault(x => x.OID is >= 0x1E9D09 and <= 0x1E9D0E && x.IsTargetable);
+        hints.InteractWithTarget = World.Actors.FirstMatching(x => x.OID is >= 0x1E9D09 and <= 0x1E9D0E && x.IsTargetable);
     }
 }
 
