@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Shadowbringers.Ultimate.TEA;
 
-sealed class P2EarthMissileBaited(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f, (uint)AID.EarthMissileBaited, m => m.Enemies((uint)OID.VoidzoneEarthMissileBaited).Where(z => z.EventState != 7), 0.9d);
+sealed class P2EarthMissileBaited(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f, (uint)AID.EarthMissileBaited, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.VoidzoneEarthMissileBaited), 0.9d);
 
 sealed class P2EarthMissileIce(BossModule module) : Components.VoidzoneAtCastTarget(module, 10f, (uint)AID.EarthMissileIce, Voidzones, 0.8d) // TODO: verify larger radius...
 {

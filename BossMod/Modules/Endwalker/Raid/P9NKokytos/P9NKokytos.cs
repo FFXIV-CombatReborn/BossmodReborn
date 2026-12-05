@@ -101,7 +101,35 @@ public enum TetherID : uint
 sealed class GluttonysAugur(BossModule module) : Components.RaidwideCast(module, (uint)AID.GluttonysAugur);
 sealed class GlobalSpell(BossModule module) : Components.RaidwideCast(module, (uint)AID.GlobalSpell);
 sealed class BeastlyRoar(BossModule module) : Components.RaidwideCast(module, (uint)AID.BeastlyRoar);
-sealed class BeastlyRoarKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.BeastlyRoar, 10);
+sealed class BeastlyRoarKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.BeastlyRoar, 10f)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count == 0)
+        {
+            return;
+        }
+        ref readonly var c = ref Casters.Ref(0);
+        var act = c.Activation;
+        if (IsImmune(slot, act))
+        {
+            return;
+        }
+        var puddles = Module.Enemies((uint)OID.CharybdisPuddle);
+        var count = puddles.Count;
+        var origins = new WPos[count];
+        var len = 0;
+        for (var i = 0; i < count; ++i)
+        {
+            var p = puddles[i];
+            if (p.EventState != 7)
+            {
+                origins[len++] = p.Position;
+            }
+        }
+        hints.AddForbiddenZone(new SDKnockbackInCircleAwayFromOriginPlusAOECircles(Arena.Center, c.Origin, 10f, 19f, origins, 6f, len), act);
+    }
+}
 sealed class GluttonousRampage(BossModule module) : Components.CastHint(module, (uint)AID.GluttonousRampage, "Tankbusters on tethered tanks");
 
 sealed class GluttonousRampageTethers(BossModule module) : BossComponent(module)
@@ -118,7 +146,16 @@ sealed class GluttonousRampageTethers(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_tethers.Count > 0)
-            hints.Add($"Tankbuster on {string.Join(", ", _tethers.Values.Select(t => t.target.Name))}");
+        {
+            var sb = new StringBuilder();
+            foreach (var t in _tethers.Values)
+            {
+                if (sb.Length > 0)
+                    sb.Append(", ");
+                sb.Append(t.target.Name);
+            }
+            hints.Add($"Tankbuster on {sb}");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -162,8 +199,16 @@ sealed class Shockwave(BossModule module) : Components.GenericKnockback(module, 
     {
         _kbBuffer.Clear();
         if (_activation != default)
-            _kbBuffer.Add(new(Module.Center, 10, _activation));
+            _kbBuffer.Add(new(Module.Center, 10f, _activation));
         return CollectionsMarshal.AsSpan(_kbBuffer);
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default && !IsImmune(slot, _activation))
+        {
+            hints.AddForbiddenZone(new SDKnockbackInCircleAwayFromOrigin(Arena.Center, Arena.Center, 10f, 19f), _activation);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -288,7 +333,15 @@ sealed class EclipticMeteor(BossModule module) : Components.GenericLineOfSightAO
     {
         if (spell.Action.ID == (uint)AID.EclipticMeteor)
         {
-            Modify(Module.Center, Module.Enemies((uint)OID.Comet).Where(c => !c.IsDead && c.ModelState.AnimState2 != 1).Select(c => (c.Position, c.HitboxRadius)), Module.CastFinishAt(spell, 1.9f));
+            var comets = Module.Enemies((uint)OID.Comet);
+            List<(WPos, float)> blockers = new(comets.Count);
+            for (var i = 0; i < comets.Count; ++i)
+            {
+                var c = comets[i];
+                if (!c.IsDead && c.ModelState.AnimState2 != 1)
+                    blockers.Add((c.Position, c.HitboxRadius));
+            }
+            Modify(Module.Center, blockers, Module.CastFinishAt(spell, 1.9f));
             Safezones.Clear();
             AddSafezone(NextExplosion);
         }

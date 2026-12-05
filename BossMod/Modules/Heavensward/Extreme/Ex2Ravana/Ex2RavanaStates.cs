@@ -22,6 +22,7 @@ sealed class Ex2RavanaStates : StateMachineBuilder
             .ActivateOnEnter<LiberationPuddles>()
             .ActivateOnEnter<LiberationSpread>()
             .ActivateOnEnter<Liberation>()
+            .ActivateOnEnter<LiberationKnockback>()
             .ActivateOnEnter<LiberationClones>()
             .ActivateOnEnter<LiberationCharges>()
             .Raw.Update = () => Module.PrimaryActor.IsDestroyed || (Module.FindComponent<Avatars>()?.NumDragonfly ?? 0) >= 1;
@@ -52,6 +53,7 @@ sealed class Ex2RavanaStates : StateMachineBuilder
             .ActivateOnEnter<FinalLiberationCharges>()
             .ActivateOnEnter<LiberationDonut>()
             .ActivateOnEnter<LiberationCircle>()
+            .ActivateOnEnter<LiberationCircleKnockback>()
             .Raw.Update = () => Module.PrimaryActor.IsDestroyed || (Module.FindComponent<Avatars>()?.NumDragonfly ?? 0) >= 2;
         SimplePhase(5u, Phase6, "P6: Dragonfly")
             .ActivateOnEnter<BlindingBlade>()
@@ -82,6 +84,7 @@ sealed class Ex2RavanaStates : StateMachineBuilder
             .ActivateOnEnter<LiberationPuddles>()
             .ActivateOnEnter<LiberationSpread>()
             .ActivateOnEnter<Liberation>()
+            .ActivateOnEnter<LiberationKnockback>()
             .ActivateOnEnter<LiberationClones>()
             .ActivateOnEnter<LiberationCharges>()
             .ActivateOnEnter<SwiftLiberation>()
@@ -91,6 +94,7 @@ sealed class Ex2RavanaStates : StateMachineBuilder
             .ActivateOnEnter<FinalLiberationCharges>()
             .ActivateOnEnter<LiberationDonut>()
             .ActivateOnEnter<LiberationCircle>()
+            .ActivateOnEnter<LiberationCircleKnockback>()
             .ActivateOnEnter<PillarsOfHeaven>()
             .ActivateOnEnter<PillarsOfHeavenKnockback>()
             .ActivateOnEnter<LaughingRose>()
@@ -135,7 +139,7 @@ sealed class Ex2RavanaStates : StateMachineBuilder
         ComponentCondition<BloodyFuller>(id + 0x100u, 80.9f, static comp => comp.Casters.Count != 0, "Bloody Fuller");
         ComponentCondition<BloodyFuller>(id + 0x101u, 5f, static comp => comp.NumCasts != 0, "Raidwide")
             .SetHint(StateMachine.StateHint.Raidwide);
-        ComponentCondition<Chandrahas>(id + 0x110u, 10.7f, static comp => comp.NumCasts != 0, "Chandrahas", 8f)
+        ComponentCondition<Chandrahas>(id + 0x110u, 10.7f, static comp => comp.NumCasts != 0, "Chandrahas", 15f)
             .SetHint(StateMachine.StateHint.Raidwide);
         SimpleState(id + 0x120u, 100f, "Beetle");
     }

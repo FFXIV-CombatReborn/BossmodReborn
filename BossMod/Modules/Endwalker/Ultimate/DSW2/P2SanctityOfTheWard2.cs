@@ -2,8 +2,8 @@
 
 sealed class P2SanctityOfTheWard2HeavensStakeCircles(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HeavensStakeAOE, 7f);
 sealed class P2SanctityOfTheWard2HeavensStakeDonut(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HeavensStakeDonut, new AOEShapeDonut(15f, 30f));
-sealed class P2SanctityOfTheWard2VoidzoneFire(BossModule module) : Components.Voidzone(module, 7f, m => m.Enemies((uint)OID.VoidzoneFire).Where(z => z.EventState != 7));
-sealed class P2SanctityOfTheWard2VoidzoneIce(BossModule module) : Components.Voidzone(module, 7f, m => m.Enemies((uint)OID.VoidzoneIce).Where(z => z.EventState != 7));
+sealed class P2SanctityOfTheWard2VoidzoneFire(BossModule module) : Components.Voidzone(module, 7f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.VoidzoneFire));
+sealed class P2SanctityOfTheWard2VoidzoneIce(BossModule module) : Components.Voidzone(module, 7f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.VoidzoneIce));
 
 sealed class P2SanctityOfTheWard2Knockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.FaithUnmoving, 16f)
 {
@@ -437,7 +437,14 @@ sealed class P2SanctityOfTheWard2Towers1(BossModule module) : Components.CastTow
         }
 
         // if we still have unassigned towers, assign each of them to each remaining player
-        int[] ambiguousSlots = [.. _quadrants.Select(q => q.NonPreySlot).Where(slot => _players[slot].AssignedTowers.None())];
+        List<int> ambiguousList = new(_quadrants.Length);
+        for (var q = 0; q < _quadrants.Length; ++q)
+        {
+            var nonPrey = _quadrants[q].NonPreySlot;
+            if (_players[nonPrey].AssignedTowers.None())
+                ambiguousList.Add(nonPrey);
+        }
+        var ambiguousSlots = ambiguousList.ToArray();
         for (var t = 12; t < _towerIndices.Length; ++t)
         {
             if (TowerUnassigned(t))

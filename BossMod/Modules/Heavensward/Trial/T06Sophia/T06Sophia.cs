@@ -32,6 +32,7 @@ public enum AID : uint
     DischordantCleansing2 = 6520,
     DivineSpark = 6521,
     CureII = 6522,
+    GnosticSpear = 6523,
     RingOfPain = 6524,
     VerticalKenoma = 6525,
     HorizontalKenoma = 6526,
@@ -148,6 +149,7 @@ sealed class Onrush(BossModule module) : Components.GenericAOEs(module, (uint)AI
 sealed class CloudyHeavens(BossModule module) : Components.RaidwideCast(module, (uint)AID.CloudyHeavens);
 sealed class DivineSpark(BossModule module) : Components.CastGaze(module, (uint)AID.DivineSpark);
 sealed class CureII(BossModule module) : Components.CastInterruptHint(module, (uint)AID.CureII);
+sealed class GnosticSpear(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GnosticSpear, new AOEShapeRect(20.75f, 2f));
 
 sealed class RingOfPain(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f, (uint)AID.RingOfPain, GetVoidzones, 1.7d)
 {
@@ -186,10 +188,10 @@ sealed class Pairs(BossModule module) : BossComponent(module)
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
-        if (iconID == (uint)IconID.Pairs1)
-            _players1.Set(Raid.FindSlot(actor.InstanceID));
-        else if (iconID == (uint)IconID.Pairs2)
-            _players2.Set(Raid.FindSlot(actor.InstanceID));
+        if (iconID == (uint)IconID.Pairs1 && Raid.FindSlot(actor.InstanceID) is var s1 && s1 >= 0)
+            _players1.Set(s1);
+        else if (iconID == (uint)IconID.Pairs2 && Raid.FindSlot(actor.InstanceID) is var s2 && s2 >= 0)
+            _players2.Set(s2);
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -344,6 +346,7 @@ sealed class T06SophiaStates : StateMachineBuilder
             .ActivateOnEnter<CloudyHeavens>()
             .ActivateOnEnter<DivineSpark>()
             .ActivateOnEnter<CureII>()
+            .ActivateOnEnter<GnosticSpear>()
             .ActivateOnEnter<RingOfPain>()
             .ActivateOnEnter<Demiurges>()
             .ActivateOnEnter<Pairs>()

@@ -4,6 +4,7 @@ using BossMod.ClassShared;
 using BossMod.Pathfinding;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Utility.Raii;
 using RebornMaterial;
 
 namespace BossMod.RebornUI;
@@ -127,6 +128,7 @@ internal static class SettingsLayout
                 [
                     nameof(BossModuleConfig.ShowPrePullHints), nameof(BossModuleConfig.HintsInSeparateWindow), nameof(BossModuleConfig.HintsInSeparateWindowTransparent),
                     nameof(BossModuleConfig.ShowMechanicTimers), nameof(BossModuleConfig.ShowGlobalHints), nameof(BossModuleConfig.ShowPlayerHints),
+                    nameof(BossModuleConfig.BoldHintText), nameof(BossModuleConfig.HintTextOutline),
                 ]),
                 new("3D world projection", FontAwesomeIcon.Cube,
                 [
@@ -152,12 +154,23 @@ internal static class SettingsLayout
             },
 
             Custom = NoCustom,
-            SectionExtras = static (_, section, _, _) =>
+            SectionExtras = static (node, section, _, _) =>
             {
                 if (section == "Radar window" && M3Widgets.RowButton("Radar window position###recenter", "Recenter",
                     "Moves the radar window back to the middle of the screen. Also available as /bmr radar reset.", icon: FontAwesomeIcon.Crosshairs))
                 {
                     Service.BossModWindow?.RecenterWindow();
+                }
+                else if (section == "Hints")
+                {
+                    var config = (BossModuleConfig)node;
+                    ImGui.TextUnformatted("Hint preview");
+                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextColor11))
+                        UIText.DrawHint("Raidwide damage incoming", config);
+                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.Danger))
+                        UIText.DrawHint("Move out of the AoE!", config);
+                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.Safe))
+                        UIText.DrawHint("In a safe spot", config);
                 }
             },
         },

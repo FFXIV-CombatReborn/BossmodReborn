@@ -48,7 +48,7 @@ public enum AID : uint
     FinalLiberation = 3756, // Boss->self, 16.7s cast, single-target
     FinalLiberationDash = 3757, // Boss/RavanaClone->location, no cast, width 8 rect charge
     LiberationDonut = 3758, // Boss->self, 2.7s cast, range 6-20 donut
-    LiberationCircle = 3759, // Boss->self, 2.7s cast, range 15 circle
+    LiberationCircle = 3759, // Boss->self, 2.7s cast, range 15 circle, knockback 30 away from source
     BlessingOfFireVisual = 3760, // Boss->self, no cast, single-target
     WarlordShell = 3761, // Boss->self, 1.7s cast, single-target
     WarlordFlame = 3762, // Boss->self, no cast, range 40 circle, knockback 40 away from source

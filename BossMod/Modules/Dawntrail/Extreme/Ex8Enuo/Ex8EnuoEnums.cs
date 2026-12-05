@@ -96,6 +96,9 @@ public enum AID : uint
     WeightOfNothing = 50021, // 233C->player, 5.0s cast, range 100 width 8 rect
     DrainTouch = 50018, // 4DC8->self, 5.0s cast, single-target
     WeightOfNothing1 = 50020, // 4DC8->self, 4.0+1.0s cast, single-target
+    SelfDestruct = 50799, // 4DC8/4DC9/4DCA->self, 5.0s cast, range 60 circle
+    BigBurst1 = 50008, // 4DC5->self, no cast, range 60 circle
+    BigBurst2 = 50014, // Helper->self, no cast, range 60 circle
 }
 
 public enum TetherID : uint

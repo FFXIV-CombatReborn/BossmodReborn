@@ -2,7 +2,7 @@
 
 public class AutoAlphi(WorldState ws) : UnmanagedRotation(ws, 25)
 {
-    private Actor? Carby => World.Actors.FirstOrDefault(x => x.OID == 0x2343);
+    private Actor? Carby => World.Actors.FirstMatching(x => x.OID == 0x2343);
 
     protected override void Exec(Actor? primaryTarget)
     {
@@ -29,7 +29,7 @@ public class EmissaryOfTheDawn(WorldState ws) : QuestBattle(ws)
             .Hints((player, hints) => {
                 hints.PrioritizeTargetsByOID(0x234C);
 
-                if (ws.Actors.FirstOrDefault(x => x.OID == 0x2344 && x.IsTargetable) is Actor popularis) { hints.ActionsToExecute.Push(ActionID.MakeSpell(Roleplay.AID.Physick), popularis, ActionQueue.Priority.High); } })
+                if (ws.Actors.FirstMatching(x => x.OID == 0x2344 && x.IsTargetable) is Actor popularis) { hints.ActionsToExecute.Push(ActionID.MakeSpell(Roleplay.AID.Physick), popularis, ActionQueue.Priority.High); } })
             .WithInteract(0x1EA9D9)
     ];
 

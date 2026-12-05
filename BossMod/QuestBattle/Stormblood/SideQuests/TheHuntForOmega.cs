@@ -17,7 +17,7 @@ internal class TheHuntForOmega(WorldState ws) : QuestBattle(ws)
             .WithConnection(new Waypoint(new Vector3(-0.46f, -258.10f, 415.93f), false))
             .WithConnection(new Vector3(-13.42f, -256.50f, 388.53f))
             .Hints((player, hints) => {
-                var checker = hints.PotentialTargets.FirstOrDefault(x => x.Actor.OID == 0x1E3D);
+                var checker = hints.FirstPotentialTarget(x => x.Actor.OID == 0x1E3D);
                 if (checker != null)
                 {
                     if (checker.Actor.InCombat)

@@ -55,6 +55,8 @@ public sealed class WaymarkState
     private readonly Vector3[] _positions = new Vector3[(int)Waymark.Count];
 
     private BitMask _setSigns;
+    public bool AnySigns => _setSigns != default;
+    public BitMask SetSigns => _setSigns;
     private readonly ulong[] _targets = new ulong[(int)Sign.Count];
 
     public Vector3? GetFieldMark(int id) => this[(Waymark)id];

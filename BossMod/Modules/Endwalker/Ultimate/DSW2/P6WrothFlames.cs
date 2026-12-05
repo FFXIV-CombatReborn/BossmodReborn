@@ -110,7 +110,15 @@ sealed class P6AkhMornVoidzone(BossModule module) : Components.Voidzone(module, 
 sealed class P6SpreadingEntangledFlames(BossModule module) : Components.UniformStackSpread(module, 4f, 5f, 2)
 {
     private readonly P6HotWingTail? _wingTail = module.FindComponent<P6HotWingTail>();
-    private readonly bool _voidzonesNorth = module.Enemies((uint)OID.VoidzoneAhkMorn).Sum(z => z.PosRot.Z - module.Center.Z) < 0;
+    private readonly bool _voidzonesNorth = SumOffsetZ(module) < 0;
+
+    private static float SumOffsetZ(BossModule module)
+    {
+        var sum = 0f;
+        foreach (var z in module.Enemies((uint)OID.VoidzoneAhkMorn))
+            sum += z.PosRot.Z - module.Center.Z;
+        return sum;
+    }
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {

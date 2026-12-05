@@ -106,7 +106,7 @@ sealed class Duel1GabrielStates : StateMachineBuilder
             .ActivateOnExit<MagitekCannonChase>();
         for (var i = 1u; i <= 5; ++i)
         {
-            var offset = id + (i - 1u) * 0x10u;
+            var offset = id + i * 0x10u;
             var casts = i;
             var desc = $"Baited voidzone {i}";
             var cond = ComponentCondition<MagitekCannonVoidzone>(offset, i == 1u ? 7.1f : 3.3f, comp => comp.NumCasts == casts, desc);

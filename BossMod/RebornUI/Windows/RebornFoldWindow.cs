@@ -1,5 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Textures;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Interface.Windowing;
@@ -13,6 +14,7 @@ public abstract class RebornFoldWindow : RebornWindow
     private const string LogoResource = "BossMod.RebornUI.Images.Logo.png";
 
     private static int _logoFrame = -1;
+    private static ISharedImmediateTexture? _logoTexture;
     private static IDalamudTextureWrap? _logo;
 
     private readonly M3WindowFold _fold = new();
@@ -29,6 +31,13 @@ public abstract class RebornFoldWindow : RebornWindow
         SizeConstraints = constraints;
     }
 
+    internal static void ResetLogoCache()
+    {
+        _logoTexture = null;
+        _logo = null;
+        _logoFrame = -1;
+    }
+
     internal static IDalamudTextureWrap? LogoTexture
     {
         get
@@ -37,7 +46,8 @@ public abstract class RebornFoldWindow : RebornWindow
             if (frame != _logoFrame)
             {
                 _logoFrame = frame;
-                _logo = Service.Texture?.GetFromManifestResource(typeof(RebornFoldWindow).Assembly, LogoResource).TryGetWrap(out var logo, out _) == true ? logo : null;
+                _logoTexture ??= Service.Texture?.GetFromManifestResource(typeof(RebornFoldWindow).Assembly, LogoResource);
+                _logo = _logoTexture?.TryGetWrap(out var logo, out _) == true ? logo : null;
             }
             return _logo;
         }

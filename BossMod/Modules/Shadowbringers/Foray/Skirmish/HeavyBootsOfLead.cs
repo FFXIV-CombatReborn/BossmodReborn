@@ -28,7 +28,14 @@ public enum AID : uint
     AutoAttackAdd1 = 21263, // BozjanDoblyn->player, no cast, single-target
     AutoAttackAdd2 = 21263, // ForthLegionGunship->player, no cast, single-target
     Shatter = 21188, // BozjanDoblyn->self, 4.0s cast, range 6 circle
-    GarleanFire = 21246 // ForthLegionGunship->location, 3.0s cast, range 5 circle
+    GarleanFire = 21246, // ForthLegionGunship->location, 3.0s cast, range 5 circle
+    Overpower = 21287, // 2F5A->self, 4.0s cast, range 6 90-degree cone
+    Iai = 21288, // 2F5C->self, 3.0s cast, range 6 120-degree cone
+    Buffet = 21289, // 2F5F->self, 3.0s cast, range 8 120-degree cone
+    Glower = 21290, // 2F61->self, 3.0s cast, range 17 width 7 rect
+    HundredTonzeSwing = 21291, // 2F61->self, 5.0s cast, range 13 circle
+    Heave = 21292, // 2F62->self, 2.5s cast, range 9+R 120-degree cone
+    Lunge = 21478 // 2F59->self, 3.0s cast, range 4 width 3 rect
 }
 
 sealed class MagitekLaser(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MagitekLaser, new AOEShapeRect(75f, 2f));
@@ -40,6 +47,13 @@ sealed class Dispose(BossModule module) : Components.SimpleAOEs(module, (uint)AI
 
 sealed class Shatter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Shatter, 6f);
 sealed class GarleanFire(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GarleanFire, 5f);
+sealed class Overpower(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Overpower, new AOEShapeCone(6f, 45f.Degrees()));
+sealed class Iai(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Iai, new AOEShapeCone(6f, 60f.Degrees()));
+sealed class Buffet(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Buffet, new AOEShapeCone(8f, 60f.Degrees()));
+sealed class Glower(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Glower, new AOEShapeRect(17f, 3.5f));
+sealed class HundredTonzeSwing(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HundredTonzeSwing, 13f);
+sealed class Heave(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Heave, new AOEShapeCone(13f, 60f.Degrees()));
+sealed class Lunge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Lunge, new AOEShapeRect(4f, 1.5f));
 
 sealed class HeavyBootsOfLeadStates : StateMachineBuilder
 {
@@ -53,7 +67,14 @@ sealed class HeavyBootsOfLeadStates : StateMachineBuilder
             .ActivateOnEnter<Accelerate>()
             .ActivateOnEnter<Shatter>()
             .ActivateOnEnter<Dispose>()
-            .ActivateOnEnter<GarleanFire>();
+            .ActivateOnEnter<GarleanFire>()
+            .ActivateOnEnter<Overpower>()
+            .ActivateOnEnter<Iai>()
+            .ActivateOnEnter<Buffet>()
+            .ActivateOnEnter<Glower>()
+            .ActivateOnEnter<HundredTonzeSwing>()
+            .ActivateOnEnter<Heave>()
+            .ActivateOnEnter<Lunge>();
     }
 }
 

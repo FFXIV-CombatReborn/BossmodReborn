@@ -25,30 +25,30 @@ sealed class P3HelloWorld(BossModule module) : Components.GenericTowers(module)
             switch (RoleForNextTowers(slot))
             {
                 case PlayerRole.Defamation:
-                    if (party.InRadiusExcluding(actor, 20f).WhereSlot(s => RoleForNextTowers(s) != PlayerRole.LocalTether).Any())
+                    if (CountNearby(party, actor, 20f, PlayerRole.LocalTether, true) > 0)
                         hints.Add("GTFO from others!");
                     break;
                 case PlayerRole.RemoteTether:
-                    if (party.InRadiusExcluding(actor, 20f).WhereSlot(s => RoleForNextTowers(s) == PlayerRole.Defamation).Any())
+                    if (CountNearby(party, actor, 20f, PlayerRole.Defamation) > 0)
                         hints.Add("GTFO from defamation!");
-                    if (party.InRadiusExcluding(actor, 5f).WhereSlot(s => RoleForNextTowers(s) == PlayerRole.Stack).Count() != 1)
+                    if (CountNearby(party, actor, 5f, PlayerRole.Stack) != 1)
                         hints.Add("Stay near one stack!");
                     break;
                 case PlayerRole.Stack:
-                    if (party.InRadiusExcluding(actor, 20f).WhereSlot(s => RoleForNextTowers(s) == PlayerRole.Defamation).Any())
+                    if (CountNearby(party, actor, 20f, PlayerRole.Defamation) > 0)
                         hints.Add("GTFO from defamation!");
-                    if (party.InRadiusExcluding(actor, 5f).WhereSlot(s => RoleForNextTowers(s) == PlayerRole.RemoteTether).Count() != 1)
+                    if (CountNearby(party, actor, 5f, PlayerRole.RemoteTether) != 1)
                         hints.Add("Stay near one tether!");
                     break;
                 case PlayerRole.LocalTether:
                     if (NumCasts < 12)
                     {
-                        if (party.InRadiusExcluding(actor, 20f).WhereSlot(s => RoleForNextTowers(s) == PlayerRole.Defamation).Count() != 1)
+                        if (CountNearby(party, actor, 20f, PlayerRole.Defamation) != 1)
                             hints.Add("Stay inside one defamation!");
                     }
                     else
                     {
-                        if (party.InRadiusExcluding(actor, 20f).WhereSlot(s => RoleForNextTowers(s) == PlayerRole.Defamation).Any())
+                        if (CountNearby(party, actor, 20f, PlayerRole.Defamation) > 0)
                             hints.Add("GTFO from defamation!");
                         // TODO: they don't have to share the stack, right?
                     }
@@ -65,8 +65,14 @@ sealed class P3HelloWorld(BossModule module) : Components.GenericTowers(module)
             else
             {
                 // TODO: hint to grab rot?..
-                if (Raid.WithSlot(true, true, true).WhereSlot(PendingRot).InRadius(actor.Position, 5).Any())
-                    hints.Add("GTFO from rots!");
+                foreach (var (s, p) in Raid.WithSlot(true, true, true))
+                {
+                    if (PendingRot(s) && p.Position.InCircle(actor.Position, 5f))
+                    {
+                        hints.Add("GTFO from rots!");
+                        break;
+                    }
+                }
             }
         }
 
@@ -290,6 +296,18 @@ sealed class P3HelloWorld(BossModule module) : Components.GenericTowers(module)
     private int NextTowerOrder => NumCasts >> 2;
     private PlayerRole RoleForNextTowers(PlayerRole r, int offset = 0) => (PlayerRole)(((int)r + NextTowerOrder + offset) & 3);
     private PlayerRole RoleForNextTowers(int slot, int offset = 0) => RoleForNextTowers(_initialRoles[slot], offset);
+
+    private int CountNearby((int, Actor)[] party, Actor actor, float radius, PlayerRole role, bool invert = false)
+    {
+        var n = 0;
+        for (var i = 0; i < party.Length; ++i)
+        {
+            var (s, p) = party[i];
+            if (p != actor && p.Position.InCircle(actor.Position, radius) && (RoleForNextTowers(s) == role) != invert)
+                ++n;
+        }
+        return n;
+    }
 
     private bool PendingRot(int slot) => RoleForNextTowers(slot) switch
     {

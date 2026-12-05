@@ -9,7 +9,23 @@ sealed class A22AlthykNymeiaStates : StateMachineBuilder
         _module = module;
         SimplePhase(0u, SinglePhase, "Single phase")
             .ActivateOnEnter<Axioma>()
+            .Raw.Update = () => (_module.Althyk()?.IsDeadOrDestroyed ?? true) || (_module.Nymeia()?.IsDeadOrDestroyed ?? true);
+        SimplePhase(1u, CleanupPhase, "Cleanup")
             .Raw.Update = () => (_module.Althyk()?.IsDeadOrDestroyed ?? true) && (_module.Nymeia()?.IsDeadOrDestroyed ?? true);
+    }
+
+    private void CleanupPhase(uint id)
+    {
+        SimpleState(id, 10000f, "Enrage")
+            .ActivateOnEnter<Axioma>()
+            .ActivateOnEnter<MythrilGreataxe>()
+            .ActivateOnEnter<Hydroptosis>()
+            .ActivateOnEnter<Hydrorythmos>()
+            .ActivateOnEnter<SpinnersWheelArcaneAttraction>()
+            .ActivateOnEnter<SpinnersWheelAttractionReversed>()
+            .ActivateOnEnter<SpinnersWheelStayMove>()
+            .ActivateOnEnter<Petrai>()
+            .ActivateOnEnter<Hydrostasis>();
     }
 
     private void SinglePhase(uint id)

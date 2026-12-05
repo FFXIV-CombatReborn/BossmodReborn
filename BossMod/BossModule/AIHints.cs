@@ -3,6 +3,7 @@ namespace BossMod;
 // information relevant for AI decision making process for a specific player
 public sealed class AIHints
 {
+    public uint Version;
     public class Enemy(Actor actor, int priority, bool shouldBeTanked)
     {
         public const int PriorityPointless = -1; // attacking enemy won't improve your parse, but will give gauge and advance combo (e.g. boss locked to 1 HP, useless add in raid, etc)
@@ -52,6 +53,27 @@ public sealed class AIHints
         }
 
         public void ForcePriority(int priority) => _priority = priority;
+
+        public void Reset(Actor actor, int priority, bool shouldBeTanked)
+        {
+            Actor = actor;
+            AttackStrength = 0.05f;
+            CanMove = true;
+            DesiredPosition = null;
+            DesiredRotation = null;
+            TankDistance = 2f;
+            ShouldBeTanked = shouldBeTanked;
+            PreferProvoking = false;
+            PreferShirking = false;
+            ForbidDOTs = false;
+            ShouldBeInterrupted = false;
+            ShouldBeStunned = false;
+            ShouldBeDispelled = false;
+            StayAtLongRange = false;
+            Spikes = false;
+            ShouldBeTargeted = false;
+            _priority = priority;
+        }
     }
 
     public enum SpecialMode
@@ -100,7 +122,23 @@ public sealed class AIHints
     // list of potential targets
     public const int NumEnemies = 100;
     public readonly Enemy?[] Enemies = new Enemy?[NumEnemies];
+    private readonly Enemy?[] _enemyPool = new Enemy?[NumEnemies];
     public Enemy? FindEnemy(Actor? actor) => Enemies.BoundSafeAt(actor?.CharacterSpawnIndex ?? -1);
+
+    public Enemy RentEnemy(int index, Actor actor, int priority, bool shouldBeTanked)
+    {
+        var enemy = _enemyPool[index];
+        if (enemy == null || !ReferenceEquals(enemy.Actor, actor))
+        {
+            enemy = _enemyPool[index] = new(actor, priority, shouldBeTanked);
+        }
+        else
+        {
+            enemy.Reset(actor, priority, shouldBeTanked);
+        }
+        Enemies[index] = enemy;
+        return enemy;
+    }
 
     // enemies in priority order
     public readonly List<Enemy> PotentialTargets = [];
@@ -189,6 +227,7 @@ public sealed class AIHints
     // clear all stored data
     public void Clear()
     {
+        Version++;
         PathfindMapCenter = default;
         PathfindMapBounds = DefaultBounds;
         PathfindMapArenaProjectionLayer = null;
@@ -303,7 +342,7 @@ public sealed class AIHints
 
         InteractWithTarget = null;
     }
-    public void InteractWithOID<OID>(WorldState ws, OID oid) where OID : Enum => InteractWithOID(ws, (uint)(object)oid);
+    public void InteractWithOID<OID>(WorldState ws, OID oid) where OID : Enum => InteractWithOID(ws, EnumCast.ToUInt32(oid));
 
     // Explicitly layered zones are intersected with their physical floor. This matters when several
     // disjoint floors share one pathfinding grid: a large shape must not spill into another island.
@@ -332,7 +371,7 @@ public sealed class AIHints
             polygon.VerifyPolygonIndexExistance();
             clip = clips[index] = new SDPolygonWithHoles(new SDPolygonWithHolesBase(PathfindMapCenter, polygon));
         }
-        return new SDIntersection([shapeDistance, clip]);
+        return new SDIntersection2(shapeDistance, clip);
     }
 
     public void AddForbiddenZone(ShapeDistance shapeDistance, DateTime activation = default, ulong source = default, int? arenaProjectionLayer = null)
@@ -364,11 +403,23 @@ public sealed class AIHints
     // TODO: note that the name is misleading - it actually happens mid frame, before all actions are gathered (eg before autorotation runs), but further steps (eg ai) might consume previously gathered data
     public void Normalize()
     {
-        PotentialTargets.Sort(static (b, a) => a.Priority.CompareTo(b.Priority));
+        if (PotentialTargets.Count > 1)
+        {
+            PotentialTargets.Sort(static (b, a) => a.Priority.CompareTo(b.Priority));
+        }
         HighestPotentialTargetPriority = PotentialTargets.Count > 0 ? Math.Max(0, PotentialTargets[0].Priority) : 0;
-        SortHelpers.SortForbiddenZonesByActivation(ForbiddenZones);
-        SortHelpers.SortForbiddenDirectionsByActivation(ForbiddenDirections);
-        PredictedDamage.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
+        if (ForbiddenZones.Count > 1)
+        {
+            SortHelpers.SortForbiddenZonesByActivation(ForbiddenZones);
+        }
+        if (ForbiddenDirections.Count > 1)
+        {
+            SortHelpers.SortForbiddenDirectionsByActivation(ForbiddenDirections);
+        }
+        if (PredictedDamage.Count > 1)
+        {
+            PredictedDamage.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
+        }
     }
 
     public void InitPathfindMap(Pathfinding.Map map)
@@ -383,38 +434,63 @@ public sealed class AIHints
         }
         if (PathfindMapObstacles.Bitmap != null && !_config.DisableObstacleMaps)
         {
+            var bitmap = PathfindMapObstacles.Bitmap;
             var offX = -PathfindMapObstacles.Rect.Left;
             var offY = -PathfindMapObstacles.Rect.Top;
-            var r = PathfindMapObstacles.Rect.Clamped(PathfindMapObstacles.Bitmap.FullRect);
-            var height = map.Height;
             var width = map.Width;
+            var height = map.Height;
+            var r = PathfindMapObstacles.Rect.Clamped(bitmap.FullRect).Clamped(new(0, 0, width, height), offX, offY);
+            if (r.Width <= 0 || r.Height <= 0)
+            {
+                return;
+            }
+
+            var pixelMaxG = map.PixelMaxG;
+            var pixelPriority = map.PixelPriority;
+            var pixels = bitmap.Pixels;
+            var bytesPerRow = bitmap.BytesPerRow;
             var rTop = r.Top;
             var rBottom = r.Bottom;
             var rLeft = r.Left;
             var rRight = r.Right;
+            var firstByte = rLeft >> 3;
+            var lastByte = (rRight - 1) >> 3;
+            var firstMask = (byte)(0xFFu >> (rLeft & 7));
+            var remRight = rRight & 7;
+            var lastMask = remRight == 0 ? (byte)0xFFu : (byte)(0xFFu << (8 - remRight));
 
             for (var y = rTop; y < rBottom; ++y)
             {
-                var my = y + offY;
-                if (my < 0 || my >= height)
+                var srcRowBase = y * bytesPerRow;
+                var dstRowBase = (y + offY) * width + offX;
+                for (var bx = firstByte; bx <= lastByte; ++bx)
                 {
-                    continue;
-                }
-                for (var x = rLeft; x < rRight; ++x)
-                {
-                    if (!PathfindMapObstacles.Bitmap[x, y])
+                    var b = pixels[srcRowBase + bx];
+                    if (b == 0)
                     {
                         continue;
                     }
-
-                    var mx = x + offX;
-                    if (mx < 0 || mx >= width)
+                    if (bx == firstByte)
+                    {
+                        b &= firstMask;
+                    }
+                    if (bx == lastByte)
+                    {
+                        b &= lastMask;
+                    }
+                    if (b == 0)
                     {
                         continue;
                     }
-                    var index = map.GridToIndex(mx, my);
-                    map.PixelMaxG[index] = -1000f;
-                    map.PixelPriority[index] = float.MinValue;
+                    var baseX = bx << 3;
+                    while (b != 0)
+                    {
+                        var bit = BitOperations.LeadingZeroCount((uint)b) - 24;
+                        b &= (byte)~(0x80u >> bit);
+                        var index = dstRowBase + baseX + bit;
+                        pixelMaxG[index] = -1000f;
+                        pixelPriority[index] = float.MinValue;
+                    }
                 }
             }
         }
@@ -448,6 +524,34 @@ public sealed class AIHints
             }
             return targets[first..];
         }
+    }
+
+    public Enemy? FirstPotentialTarget(Func<Enemy, bool> predicate)
+    {
+        var span = CollectionsMarshal.AsSpan(PotentialTargets);
+        for (var i = 0; i < span.Length; ++i)
+        {
+            var t = span[i];
+            if (predicate(t))
+            {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    public int CountPotentialTargets(Func<Enemy, bool> predicate)
+    {
+        var count = 0;
+        var span = CollectionsMarshal.AsSpan(PotentialTargets);
+        for (var i = 0; i < span.Length; ++i)
+        {
+            if (predicate(span[i]))
+            {
+                ++count;
+            }
+        }
+        return count;
     }
 
     public bool AnyPriorityTarget(Func<Enemy, bool> predicate)
@@ -629,7 +733,7 @@ public sealed class AIHints
         var f = GoalSingleTarget(target.Position, range + target.HitboxRadius, weight);
         var g = FollowTarget(target, player, actorState, range);
 
-        return p => f(p) + g(p);
+        return g == null ? f : p => f(p) + g(p);
     }
 
     // simple goal zone that returns 1 if target is in range (usually melee), 2 if it's also in correct positional
@@ -637,32 +741,76 @@ public sealed class AIHints
     {
         if (positional == Positional.Any)
         {
-            return GoalSingleTarget(target, radius); // more efficient implementation
+            return GoalSingleTarget(target, radius);
         }
 
         var effRsq = radius * radius;
         var targetDir = rotation.ToDirection();
+        var targetRight = targetDir.OrthoL();
         const float sqrt2 = 1.41421356f;
         var cushionThreshold = cushion * sqrt2;
-        return p =>
+        return positional switch
         {
-            var offset = p - target;
-            var lsq = offset.LengthSq();
-            if (lsq > effRsq)
+            Positional.Flank => p =>
             {
-                return 0f; // out of range
-            }
-            // note: this assumes that extra dot is cheaper than sqrt?..
-            var front = targetDir.Dot(offset);
-            var side = Math.Abs(targetDir.Dot(offset.OrthoL()));
-            var inPositional = positional switch
+                var offset = p - target;
+                if (offset.LengthSq() > effRsq)
+                {
+                    return 0f;
+                }
+                var front = targetDir.Dot(offset);
+                var side = Math.Abs(targetRight.Dot(offset));
+                return side - Math.Abs(front) > cushionThreshold ? 2f : 1f;
+            },
+            Positional.Rear => p =>
             {
-                Positional.Flank => side - Math.Abs(front) > cushionThreshold,
-                Positional.Rear => -front - side > cushionThreshold,
-                Positional.Front => front - side > cushionThreshold, // TODO: reconsider this, it's not a real positional?..
-                _ => false
-            };
-            return inPositional ? 2f : 1f;
+                var offset = p - target;
+                if (offset.LengthSq() > effRsq)
+                {
+                    return 0f;
+                }
+                var front = targetDir.Dot(offset);
+                var side = Math.Abs(targetRight.Dot(offset));
+                return -front - side > cushionThreshold ? 2f : 1f;
+            },
+            Positional.Front => p =>
+            {
+                var offset = p - target;
+                if (offset.LengthSq() > effRsq)
+                {
+                    return 0f;
+                }
+                var front = targetDir.Dot(offset);
+                var side = Math.Abs(targetRight.Dot(offset));
+                return front - side > cushionThreshold ? 2f : 1f;
+            },
+            _ => p => (p - target).LengthSq() <= effRsq ? 1f : 0f
+        };
+    }
+
+    public static bool InPositional(WPos p, Actor target, Positional positional, float range = 2.6f, float cushion = 0f)
+    {
+        var effR = range + target.HitboxRadius;
+        var offset = p - target.Position;
+        if (offset.LengthSq() > effR * effR)
+        {
+            return false;
+        }
+        if (positional == Positional.Any)
+        {
+            return false;
+        }
+        var targetDir = target.Rotation.ToDirection();
+        var front = targetDir.Dot(offset);
+        var side = Math.Abs(targetDir.Dot(offset.OrthoL()));
+        const float sqrt2 = 1.41421356f;
+        var cushionThreshold = cushion * sqrt2;
+        return positional switch
+        {
+            Positional.Flank => side - Math.Abs(front) > cushionThreshold,
+            Positional.Rear => -front - side > cushionThreshold,
+            Positional.Front => front - side > cushionThreshold,
+            _ => false
         };
     }
 
@@ -674,10 +822,10 @@ public sealed class AIHints
         var f = GoalSingleTarget(target.Position, target.Rotation, positional, range + target.HitboxRadius, cushion);
         var g = FollowTarget(target, player, actorState, range);
 
-        return p => f(p) + g(p);
+        return g == null ? f : p => f(p) + g(p);
     }
 
-    Func<WPos, float> FollowTarget(Actor target, Actor player, ActorState actorState, float maxRange)
+    Func<WPos, float>? FollowTarget(Actor target, Actor player, ActorState actorState, float maxRange)
     {
         if (target.CastInfo == null && target.TargetID != player.InstanceID && FindEnemy(target) is { } e && actorState.Find(target.TargetID) is { } tt)
         {
@@ -691,7 +839,7 @@ public sealed class AIHints
             }
         }
 
-        return _ => 0f;
+        return null;
     }
 
     // simple goal zone that returns number of targets in aoes; note that performance is a concern for these functions, and perfection isn't required, so eg they ignore forbidden targets, etc
@@ -699,11 +847,12 @@ public sealed class AIHints
     {
         var priority = PriorityTargetsSpan;
         var count = priority.Length;
-        var targets = new (WPos pos, float radius)[count];
+        var targets = new (WPos pos, float effRsq)[count];
         for (var i = 0; i < count; ++i)
         {
             var e = priority[i];
-            targets[i] = (e.Actor.Position, e.Actor.HitboxRadius);
+            var effR = radius + e.Actor.HitboxRadius;
+            targets[i] = (e.Actor.Position, effR * effR);
         }
         return p =>
         {
@@ -711,7 +860,7 @@ public sealed class AIHints
             for (var i = 0; i < count; ++i)
             {
                 var t = targets[i];
-                if (t.pos.InCircle(p, radius + t.radius))
+                if ((t.pos - p).LengthSq() <= t.effRsq)
                 {
                     ++countInCircle;
                 }
@@ -725,15 +874,17 @@ public sealed class AIHints
     {
         var priority = PriorityTargetsSpan;
         var count = priority.Length;
-        var targets = new (WPos pos, float radius)[count];
+        var targets = new (WPos pos, float effRsq)[count];
         for (var i = 0; i < count; ++i)
         {
             var e = priority[i];
-            targets[i] = (e.Actor.Position, e.Actor.HitboxRadius);
+            var effR = radius + e.Actor.HitboxRadius;
+            targets[i] = (e.Actor.Position, effR * effR);
         }
         var aimPoint = primaryTarget.Position;
         var effRange = radius + primaryTarget.HitboxRadius;
         var effRsq = effRange * effRange;
+        var cosHalfAngle = halfAngle.Cos();
         return p =>
         {
             var toTarget = aimPoint - p;
@@ -743,12 +894,14 @@ public sealed class AIHints
                 return 0;
             }
 
-            var dir = toTarget / MathF.Sqrt(lenSq);
+            var dir = lenSq > 0f ? toTarget / MathF.Sqrt(lenSq) : default;
             var countInCone = 0;
             for (var i = 0; i < count; ++i)
             {
                 var t = targets[i];
-                if (t.pos.InCircleCone(p, radius + t.radius, dir, halfAngle))
+                var off = t.pos - p;
+                var d2 = off.LengthSq();
+                if (d2 <= t.effRsq && (d2 == 0f || off.Dot(dir) >= cosHalfAngle * MathF.Sqrt(d2)))
                 {
                     ++countInCone;
                 }

@@ -35,7 +35,7 @@ sealed class Ex7SuzakuStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Raidwide)
             .ActivateOnEnter<Rout>()
             .ActivateOnEnter<RekindleP1>();
-        ComponentCondition<RekindleP1>(id + 0x10u, 9.9f, static comp => comp.Spreads.Count != 0, "Spreadmarkers appear");
+        ComponentCondition<RekindleP1>(id + 0x10u, 4.6f, static comp => comp.Spreads.Count != 0, "Spreadmarkers appear");
         ComponentCondition<Rout>(id + 0x20u, 3.1f, static comp => comp.NumCasts != 0, "Rect AOE")
             .DeactivateOnExit<Rout>();
         ComponentCondition<RekindleP1>(id + 0x30u, 2f, static comp => comp.Spreads.Count == 0, "Spreads resolve")

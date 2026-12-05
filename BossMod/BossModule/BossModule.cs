@@ -19,7 +19,16 @@ public abstract class BossModule : IDisposable
 
     private readonly EventSubscriptions _subscriptions;
     private ArenaBoundsCustom? _arenaProjectionLayerOwner;
-    private readonly Dictionary<ulong, int> _actorArenaProjectionLayers = [];
+    private WPos _arenaProjectionLayerCenter;
+    private readonly Dictionary<ulong, (Vector3 Pos, int Layer)> _actorArenaProjectionLayers = [];
+    private readonly BossComponent.TextHints _cachedPlayerHints = [];
+    private uint _cachedPlayerHintsFrame = uint.MaxValue;
+    private int _cachedPlayerHintsSlot = -1;
+    private Actor? _cachedPlayerHintsActor;
+    private bool _cachedPlayerHintsHaveRisks;
+    private int _cachedPlayerHintsComponentCount = -1;
+    private readonly BossComponent.GlobalHints _cachedGlobalHints = [];
+    private readonly BossComponent.MovementHints _cachedMovementHints = [];
 
     public Event<BossModule, BossComponent?, string> Error = new();
 
@@ -270,7 +279,15 @@ public abstract class BossModule : IDisposable
             return;
         }
 
-        var pcHints = CalculateHintsForRaidMember(pcSlot, pc);
+        var needPlayerHints = includeText && WindowConfig.ShowPlayerHints;
+        var needBorderRisk = includeArena && WindowConfig.ShowBorderRisk && (WindowConfig.ShowBorder || WindowConfig.ProjectRadarInto3DWorld && WindowConfig.EnableArenaOutlineIn3DWorld && Arena.Bounds.AllowDrawing3DArenaBounds);
+        var haveRisks = false;
+        BossComponent.TextHints? pcHints = null;
+        if (needPlayerHints || needBorderRisk)
+        {
+            pcHints = GetPlayerHintsCached(pcSlot, pc, out haveRisks);
+        }
+
         if (includeText)
         {
             if (WindowConfig.ShowMechanicTimers)
@@ -280,27 +297,23 @@ public abstract class BossModule : IDisposable
 
             if (WindowConfig.ShowGlobalHints)
             {
-                DrawGlobalHints(CalculateGlobalHints(pc));
+                _cachedGlobalHints.Clear();
+                var count = Components.Count;
+                for (var i = 0; i < count; ++i)
+                {
+                    Components[i].AddGlobalHints(pc, _cachedGlobalHints);
+                }
+                DrawGlobalHints(_cachedGlobalHints);
             }
 
-            if (WindowConfig.ShowPlayerHints)
+            if (needPlayerHints)
             {
-                DrawPlayerHints(pcHints);
+                DrawPlayerHints(pcHints!);
             }
         }
         if (includeArena)
         {
             Arena.Begin(cameraAzimuth, PrimaryActor, pc);
-            var haveRisks = false;
-            var count = pcHints.Count;
-            for (var i = 0; i < count; ++i)
-            {
-                if (pcHints[i].Item2)
-                {
-                    haveRisks = true;
-                    break;
-                }
-            }
             DrawArena(pcSlot, pc, haveRisks);
             Arena.End();
         }
@@ -338,7 +351,7 @@ public abstract class BossModule : IDisposable
             DrawWaymarks();
         }
 
-        if (WindowConfig.ShowSigns)
+        if (WindowConfig.ShowSigns && WorldState.Waymarks.AnySigns)
         {
             DrawSigns();
         }
@@ -368,6 +381,54 @@ public abstract class BossModule : IDisposable
         Arena.Actor(pc, Colors.PC, true, drawWorld: WindowConfig.ShowActorTrianglesIn3DWorld);
     }
 
+    internal BossComponent.TextHints GetPlayerHintsCached(int slot, Actor actor, out bool haveRisks)
+    {
+        var frameIndex = WorldState.Frame.Index;
+        var count = Components.Count;
+        if (_cachedPlayerHintsFrame != frameIndex || _cachedPlayerHintsSlot != slot || !ReferenceEquals(_cachedPlayerHintsActor, actor) || _cachedPlayerHintsComponentCount != count)
+        {
+            _cachedPlayerHints.Clear();
+            for (var i = 0; i < count; ++i)
+            {
+                Components[i].AddHints(slot, actor, _cachedPlayerHints);
+            }
+            var risks = false;
+            var hcount = _cachedPlayerHints.Count;
+            for (var i = 0; i < hcount; ++i)
+            {
+                if (_cachedPlayerHints[i].Item2)
+                {
+                    risks = true;
+                    break;
+                }
+            }
+            _cachedPlayerHintsHaveRisks = risks;
+            _cachedPlayerHintsFrame = frameIndex;
+            _cachedPlayerHintsSlot = slot;
+            _cachedPlayerHintsActor = actor;
+            _cachedPlayerHintsComponentCount = count;
+        }
+        haveRisks = _cachedPlayerHintsHaveRisks;
+        return _cachedPlayerHints;
+    }
+
+    public bool HasRiskHintsForPlayer(int slot, Actor actor)
+    {
+        GetPlayerHintsCached(slot, actor, out var haveRisks);
+        return haveRisks;
+    }
+
+    internal BossComponent.MovementHints GetMovementHintsCached(int slot, Actor actor)
+    {
+        _cachedMovementHints.Clear();
+        var count = Components.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            Components[i].AddMovementHints(slot, actor, _cachedMovementHints);
+        }
+        return _cachedMovementHints;
+    }
+
     public BossComponent.TextHints CalculateHintsForRaidMember(int slot, Actor actor)
     {
         BossComponent.TextHints hints = [];
@@ -392,18 +453,23 @@ public abstract class BossModule : IDisposable
             return null;
         }
 
-        if (!ReferenceEquals(_arenaProjectionLayerOwner, custom))
+        if (!ReferenceEquals(_arenaProjectionLayerOwner, custom) || _arenaProjectionLayerCenter != Center)
         {
             _arenaProjectionLayerOwner = custom;
+            _arenaProjectionLayerCenter = Center;
             _actorArenaProjectionLayers.Clear();
         }
 
-        if (!_actorArenaProjectionLayers.TryGetValue(actor.InstanceID, out var current))
+        var pos = actor.PosRot.XYZ();
+        var hasCached = _actorArenaProjectionLayers.TryGetValue(actor.InstanceID, out var cached);
+        if (hasCached && cached.Pos == pos)
         {
-            current = -1;
+            return cached.Layer;
         }
-        var resolved = custom.ResolveProjectionLayer(actor.Position - Center, actor.PosRot.Y, current);
-        _actorArenaProjectionLayers[actor.InstanceID] = resolved;
+
+        var current = hasCached ? cached.Layer : -1;
+        var resolved = custom.ResolveProjectionLayer(actor.Position - Center, pos.Y, current);
+        _actorArenaProjectionLayers[actor.InstanceID] = (pos, resolved);
         return resolved;
     }
 
@@ -655,7 +721,7 @@ public abstract class BossModule : IDisposable
         var count = hints.Count;
         for (var i = 0; i < count; ++i)
         {
-            ImGui.TextUnformatted(hints[i]);
+            UIText.DrawHint(hints[i], WindowConfig, cachePlainText: false);
             ImGui.SameLine();
         }
         ImGui.NewLine();
@@ -668,7 +734,7 @@ public abstract class BossModule : IDisposable
         {
             var hint = hints[i];
             using var color = ImRaii.PushColor(ImGuiCol.Text, hint.Item2 ? Colors.Danger : Colors.Safe);
-            ImGui.TextUnformatted(hint.Item1);
+            UIText.DrawHint(hint.Item1, WindowConfig, cachePlainText: false);
             ImGui.SameLine();
         }
         ImGui.NewLine();
@@ -702,8 +768,12 @@ public abstract class BossModule : IDisposable
 
     private void DrawSigns()
     {
-        for (var i = Sign.Attack1; i < Sign.Count; ++i)
+        var bits = WorldState.Waymarks.SetSigns.Raw;
+        while (bits != 0)
         {
+            var idx = BitOperations.TrailingZeroCount(bits);
+            bits &= bits - 1;
+            var i = (Sign)idx;
             var actor = WorldState.Actors.Find(WorldState.Waymarks[i]);
             if (actor == null)
             {
@@ -1065,13 +1135,7 @@ public abstract class BossModule : IDisposable
             return;
         }
 
-        var hints = CalculateHintsForRaidMember(pcSlot, pc);
-        var haveRisks = false;
-        var count = hints.Count;
-        for (var i = 0; i < count; ++i)
-        {
-            haveRisks |= hints[i].Item2;
-        }
+        var haveRisks = WindowConfig.ShowBorderRisk && (WindowConfig.ShowBorder || WindowConfig.ProjectRadarInto3DWorld && WindowConfig.EnableArenaOutlineIn3DWorld && Arena.Bounds.AllowDrawing3DArenaBounds) && HasRiskHintsForPlayer(pcSlot, pc);
 
         Arena.Begin(cameraAzimuth, PrimaryActor, pc, draw2D: false);
         DrawArena(pcSlot, pc, haveRisks);

@@ -11,7 +11,18 @@ public static class NaurHeavensflameRecovery
     public static Dictionary<ulong, Destination> Solve(Player[] players, Vector2[] puddles, Vector2 north,
         IReadOnlyDictionary<ulong, Destination>? previous = null, bool lockPositions = false)
     {
-        var party = players.Where(p => p.ID != 0).DistinctBy(p => p.ID).OrderBy(p => p.ID).Take(8).ToArray();
+        var partyList = new List<Player>(players.Length);
+        var seen = new HashSet<ulong>();
+        for (var i = 0; i < players.Length; ++i)
+        {
+            var p = players[i];
+            if (p.ID != 0 && seen.Add(p.ID))
+                partyList.Add(p);
+        }
+        partyList.Sort(static (a, b) => a.ID.CompareTo(b.ID));
+        if (partyList.Count > 8)
+            partyList.RemoveRange(8, partyList.Count - 8);
+        var party = partyList.ToArray();
         var count = party.Length;
         var result = new Dictionary<ulong, Destination>();
         if (count == 0)
@@ -19,9 +30,29 @@ public static class NaurHeavensflameRecovery
         north = Unit(north, new(0, -1));
         var east = new Vector2(-north.Y, north.X);
         var cleanses = new List<Vector2>();
-        foreach (var p in puddles.Where(Finite).OrderBy(p => p.X).ThenBy(p => p.Y))
-            if (Vector2.Distance(p, _center) is > 14 and < 21 && cleanses.All(c => Vector2.Distance(c, p) > 0.75f))
+        var sortedPuddles = new List<Vector2>(puddles.Length);
+        for (var i = 0; i < puddles.Length; ++i)
+        {
+            if (Finite(puddles[i]))
+                sortedPuddles.Add(puddles[i]);
+        }
+        sortedPuddles.Sort(static (a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
+        foreach (var p in sortedPuddles)
+        {
+            if (Vector2.Distance(p, _center) is not (> 14 and < 21))
+                continue;
+            var farFromAll = true;
+            for (var j = 0; j < cleanses.Count; ++j)
+            {
+                if (Vector2.Distance(cleanses[j], p) <= 0.75f)
+                {
+                    farFromAll = false;
+                    break;
+                }
+            }
+            if (farFromAll)
                 cleanses.Add(p);
+        }
 
         var goals = new Vector2?[count];
         var directions = new Vector2[count];
@@ -38,15 +69,36 @@ public static class NaurHeavensflameRecovery
             directions[i] = Unit(party[i].Direction, Unit(party[i].Position - _center, Rotate(north, i * MathF.Tau / count)));
             var p = party[i];
             partners[i] = p.Partner != 0 && p.Partner != p.ID ? Array.FindIndex(party, other => other.ID == p.Partner) :
-                p.Shape != 0 && party.Count(other => other.Shape == p.Shape) == 2 ? Array.FindIndex(party, other => other.ID != p.ID && other.Shape == p.Shape) : -1;
+                p.Shape != 0 && CountShape(party, p.Shape) == 2 ? Array.FindIndex(party, other => other.ID != p.ID && other.Shape == p.Shape) : -1;
         }
 
         // Assign each available cleanse at most once before falling back to a shared cleanse.
-        var dooms = Enumerable.Range(0, count).Where(i => party[i].Doom && goals[i] == null).ToArray();
-        var chosen = Enumerable.Repeat(-1, dooms.Length).ToArray();
-        var best = chosen.ToArray();
-        var used = cleanses.Select(c => Enumerable.Range(0, count).Any(i => hasCleanse[i] && goals[i] is { } goal && Vector2.Distance(c, goal) < 0.75f)).ToArray();
-        var available = used.Count(u => !u);
+        var doomList = new List<int>(count);
+        for (var i = 0; i < count; ++i)
+        {
+            if (party[i].Doom && goals[i] == null)
+                doomList.Add(i);
+        }
+        var dooms = doomList.ToArray();
+        var chosen = new int[dooms.Length];
+        Array.Fill(chosen, -1);
+        var best = (int[])chosen.Clone();
+        var used = new bool[cleanses.Count];
+        var available = 0;
+        for (var j = 0; j < cleanses.Count; ++j)
+        {
+            var c = cleanses[j];
+            for (var i = 0; i < count; ++i)
+            {
+                if (hasCleanse[i] && goals[i] is { } goal && Vector2.Distance(c, goal) < 0.75f)
+                {
+                    used[j] = true;
+                    break;
+                }
+            }
+            if (!used[j])
+                ++available;
+        }
         var bestCost = float.MaxValue;
         void Match(int depth, int matched, float cost)
         {
@@ -98,7 +150,19 @@ public static class NaurHeavensflameRecovery
             }
             else if (cleanses.Count > 0)
             {
-                goals[slot] = cleanses.MinBy(p => Vector2.DistanceSquared(p, _center + directions[slot] * _radius));
+                var target = _center + directions[slot] * _radius;
+                var closest = cleanses[0];
+                var closestDistSq = Vector2.DistanceSquared(closest, target);
+                for (var j = 1; j < cleanses.Count; ++j)
+                {
+                    var distSq = Vector2.DistanceSquared(cleanses[j], target);
+                    if (distSq < closestDistSq)
+                    {
+                        closestDistSq = distSq;
+                        closest = cleanses[j];
+                    }
+                }
+                goals[slot] = closest;
                 hasCleanse[slot] = true;
             }
         }
@@ -181,13 +245,30 @@ public static class NaurHeavensflameRecovery
                 warnings.Add("Shape unknown: use this spread sector");
             else if (partners[i] < 0)
                 warnings.Add("No live partner: extra hits may occur");
-            if (Enumerable.Range(0, count).Any(j => j != i && Vector2.Distance(goal, goals[j]!.Value) < 10))
-                warnings.Add("Spread conflict: overlap may be unavoidable");
+            for (var j = 0; j < count; ++j)
+            {
+                if (j != i && Vector2.Distance(goal, goals[j]!.Value) < 10)
+                {
+                    warnings.Add("Spread conflict: overlap may be unavoidable");
+                    break;
+                }
+            }
             if (partners[i] >= 0 && Vector2.Distance(goal, goals[partners[i]]!.Value) < 32)
                 warnings.Add("Chain may not break: separate after cleansing");
             result[party[i].ID] = new(goal, hasCleanse[i], string.Join(". ", warnings));
         }
         return result;
+    }
+
+    private static int CountShape(Player[] party, int shape)
+    {
+        var n = 0;
+        for (var i = 0; i < party.Length; ++i)
+        {
+            if (party[i].Shape == shape)
+                ++n;
+        }
+        return n;
     }
 
     private static float Shortfall(float distance, float required) => MathF.Pow(MathF.Max(0, required - distance), 2);

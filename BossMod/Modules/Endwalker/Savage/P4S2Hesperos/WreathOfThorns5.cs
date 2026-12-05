@@ -30,7 +30,14 @@ sealed class WreathOfThorns5(BossModule module) : BossComponent(module)
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        hints.Add($"Order: {string.Join(" -> ", _playersOrder.Skip(_castsDone).Select(id => WorldState.Actors.Find(id)?.Name ?? "???"))}");
+        var sb = new StringBuilder();
+        for (var i = _castsDone; i < _playersOrder.Count; ++i)
+        {
+            if (i > _castsDone)
+                sb.Append(" -> ");
+            sb.Append(WorldState.Actors.Find(_playersOrder[i])?.Name ?? "???");
+        }
+        hints.Add($"Order: {sb}");
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)

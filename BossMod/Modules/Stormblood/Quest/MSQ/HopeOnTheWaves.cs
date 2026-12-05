@@ -27,7 +27,7 @@ class MineSelfDetonate(BossModule module) : Components.SimpleAOEs(module, (uint)
 
 class Adds(BossModule module) : BossComponent(module)
 {
-    private Actor? Alphinaud => WorldState.Actors.FirstOrDefault(a => a.OID == 0x21AC);
+    private Actor? Alphinaud => WorldState.Actors.FirstMatching(a => a.OID == 0x21AC);
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -76,6 +76,10 @@ public class ImperialCenturion(WorldState ws, Actor primary) : BossModule(ws, pr
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
-        Arena.Actors(WorldState.Actors.Where(x => !x.IsAlly));
+        foreach (var a in WorldState.Actors)
+        {
+            if (!a.IsAlly)
+                Arena.Actor(a);
+        }
     }
 }

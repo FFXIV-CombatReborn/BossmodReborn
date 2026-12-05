@@ -12,7 +12,7 @@ sealed class P2PlasmaShield(TEA module) : Components.DirectionalParry(module, [(
     {
         foreach (var (id, _) in ActorStates)
         {
-            var e = hints.Enemies.FirstOrDefault(d => d?.Actor.InstanceID == id);
+            var e = Array.Find(hints.Enemies, d => d?.Actor.InstanceID == id);
             if (e == null)
                 continue;
 

@@ -668,8 +668,16 @@ sealed class DebugArenaRecorder
 
     private string BuildArenaCode()
     {
-        var validUnions = _polygons.Where(p => !p.IsCutout && p.Vertices.Count >= 3).ToList();
-        var validDiffs = _polygons.Where(p => p.IsCutout && p.Vertices.Count >= 3).ToList();
+        List<RecordedPolygon> validUnions = [];
+        List<RecordedPolygon> validDiffs = [];
+        var polyCount = _polygons.Count;
+        for (var i = 0; i < polyCount; ++i)
+        {
+            var p = _polygons[i];
+            if (p.Vertices.Count < 3)
+                continue;
+            (p.IsCutout ? validDiffs : validUnions).Add(p);
+        }
         if (validUnions.Count == 0)
             return BuildVerticesCode(ActivePolygon.Vertices);
 

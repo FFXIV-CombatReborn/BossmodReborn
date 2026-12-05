@@ -45,7 +45,18 @@ sealed class Thundercall(BossModule module) : Components.GenericAOEs(module)
                 _miniTarget = null;
                 _safeOrb = null;
                 foreach (var o in _orbs)
-                    _aoes.Add(new(spell.Targets.Any(t => t.ID == o.InstanceID) ? _shapeSmall : _shapeLarge, o.Position, default, WorldState.FutureTime(4.2d)));
+                {
+                    var hit = false;
+                    foreach (var t in spell.Targets)
+                    {
+                        if (t.ID == o.InstanceID)
+                        {
+                            hit = true;
+                            break;
+                        }
+                    }
+                    _aoes.Add(new(hit ? _shapeSmall : _shapeLarge, o.Position, default, WorldState.FutureTime(4.2d)));
+                }
                 break;
             case (uint)AID.NShockSmall:
             case (uint)AID.NShockLarge:

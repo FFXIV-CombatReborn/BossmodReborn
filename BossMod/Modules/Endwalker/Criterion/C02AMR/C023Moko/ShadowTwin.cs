@@ -42,9 +42,13 @@ sealed class AccursedEdge : Components.GenericBaitAway
         CurrentBaits.Clear();
         if (_curMechanic != Mechanic.None)
         {
-            var players = Raid.WithoutSlot(false, true, true).SortedByRange(Module.PrimaryActor.Position).ToList();
-            foreach (var p in _curMechanic == Mechanic.Far ? players.TakeLast(2) : players.Take(2))
-                CurrentBaits.Add(new(Module.PrimaryActor, p, _shape));
+            List<Actor> players = [];
+            Raid.WithoutSlot(false, true, true).SortedByRange(Module.PrimaryActor.Position, players);
+            var count = players.Count;
+            var start = _curMechanic == Mechanic.Far ? Math.Max(0, count - 2) : 0;
+            var end = Math.Min(count, start + 2);
+            for (var i = start; i < end; ++i)
+                CurrentBaits.Add(new(Module.PrimaryActor, players[i], _shape));
         }
     }
 

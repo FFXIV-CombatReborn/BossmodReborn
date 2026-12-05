@@ -8,13 +8,15 @@ class ZeroAI(WorldState ws) : UnmanagedRotation(ws, 3)
     {
         UseAction(RID.Communio, primaryTarget);
 
-        var zones = Hints.GoalAOECircle(5);
-        if (primaryTarget != null)
+        if (primaryTarget == null)
         {
-            zones = AIHints.GoalCombined(AIHints.GoalSingleTarget(primaryTarget, 3), zones, 3);
+            Hints.GoalZones.Add(Hints.GoalAOECircle(5));
         }
-
-        Hints.GoalZones.Add(zones);
+        else
+        {
+            var singleTarget = AIHints.GoalSingleTarget(primaryTarget, 3);
+            Hints.GoalZones.Add(Hints.PriorityTargetsSpan.Length < 3 ? singleTarget : AIHints.GoalCombined(singleTarget, Hints.GoalAOECircle(5), 3));
+        }
 
         var numAOETargets = Hints.NumPriorityTargetsInAOECircle(Player.Position, 5);
 

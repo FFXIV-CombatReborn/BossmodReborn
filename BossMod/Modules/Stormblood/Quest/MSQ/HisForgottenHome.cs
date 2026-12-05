@@ -32,7 +32,7 @@ sealed class BlizzardIIIIcon(BossModule module) : Components.BaitAwayIcon(module
             CurrentBaits.Clear();
     }
 }
-sealed class BlizzardIIICast(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.BlizzardIII, m => m.Enemies(0x1E8D9Cu).Where(x => x.EventState != 7), 0);
+sealed class BlizzardIIICast(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.BlizzardIII, static m => Components.Voidzone.ActiveEventObjects(m, 0x1E8D9Cu), 0);
 
 sealed class SlickshellCaptainStates : StateMachineBuilder
 {

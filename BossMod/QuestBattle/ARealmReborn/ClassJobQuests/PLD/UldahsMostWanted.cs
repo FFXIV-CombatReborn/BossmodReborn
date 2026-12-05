@@ -23,8 +23,8 @@ internal class UldahsMostWanted(WorldState ws) : QuestBattle(ws)
                         e.Priority = AIHints.Enemy.PriorityForbidden;
 
                 // Stand on the far side of the captain from Bruce so the frontal AoE faces away from Bruce
-                var captain = World.Actors.FirstOrDefault(x => x.OID == 0x274u);
-                var bruce = World.Actors.FirstOrDefault(x => x.OID == 0x271u);
+                var captain = World.Actors.FirstMatching(x => x.OID == 0x274u);
+                var bruce = World.Actors.FirstMatching(x => x.OID == 0x271u);
                 if (captain != null && bruce != null)
                 {
                     var dir = (captain.Position - bruce.Position).Normalized();

@@ -84,14 +84,19 @@ sealed class AIManager : IDisposable
 
     public void Update()
     {
-        if (!WorldState.Party.Members[MasterSlot].IsValid())
+        if (!WorldState.Party.Members[MasterSlot].IsValid() && (Beh != null || MasterSlot != PartyState.PlayerSlot))
         {
             SwitchToIdle();
         }
 
+        if (Beh == null)
+        {
+            return;
+        }
+
         var player = WorldState.Party.Player();
         var master = WorldState.Party[MasterSlot];
-        if (Beh != null && player != null && master != null && !WorldState.Party.Members[PartyState.PlayerSlot].InCutscene)
+        if (player != null && master != null && !WorldState.Party.Members[PartyState.PlayerSlot].InCutscene)
         {
             _ = Beh.Execute(player, master);
         }

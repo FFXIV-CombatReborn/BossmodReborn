@@ -7,7 +7,7 @@ internal class ComeRainOrShrine(WorldState ws) : QuestBattle(ws)
     {
         obj.AddAIHints += (player, hints) =>
         {
-            if (World.Actors.FirstOrDefault(x => x.OID == 0x1ADA && x.IsTargetable && x.FindStatus(835) == null) is Actor t)
+            if (World.Actors.FirstMatching(x => x.OID == 0x1ADA && x.IsTargetable && x.FindStatus(835) == null) is Actor t)
             {
                 hints.ActionsToExecute.Push(ActionID.MakeSpell(BossMod.AST.AID.AspectedBenefic), t, ActionQueue.Priority.High);
             }
@@ -23,7 +23,7 @@ internal class ComeRainOrShrine(WorldState ws) : QuestBattle(ws)
         new QuestObjective(ws)
             .WithConnection(new Vector3(41.53f, 8.02f, 190.47f))
             .With(obj => {
-                obj.Update += () => obj.CompleteIf(World.Actors.Any(x => x.OID == 0x1A6E && x.Position.AlmostEqual(new(40, 191.2f), 1)));
+                obj.Update += () => obj.CompleteIf(World.Actors.AnyMatching(x => x.OID == 0x1A6E && x.Position.AlmostEqual(new(40, 191.2f), 1)));
             }),
 
         new QuestObjective(ws)

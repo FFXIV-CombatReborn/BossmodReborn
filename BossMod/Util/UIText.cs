@@ -65,6 +65,64 @@ internal static class UIText
     [ThreadStatic]
     private static Utf8Cache? _threadCache;
 
+    public static void DrawHint(string text, BossModuleConfig config, bool cachePlainText = true)
+    {
+        if ((config.BoldHintText || config.HintTextOutline != BossModuleConfig.HintOutline.Off) && text.Length != 0)
+        {
+            if (cachePlainText)
+            {
+                var cached = (_threadCache ??= new()).Get(text);
+                DrawStyledHint(cached.Buffer.AsSpan(0, cached.Length), config);
+            }
+            else
+            {
+                var buffer = System.Buffers.ArrayPool<byte>.Shared.Rent(Encoding.UTF8.GetMaxByteCount(text.Length) + 1);
+                try
+                {
+                    var length = Encoding.UTF8.GetBytes(text, buffer);
+                    buffer[length] = 0;
+                    DrawStyledHint(buffer.AsSpan(0, length), config);
+                }
+                finally
+                {
+                    System.Buffers.ArrayPool<byte>.Shared.Return(buffer);
+                }
+            }
+        }
+        else if (cachePlainText)
+            TextUnformatted(text);
+        else
+            ImGui.TextUnformatted(text);
+    }
+
+    private static void DrawStyledHint(ReadOnlySpan<byte> bytes, BossModuleConfig config)
+    {
+        var utf8 = new ImU8String(bytes);
+        var size = ImGui.CalcTextSize(utf8);
+        var stroke = MathF.Max(1f, MathF.Round(ImGui.GetFontSize() / 16f));
+        if (config.BoldHintText)
+            size.X += stroke;
+        ImGui.Dummy(size);
+        if (!ImGui.IsItemVisible())
+            return;
+
+        var pos = ImGui.GetItemRectMin();
+        var draw = ImGui.GetWindowDrawList();
+        if (config.HintTextOutline != BossModuleConfig.HintOutline.Off)
+        {
+            var edge = ImGui.GetColorU32(config.HintTextOutline == BossModuleConfig.HintOutline.Strong ? 0xFF000000u : 0x90000000u);
+            var right = config.BoldHintText ? stroke * 2 : stroke;
+            draw.AddText(new(pos.X - stroke, pos.Y), edge, utf8);
+            draw.AddText(new(pos.X + right, pos.Y), edge, utf8);
+            draw.AddText(new(pos.X, pos.Y - stroke), edge, utf8);
+            draw.AddText(new(pos.X, pos.Y + stroke), edge, utf8);
+        }
+        var color = ImGui.GetColorU32(ImGuiCol.Text);
+        if (config.BoldHintText)
+            draw.AddText(new(pos.X + stroke, pos.Y), color, utf8);
+        draw.AddText(pos, color, utf8);
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void TextUnformatted(string text)
     {

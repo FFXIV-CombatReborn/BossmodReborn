@@ -47,7 +47,7 @@ public readonly struct ActionID(uint raw) : IEquatable<ActionID>
     public override readonly string ToString() => $"{Type} {ID} '{Name()}'";
     private static readonly ConcurrentDictionary<uint, (float, string)> _spellCache = [];
 
-    public readonly AID As<AID>() where AID : Enum => (AID)(object)ID;
+    public readonly AID As<AID>() where AID : Enum => EnumCast.FromUInt32<AID>(ID);
 
     public readonly string Name() => Type switch
     {
@@ -84,7 +84,7 @@ public readonly struct ActionID(uint raw) : IEquatable<ActionID>
 
     public static ActionID MakeSpell<AID>(AID id) where AID : Enum
     {
-        var castID = (uint)(object)id;
+        var castID = EnumCast.ToUInt32(id);
         return castID != default ? new(ActionType.Spell, castID) : default;
     }
 
@@ -116,4 +116,100 @@ public readonly struct ActionID(uint raw) : IEquatable<ActionID>
     public readonly bool Equals(ActionID other) => this == other;
     public override readonly bool Equals(object? obj) => obj is ActionID other && Equals(other);
     public override readonly int GetHashCode() => Raw.GetHashCode();
+}
+
+internal static class EnumCast
+{
+    private static class Info<T> where T : Enum
+    {
+        public static readonly bool IsSigned = typeof(T) != typeof(Enum)
+            && (Enum.GetUnderlyingType(typeof(T)) == typeof(sbyte)
+                || Enum.GetUnderlyingType(typeof(T)) == typeof(short)
+                || Enum.GetUnderlyingType(typeof(T)) == typeof(int)
+                || Enum.GetUnderlyingType(typeof(T)) == typeof(long));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static uint ToUInt32<T>(T value) where T : Enum
+    {
+        if (typeof(T) == typeof(Enum))
+        {
+            return Convert.ToUInt32(value);
+        }
+        return Unsafe.SizeOf<T>() switch
+        {
+            1 => Info<T>.IsSigned ? (uint)Unsafe.As<T, sbyte>(ref value) : Unsafe.As<T, byte>(ref value),
+            2 => Info<T>.IsSigned ? (uint)Unsafe.As<T, short>(ref value) : Unsafe.As<T, ushort>(ref value),
+            4 => Unsafe.As<T, uint>(ref value),
+            8 => (uint)Unsafe.As<T, ulong>(ref value),
+            _ => throw new NotSupportedException()
+        };
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T FromUInt32<T>(uint value) where T : Enum
+    {
+        if (typeof(T) == typeof(Enum))
+        {
+            throw new NotSupportedException();
+        }
+        switch (Unsafe.SizeOf<T>())
+        {
+            case 1:
+                var b = (byte)value;
+                return Unsafe.As<byte, T>(ref b);
+            case 2:
+                var us = (ushort)value;
+                return Unsafe.As<ushort, T>(ref us);
+            case 4:
+                return Unsafe.As<uint, T>(ref value);
+            case 8:
+                var ul = (ulong)value;
+                return Unsafe.As<ulong, T>(ref ul);
+            default:
+                throw new NotSupportedException();
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static int ToInt32<T>(T value) where T : Enum
+    {
+        if (typeof(T) == typeof(Enum))
+        {
+            return Convert.ToInt32(value);
+        }
+        return Unsafe.SizeOf<T>() switch
+        {
+            1 => Info<T>.IsSigned ? Unsafe.As<T, sbyte>(ref value) : Unsafe.As<T, byte>(ref value),
+            2 => Info<T>.IsSigned ? Unsafe.As<T, short>(ref value) : Unsafe.As<T, ushort>(ref value),
+            4 => Unsafe.As<T, int>(ref value),
+            8 => (int)Unsafe.As<T, long>(ref value),
+            _ => throw new NotSupportedException()
+        };
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static T FromInt32<T>(int value) where T : Enum
+    {
+        if (typeof(T) == typeof(Enum))
+        {
+            throw new NotSupportedException();
+        }
+        switch (Unsafe.SizeOf<T>())
+        {
+            case 1:
+                var sb = (sbyte)value;
+                return Unsafe.As<sbyte, T>(ref sb);
+            case 2:
+                var s = (short)value;
+                return Unsafe.As<short, T>(ref s);
+            case 4:
+                return Unsafe.As<int, T>(ref value);
+            case 8:
+                var l = (long)value;
+                return Unsafe.As<long, T>(ref l);
+            default:
+                throw new NotSupportedException();
+        }
+    }
 }

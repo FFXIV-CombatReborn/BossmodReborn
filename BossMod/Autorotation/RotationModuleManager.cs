@@ -99,6 +99,19 @@ public sealed class RotationModuleManager : IDisposable
 
     public static bool IsTransformStatus(ActorStatus st) => TransformationStatuses.Contains(st.ID);
 
+    public static bool HasTransformationStatus(Actor actor)
+    {
+        var statuses = actor.Statuses;
+        for (var i = 0; i < statuses.Length; ++i)
+        {
+            if (statuses[i].ID != 0u && TransformationStatuses.Contains(statuses[i].ID))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public RotationModuleManager(RotationDatabase db, BossModuleManager bmm, AIHints hints, int playerSlot = PartyState.PlayerSlot)
     {
         Database = db;
@@ -168,11 +181,12 @@ public sealed class RotationModuleManager : IDisposable
 
         // auto actions
         var target = Hints.ForcedTarget ?? WorldState.Actors.Find(Player?.TargetID ?? 0);
+        var mods = Preset != null ? Preset.CurrentModifiers() : default;
         var count = ActiveModules.Count;
         for (var i = 0; i < count; ++i)
         {
             var m = ActiveModules[i];
-            var values = Preset?.ActiveStrategyOverrides(m.DataIndex) ?? Planner?.ActiveStrategyOverrides(m.DataIndex, WorldState, PlayerSlot) ?? throw new InvalidOperationException("Both preset and plan are null, but there are active modules");
+            var values = Preset?.ActiveStrategyOverrides(m.DataIndex, mods) ?? Planner?.ActiveStrategyOverrides(m.DataIndex, WorldState, PlayerSlot) ?? throw new InvalidOperationException("Both preset and plan are null, but there are active modules");
             m.Module.Execute(values, target, estimatedAnimLockDelay, isMoving);
         }
     }
@@ -203,7 +217,27 @@ public sealed class RotationModuleManager : IDisposable
         _ => (ResolveTargetOverride(strategy, param)?.Position + off1 * off2.Degrees().ToDirection()) ?? Player?.Position ?? default,
     };
 
-    public override string ToString() => string.Join(", ", ActiveModules?.Select(m => m.Module.GetType().Name) ?? []);
+    public override string ToString() => DescribeModules(", ", static m => m.Module.GetType().Name);
+
+    private string DescribeModules(string separator, Func<ActiveModule, string> describe)
+    {
+        var modules = ActiveModules;
+        if (modules == null || modules.Count == 0)
+        {
+            return "";
+        }
+        var sb = new StringBuilder();
+        var count = modules.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            if (i > 0)
+            {
+                sb.Append(separator);
+            }
+            sb.Append(describe(modules[i]));
+        }
+        return sb.ToString();
+    }
 
     private Actor? ResolvePartyWithLowestHP(StrategyPartyFiltering filter)
     {
@@ -324,25 +358,41 @@ public sealed class RotationModuleManager : IDisposable
             allowedMask.Clear(PlayerSlot);
         if ((filter & StrategyPartyFiltering.ExcludeNoPredictedDamage) != 0)
         {
-            var predictedDamage = Hints.PredictedDamage.Aggregate(default(BitMask), (s, p) => s | p.Players);
+            var predictedDamage = default(BitMask);
+            var predicted = Hints.PredictedDamage;
+            var count = predicted.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                predictedDamage |= predicted[i].Players;
+            }
             allowedMask &= predictedDamage;
         }
 
         if (allowedMask.None())
             return [];
-        var players = allowedMask != fullMask ? WorldState.Party.WithSlot().IncludedInMask(allowedMask).Actors() : WorldState.Party.WithoutSlot();
-        if ((filter & (StrategyPartyFiltering.ExcludeTanks | StrategyPartyFiltering.ExcludeHealers | StrategyPartyFiltering.ExcludeMelee | StrategyPartyFiltering.ExcludeRanged)) != StrategyPartyFiltering.None)
+        var party = WorldState.Party.WithSlot();
+        var result = new List<Actor>(party.Length);
+        for (var i = 0; i < party.Length; ++i)
         {
-            players = players.Where(p => p.Role switch
+            var (slot, p) = party[i];
+            if (!allowedMask[slot])
             {
-                Role.Tank => !filter.HasFlag(StrategyPartyFiltering.ExcludeTanks),
-                Role.Healer => !filter.HasFlag(StrategyPartyFiltering.ExcludeHealers),
-                Role.Melee => !filter.HasFlag(StrategyPartyFiltering.ExcludeMelee),
-                Role.Ranged => !filter.HasFlag(StrategyPartyFiltering.ExcludeRanged),
+                continue;
+            }
+            var allowed = p.Role switch
+            {
+                Role.Tank => (filter & StrategyPartyFiltering.ExcludeTanks) == 0,
+                Role.Healer => (filter & StrategyPartyFiltering.ExcludeHealers) == 0,
+                Role.Melee => (filter & StrategyPartyFiltering.ExcludeMelee) == 0,
+                Role.Ranged => (filter & StrategyPartyFiltering.ExcludeRanged) == 0,
                 _ => true,
-            });
+            };
+            if (allowed)
+            {
+                result.Add(p);
+            }
         }
-        return players;
+        return result;
     }
 
     private Plan? CalculateExpectedPlan()
@@ -363,7 +413,7 @@ public sealed class RotationModuleManager : IDisposable
         var player = Player;
         if (player != null)
         {
-            var isRPMode = player.Statuses.Any(IsTransformStatus);
+            var isRPMode = HasTransformationStatus(player);
             var count = modules.Count;
             for (var i = 0; i < count; ++i)
             {
@@ -467,7 +517,7 @@ public sealed class RotationModuleManager : IDisposable
     private void OnActionRequested(ClientState.OpActionRequest op)
     {
 #if DEBUG
-        Service.Log($"[RMM] Exec #{op.Request.SourceSequence} {op.Request.Action} @ {op.Request.TargetID:X} [{string.Join(" --- ", ActiveModules?.Select(m => m.Module.DescribeState()) ?? [])}]");
+        Service.Log($"[RMM] Exec #{op.Request.SourceSequence} {op.Request.Action} @ {op.Request.TargetID:X} [{DescribeModules(" --- ", static m => m.Module.DescribeState())}]");
 #endif
     }
 
@@ -477,7 +527,7 @@ public sealed class RotationModuleManager : IDisposable
         {
             LastCast = (WorldState.CurrentTime, cast);
 #if DEBUG
-            Service.Log($"[RMM] Cast #{cast.SourceSequence} {cast.Action} @ {cast.MainTargetID:X} [{string.Join(" --- ", ActiveModules?.Select(m => m.Module.DescribeState()) ?? [])}]");
+            Service.Log($"[RMM] Cast #{cast.SourceSequence} {cast.Action} @ {cast.MainTargetID:X} [{DescribeModules(" --- ", static m => m.Module.DescribeState())}]");
 #endif
         }
 

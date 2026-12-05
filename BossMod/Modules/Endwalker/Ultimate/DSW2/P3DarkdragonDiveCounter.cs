@@ -60,7 +60,15 @@ sealed class P3DarkdragonDiveCounter(BossModule module) : Components.GenericTowe
             if (group < 4 && Towers[towerIndices[pos]].MinSoakers == 1)
             {
                 // flex
-                pos = FlexOrder(pos, config.P3DarkdragonDiveCounterPreferCCWFlex).First(p => Towers[towerIndices[p]].MinSoakers > 2);
+                var flex = FlexOrder(pos, config.P3DarkdragonDiveCounterPreferCCWFlex);
+                for (var i = 0; i < flex.Length; ++i)
+                {
+                    if (Towers[towerIndices[flex[i]]].MinSoakers > 2)
+                    {
+                        pos = flex[i];
+                        break;
+                    }
+                }
             }
 
             ref var tower = ref Towers.AsSpan()[towerIndices[pos]];

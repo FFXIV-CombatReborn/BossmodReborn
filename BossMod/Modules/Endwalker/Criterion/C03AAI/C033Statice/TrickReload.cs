@@ -44,7 +44,7 @@ sealed class Trapshooting(BossModule module) : Components.UniformStackSpread(mod
             var stack = NumResolves == 0 ? _reload.FirstStack : !_reload.FirstStack;
             if (stack)
             {
-                var target = Raid.WithoutSlot(false, true, true).FirstOrDefault(); // TODO: dunno how target is selected...
+                var target = Raid.WithoutSlot(false, true, true) is [var first, ..] ? first : null; // TODO: dunno how target is selected...
                 if (target != null)
                     AddStack(target, Module.CastFinishAt(spell, 4.1f));
             }

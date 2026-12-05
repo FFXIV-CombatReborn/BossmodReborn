@@ -43,6 +43,7 @@ public enum AID : uint
     GeneratorHit = 4778, // MagitekFieldGenerator->self, no cast, single-target
     ThunderheadVisual = 4906, // Boss->self, 3.0s cast, single-target, visual
     CetaceanRage = 4918, // Boss->self, 6.0s cast, range 50 circle
+    PrimalTears = 4924, // Helper->self, 3.0s cast, range 8 circle
     BreachBlast = 4925, // Boss->self, no cast, range 50 circle
     HowlingWing = 4928, // LanMaiiVundu->self, 2.5s cast, range 30 width 6 rect
     ExtremeWind = 4929, // VukMaiiVundu->location, 2.5s cast, range 5 circle
@@ -71,6 +72,7 @@ public enum TetherID : uint
 sealed class BaleenBomb(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BaleenBomb, 5f);
 sealed class LightningBolt(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LightningBolt, 4f);
 sealed class Thunderhead(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Thunderhead, 5f);
+sealed class PrimalTears(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PrimalTears, 8f);
 sealed class HowlingWing(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HowlingWing, new AOEShapeRect(30f, 3f));
 sealed class ExtremeWind(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ExtremeWind, 5f);
 sealed class CetaceanRage(BossModule module) : Components.RaidwideCast(module, (uint)AID.CetaceanRage);
@@ -334,6 +336,7 @@ sealed class T02BismarckStates : StateMachineBuilder
             .ActivateOnEnter<BaleenBomb>()
             .ActivateOnEnter<LightningBolt>()
             .ActivateOnEnter<Thunderhead>()
+            .ActivateOnEnter<PrimalTears>()
             .ActivateOnEnter<HowlingWing>()
             .ActivateOnEnter<ExtremeWind>()
             .ActivateOnEnter<CetaceanRage>()

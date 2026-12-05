@@ -6,12 +6,12 @@ sealed class P1MetalCutter(BossModule module) : MetalCutter(module, (uint)AID.Me
 sealed class P1FlareStar(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FlareStarAOE, 6f);
 sealed class P1Purge(BossModule module) : Components.CastCounter(module, (uint)AID.Purge);
 sealed class P2MetalCutter(BossModule module) : MetalCutter(module, (uint)AID.MetalCutterP2, (uint)OID.BossP2);
-sealed class P2IcyVoidzone(BossModule module) : Components.Voidzone(module, 5f, m => m.Enemies((uint)OID.IcyVoidzone).Where(z => z.EventState != 7));
+sealed class P2IcyVoidzone(BossModule module) : Components.Voidzone(module, 5f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.IcyVoidzone));
 sealed class P2BitingHalberd(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BitingHalberd, new AOEShapeCone(55.27f, 135f.Degrees()));
 sealed class P2TailEnd(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailEnd, 15f);
 sealed class P2Ciclicle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Ciclicle, new AOEShapeDonut(10f, 20f));
 sealed class P2SouthernCross(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SouthernCrossAOE, 6f);
-sealed class P2SouthernCrossVoidzone(BossModule module) : Components.Voidzone(module, 6f, m => m.Enemies((uint)OID.SouthernCrossVoidzone).Where(z => z.EventState != 7));
+sealed class P2SouthernCrossVoidzone(BossModule module) : Components.Voidzone(module, 6f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.SouthernCrossVoidzone));
 sealed class P2WaveCannon(BossModule module) : Components.BaitAwayCast(module, (uint)AID.WaveCannonSolo, new AOEShapeRect(55.27f, 5f));
 sealed class P2TyrfingFire(BossModule module) : Components.Cleave(module, (uint)AID.TyrfingFire, new AOEShapeCircle(5f), [(uint)OID.BossP2], originAtTarget: true);
 

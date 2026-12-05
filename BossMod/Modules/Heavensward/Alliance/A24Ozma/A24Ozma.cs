@@ -8,7 +8,7 @@ class AccelerationBomb(BossModule module) : Components.StayMove(module)
 {
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        if (status.ID == (uint)SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (status.ID == (uint)SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < PlayerStates.Length)
         {
             PlayerStates[slot] = new(Requirement.Stay, status.ExpireAt);
         }
@@ -16,7 +16,7 @@ class AccelerationBomb(BossModule module) : Components.StayMove(module)
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        if (status.ID == (uint)SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (status.ID == (uint)SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < PlayerStates.Length)
         {
             PlayerStates[slot] = default;
         }

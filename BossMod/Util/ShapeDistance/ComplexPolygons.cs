@@ -1,9 +1,16 @@
 namespace BossMod;
 
-public sealed class SDComplexPolygonInvertedContains(RelSimplifiedComplexPolygon Polygon, WPos Center) : ShapeDistance
+public sealed class SDComplexPolygonInvertedContains : ShapeDistance
 {
-    private readonly RelSimplifiedComplexPolygon polygon = Polygon;
-    private readonly WPos center = Center;
+    private readonly RelSimplifiedComplexPolygon polygon;
+    private readonly WPos center;
+
+    public SDComplexPolygonInvertedContains(RelSimplifiedComplexPolygon Polygon, WPos Center)
+    {
+        Polygon.VerifyPolygonIndexExistance();
+        polygon = Polygon;
+        center = Center;
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => polygon.Contains(p - center);
@@ -19,14 +26,21 @@ public readonly struct SDPolygonWithHolesBase
 {
     private readonly RelSimplifiedComplexPolygon _polygon;
     private readonly float _originX, _originZ;
+    private readonly float _minX, _maxX, _minZ, _maxZ;
     private readonly Edge[] _edges;
     private readonly SpatialIndex _spatialIndex; // faster but less exact than the PolygonBoundaryIndex2D, should be sufficient though since we test upto 5 points per cell during rasterization anyway
 
     public SDPolygonWithHolesBase(WPos origin, RelSimplifiedComplexPolygon polygon)
     {
+        polygon.VerifyPolygonIndexExistance();
         _originX = origin.X;
         _originZ = origin.Z;
         _polygon = polygon;
+        polygon.ExistingPolygonIndex!.GetBounds(out WDir bMin, out WDir bMax);
+        _minX = _originX + bMin.X;
+        _maxX = _originX + bMax.X;
+        _minZ = _originZ + bMin.Z;
+        _maxZ = _originZ + bMax.Z;
 
         var parts = polygon.Parts;
         var countP = parts.Count;
@@ -141,6 +155,77 @@ public readonly struct SDPolygonWithHolesBase
         var pZ = p.Z;
         return _polygon.Contains(new(pX - _originX, pZ - _originZ));
     }
+
+    public readonly bool RowIntersectsBounds(WPos rowStart, WDir dx, float width, float cushion)
+    {
+        if (_minX > _maxX || _minZ > _maxZ)
+        {
+            return false;
+        }
+        var pad = cushion + ShapeDistance.Epsilon;
+        var minX = _minX - pad;
+        var maxX = _maxX + pad;
+        var minZ = _minZ - pad;
+        var maxZ = _maxZ + pad;
+
+        var ax = rowStart.X;
+        var az = rowStart.Z;
+        var dirX = width * dx.X;
+        var dirZ = width * dx.Z;
+
+        var tmin = 0f;
+        var tmax = 1f;
+
+        if (Math.Abs(dirX) <= 1e-6f)
+        {
+            if (ax < minX || ax > maxX)
+            {
+                return false;
+            }
+        }
+        else
+        {
+            var invX = 1f / dirX;
+            var t1 = (minX - ax) * invX;
+            var t2 = (maxX - ax) * invX;
+            if (t1 > t2)
+            {
+                (t1, t2) = (t2, t1);
+            }
+            tmin = Math.Max(tmin, t1);
+            tmax = Math.Min(tmax, t2);
+            if (tmin > tmax)
+            {
+                return false;
+            }
+        }
+
+        if (Math.Abs(dirZ) <= 1e-6f)
+        {
+            if (az < minZ || az > maxZ)
+            {
+                return false;
+            }
+        }
+        else
+        {
+            var invZ = 1f / dirZ;
+            var t1 = (minZ - az) * invZ;
+            var t2 = (maxZ - az) * invZ;
+            if (t1 > t2)
+            {
+                (t1, t2) = (t2, t1);
+            }
+            tmin = Math.Max(tmin, t1);
+            tmax = Math.Min(tmax, t2);
+            if (tmin > tmax)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }
 
 public sealed class SDPolygonWithHoles(SDPolygonWithHolesBase core) : ShapeDistance
@@ -154,7 +239,7 @@ public sealed class SDPolygonWithHoles(SDPolygonWithHolesBase core) : ShapeDista
     public override bool Contains(in WPos p) => _core.Contains(p);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
+    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => _core.RowIntersectsBounds(rowStart, dx, width, cushion);
 }
 
 public sealed class SDInvertedPolygonWithHoles(SDPolygonWithHolesBase core) : ShapeDistance

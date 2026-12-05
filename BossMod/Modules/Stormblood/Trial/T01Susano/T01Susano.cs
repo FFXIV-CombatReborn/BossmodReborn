@@ -103,55 +103,69 @@ sealed class YataNoKagami(BossModule module) : Components.GenericKnockback(modul
 
 sealed class Ukehi(BossModule module) : Components.RaidwideCast(module, (uint)AID.Ukehi);
 
-sealed class Brightstorm(BossModule module) : Components.StackWithIcon(module, (uint)IconID._Gen_Icon_com_share0c, (uint)AID.Brightstorm, 6f, 8);
+sealed class Brightstorm(BossModule module) : Components.StackWithIcon(module, (uint)IconID._Gen_Icon_com_share0c, (uint)AID.Brightstorm, 6f, 5.1d, 4);
 
-sealed class ThePartingClouds(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThePartingClouds, new AOEShapeRect(65f, 5f));
+sealed class ThePartingClouds(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThePartingClouds, new AOEShapeRect(53f, 5f));
 
-sealed class AmeNoMurakumoRaidwide(BossModule module) : Components.RaidwideInstant(module, (uint)AID.AmeNoMurakumoRaidwide);
-
-sealed class AmeNoMurakumoRectAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AmeNoMurakumoRectAOE, new AOEShapeRect(65f, 3f));
-
-
-sealed class AmeNoMurakumoOrbs(BossModule module) : BossComponent(module)
+sealed class AmeNoMurakumoRaidwide(BossModule module) : Components.RaidwideInstant(module, (uint)AID.AmeNoMurakumoRaidwide)
 {
-    public static List<Actor> GetOrbs(BossModule module)
-    {
-        var orbs = module.Enemies((uint)OID.DarkLevin);
-        var count = orbs.Count;
-        if (count == 0)
-            return [];
+    private int _swordsDestroyed;
 
-        var filteredorbs = new List<Actor>(count);
+    public override void OnActorDeath(Actor actor)
+    {
+        if (actor.OID == (uint)OID.AmeNoMurakumo && ++_swordsDestroyed == 2)
+        {
+            Activation = WorldState.FutureTime(2.8d);
+        }
+    }
+}
+
+sealed class AmeNoMurakumoRectAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AmeNoMurakumoRectAOE, new AOEShapeRect(40.5f, 3f));
+
+sealed class AmeNoMurakumoWipe(BossModule module) : Components.CastHint(module, (uint)AID.AmeNoMurakumoWipe, "Destroy Ame-no-Murakumo!", true);
+
+sealed class AmeNoMurakumoOrbs(BossModule module) : Components.GenericAOEs(module)
+{
+    private static readonly AOEShapeCircle _shape = new(6f);
+    private readonly List<AOEInstance> _aoes = [];
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
+    {
+        _aoes.Clear();
+        if (actor.Role == Role.Tank && actor.FindStatus((uint)SID._Gen_Clashing) == null)
+        {
+            return [];
+        }
+        var orbs = Module.Enemies((uint)OID.DarkLevin);
+        var count = orbs.Count;
         for (var i = 0; i < count; ++i)
         {
-            var z = orbs[i];
-            if (!z.IsDead)
-                filteredorbs.Add(z);
+            if (!orbs[i].IsDead)
+            {
+                _aoes.Add(new(_shape, orbs[i].Position));
+            }
         }
-        return filteredorbs;
+        return CollectionsMarshal.AsSpan(_aoes);
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        var orbs = GetOrbs(Module);
-        var count = orbs.Count;
-        if (count != 0)
-            hints.Add("OT soaks orbs!");
-    }
-
-    // Draw the dark levin as circles on radar.
-    public override void DrawArenaForeground(int pcSlot, Actor pc)
-    {
-        var orbs = GetOrbs(Module);
+        var orbs = Module.Enemies((uint)OID.DarkLevin);
         var count = orbs.Count;
         for (var i = 0; i < count; ++i)
-            Arena.ZoneCircle(orbs[i].Position, 1f, Colors.Danger);
+        {
+            if (!orbs[i].IsDead)
+            {
+                hints.Add("OT soaks orbs!");
+                return;
+            }
+        }
     }
 }
 
 sealed class SeaSplitter(BossModule module) : Components.GenericAOEs(module, (uint)AID.Seasplitter)
 {
-    private static readonly AOEShapeRect _shape = new(41f, 20f);
+    private static readonly AOEShapeRect _shape = new(21.5f, 20f);
     private readonly List<AOEInstance> _aoes = [];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
@@ -159,7 +173,9 @@ sealed class SeaSplitter(BossModule module) : Components.GenericAOEs(module, (ui
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
-            _aoes.Add(new(_shape, caster.Position, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        {
+            _aoes.Add(new(_shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -169,28 +185,105 @@ sealed class SeaSplitter(BossModule module) : Components.GenericAOEs(module, (ui
             ++NumCasts;
             for (var i = _aoes.Count - 1; i >= 0; --i)
             {
-                if (_aoes[i].ActorID == caster.InstanceID)
+                if (_aoes[i].Rotation.AlmostEqual(spell.Rotation, 0.1f))
+                {
                     _aoes.RemoveAt(i);
+                }
             }
         }
     }
 }
 
-sealed class StormSplitter(BossModule module) : Components.IconSharedTankbuster(module, (uint)IconID.StormsplitterIcon, (uint)AID.Stormsplitter, new AOEShapeRect(40f, 2f));
+sealed class StormSplitter(BossModule module) : Components.BaitAwayCast(module, (uint)AID.Stormsplitter, new AOEShapeRect(23.5f, 2f), tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 
 sealed class SheerForce(BossModule module) : Components.RaidwideInstant(module, (uint)AID.SheerForce, 4d)
 {
+    private bool _active;
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.AmeNoMurakumoWipe)
+        {
+            _active = true;
             Activation = WorldState.FutureTime(Delay);
+        }
+    }
+
+    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.AmeNoMurakumoWipe)
+        {
+            _active = false;
+            Activation = default;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
-        if (spell.Action.ID == WatchedAction && NumCasts % 2 == 1)
+        if (spell.Action.ID == WatchedAction && _active)
+        {
             Activation = WorldState.FutureTime(5d);
+        }
+    }
+}
+
+sealed class TheSealedGate(BossModule module) : BossComponent(module)
+{
+    private Actor? _gaol;
+
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
+    {
+        if (iconID == (uint)IconID._Gen_Icon_m0372trg_t2j)
+        {
+            _gaol = actor;
+        }
+    }
+
+    public override void OnActorDeath(Actor actor)
+    {
+        if (actor == _gaol)
+        {
+            _gaol = null;
+        }
+    }
+
+    public override void OnActorDestroyed(Actor actor)
+    {
+        if (actor == _gaol)
+        {
+            _gaol = null;
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (_gaol is { IsTargetable: true, IsDead: false })
+        {
+            hints.Add("Break the marked Ama-no-iwato!");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_gaol is { IsTargetable: true, IsDead: false })
+        {
+            var rocks = Module.Enemies((uint)OID.AmaNoIwato1);
+            var count = rocks.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                var e = rocks[i];
+                hints.SetPriority(e, e == _gaol ? 2 : AIHints.Enemy.PriorityPointless);
+            }
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (_gaol is { IsDead: false })
+        {
+            Arena.AddCircleUnfilled(_gaol.Position, 2.5f, Colors.Danger);
+        }
     }
 }
 
@@ -211,17 +304,18 @@ sealed class SusanoStates : StateMachineBuilder
             .ActivateOnEnter<ThePartingClouds>()
             .ActivateOnEnter<AmeNoMurakumoRaidwide>()
             .ActivateOnEnter<AmeNoMurakumoRectAOE>()
+            .ActivateOnEnter<AmeNoMurakumoWipe>()
             .ActivateOnEnter<AmeNoMurakumoOrbs>()
             .ActivateOnEnter<SeaSplitter>()
             .ActivateOnEnter<StormSplitter>()
             .ActivateOnEnter<SheerForce>()
-            ;
+            .ActivateOnEnter<TheSealedGate>();
     }
 }
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed,
     StatesType = typeof(SusanoStates),
-    ConfigType = null, // replace null with typeof(SusanoConfig) if applicable
+    ConfigType = null,
     ObjectIDType = typeof(OID),
     ActionIDType = typeof(AID),
     StatusIDType = typeof(SID),
@@ -239,22 +333,24 @@ sealed class SusanoStates : StateMachineBuilder
 public class Susano(WorldState ws, Actor primary)
     : BossModule(ws, primary, new(0, 0), new ArenaBoundsCircle(20f))
 {
+    protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var count = hints.PotentialTargets.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var e = hints.PotentialTargets[i];
+            if (e.Actor.OID == (uint)OID.AmeNoMurakumo)
+            {
+                e.Priority = 2;
+            }
+        }
+    }
+
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
-        if (PrimaryActor.IsTargetable)
-        {
-            if (PrimaryActor.Position.InCircle(Arena.Center, 20f))
-                Arena.ActorInsideBounds(Arena.Center - new WDir(0, 20), PrimaryActor.Rotation, Colors.Enemy);
-            else
-                Arena.ActorOutsideBounds(Arena.Center - new WDir(0, 20f), PrimaryActor.Rotation, Colors.Enemy);
-        }
-
-        Arena.Actors(Enemies((uint)OID.SusanoBig), Colors.Enemy);
-        Arena.Actors(Enemies((uint)OID.AmaNoIwato), Colors.Enemy);
-        Arena.Actors(Enemies((uint)OID.AmaNoIwato1), Colors.Enemy); // One of these AmaNoIwato rocks hides the player
-        Arena.Actors(Enemies((uint)OID.AmeNoMurakumo), Colors.Enemy);
-        Arena.Actors(Enemies((uint)OID.BladesShadow), Colors.Enemy);
-        Arena.Actors(Enemies((uint)OID.DarkCloud), Colors.Object, true); // Shoots wide line AOE The parting clouds
-        Arena.Actors(Enemies((uint)OID.DarkLevin), Colors.Enemy); // clouds that should be dodged unless you are offtank.
+        Arena.Actor(PrimaryActor);
+        Arena.Actors(Enemies((uint)OID.AmeNoMurakumo));
+        Arena.Actors(Enemies((uint)OID.AmaNoIwato1));
+        Arena.Actors(Enemies((uint)OID.DarkLevin), Colors.Object);
     }
 }

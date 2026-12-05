@@ -54,8 +54,20 @@ public sealed class ActionQueue
 
     public Entry FindBest(WorldState ws, Actor player, ReadOnlySpan<Cooldown> cooldowns, float animationLock, AIHints hints, float instantAnimLockDelay, bool allowDismount)
     {
-        Entries.Sort(static (b, a) => (a.Priority, -a.Expire).CompareTo((b.Priority, -b.Expire)));
+        if (Entries.Count == 0)
+        {
+            return default;
+        }
+        if (Entries.Count > 1)
+        {
+            Entries.Sort(static (b, a) =>
+            {
+                var cmp = a.Priority.CompareTo(b.Priority);
+                return cmp != 0 ? cmp : b.Expire.CompareTo(a.Expire);
+            });
+        }
         Entry best = default;
+        ActionDefinition? bestDef = null;
         var deadline = float.MaxValue; // any candidate we consider, if executed, should allow executing next action by this deadline
         var entries = CollectionsMarshal.AsSpan(Entries);
         var len = entries.Length;
@@ -98,6 +110,7 @@ public sealed class ActionQueue
                 // the action can't be started right now, so save it as next-best and continue looking
                 // note: we specifically *don't* check condition now - it could change before it's ready, and we don't want to delay it
                 best = candidate;
+                bestDef = def;
                 deadline = startDelay;
             }
             else if (CanExecute(candidate, def, ws, player, hints, allowDismount))
@@ -109,7 +122,7 @@ public sealed class ActionQueue
         }
 
         // double check that best candidate can be executed before we return it; it may have been promoted to best if a better action was interrupted for example
-        if (CanExecute(in best, ActionDefinitions.Instance[best.Action], ws, player, hints, allowDismount))
+        if (bestDef != null && CanExecute(in best, bestDef, ws, player, hints, allowDismount))
         {
             return best;
         }

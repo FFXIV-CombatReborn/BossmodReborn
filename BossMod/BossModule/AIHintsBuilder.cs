@@ -16,6 +16,12 @@ public sealed class AIHintsBuilder : IDisposable
     private readonly Dictionary<ulong, (Actor Caster, Actor? Target, AOEShape Shape)> _activeGazes = [];
     private readonly List<Actor> _invincible = [];
     private ArenaBoundsCircle? _activeFateBounds;
+    private ArenaBoundsRect? _cachedObstacleBounds;
+    private int _cachedObstacleViewW;
+    private int _cachedObstacleViewH;
+    private float _cachedObstacleRes;
+    private DateTime _rsrNoCastingUntil;
+    private DateTime _rsrNoCastingExpiry;
 
     private static readonly uint[] invincibleStatuses =
     [
@@ -73,9 +79,10 @@ public sealed class AIHintsBuilder : IDisposable
             if (!isTank && playerAssignment == PartyRolesConfig.Assignment.OT)
             {
                 var anyOtherTank = false;
-                foreach (var p in _ws.Party.WithoutSlot(false, false, true))
+                for (var i = 0; i < PartyState.MaxAllianceSize; ++i)
                 {
-                    if (p != player && p.Role == Role.Tank)
+                    var p = _ws.Party[i];
+                    if (p != null && !p.IsDead && p != player && p.Role == Role.Tank)
                     {
                         anyOtherTank = true;
                         break;
@@ -84,14 +91,15 @@ public sealed class AIHintsBuilder : IDisposable
 
                 isTank = !anyOtherTank;
             }
-            FillEnemies(hints, isTank, outOfCombatPriority);
+            var inFate = Utils.IsPlayerSyncedToFate(_ws);
+            FillEnemies(hints, isTank, inFate, outOfCombatPriority);
             if (activeModule != null)
             {
                 activeModule.CalculateAIHints(playerSlot, player, playerAssignment, hints);
             }
             else
             {
-                CalculateAutoHints(hints, player);
+                CalculateAutoHints(hints, player, inFate);
                 _zmm.ActiveModule?.CalculateAIHints(playerSlot, player, hints);
             }
             FakeAoeTest.Apply(_ws, player, hints);
@@ -99,35 +107,43 @@ public sealed class AIHintsBuilder : IDisposable
         hints.Normalize();
         if (_rsr != null)
         {
-            hints.RSRDesiredPositional = _rsr.IsInstalled ? _rsr.DesiredPositional : Positional.Any;
-            var now = _ws.CurrentTime;
-            var soon = now.AddSeconds(0.75d);
-            var hasForbiddenDirection = hints.ForbiddenDirections.Count > 0;
-            var forbiddenDirActivation = hasForbiddenDirection ? hints.ForbiddenDirections.Ref(0).activation : DateTime.MaxValue;
-            var isPyretic = hints.ImminentSpecialMode.mode == AIHints.SpecialMode.Pyretic;
-            var finish = hints.ImminentSpecialMode.finish;
-            var pyreticActivation = isPyretic ? hints.ImminentSpecialMode.activation : DateTime.MaxValue;
-
-            if (_rsr.IsInstalled && (hasForbiddenDirection && forbiddenDirActivation < soon || isPyretic && pyreticActivation < soon))
+            var rsrInstalled = _rsr.IsInstalled;
+            hints.RSRDesiredPositional = rsrInstalled ? _rsr.DesiredPositional : Positional.Any;
+            if (rsrInstalled)
             {
-                var activationTime = hasForbiddenDirection && forbiddenDirActivation < soon ? forbiddenDirActivation : pyreticActivation;
-                _ = Math.Max(0f, (float)(activationTime - now).TotalSeconds);
-                _rsr.TriggerSpecialStateWithDuration(RotationSolverRebornModule.SpecialCommandType.NoCasting, finish != default ? (float)(finish - now).TotalSeconds : _config.PyreticThreshold);
-                if (isPyretic)
+                var now = _ws.CurrentTime;
+                var soon = now.AddSeconds(0.75d);
+                var hasForbiddenDirection = hints.ForbiddenDirections.Count > 0;
+                var forbiddenDirActivation = hasForbiddenDirection ? hints.ForbiddenDirections.Ref(0).activation : DateTime.MaxValue;
+                var isPyretic = hints.ImminentSpecialMode.mode == AIHints.SpecialMode.Pyretic;
+                var finish = hints.ImminentSpecialMode.finish;
+                var pyreticActivation = isPyretic ? hints.ImminentSpecialMode.activation : DateTime.MaxValue;
+
+                if (hasForbiddenDirection && forbiddenDirActivation < soon || isPyretic && pyreticActivation < soon)
                 {
-                    //Service.Log("[AMEx] Canceling cast (RSR)");
-                    hints.ForceCancelCastMechanic = true;
+                    var duration = finish != default ? (float)(finish - now).TotalSeconds : _config.PyreticThreshold;
+                    var desiredExpiry = now.AddSeconds(duration);
+                    if (now >= _rsrNoCastingUntil || desiredExpiry > _rsrNoCastingExpiry.AddSeconds(0.25d))
+                    {
+                        _rsr.TriggerSpecialStateWithDuration(RotationSolverRebornModule.SpecialCommandType.NoCasting, duration);
+                        _rsrNoCastingExpiry = desiredExpiry;
+                        _rsrNoCastingUntil = now.AddSeconds(Math.Clamp(duration * 0.5f, 0f, 0.25f));
+                    }
+                    if (isPyretic)
+                    {
+                        hints.ForceCancelCastMechanic = true;
+                    }
                 }
             }
         }
     }
 
     // Fill list of potential targets from world state
-    private void FillEnemies(AIHints hints, bool playerIsDefaultTank, int priorityPassive = AIHints.Enemy.PriorityUndesirable)
+    private void FillEnemies(AIHints hints, bool playerIsDefaultTank, bool inFate, int priorityPassive = AIHints.Enemy.PriorityUndesirable)
     {
         var playerY = _ws.Party.Player() is { } p ? p.PosRot.Y : 0f;
 
-        var allowedFateID = Utils.IsPlayerSyncedToFate(_ws) ? _ws.Client.ActiveFate.ID : default;
+        var allowedFateID = inFate ? _ws.Client.ActiveFate.ID : default;
 
         foreach (var actor in _ws.Actors.Actors.Values)
         {
@@ -142,15 +158,14 @@ public sealed class AIHintsBuilder : IDisposable
                 continue;
             }
 
-            // determine default priority for the enemy
-            var (priority, reason) = actor.FateID > 0 && actor.FateID != allowedFateID ? (AIHints.Enemy.PriorityInvincible, $"fate {actor.FateID} != ${allowedFateID}") // fate mob in fate we are NOT a part of can't be damaged at all
-                : Math.Abs(actor.PosRot.Y - playerY) > 12 ? (AIHints.Enemy.PriorityInvincible, "delta Y") // FIXME: this should be deleted once I work out how raycasting should interact with target priority
-                : actor.PendingDead ? (AIHints.Enemy.PriorityPointless, "dying") // this mob is about to be dead, any attacks will likely ghost
-                : actor.AggroPlayer ? (0, "aggro table") // enemies in our enmity list can be attacked, regardless of who they are targeting (since they are keeping us in combat)
-                : actor.InCombat && _ws.Party.FindSlot(actor.TargetID) >= 0 ? (0, "attacking party") // we generally want to assist our party members (note that it includes allied npcs in duties)
-                : (priorityPassive, "passive"); // this enemy is either not pulled yet or fighting someone we don't care about - try not to aggro it by default
+            var priority = actor.FateID > 0 && actor.FateID != allowedFateID ? AIHints.Enemy.PriorityInvincible
+                : Math.Abs(actor.PosRot.Y - playerY) > 12 ? AIHints.Enemy.PriorityInvincible
+                : actor.PendingDead ? AIHints.Enemy.PriorityPointless
+                : actor.AggroPlayer ? 0
+                : actor.InCombat && _ws.Party.FindSlot(actor.TargetID) >= 0 ? 0
+                : priorityPassive;
 
-            var enemy = hints.Enemies[index] = new(actor, priority, playerIsDefaultTank);
+            var enemy = hints.RentEnemy(index, actor, priority, playerIsDefaultTank);
 
             // maybe unnecessary?
             if (actor.FateID > 0u && actor.FateID == allowedFateID && !Utils.IsBossFate(actor.FateID))
@@ -162,9 +177,8 @@ public sealed class AIHintsBuilder : IDisposable
         }
     }
 
-    private void CalculateAutoHints(AIHints hints, Actor player)
+    private void CalculateAutoHints(AIHints hints, Actor player, bool inFate)
     {
-        var inFate = Utils.IsPlayerSyncedToFate(_ws);
         var fate = _ws.Client.ActiveFate;
         var center = inFate ? fate.Center : player.PosRot.XYZ();
         var (e, bitmap) = Obstacles.Find(center);
@@ -206,7 +220,14 @@ public sealed class AIHintsBuilder : IDisposable
             originZ = Math.Max(originZ, e.ViewHeight);
             // TODO: consider quantizing even more, to reduce jittering when player moves?..
             hints.PathfindMapCenter = e.Origin + resolution * new WDir(originX, originZ);
-            hints.PathfindMapBounds = new ArenaBoundsRect(e.ViewWidth * resolution, e.ViewHeight * resolution, mapResolution: resolution); // note: we don't bother caching these bounds, they are very lightweight
+            if (_cachedObstacleBounds == null || _cachedObstacleViewW != e.ViewWidth || _cachedObstacleViewH != e.ViewHeight || _cachedObstacleRes != resolution)
+            {
+                _cachedObstacleViewW = e.ViewWidth;
+                _cachedObstacleViewH = e.ViewHeight;
+                _cachedObstacleRes = resolution;
+                _cachedObstacleBounds = new ArenaBoundsRect(e.ViewWidth * resolution, e.ViewHeight * resolution, mapResolution: resolution);
+            }
+            hints.PathfindMapBounds = _cachedObstacleBounds;
             hints.PathfindMapObstacles = new(bitmap, new(originX - e.ViewWidth, originZ - e.ViewHeight, originX + e.ViewWidth, originZ + e.ViewHeight));
         }
         else

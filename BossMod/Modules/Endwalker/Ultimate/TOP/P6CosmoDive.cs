@@ -5,6 +5,8 @@ sealed class P6CosmoDive(BossModule module) : Components.UniformStackSpread(modu
     private Actor? _source;
     private DateTime _activation;
 
+    private readonly List<(int, Actor)> _sorted = [];
+
     public override void Update()
     {
         Spreads.Clear();
@@ -12,8 +14,10 @@ sealed class P6CosmoDive(BossModule module) : Components.UniformStackSpread(modu
         if (_source != null)
         {
             BitMask forbidden = default;
-            foreach (var (slot, actor) in Raid.WithSlot(false, true, true).SortedByRange(_source.Position).Take(2))
+            Raid.WithSlot(false, true, true).SortedByRange(_source.Position, _sorted);
+            for (var i = 0; i < _sorted.Count && i < 2; ++i)
             {
+                var (slot, actor) = _sorted[i];
                 AddSpread(actor, _activation);
                 forbidden.Set(slot);
             }

@@ -12,7 +12,18 @@ namespace BossMod;
 public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Actor, int?>? arenaProjectionLayerResolver = null)
 {
     public static readonly BossModuleConfig Config = Service.Config.Get<BossModuleConfig>();
+    private static readonly Dictionary<FontAwesomeIcon, string> _iconStrings = [];
     private const float ActorWorldProjectionHeight = 0.5f;
+
+    private static string GetIconString(FontAwesomeIcon icon)
+    {
+        if (!_iconStrings.TryGetValue(icon, out var s))
+        {
+            s = icon.ToIconString();
+            _iconStrings[icon] = s;
+        }
+        return s;
+    }
     private WPos _center = center;
     private Vector2 _currentWindowSize = new(400f, 900f);
 
@@ -55,6 +66,14 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
     // Frame-constant rendering state, populated once by Begin().
     private float _scaledCos;
     private float _scaledSin;
+    internal RadarDragRegion DragRegion()
+    {
+        var extent = new Vector2(_frameScreenMarginSize + Config.SlackForRotations * _frameScreenHalfSize);
+        var clip = ImGui.GetWindowDrawList();
+        return new(Vector2.Max(ScreenCenter - extent, clip.GetClipRectMin()), Vector2.Min(ScreenCenter + extent, clip.GetClipRectMax()),
+            _frameArenaStencilShape?.VerifyPolygonIndexExistance(), ScreenCenter, _frameArenaCenterOffset, _scaledCos, _scaledSin);
+    }
+
     private float _frameArenaScale;
     private float _frameThicknessScale;
     private float _frameActorScale;
@@ -1512,8 +1531,7 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
     {
         if (!_frameSuppress2DZoneRendering)
         {
-            var text = icon.ToIconString();
-            Dx11ArenaRenderer.AppendIconScreen(center, text, fontSize, color);
+            Dx11ArenaRenderer.AppendIconScreen(center, GetIconString(icon), fontSize, color);
         }
     }
 
@@ -1521,7 +1539,11 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void IconWorld(WPos center, FontAwesomeIcon icon, uint color, float fontSize = 17f)
     {
-        var text = icon.ToIconString();
+        if (_frameSuppress2DZoneRendering && !_frameShowWorldTextIconBillboards)
+        {
+            return;
+        }
+        var text = GetIconString(icon);
         if (!_frameSuppress2DZoneRendering)
         {
             Dx11ArenaRenderer.AppendIconScreen(WorldPositionToScreenPosition(center), text, fontSize, color);
@@ -1547,7 +1569,11 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void IconWorld(Vector3 center, FontAwesomeIcon icon, uint color, float fontSize = 17f)
     {
-        var text = icon.ToIconString();
+        if (_frameSuppress2DZoneRendering && !_frameShowWorldTextIconBillboards)
+        {
+            return;
+        }
+        var text = GetIconString(icon);
         if (!_frameSuppress2DZoneRendering)
         {
             Dx11ArenaRenderer.AppendIconScreen(WorldPositionToScreenPosition(new WPos(center)), text, fontSize, color);
@@ -1584,20 +1610,20 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void ActorInsideBounds(ref Vector4 posRot, uint color, bool draw2D, bool drawWorld)
     {
-        var position = new WPos(ref posRot);
-        var rotation = new Angle(ref posRot);
         var scale = _frameActorScale * _frameThicknessScale;
-        var dir = rotation.ToDirection();
-        var scale07 = scale * 0.7f * dir;
-        var scale035 = scale * 0.35f * dir;
-        var scale0433 = scale * 0.433f * dir.OrthoR();
-        var positionscale07 = position + scale07;
-        var positionscale035 = position - scale035;
-        var positionscale035pscale0433 = positionscale035 + scale0433;
-        var positionscale035mscale0433 = positionscale035 - scale0433;
 
         if (draw2D && !_frameSuppress2DZoneRendering)
         {
+            var position = new WPos(ref posRot);
+            var rotation = new Angle(ref posRot);
+            var dir = rotation.ToDirection();
+            var scale07 = scale * 0.7f * dir;
+            var scale035 = scale * 0.35f * dir;
+            var scale0433 = scale * 0.433f * dir.OrthoR();
+            var positionscale07 = position + scale07;
+            var positionscale035 = position - scale035;
+            var positionscale035pscale0433 = positionscale035 + scale0433;
+            var positionscale035mscale0433 = positionscale035 - scale0433;
             if (_frameShowOutlinesAndShadows)
             {
                 Dx11ArenaRenderer.AppendPrimitiveTriangleStroke(positionscale07 - _center, positionscale035pscale0433 - _center, positionscale035mscale0433 - _center, Colors.Shadows, 2f * _frameThicknessScale);

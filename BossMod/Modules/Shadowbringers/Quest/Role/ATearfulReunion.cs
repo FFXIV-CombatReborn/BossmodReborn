@@ -30,9 +30,9 @@ class SanctifiedFlare(BossModule module) : Components.StackWithCastTargets(modul
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
-        if (ActiveStacks.Count != 0 && WorldState.Actors.First(x => x.OID == 0x29C3) is Actor cerigg)
+        if (ActiveStacks.Count != 0 && WorldState.Actors.FindByOID(0x29C3) is Actor cerigg)
         {
-            hints.AddForbiddenZone(new SDInvertedCircle(cerigg.Position, 6), ActiveStacks.First().Activation);
+            hints.AddForbiddenZone(new SDInvertedCircle(cerigg.Position, 6), ActiveStacks[0].Activation);
         }
     }
 }
@@ -40,7 +40,17 @@ class SanctifiedFlare(BossModule module) : Components.StackWithCastTargets(modul
 class LightningGlobe(BossModule module) : Components.GenericLineOfSightAOE(module, default, 100, false)
 {
     private readonly List<Actor> Balls = [];
-    private IEnumerable<(WPos Center, float Radius)> Hollows => Module.Enemies((uint)OID.Hollow).Select(h => (h.Position, h.HitboxRadius));
+    private List<(WPos Center, float Radius)> Hollows
+    {
+        get
+        {
+            var hollows = Module.Enemies((uint)OID.Hollow);
+            var result = new List<(WPos Center, float Radius)>(hollows.Count);
+            for (var i = 0; i < hollows.Count; ++i)
+                result.Add((hollows[i].Position, hollows[i].HitboxRadius));
+            return result;
+        }
+    }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
@@ -62,7 +72,17 @@ class LightningGlobe(BossModule module) : Components.GenericLineOfSightAOE(modul
 
         Balls.RemoveAll(b => b.IsDead);
 
-        var closestBall = Balls.OrderBy(player.DistanceToHitbox).FirstOrDefault();
+        Actor? closestBall = null;
+        var closestDist = float.MaxValue;
+        for (var i = 0; i < Balls.Count; ++i)
+        {
+            var dist = player.DistanceToHitbox(Balls[i]);
+            if (dist < closestDist)
+            {
+                closestDist = dist;
+                closestBall = Balls[i];
+            }
+        }
         Modify(closestBall?.Position, Hollows);
         Safezones.Clear();
         AddSafezone(NextExplosion, default);
@@ -72,7 +92,7 @@ class LightningGlobe(BossModule module) : Components.GenericLineOfSightAOE(modul
     {
         if (Origin != null
             && actor.Position.InCircle(Origin.Value, MaxRange)
-            && !Visibility.Any(v => !actor.Position.InCircle(Origin.Value, v.Distance) && actor.Position.InCone(Origin.Value, v.Dir, v.HalfWidth)))
+            && !Visibility.Exists(v => !actor.Position.InCircle(Origin.Value, v.Distance) && actor.Position.InCone(Origin.Value, v.Dir, v.HalfWidth)))
         {
             hints.Add("Pull lightning orb into black hole!");
         }

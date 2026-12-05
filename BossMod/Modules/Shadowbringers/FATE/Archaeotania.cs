@@ -61,7 +61,10 @@ class Megaflare(BossModule module) : Components.UniformStackSpread(module, 6f, d
         // fallback if stack target dies before mechanic is resolved
         // sequence is boss starts casting > icons appear > helpers appear > boss finishes casting > helpers cast their aoe and die
         if (Module.PrimaryActor.CastInfo == null)
-            Stacks.RemoveAll(s => !Module.Enemies((uint)OID.MegaflareHelper).Any(h => !h.IsDead && h.TargetID == s.Target.InstanceID));
+        {
+            var helpers = Module.Enemies((uint)OID.MegaflareHelper);
+            Stacks.RemoveAll(s => !helpers.Exists(h => !h.IsDead && h.TargetID == s.Target.InstanceID));
+        }
         base.Update();
     }
 
@@ -80,7 +83,7 @@ class Megaflare(BossModule module) : Components.UniformStackSpread(module, 6f, d
 
 class TidalWave(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.TidalWaveVisual, 48f, kind: Kind.DirForward);
 class WindSlash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WindSlashAOE, 8f);
-class Windwinder(BossModule module) : Components.Voidzone(module, 5f, m => m.Enemies((uint)OID.Twister).Where(a => !a.IsDead));
+class Windwinder(BossModule module) : Components.Voidzone(module, 5f, static m => Components.Voidzone.AliveActors(m, (uint)OID.Twister));
 
 abstract class CivilizationBuster(BossModule module, uint aid) : Components.SimpleAOEs(module, aid, new AOEShapeRect(62f, 7.5f));
 class CivilizationBuster1(BossModule module) : CivilizationBuster(module, (uint)AID.CivilizationBuster1);

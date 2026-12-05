@@ -51,6 +51,7 @@ sealed class Pairs(BossModule module) : BossComponent(module)
 
     private bool AtRisk(Actor actor, BitMask same, BitMask opposite)
     {
-        return Raid.WithSlot(false, true, true).IncludedInMask(opposite).InRadius(actor.Position, _radius).Any() || !Raid.WithSlot(false, true, true).IncludedInMask(same).InRadiusExcluding(actor, _radius).Any();
+        var party = Raid.WithSlot(false, true, true);
+        return party.AnyInRadius(opposite, actor.Position, _radius) || !party.AnyInRadius(same, actor.Position, _radius, actor);
     }
 }

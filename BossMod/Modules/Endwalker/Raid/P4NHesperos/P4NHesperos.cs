@@ -28,7 +28,7 @@ public enum AID : uint
     BeloneCoils = 27101, // Boss->self, 4.0s cast, single-target
     AcidMekhane = 27192, // Helper->players, 5.0s cast, range 5 circle spread
     LavaMekhane = 27193, // Helper->players, 5.0s cast, range 6 circle, not seen yet
-    WellMekhane = 27194, // Helper->self, 1.0s cast, range 60 circle, knockback 13 from center
+    WellMekhane = 27194, // Helper->self, 1.0s cast, range 60 circle, knockback 15 from center
     LevinstrikeMekhane = 27195, // Helper->self, 2.0s cast, range 60 circle, damage falls off with distance from center
     AcidPinax = 27196, // Helper->self, 9.0s cast, single-target, quadrant
     LavaPinax = 27197, // Helper->self, 9.0s cast, single-target, quadrant, not seen yet
@@ -53,7 +53,7 @@ public enum AID : uint
     SoutherlyShiftCloak = 28079, // Boss->self, 7.0s cast, single-target
     EasterlyShiftCloak = 28080, // Boss->self, 7.0s cast, single-target
     WesterlyShiftCloak = 28081, // Boss->self, 7.0s cast, single-target
-    ShiftingStrikeCloak = 28082, // Helper->self, 8.7s cast, range 60 circle, knockback
+    ShiftingStrikeCloak = 28082, // Helper->self, 8.7s cast, range 60 circle, knockback 25
 }
 
 public enum SID : uint
@@ -80,7 +80,22 @@ sealed class Bloodrake(BossModule module) : Components.RaidwideCast(module, (uin
 sealed class Decollation(BossModule module) : Components.RaidwideCast(module, (uint)AID.Decollation);
 sealed class HellSkewer(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HellSkewer, new AOEShapeRect(60, 3));
 sealed class ShiftingStrikeSword(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ShiftingStrikeSword, new AOEShapeCone(60, 60.Degrees()));
-sealed class ShiftingStrikeCloak(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.ShiftingStrikeCloak, 23);
+sealed class ShiftingStrikeCloak(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.ShiftingStrikeCloak, 25f)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count == 0)
+        {
+            return;
+        }
+        ref readonly var c = ref Casters.Ref(0);
+        var act = c.Activation;
+        if (!IsImmune(slot, act))
+        {
+            hints.AddForbiddenZone(new SDKnockbackInAABBSquareAwayFromOrigin(Arena.Center, c.Origin, 25f, 19f), act);
+        }
+    }
+}
 sealed class ShiftDirection(BossModule module) : BossComponent(module)
 {
     private string? _hint;
@@ -185,8 +200,16 @@ sealed class WellMekhane(BossModule module) : Components.GenericKnockback(module
     {
         _kbBuffer.Clear();
         if (_activation != default)
-            _kbBuffer.Add(new(Module.Center, 13, _activation));
+            _kbBuffer.Add(new(Module.Center, 15f, _activation));
         return CollectionsMarshal.AsSpan(_kbBuffer);
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default && !IsImmune(slot, _activation))
+        {
+            hints.AddForbiddenZone(new SDKnockbackInAABBSquareAwayFromOrigin(Arena.Center, Arena.Center, 15f, 19f), _activation);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

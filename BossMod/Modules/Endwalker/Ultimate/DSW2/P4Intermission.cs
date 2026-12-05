@@ -13,8 +13,10 @@ sealed class P4IntermissionBrightwing(BossModule module) : Components.GenericBai
             var charibert = bossmod.SerCharibert();
             if (charibert != null)
             {
-                foreach (var target in Raid.WithoutSlot(false, true, true).SortedByRange(charibert.Position).Take(2))
-                    CurrentBaits.Add(new(charibert, target, _shape));
+                List<Actor> sorted = [];
+                Raid.WithoutSlot(false, true, true).SortedByRange(charibert.Position, sorted);
+                for (var i = 0; i < sorted.Count && i < 2; ++i)
+                    CurrentBaits.Add(new(charibert, sorted[i], _shape));
             }
         }
     }
@@ -38,8 +40,17 @@ sealed class P4IntermissionSkyblindBait(BossModule module) : BossComponent(modul
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (_baiters[slot] && Raid.WithSlot(false, true, true).ExcludedFromMask(_baiters).InRadius(actor.Position, _radius).Any())
-            hints.Add("GTFO from raid!");
+        if (_baiters[slot])
+        {
+            foreach (var (s, p) in Raid.WithSlot(false, true, true))
+            {
+                if (!_baiters[s] && p.Position.InCircle(actor.Position, _radius))
+                {
+                    hints.Add("GTFO from raid!");
+                    break;
+                }
+            }
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)

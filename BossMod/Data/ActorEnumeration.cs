@@ -442,6 +442,29 @@ public static class ActorEnumeration
         return mask;
     }
 
+    public static int CountInRadius(this (int, Actor)[] range, BitMask mask, WPos origin, float radius, Actor? exclude = null)
+    {
+        var n = 0;
+        for (var i = 0; i < range.Length; ++i)
+        {
+            var (slot, a) = range[i];
+            if (mask[slot] && a != exclude && a.Position.InCircle(origin, radius))
+                ++n;
+        }
+        return n;
+    }
+
+    public static bool AnyInRadius(this (int, Actor)[] range, BitMask mask, WPos origin, float radius, Actor? exclude = null)
+    {
+        for (var i = 0; i < range.Length; ++i)
+        {
+            var (slot, a) = range[i];
+            if (mask[slot] && a != exclude && a.Position.InCircle(origin, radius))
+                return true;
+        }
+        return false;
+    }
+
     public static bool AnyInRadius(this Actor[] range, WPos origin, float radius)
     {
         for (var i = 0; i < range.Length; ++i)

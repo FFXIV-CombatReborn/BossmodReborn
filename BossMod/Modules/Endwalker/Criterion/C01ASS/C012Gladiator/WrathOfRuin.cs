@@ -64,7 +64,17 @@ sealed class GoldenSilverFlame(BossModule module) : BossComponent(module)
         _ => null
     };
 
-    private int CastersHittingPosition(List<Actor> casters, WPos pos) => casters.Count(a => _shape.Check(pos, a.Position, a.CastInfo!.Rotation));
+    private int CastersHittingPosition(List<Actor> casters, WPos pos)
+    {
+        var count = 0;
+        for (var i = 0; i < casters.Count; ++i)
+        {
+            var a = casters[i];
+            if (_shape.Check(pos, a.Position, a.CastInfo!.Rotation))
+                ++count;
+        }
+        return count;
+    }
     private int DebuffsAtPosition(WPos pos) => CastersHittingPosition(_silverFlames, pos) | (CastersHittingPosition(_goldenFlames, pos) << 16);
 
     private IEnumerable<WPos> SafeCenters(int debuff)

@@ -30,7 +30,7 @@ sealed class P5WrathOfTheHeavensSkywardLeap(BossModule module) : Components.Unif
     // note: this assumes LPDU strat
     private WPos SafeSpot()
     {
-        var relNorth = Module.Enemies((uint)OID.Vedrfolnir).FirstOrDefault();
+        var relNorth = Module.Enemies((uint)OID.Vedrfolnir) is [var vedrfolnir, ..] ? vedrfolnir : null;
         if (relNorth == null)
             return default;
         var dirToNorth = Angle.FromDirection(relNorth.Position - Arena.Center);
@@ -56,7 +56,8 @@ sealed class P5WrathOfTheHeavensSpiralPierce(BossModule module) : Components.Bai
     private WPos SafeSpot(Actor actor)
     {
         // stay as close to twisting dive as possible, while stretching the tether through the center
-        var bait = ActiveBaitsOn(actor).FirstOrDefault();
+        var baits = ActiveBaitsOn(actor);
+        var bait = baits.Count != 0 ? baits[0] : default;
         if (bait.Source == null)
             return default;
         WDir toMidpoint = default;
@@ -183,7 +184,7 @@ sealed class P5WrathOfTheHeavensCauterizeBait(BossModule module) : BossComponent
     private WPos? SafeSpot()
     {
         // P5 spawns a new Charibert; the intermission reference is stale.
-        var charibert = Module.Enemies((uint)OID.SerCharibert).FirstOrDefault(a => !a.IsDeadOrDestroyed);
+        var charibert = Module.Enemies((uint)OID.SerCharibert).Find(a => !a.IsDeadOrDestroyed);
         if (charibert == null)
             return null;
         var offset = charibert.Position - Arena.Center;
@@ -194,7 +195,7 @@ sealed class P5WrathOfTheHeavensCauterizeBait(BossModule module) : BossComponent
 sealed class P5WrathOfTheHeavensAscalonsMercyRevealed(DSW2 module) : Components.BaitAwayEveryone(module, module.BossP5(), new AOEShapeCone(50f, 15f.Degrees()), (uint)AID.AscalonsMercyRevealedAOE);
 
 // TODO: detect baiter
-sealed class P5WrathOfTheHeavensLiquidHeaven(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.LiquidHeaven, m => m.Enemies((uint)OID.VoidzoneLiquidHeaven).Where(z => z.EventState != 7), 1.1f);
+sealed class P5WrathOfTheHeavensLiquidHeaven(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.LiquidHeaven, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.VoidzoneLiquidHeaven), 1.1f);
 
 // TODO: detect baiter
 sealed class P5WrathOfTheHeavensAltarFlare(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AltarFlareAOE, 8f);

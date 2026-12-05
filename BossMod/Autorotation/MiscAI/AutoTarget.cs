@@ -103,7 +103,7 @@ public sealed class AutoTarget(RotationModuleManager manager, Actor player) : Ro
     public override void Execute(StrategyValues strategy, Actor? primaryTarget, float estimatedAnimLockDelay, bool isMoving)
     {
         if (strategy.Option(Track.Treasure).As<Flag>() == Flag.Enabled)
-            Hints.InteractWithTarget ??= World.Actors.Where(a => a.Type == ActorType.Treasure && a.IsTargetable && !a.IsOpenTreasure).Closest(Player.Position);
+            Hints.InteractWithTarget ??= ClosestTreasure();
 
         var generalOpt = strategy.Option(Track.General);
         var generalStrategy = generalOpt.As<GeneralStrategy>();
@@ -111,7 +111,7 @@ public sealed class AutoTarget(RotationModuleManager manager, Actor player) : Ro
             return;
 
         var maxTargets = strategy.GetInt(Track.MaxTargets);
-        var canPullMore = maxTargets == 0 || World.Actors.Count(a => a.AggroPlayer && !a.IsDead) < maxTargets;
+        var canPullMore = maxTargets == 0 || CountAggroed(maxTargets) < maxTargets;
 
         var currentTargetId = primaryTarget?.InstanceID ?? 0;
 
@@ -249,9 +249,46 @@ public sealed class AutoTarget(RotationModuleManager manager, Actor player) : Ro
             primaryTarget = Hints.ForcedTarget = bestTarget;
     }
 
+    private Actor? ClosestTreasure()
+    {
+        Actor? closest = null;
+        var minDistSq = float.MaxValue;
+        var origin = Player.Position;
+        foreach (var a in World.Actors)
+        {
+            if (a.Type != ActorType.Treasure || !a.IsTargetable || a.IsOpenTreasure)
+            {
+                continue;
+            }
+            var distSq = (a.Position - origin).LengthSq();
+            if (distSq < minDistSq)
+            {
+                minDistSq = distSq;
+                closest = a;
+            }
+        }
+        return closest;
+    }
+
+    private int CountAggroed(long limit)
+    {
+        var count = 0;
+        foreach (var a in World.Actors)
+        {
+            if (a.AggroPlayer && !a.IsDead && ++count >= limit)
+            {
+                break;
+            }
+        }
+        return count;
+    }
+
     // TODO: this shouldn't be here
     private unsafe bool IsRelicTarget(Actor a)
     {
+        if (a.SpawnIndex < 0)
+            return false;
+
         // leve targets xDDDD
         var obj = GameObjectManager.Instance()->Objects.IndexSorted[a.SpawnIndex];
         if (obj != null && obj.Value->NamePlateIconId == 71244)

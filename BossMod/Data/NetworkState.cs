@@ -25,7 +25,12 @@ public sealed class NetworkState
 
         public readonly uint Decode(ushort opcode, uint value)
         {
-            var key = (new uint[] { Key0, Key1, Key2 })[opcode % 3];
+            var key = (opcode % 3) switch
+            {
+                0 => Key0,
+                1 => Key1,
+                _ => Key2
+            };
             return value - (key - GameSessionRandom - ZoneRandom);
         }
 

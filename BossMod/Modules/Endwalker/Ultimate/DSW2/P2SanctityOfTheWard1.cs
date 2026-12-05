@@ -12,7 +12,7 @@ sealed class P2SanctityOfTheWard1Gaze : DragonsGaze
 sealed class P2SanctityOfTheWard1Sever(BossModule module) : Components.UniformStackSpread(module, 6f, default, 4)
 {
     public int NumCasts;
-    public Actor? Source = module.Enemies((uint)OID.SerZephirin).FirstOrDefault();
+    public Actor? Source = module.Enemies((uint)OID.SerZephirin) is [var source, ..] ? source : null;
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -244,7 +244,7 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
                     if (_groupEast.NumSetBits() != 4)
                     {
                         // to balance, unmarked player of designated role should swap
-                        var (swapSlot, swapper) = Raid.WithSlot(true, true, true).FirstOrDefault(sa => sa.Item2 != _sever.Stacks[0].Target && sa.Item2 != _sever.Stacks[1].Target && effRoles[sa.Item1] == config.P2SanctitySwapRole);
+                        var (swapSlot, swapper) = Array.Find(Raid.WithSlot(true, true, true), sa => sa.Item2 != _sever.Stacks[0].Target && sa.Item2 != _sever.Stacks[1].Target && effRoles[sa.Item1] == config.P2SanctitySwapRole);
                         if (swapper != null)
                         {
                             _groupEast.Toggle(swapSlot);
@@ -295,7 +295,7 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        foreach (var safespot in MovementHintOffsets(pcSlot).Take(1))
+        if (MovementHintOffsets(pcSlot) is [var safespot, ..])
         {
             Arena.ZoneCircleOutline(Arena.Center + safespot, 1f, Colors.Safe);
             if (_groupEast.None())
@@ -317,7 +317,7 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
         if (shouldGoEast == _groupEast[slot])
             return; // target is already assigned to correct position, no need to swap
         var role = effRoles[slot];
-        var (partnerSlot, partner) = Raid.WithSlot(true, true, true).Exclude(slot).FirstOrDefault(sa => effRoles[sa.Item1] == role);
+        var (partnerSlot, partner) = Array.Find(Raid.WithSlot(true, true, true), sa => sa.Item1 != slot && effRoles[sa.Item1] == role);
         if (partner == null)
             return;
 

@@ -22,6 +22,7 @@ class VoidCall(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Void
 class Voidblood(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.Voidblood, 6f);
 class SweetSteel(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SweetSteel, new AOEShapeCone(16.2f, 60f.Degrees()));
 class BeguilingMist(BossModule module) : Components.CastInterruptHint(module, (uint)AID.BeguilingMist, canBeInterrupted: true, canBeStunned: true);
+class VoidFireIV(BossModule module) : Components.SimpleAOEs(module, (uint)AID.VoidFireIV, 10f);
 class EvilMist(BossModule module) : Components.RaidwideCast(module, (uint)AID.EvilMist);
 class HellWind(BossModule module) : Components.RaidwideCast(module, (uint)AID.HellWind, "Raidwide (set HP to critical!)");
 class ManaExplosion(BossModule module) : Components.RaidwideCast(module, (uint)AID.ManaExplosion);

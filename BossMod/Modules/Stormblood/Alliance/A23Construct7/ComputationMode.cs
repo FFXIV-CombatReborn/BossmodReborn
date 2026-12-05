@@ -121,13 +121,13 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
             (uint)SID.HPBoost4 => 4,
             _ => 0
         };
-        if (id > 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (id > 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _hpBoost.Length)
             _hpBoost[slot] = id;
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        if (status.ID is (uint)SID.HPBoost1 or (uint)SID.HPBoost2 or (uint)SID.HPBoost3 or (uint)SID.HPBoost4 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (status.ID is (uint)SID.HPBoost1 or (uint)SID.HPBoost2 or (uint)SID.HPBoost3 or (uint)SID.HPBoost4 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _hpBoost.Length)
             _hpBoost[slot] = 0;
     }
 

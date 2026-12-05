@@ -181,8 +181,11 @@ sealed class BrightHunger(BossModule module) : Components.GenericTowers(module, 
     {
         if (iconID != (uint)IconID.PathOfLight)
             return;
-        _forbidden.Set(Raid.FindSlot(actor.InstanceID));
-        UpdateForbidden();
+        if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
+            _forbidden.Set(slot);
+            UpdateForbidden();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -190,7 +193,8 @@ sealed class BrightHunger(BossModule module) : Components.GenericTowers(module, 
         if (spell.Action.ID == (uint)AID.ThePathOfLightCone)
         {
             foreach (var t in spell.Targets)
-                _forbidden.Clear(Raid.FindSlot(t.ID));
+                if (Raid.FindSlot(t.ID) is var slot && slot >= 0)
+                    _forbidden.Clear(slot);
             UpdateForbidden();
         }
 
@@ -247,7 +251,35 @@ sealed class TwinStillnessSilence(BossModule module) : Components.GenericAOEs(mo
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID is (uint)AID.TwinStillness or (uint)AID.TwinSilence or (uint)AID.TwinSecond or (uint)AID.TwinStillnessSecond)
+        if (spell.Action.ID is (uint)AID.TwinStillness or (uint)AID.TwinSilence or (uint)AID.TwinSecond or (uint)AID.TwinStillnessSecond or (uint)AID.TwinSilence1 or (uint)AID.Weaponskill2)
+        {
+            ++NumCasts;
+            if (_aoes.Count > 0)
+                _aoes.RemoveAt(0);
+        }
+    }
+}
+
+sealed class SpitefulDance(BossModule module) : Components.GenericAOEs(module)
+{
+    private readonly List<AOEInstance> _aoes = [];
+    private static readonly AOEShapeCircle _inner = new(16f);
+    private static readonly AOEShapeDonut _outer = new(4f, 20f);
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoes.Count != 0 ? CollectionsMarshal.AsSpan(_aoes)[..1] : [];
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.SpitefulDance)
+        {
+            _aoes.Add(new(_inner, caster.Position, default, Module.CastFinishAt(spell)));
+            _aoes.Add(new(_outer, caster.Position, default, Module.CastFinishAt(spell, 2.1d)));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID is (uint)AID.SpitefulDance or (uint)AID.SpitefulDance1 or (uint)AID.Weaponskill1)
         {
             ++NumCasts;
             if (_aoes.Count > 0)
@@ -329,6 +361,12 @@ sealed class HeartAsunder(BossModule module) : Components.CastCounter(module, (u
     {
         if (_next != default && _next > WorldState.CurrentTime)
             hints.Add($"Crystal pulse in {(_next - WorldState.CurrentTime).TotalSeconds:f1}s");
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_next != default && _next > WorldState.CurrentTime && E08Shiva.InAddsPhase(Module))
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), _next);
     }
 }
 
@@ -550,6 +588,7 @@ sealed class E08ShivaStates : StateMachineBuilder
             .ActivateOnEnter<ThePathOfLight>()
             .ActivateOnEnter<BrightHunger>()
             .ActivateOnEnter<TwinStillnessSilence>()
+            .ActivateOnEnter<SpitefulDance>()
             .ActivateOnEnter<EndlessIceAge>()
             .ActivateOnEnter<ShatteredWorld>()
             .ActivateOnEnter<HeartAsunder>()

@@ -75,26 +75,38 @@ sealed class P5DeathOfTheHeavensHeavensflame(BossModule module) : Components.Gen
             _naurAssignments.Clear();
             return;
         }
-        var live = Raid.WithSlot(false, true, true).ToArray();
+        var live = Raid.WithSlot(false, true, true);
         // Use one assignment plan even with eight players alive. Mixing fixed
         // shape positions with recovery can send partners to different axes.
-        var players = live.Select(p =>
+        var players = new NaurHeavensflameRecovery.Player[live.Length];
+        for (var i = 0; i < live.Length; ++i)
         {
-            var (slot, actor) = p;
+            var (slot, actor) = live[i];
             var direction = _naurDirections[slot];
             var partner = FindTetheredPartner(slot);
             var shape = _playerIcons[slot] switch { 3 => 4, 4 => 3, var icon => icon };
-            return new NaurHeavensflameRecovery.Player(actor.InstanceID, new(actor.Position.X, actor.Position.Z),
-                new(direction.X, direction.Z), _activeDooms[slot], shape, partner >= 0 ? Raid[partner]!.InstanceID : 0);
-        }).ToArray();
+            players[i] = new NaurHeavensflameRecovery.Player(actor.InstanceID, new(actor.Position.X, actor.Position.Z),
+                new(direction.X, direction.Z), _activeDooms[slot], shape, partner >= 0 && Raid[partner] is { } partnerActor ? partnerActor.InstanceID : 0);
+        }
         if (_naurNorth == default)
         {
-            var warrior = Module.Enemies((uint)OID.SerGuerrique).FirstOrDefault(a => !a.IsDeadOrDestroyed && (a.Position - Arena.Center).LengthSq() is >= 25 and <= 144);
+            Actor? warrior = null;
+            foreach (var a in Module.Enemies((uint)OID.SerGuerrique))
+            {
+                if (!a.IsDeadOrDestroyed && (a.Position - Arena.Center).LengthSq() is >= 25 and <= 144)
+                {
+                    warrior = a;
+                    break;
+                }
+            }
             var direction = warrior != null ? warrior.Position - Arena.Center : -_relSouth;
             if (direction.LengthSq() > 1f)
                 _naurNorth = MathF.Abs(direction.X) > MathF.Abs(direction.Z) ? new(MathF.Sign(direction.X), 0) : new(0, MathF.Sign(direction.Z));
         }
-        _naurAssignments = NaurHeavensflameRecovery.Solve(players, _cleanses.Select(p => new Vector2(p.X, p.Z)).ToArray(), _naurNorth, _naurAssignments, KnockbackDone);
+        var puddles = new Vector2[_cleanses.Count];
+        for (var i = 0; i < puddles.Length; ++i)
+            puddles[i] = new(_cleanses[i].X, _cleanses[i].Z);
+        _naurAssignments = NaurHeavensflameRecovery.Solve(players, puddles, _naurNorth, _naurAssignments, KnockbackDone);
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -112,8 +124,14 @@ sealed class P5DeathOfTheHeavensHeavensflame(BossModule module) : Components.Gen
         if (!Arena.InBounds(actorAdjPos))
             hints.Add("About to be knocked into wall!");
 
-        if (Raid.WithSlot(false, true, true).Exclude(actor).WhereSlot(s => _playerAdjustedPositions[s].InCircle(actorAdjPos, _aoeRadius)).Any())
-            hints.Add("Spread!");
+        foreach (var (s, p) in Raid.WithSlot(false, true, true))
+        {
+            if (p != actor && _playerAdjustedPositions[s].InCircle(actorAdjPos, _aoeRadius))
+            {
+                hints.Add("Spread!");
+                break;
+            }
+        }
 
         var partner = FindTetheredPartner(slot);
         if (partner >= 0 && _playerAdjustedPositions[partner].InCircle(actorAdjPos, _tetherBreakDistance))
@@ -170,7 +188,7 @@ sealed class P5DeathOfTheHeavensHeavensflame(BossModule module) : Components.Gen
             {
                 _dooms[slot] = true;
                 _activeDooms[slot] = true;
-                if (_playerIcons.Any(i => i != 0))
+                if (Array.Exists(_playerIcons, i => i != 0))
                     CaptureNaurAnchors();
             }
         }
@@ -285,7 +303,21 @@ sealed class P5DeathOfTheHeavensHeavensflame(BossModule module) : Components.Gen
         return hints;
     }
 
-    private WPos ClosestCleanse(WPos p) => _cleanses.MinBy(c => (c - p).LengthSq());
+    private WPos ClosestCleanse(WPos p)
+    {
+        var best = p;
+        var bestDistSq = float.MaxValue;
+        for (var i = 0; i < _cleanses.Count; ++i)
+        {
+            var distSq = (_cleanses[i] - p).LengthSq();
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                best = _cleanses[i];
+            }
+        }
+        return best;
+    }
 }
 
 sealed class P5DeathOfTheHeavensMeteorCircle(BossModule module) : Components.Adds(module, (uint)OID.MeteorCircle);

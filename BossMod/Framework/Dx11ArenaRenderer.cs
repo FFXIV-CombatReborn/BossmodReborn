@@ -904,6 +904,11 @@ public static unsafe partial class Dx11ArenaRenderer
     private static readonly Queue<CustomSdfBuildRequest> _customSdfBuildQueue = [];
     private static readonly Queue<CompletedCustomSdfBuild> _completedCustomSdfBuildQueue = [];
     private static readonly Queue<CompletedCustomSdfBuild> _completedArenaSdfBuildQueue = [];
+    private static int _completedCustomSdfCount;
+    private static int _completedArenaSdfCount;
+    private static WorldOverlayConstants _lastWorldOverlayConstants;
+    private static bool _worldOverlayConstantsValid;
+    private static bool _worldLineTransformIdentityUploaded;
     private static readonly HashSet<RelSimplifiedComplexPolygon> _pendingCustomSdfBuilds = [with(ReferenceEqualityComparer.Instance)];
     private static readonly HashSet<RelSimplifiedComplexPolygon> _pendingArenaSdfBuilds = [with(ReferenceEqualityComparer.Instance)];
     private const int MaxPendingCustomSdfBuilds = 64;
@@ -1273,6 +1278,9 @@ public static unsafe partial class Dx11ArenaRenderer
             _arenaTextKerning = null;
             _arenaTextMetrics = default;
             _arenaIconMetrics = default;
+            _worldOverlayConstantsValid = false;
+            _lastWorldOverlayConstants = default;
+            _worldLineTransformIdentityUploaded = false;
             Release(ref _outlineShapeInputLayout);
             Release(ref _meshVertexShader);
             Release(ref _meshPixelShader);
@@ -3163,10 +3171,12 @@ public static unsafe partial class Dx11ArenaRenderer
                     if (request.ArenaCache)
                     {
                         _completedArenaSdfBuildQueue.Enqueue(completed);
+                        Volatile.Write(ref _completedArenaSdfCount, _completedArenaSdfBuildQueue.Count);
                     }
                     else
                     {
                         _completedCustomSdfBuildQueue.Enqueue(completed);
+                        Volatile.Write(ref _completedCustomSdfCount, _completedCustomSdfBuildQueue.Count);
                     }
                 }
                 else
@@ -3187,6 +3197,10 @@ public static unsafe partial class Dx11ArenaRenderer
     // published throughout build submission without invalidating an in-progress resource reference.
     private static void DrainCompletedCustomSdfBuilds()
     {
+        if (Volatile.Read(ref _completedCustomSdfCount) == 0)
+        {
+            return;
+        }
         while (true)
         {
             CompletedCustomSdfBuild completed;
@@ -3194,9 +3208,11 @@ public static unsafe partial class Dx11ArenaRenderer
             {
                 if (_completedCustomSdfBuildQueue.Count == 0)
                 {
+                    Volatile.Write(ref _completedCustomSdfCount, 0);
                     return;
                 }
                 completed = _completedCustomSdfBuildQueue.Dequeue();
+                Volatile.Write(ref _completedCustomSdfCount, _completedCustomSdfBuildQueue.Count);
             }
             PublishCompletedSdfBuild(completed, arenaCache: false);
         }
@@ -3208,6 +3224,10 @@ public static unsafe partial class Dx11ArenaRenderer
     private static void DrainCompletedArenaSdfBuilds()
     {
         Debug.Assert(_buildArenaSdf == null);
+        if (Volatile.Read(ref _completedArenaSdfCount) == 0)
+        {
+            return;
+        }
         while (true)
         {
             CompletedCustomSdfBuild completed;
@@ -3215,9 +3235,11 @@ public static unsafe partial class Dx11ArenaRenderer
             {
                 if (_completedArenaSdfBuildQueue.Count == 0)
                 {
+                    Volatile.Write(ref _completedArenaSdfCount, 0);
                     return;
                 }
                 completed = _completedArenaSdfBuildQueue.Dequeue();
+                Volatile.Write(ref _completedArenaSdfCount, _completedArenaSdfBuildQueue.Count);
             }
             PublishCompletedSdfBuild(completed, arenaCache: true);
         }
@@ -3315,6 +3337,8 @@ public static unsafe partial class Dx11ArenaRenderer
             {
                 _completedArenaSdfBuildQueue.Dequeue().Data.ReturnPacked();
             }
+            Volatile.Write(ref _completedCustomSdfCount, 0);
+            Volatile.Write(ref _completedArenaSdfCount, 0);
             _pendingCustomSdfBuilds.Clear();
             _pendingArenaSdfBuilds.Clear();
             // Do not force _customSdfWorkerRunning false: an in-flight old-generation job may still be
@@ -4010,10 +4034,22 @@ public static unsafe partial class Dx11ArenaRenderer
         EnsureBuildRunStarted();
 
         var view = (ID3D11ShaderResourceView*)(nuint)rawHandle;
-        EnsureSpriteBuildCapacity(_buildSpriteCount + 1);
-        var binding = _buildSpriteCount++;
-        view->AddRef();
-        _buildSprites![binding] = new SpriteBinding { View = view };
+        var binding = -1;
+        for (var i = 0; i < _buildSpriteCount; ++i)
+        {
+            if (_buildSprites![i].View == view)
+            {
+                binding = i;
+                break;
+            }
+        }
+        if (binding < 0)
+        {
+            EnsureSpriteBuildCapacity(_buildSpriteCount + 1);
+            binding = _buildSpriteCount++;
+            view->AddRef();
+            _buildSprites![binding] = new SpriteBinding { View = view };
+        }
 
         var start = _buildTextInstanceCount;
         EnsureTextInstanceBuildCapacity(start + 1);
@@ -6521,6 +6557,12 @@ public static unsafe partial class Dx11ArenaRenderer
 
     private static void UploadWorldLineTransforms(WorldLineTransform[] transforms, int count)
     {
+        var isIdentityOnly = count == 1 && transforms[0].Equals(WorldLineTransform.Identity);
+        if (isIdentityOnly && _worldLineTransformIdentityUploaded)
+        {
+            return;
+        }
+
         D3D11_MAPPED_SUBRESOURCE mapped = default;
         _context->Map((ID3D11Resource*)_worldLineTransformBuffer, 0u, (D3D11_MAP)4, 0u, &mapped);
         try
@@ -6530,6 +6572,7 @@ public static unsafe partial class Dx11ArenaRenderer
                 var bytes = (nuint)(count * sizeof(WorldLineTransform));
                 Buffer.MemoryCopy(source, mapped.pData, (nuint)(MaxWorldLineTransforms * sizeof(WorldLineTransform)), bytes);
             }
+            _worldLineTransformIdentityUploaded = isIdentityOnly;
         }
         finally
         {
@@ -7022,57 +7065,28 @@ public static unsafe partial class Dx11ArenaRenderer
         return true;
     }
 
-    private static byte[]? LoadFontResourceBytes(string fileName)
+    private static ReadOnlySpan<byte> FontResourceBytes(System.IO.Stream stream)
     {
-        var assembly = typeof(Dx11ArenaRenderer).Assembly;
-        var resourceName = $"BossMod.Fonts.Compiled.{fileName}";
-        using var stream = assembly.GetManifestResourceStream(resourceName);
-        var len = stream?.Length ?? 0;
-        if (stream == null || len <= 0 || len > int.MaxValue)
-        {
-            return null;
-        }
-        var bytes = GC.AllocateUninitializedArray<byte>((int)len);
+        var length = checked((int)stream.Length);
+        if (stream is System.IO.UnmanagedMemoryStream unmanaged && unmanaged.PositionPointer != null)
+            return new ReadOnlySpan<byte>(unmanaged.PositionPointer, length);
+
+        var bytes = GC.AllocateUninitializedArray<byte>(length);
         stream.ReadExactly(bytes);
         return bytes;
     }
 
     private static bool CreateArenaFontResources()
     {
-        var rgbBottomUp = LoadFontResourceBytes("arena_font_msdf.rgb");
         var assembly = typeof(Dx11ArenaRenderer).Assembly;
-        using var metadataStream = assembly.GetManifestResourceStream("BossMod.Fonts.Compiled.arena_font_msdf.bin");
-        if (rgbBottomUp == null || metadataStream == null || metadataStream.Length <= 0 || metadataStream.Length > int.MaxValue)
-        {
+        using var rgb = assembly.GetManifestResourceStream("BossMod.Fonts.Compiled.arena_font_msdf.rgb");
+        using var metadata = assembly.GetManifestResourceStream("BossMod.Fonts.Compiled.arena_font_msdf.bin");
+        if (!BitConverter.IsLittleEndian || rgb == null || metadata == null || rgb.Length <= 0 || metadata.Length <= 0)
             return false;
-        }
 
         try
         {
-            if (!BitConverter.IsLittleEndian)
-            {
-                return false;
-            }
-
-            // Assembly manifest resources are normally exposed as UnmanagedMemoryStream. In that case
-            // point a ReadOnlySpan directly at the embedded bytes, avoiding even the ~80 KiB metadata copy.
-            // Fall back to one byte[] copy on runtimes that do not expose a pointer-backed resource stream.
-            if (metadataStream is System.IO.UnmanagedMemoryStream unmanaged)
-            {
-                unmanaged.Position = 0;
-                byte* resourcePointer = null;
-                resourcePointer = unmanaged.PositionPointer;
-                if (resourcePointer != null)
-                {
-                    var metadata = new ReadOnlySpan<byte>(resourcePointer, (int)unmanaged.Length);
-                    return CreateArenaFontResourcesFromBinary(rgbBottomUp, metadata);
-                }
-                metadataStream.Position = 0;
-            }
-
-            var metadataBytes = GC.AllocateUninitializedArray<byte>((int)metadataStream.Length);
-            metadataStream.ReadExactly(metadataBytes);
-            return CreateArenaFontResourcesFromBinary(rgbBottomUp, metadataBytes);
+            return CreateArenaFontResourcesFromBinary(FontResourceBytes(rgb), FontResourceBytes(metadata));
         }
         catch (Exception)
         {
@@ -7080,7 +7094,7 @@ public static unsafe partial class Dx11ArenaRenderer
         }
     }
 
-    private static bool CreateArenaFontResourcesFromBinary(byte[] rgbBottomUp, ReadOnlySpan<byte> metadata)
+    private static bool CreateArenaFontResourcesFromBinary(ReadOnlySpan<byte> rgbBottomUp, ReadOnlySpan<byte> metadata)
     {
         var lenM = metadata.Length;
         if (sizeof(ArenaFontBinaryHeader) != ArenaFontBinaryHeaderSize || sizeof(ArenaFontBinaryVariant) != ArenaFontBinaryVariantSize ||
@@ -8156,19 +8170,23 @@ public static unsafe partial class Dx11ArenaRenderer
             return;
         }
 
-        // Snapshot per-packet state, including a zero alpha when disabled. The same resolve pass
-        // also draws a screen warning on frames with no projected world primitives.
-        D3D11_MAPPED_SUBRESOURCE mapped = default;
-        if (_worldOverlayConstantBuffer == null || _context->Map((ID3D11Resource*)_worldOverlayConstantBuffer, 0u, (D3D11_MAP)4, 0u, &mapped) < 0)
-        {
-            return;
-        }
-        *(WorldOverlayConstants*)mapped.pData = new WorldOverlayConstants
+        var overlayConstants = new WorldOverlayConstants
         {
             RiskColor = screenRiskColor,
             RiskParams = new Vector4(width, height, screenRiskPhase, 0f),
         };
-        _context->Unmap((ID3D11Resource*)_worldOverlayConstantBuffer, 0u);
+        if (!_worldOverlayConstantsValid || _lastWorldOverlayConstants.RiskColor != overlayConstants.RiskColor || _lastWorldOverlayConstants.RiskParams != overlayConstants.RiskParams)
+        {
+            D3D11_MAPPED_SUBRESOURCE mapped = default;
+            if (_worldOverlayConstantBuffer == null || _context->Map((ID3D11Resource*)_worldOverlayConstantBuffer, 0u, (D3D11_MAP)4, 0u, &mapped) < 0)
+            {
+                return;
+            }
+            *(WorldOverlayConstants*)mapped.pData = overlayConstants;
+            _context->Unmap((ID3D11Resource*)_worldOverlayConstantBuffer, 0u);
+            _lastWorldOverlayConstants = overlayConstants;
+            _worldOverlayConstantsValid = true;
+        }
 
         if (_worldOverlayBaseFrame != submitFrame)
         {

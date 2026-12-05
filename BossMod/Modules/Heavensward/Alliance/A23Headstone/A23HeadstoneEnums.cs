@@ -18,6 +18,7 @@ public enum AID : uint
     Epigraph = 6226,
     TremblingEpigraph = 6229,
     FlaringEpigraph = 6230,
+    TailSlap = 6231,
     BigBurst = 6233,
 }
 

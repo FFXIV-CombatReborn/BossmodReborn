@@ -1,7 +1,7 @@
 ﻿namespace BossMod.Stormblood.Alliance.A13Rofocale;
 
 class CrushHelm(BossModule module) : Components.SingleTargetCast(module, (uint)AID.CrushHelm1);
-class Chariot(BossModule module) : Components.ChargeAOEs(module, (uint)AID.Chariot, 5f);
+class Chariot(BossModule module) : Components.BaitAwayChargeCast(module, (uint)AID.Chariot, 5f);
 class CryOfVictory(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.CryOfVictory1, (uint)AID.CryOfVictory2], new AOEShapeCone(60f, 90f.Degrees()));
 class HeavenlySubjugation(BossModule module) : Components.RaidwideCast(module, (uint)AID.HeavenlySubjugation1);
 class HeavenlySubjugationAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HeavenlySubjugation1, new AOEShapeRect(100f, 15f));

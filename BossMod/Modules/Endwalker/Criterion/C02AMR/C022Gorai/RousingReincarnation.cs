@@ -71,8 +71,9 @@ sealed class MalformedPrayer1(BossModule module) : Components.GenericTowers(modu
         var towerOrder = NumCasts / 2;
         var orangeSoaker = Array.IndexOf(OrangeSoakOrder, towerOrder);
         var blueSoaker = Array.IndexOf(OrangeSoakOrder, (towerOrder + 2) & 3);
-        foreach (var index in _towerOrder.Skip(NumCasts).Take(2))
+        for (var ti = NumCasts; ti < _towerOrder.Count && ti < NumCasts + 2; ++ti)
         {
+            var index = _towerOrder[ti];
             BitMask forbidden = new(0xf);
             var soakerSlot = (index & 1) != 0 ? orangeSoaker : blueSoaker;
             forbidden.Clear(soakerSlot);

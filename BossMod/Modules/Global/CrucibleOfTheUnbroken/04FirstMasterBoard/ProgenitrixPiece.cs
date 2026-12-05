@@ -222,7 +222,7 @@ sealed class SnollPieceTarget(BossModule module) : Components.Adds(module, (uint
         }
 
         // Do we have any fire puddles available? If not just let the player kill them
-        if (!firePuddles.Sources(Module).Any())
+        if (!firePuddles.HasSources())
         {
             foreach (var enemy in enemies)
             {
