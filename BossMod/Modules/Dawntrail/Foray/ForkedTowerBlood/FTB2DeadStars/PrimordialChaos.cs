@@ -14,7 +14,7 @@ sealed class PrimordialChaos(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         var id = status.ID;
-        if (NumTelegraphCasts == 0 && id is (uint)SID.NovaOoze or (uint)SID.IceOoze && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (NumTelegraphCasts == 0 && id is (uint)SID.NovaOoze or (uint)SID.IceOoze && Raid.FindSlot(actor.InstanceID) is var slot && slot is >= 0 and < PartyState.MaxPartySize)
         {
             playerTemperatures[slot] = (id == (uint)SID.NovaOoze ? 1 : -1) * status.Extra;
         }
@@ -22,7 +22,7 @@ sealed class PrimordialChaos(BossModule module) : Components.GenericAOEs(module)
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        if (actor.IsDead && status.ID is (uint)SID.NovaOoze or (uint)SID.IceOoze && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (actor.IsDead && status.ID is (uint)SID.NovaOoze or (uint)SID.IceOoze && Raid.FindSlot(actor.InstanceID) is var slot && slot is >= 0 and < PartyState.MaxPartySize)
         {
             playerTemperatures[slot] = default;
         }

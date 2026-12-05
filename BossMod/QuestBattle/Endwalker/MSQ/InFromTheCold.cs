@@ -6,7 +6,7 @@ class ImperialAI(WorldState ws) : UnmanagedRotation(ws, 3f)
     {
         if (Player.FindStatus(2736u) != null)
         {
-            var someTarget = Hints.PotentialTargets.FirstOrDefault(x => x.Actor.Position.InRect(new WPos(68f, -222f), new WDir(52f, default), 16f) && (x.Actor.Position - Player.Position).LengthSq() <= 900f);
+            var someTarget = Hints.FirstPotentialTarget(x => x.Actor.Position.InRect(new WPos(68f, -222f), new WDir(52f, default), 16f) && (x.Actor.Position - Player.Position).LengthSq() <= 900f);
             if (someTarget != null)
             {
                 UseAction(Roleplay.AID.DiffractiveMagitekCannonIFTC, someTarget.Actor, 0, someTarget.Actor.PosRot.XYZ());
@@ -54,10 +54,12 @@ internal class InFromTheCold(WorldState ws) : QuestBattle(ws)
 
     public override void AddQuestAIHints(Actor player, AIHints hints)
     {
-        foreach (var h in hints.PotentialTargets.Where(p => p.Actor.Position.InCircle(player.Position, 40f)))
+        foreach (var h in hints.PotentialTargets)
         {
             var a = h.Actor;
             var pos = a.Position;
+            if (!pos.InCircle(player.Position, 40f))
+                continue;
             if (!a.InCombat && !pos.AlmostEqual(new(111f, -317f), 10f))
             {
                 hints.AddForbiddenZone(new SDCone(pos, 8.5f + a.HitboxRadius, a.Rotation, 45f.Degrees()));

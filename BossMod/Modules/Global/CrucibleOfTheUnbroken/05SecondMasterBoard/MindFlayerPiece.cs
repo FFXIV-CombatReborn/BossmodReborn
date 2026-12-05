@@ -90,7 +90,7 @@ sealed class WaterPuddles : Components.PersistentInvertibleVoidzone
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (!Sources(Module).Any())
+        if (!HasSources())
         {
             return;
         }

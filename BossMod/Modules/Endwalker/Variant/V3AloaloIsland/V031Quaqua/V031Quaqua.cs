@@ -62,6 +62,7 @@ public enum AID : uint
     FellForces = 35749, // PursuitCharge->player, no cast, single-target, contact damage (range 1)
     ArcanePursuitLaser = 35750, // Helper->self, 5.0s cast, range 50 width 6 rect (destroys orbs, harmless to players)
     ArcanePursuitLaserSecond = 35757, // Helper->self, 5.0s cast, range 50 width 6 rect
+    FellConfluence = 36119, // PursuitCharge->player, 5.0s cast, single-target
 }
 
 public enum TetherID : uint
@@ -79,6 +80,7 @@ public enum IconID : uint
 }
 
 sealed class MadeMagic(BossModule module) : Components.RaidwideCast(module, (uint)AID.MadeMagic);
+sealed class FellConfluence(BossModule module) : Components.SingleTargetCast(module, (uint)AID.FellConfluence);
 sealed class VioletStorm(BossModule module) : Components.SimpleAOEs(module, (uint)AID.VioletStorm, new AOEShapeCone(32, 60.Degrees()));
 sealed class ElementalImpact(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ElementalImpact, 14);
 
@@ -589,7 +591,7 @@ sealed class HammerLanding(BossModule module) : Components.GenericKnockback(modu
         {
             if ((b.Position - Module.Center).LengthSq() < BeaconMinRadius * BeaconMinRadius)
                 continue;
-            if (_landings.Any(l => l.AlmostEqual(b.Position, 1)))
+            if (_landings.FindIndex(l => l.AlmostEqual(b.Position, 1)) >= 0)
                 continue;
             _landings.Add(b.Position);
         }
@@ -674,7 +676,7 @@ sealed class FlowingLance(BossModule module) : Components.GenericAOEs(module)
             _lances.Remove(l);
     }
 
-    private Lance? FindLance(WPos casterPos, WPos locXZ) => _lances.FirstOrDefault(l => l.Origin.AlmostEqual(casterPos, 1)) ?? _lances.FirstOrDefault(l => l.Origin.AlmostEqual(locXZ, 1));
+    private Lance? FindLance(WPos casterPos, WPos locXZ) => _lances.Find(l => l.Origin.AlmostEqual(casterPos, 1)) ?? _lances.Find(l => l.Origin.AlmostEqual(locXZ, 1));
 }
 
 sealed class CloudToGround(BossModule module) : Components.Exaflare(module, 6, (uint)AID.CloudToGroundFirst)
@@ -743,9 +745,29 @@ sealed class V031QuaquaStates : StateMachineBuilder
             .ActivateOnEnter<ScaldingWavesFairSkies>()
             .ActivateOnEnter<CloudToGround>()
             .ActivateOnEnter<ArcaneIntervention>()
-            .ActivateOnEnter<ArcanePursuit>();
+            .ActivateOnEnter<ArcanePursuit>()
+            .ActivateOnEnter<FellConfluence>();
     }
 }
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 961, NameID = 12527, Contributors = "croizat (ported from upstream by LTS)")]
-public sealed class V031Quaqua(WorldState ws, Actor primary) : BossModule(ws, primary, new(primary.Position.X, primary.Position.Z), new ArenaBoundsCircle(20f));
+public sealed class V031Quaqua(WorldState ws, Actor primary) : BossModule(ws, primary, ResolveCenter(primary.Position), new ArenaBoundsCircle(20f))
+{
+    private static readonly WPos[] _centers = [new(-538f, 94f), new(50f, -160f), new(850f, 49f)];
+
+    private static WPos ResolveCenter(WPos pos)
+    {
+        var best = _centers[0];
+        var bestDistSq = (pos - best).LengthSq();
+        for (var i = 1; i < _centers.Length; ++i)
+        {
+            var d = (pos - _centers[i]).LengthSq();
+            if (d < bestDistSq)
+            {
+                best = _centers[i];
+                bestDistSq = d;
+            }
+        }
+        return best;
+    }
+}

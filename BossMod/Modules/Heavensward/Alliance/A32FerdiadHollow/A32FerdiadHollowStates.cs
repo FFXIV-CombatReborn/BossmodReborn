@@ -8,7 +8,7 @@ class A32FerdiadHollowStates : StateMachineBuilder
             .ActivateOnEnter<Blackbolt>()
             .ActivateOnEnter<BlackWind>()
             .ActivateOnEnter<Blackfire2>()
-            .ActivateOnEnter<JestersJig1>()
+            .ActivateOnEnter<JestersJig>()
             .ActivateOnEnter<JestersReap>()
             .ActivateOnEnter<JestersReward>()
             .ActivateOnEnter<JongleursX>()

@@ -194,10 +194,9 @@ class BombTether(BossModule module) : Components.InterceptTetherAOE(module, (uin
         {
             base.AddAIHints(slot, actor, assignment, hints);
             var tether = Tethers[0];
-            if (tether.Player != Raid.Player())
+            if (tether.Player != Raid.Player() && Module.Enemies((uint)OID.Alphinaud) is [var target, ..])
             {
                 var source = tether.Enemy;
-                var target = Module.Enemies((uint)OID.Alphinaud)[0];
                 hints.AddForbiddenZone(new SDInvertedRect(target.Position + (target.HitboxRadius + 0.1f) * target.DirectionTo(source), source.Position, 0.5f), Activation);
             }
         }

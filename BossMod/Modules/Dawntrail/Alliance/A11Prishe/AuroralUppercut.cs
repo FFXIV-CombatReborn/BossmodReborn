@@ -7,6 +7,14 @@ sealed class AuroralUppercut(BossModule module) : Components.GenericKnockback(mo
 
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => _kb;
 
+    public override void Update()
+    {
+        if (_kb.Length != 0 && !Module.PrimaryActor.IsTargetable && Module.PrimaryActor.HPMP.CurHP <= 1)
+        {
+            _kb = [];
+        }
+    }
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         var distance = spell.Action.ID switch
@@ -52,6 +60,14 @@ sealed class AuroralUppercutHint(BossModule module) : Components.GenericAOEs(mod
     private AOEInstance[] _aoe = [];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
+
+    public override void Update()
+    {
+        if (_aoe.Length != 0 && !Module.PrimaryActor.IsTargetable && Module.PrimaryActor.HPMP.CurHP <= 1)
+        {
+            _aoe = [];
+        }
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {

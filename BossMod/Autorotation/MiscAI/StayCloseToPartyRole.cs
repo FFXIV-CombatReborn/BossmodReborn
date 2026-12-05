@@ -42,7 +42,16 @@ public sealed class StayCloseToPartyRole(RotationModuleManager manager, Actor pl
         var role = strategy.Option(Tracks.Role).As<Role>();
         if (role != Role.None && role != Manager.Player?.Role)
         {
-            var roleActor = World.Party.WithoutSlot(false, true).FirstOrDefault(a => a.Role == role);
+            Actor? roleActor = null;
+            var party = World.Party.WithoutSlot(false, true);
+            for (var i = 0; i < party.Length; ++i)
+            {
+                if (party[i].Role == role)
+                {
+                    roleActor = party[i];
+                    break;
+                }
+            }
             if (roleActor != null)
             {
                 var position = roleActor.Position;

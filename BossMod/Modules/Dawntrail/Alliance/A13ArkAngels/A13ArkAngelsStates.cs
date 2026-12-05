@@ -34,14 +34,14 @@ sealed class A13ArkAngelsStates : StateMachineBuilder
     private void SinglePhase(uint id)
     {
         DecisiveBattle(id, 0.2f);
-        Cloudsplitter(id + 0x1000u, 4.2f);
+        Cloudsplitter(id + 0x10000u, 4.2f);
         MeikyoShisui(id + 0x20000u, 4.6f);
         Meteor(id + 0x30000u, 2.1f);
         HavocSpiral(id + 0x40000u, 3.2f);
         Dragonfall(id + 0x50000u, 5.6f);
         Guillotine(id + 0x60000u, 2.4f);
 
-        Intermission(id + 0x100000u, 10.2f);
+        Intermission(id + 0x100000u, 2.1f);
         UtsusemiDominionSlash(id + 0x110000u, 3.2f);
         Holy(id + 0x120000u, 4.2f);
         MijinGakure(id + 0x130000u, 7.9f);

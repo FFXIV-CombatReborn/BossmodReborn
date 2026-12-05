@@ -25,7 +25,7 @@ class ThePallOfLight(BossModule module) : Components.StackWithCastTargets(module
 class BlissfulHammer(BossModule module) : Components.BaitAwayIcon(module, 7f, 109u, (uint)AID.BlissfulHammer, 12.1f);
 class FordolaShield(BossModule module) : BossComponent(module)
 {
-    public Actor? Shield => WorldState.Actors.FirstOrDefault(a => a.OID == (uint)OID.FordolaShield);
+    public Actor? Shield => WorldState.Actors.FirstMatching(a => a.OID == (uint)OID.FordolaShield);
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
@@ -48,7 +48,20 @@ class FordolaShield(BossModule module) : BossComponent(module)
 
 class Deflect(BossModule module) : BossComponent(module)
 {
-    public IEnumerable<Actor> Spheres => Module.Enemies((uint)OID.Aether).Where(x => !x.IsDeadOrDestroyed);
+    public List<Actor> Spheres
+    {
+        get
+        {
+            var enemies = Module.Enemies((uint)OID.Aether);
+            var result = new List<Actor>(enemies.Count);
+            for (var i = 0; i < enemies.Count; ++i)
+            {
+                if (!enemies[i].IsDeadOrDestroyed)
+                    result.Add(enemies[i]);
+            }
+            return result;
+        }
+    }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -60,7 +73,12 @@ class Deflect(BossModule module) : BossComponent(module)
         var deflectAction = WorldState.Client.DutyActions[0].Action;
         var deflectRadius = deflectAction.ID == 10006u ? 4 : 20;
 
-        var closestSphere = Spheres.MaxBy(x => x.PosRot.Z);
+        Actor? closestSphere = null;
+        foreach (var s in Spheres)
+        {
+            if (closestSphere == null || s.PosRot.Z > closestSphere.PosRot.Z)
+                closestSphere = s;
+        }
         if (closestSphere != null)
         {
             var pos = closestSphere.Position;

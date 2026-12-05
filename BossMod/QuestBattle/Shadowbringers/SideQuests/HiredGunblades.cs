@@ -9,7 +9,7 @@ internal class HiredGunblades(WorldState ws) : QuestBattle(ws)
             .Hints((player, hints) => {
                 uint[] townspeople = [0x1EAE12, 0x1EAE13, 0x1EAE14, 0x1EAE15, 0x1EAE16];
 
-                hints.InteractWithTarget = World.Actors.FirstOrDefault(a => townspeople.Contains(a.OID) && a.IsTargetable);
+                hints.InteractWithTarget = World.Actors.FirstMatching(a => townspeople.Contains(a.OID) && a.IsTargetable);
             })
             .With(obj => {
                 obj.OnActorCombatChanged += (act) => obj.CompleteIf(act.OID == 0 && !act.InCombat);

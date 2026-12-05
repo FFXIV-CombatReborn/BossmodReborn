@@ -137,8 +137,8 @@ public sealed class StateMachine(List<StateMachine.Phase> phases)
             _drawCountdownKey = countdownKey;
         }
 
-        UIText.TextUnformatted(_drawCurrentLine);
-        UIText.TextUnformatted(_drawFutureLine);
+        UIText.DrawHint(_drawCurrentLine, BossModule.WindowConfig);
+        UIText.DrawHint(_drawFutureLine, BossModule.WindowConfig);
     }
 
     // Returns a key for the only countdown affected by timeActive. The high half identifies which

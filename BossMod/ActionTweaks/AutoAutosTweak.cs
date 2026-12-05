@@ -8,7 +8,7 @@ public sealed class AutoAutosTweak(WorldState ws, AIHints hints)
 
     public const float PrePullThreshold = 0.5f; // effect result delay for autos
 
-    public bool Enabled => _config.AutoAutos && !FFXIVClientStructs.FFXIV.Client.Game.GameMain.IsInPvPInstance();
+    public bool Enabled => _config.AutoAutos && !ws.IsPvPArea;
 
     public bool ShouldPreventAutoActivation(uint spellId)
     {
@@ -30,21 +30,7 @@ public sealed class AutoAutosTweak(WorldState ws, AIHints hints)
         }
 
         var player = ws.Party.Player();
-        var transcendent = false;
-        if (player != null)
-        {
-            var statuses = player.Statuses.AsSpan();
-            var len = statuses.Length;
-            for (var i = 0; i < len; ++i)
-            {
-                if (statuses[i].ID is 418u or 2648u)
-                {
-                    transcendent = true;
-                    break;
-                }
-            }
-        }
-        if (player == null || player.IsDead || transcendent) // transcendent
+        if (player == null || player.IsDead)
         {
             return currentState;
         }
@@ -53,6 +39,16 @@ public sealed class AutoAutosTweak(WorldState ws, AIHints hints)
         if (target == null || target.IsAlly)
         {
             return currentState;
+        }
+
+        var statuses = player.Statuses.AsSpan();
+        var len = statuses.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            if (statuses[i].ID is 418u or 2648u)
+            {
+                return currentState;
+            }
         }
 
         var enemy = hints.FindEnemy(target);

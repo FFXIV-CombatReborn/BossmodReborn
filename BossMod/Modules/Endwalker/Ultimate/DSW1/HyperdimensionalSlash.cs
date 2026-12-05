@@ -57,8 +57,14 @@ sealed class HyperdimensionalSlash(BossModule module) : BossComponent(module)
         // make sure actor is not clipped by any lasers
         var otherLasers = _laserTargets;
         otherLasers.Clear(slot);
-        if (Raid.WithSlot(false, true, true).IncludedInMask(otherLasers).WhereActor(target => _aoeLaser.Check(actor.Position, Arena.Center, Angle.FromDirection(target.Position - Arena.Center))).Any())
-            hints.Add("GTFO from laser aoe!");
+        foreach (var (s, target) in Raid.WithSlot(false, true, true))
+        {
+            if (otherLasers[s] && _aoeLaser.Check(actor.Position, Arena.Center, Angle.FromDirection(target.Position - Arena.Center)))
+            {
+                hints.Add("GTFO from laser aoe!");
+                break;
+            }
+        }
 
         // make sure actor is either not hit by cone (if is target of a laser) or is hit by a cone (otherwise)
         var hitByCone = _aoeCone.Check(actor.Position, Arena.Center, _coneDir);

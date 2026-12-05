@@ -141,6 +141,15 @@ public sealed class ThetaStar
             _fallbackIndex = pIdx;
         }
 
+        var grandParentIndex = p.ParentIndex;
+        var hasGrandParent = _nodes[grandParentIndex].PathMinG >= p.PathMinG;
+        int gx = 0, gy = 0;
+        if (hasGrandParent)
+        {
+            (gx, gy) = _map.IndexToGrid(grandParentIndex);
+        }
+        var parentPixG = _map.PixelMaxG[pIdx];
+
         // neighbor loop with bounds checks and packed cost
         for (var i = 0; i < 8; ++i)
         {
@@ -154,7 +163,7 @@ public sealed class ThetaStar
             }
 
             var nIdx = ny * width + nx;
-            VisitNeighbour(pIdx, nx, ny, nIdx, !_diagonal[i] ? _deltaGSide : _deltaGDiag, dx, dy);
+            VisitNeighbour(pIdx, nx, ny, nIdx, !_diagonal[i] ? _deltaGSide : _deltaGDiag, dx, dy, parentPixG, hasGrandParent, grandParentIndex, gx, gy);
         }
 
         if (_hasTeleporters)
@@ -569,7 +578,7 @@ public sealed class ThetaStar
         var dx = (dxRaw ^ shiftdx) - shiftdx;
         var dy = (dyRaw ^ shiftdy) - shiftdy;
 
-        lineOfSightDist = MathF.Sqrt((float)dx * dx + (float)dy * dy);
+        lineOfSightDist = 0f;
 
         // Exact center-to-center supercover DDA. Compare the next grid-boundary crossings: (2*crossedX+1)*dy versus (2*crossedY+1)*dx
         ulong nextX = (uint)dy;
@@ -641,6 +650,7 @@ public sealed class ThetaStar
 
             if (x == x1 && y == y1)
             {
+                lineOfSightDist = MathF.Sqrt((float)dx * dx + (float)dy * dy);
                 return true;
             }
 
@@ -681,7 +691,7 @@ public sealed class ThetaStar
         }
     }
 
-    private void VisitNeighbour(int parentIndex, int nodeX, int nodeY, int nodeIndex, float deltaGrid, int dx, int dy)
+    private void VisitNeighbour(int parentIndex, int nodeX, int nodeY, int nodeIndex, float deltaGrid, int dx, int dy, float parentPixG, bool hasGrandParent, int grandParentIndex, int gx, int gy)
     {
         ref var currentParentNode = ref _nodes[parentIndex];
         ref var destNode = ref _nodes[nodeIndex];
@@ -693,7 +703,6 @@ public sealed class ThetaStar
 
         var pixelMaxG = _map.PixelMaxG;
         var destPixG = pixelMaxG[nodeIndex];
-        var parentPixG = pixelMaxG[parentIndex];
         if (destPixG < 0f && parentPixG >= 0f || parentPixG == -1f && destPixG < -1f)
         {
             return; // impassable
@@ -753,17 +762,15 @@ public sealed class ThetaStar
         //     return;
         // }
 
-        var grandParentIndex = currentParentNode.ParentIndex;
-        ref var grandparentnode = ref _nodes[grandParentIndex];
-        if (grandParentIndex != nodeIndex && grandparentnode.PathMinG >= currentParentNode.PathMinG)
+        if (hasGrandParent && grandParentIndex != nodeIndex)
         {
-            var (gx, gy) = _map.IndexToGrid(grandParentIndex);
+            ref var grandparentnode = ref _nodes[grandParentIndex];
             if (LineOfSight(gx, gy, nodeX, nodeY, grandparentnode.GScore, out var losLeeway, out var losDist, out var losMinG))
             {
                 var losScore = CalculateScore(destPixG, losMinG, losLeeway, nodeIndex);
                 if (losScore >= altnode.Score)
                 {
-                    altnode.GScore = _nodes[grandParentIndex].GScore + _deltaGSide * losDist;
+                    altnode.GScore = grandparentnode.GScore + _deltaGSide * losDist;
                     altnode.ParentIndex = grandParentIndex;
                     altnode.PathLeeway = losLeeway;
                     altnode.PathMinG = losMinG;
@@ -1035,40 +1042,36 @@ public sealed class ThetaStar
         var deltaGSide = _deltaGSide;
 
         var colDist = ArrayPool<float>.Shared.Rent(width * height);
+        var dist = ArrayPool<int>.Shared.Rent(width);
         try
         {
-            // 1) Column-wise 1D EDT (parallel over columns)
-            var partitioner = Partitioner.Create(0, width);
-            Parallel.ForEach(partitioner, range =>
+            Array.Fill(dist, height, 0, width);
+            for (var y = 0; y < height; ++y)
             {
-                var x1 = range.Item1;
-                var x2 = range.Item2;
-                var n = height;
-                Span<float> f = stackalloc float[n];
-                Span<float> d = stackalloc float[n];
-                Span<int> v = stackalloc int[n];
-                Span<double> z = stackalloc double[n + 1];
-                // f: input; d: output; v: parabola sites; z: intersections
-                for (var x = x1; x < x2; ++x)
+                var rowBase = y * width;
+                for (var x = 0; x < width; ++x)
                 {
-                    // features: 0 at goals, +INF elsewhere
-                    for (var y = 0; y < n; ++y)
-                    {
-                        var idx = y * width + x;
-                        f[y] = pixelPriority[idx] == maxPriority ? 0f : INFf;
-                    }
-
-                    DistanceTransform1D(f, d, v, z, n, INFd);
-
-                    for (var y = 0; y < n; ++y)
-                    {
-                        colDist[y * width + x] = d[y];
-                    }
+                    var d = pixelPriority[rowBase + x] == maxPriority ? 0 : dist[x] + 1;
+                    dist[x] = d;
+                    colDist[rowBase + x] = d;
                 }
-            });
+            }
+
+            Array.Fill(dist, height, 0, width);
+            for (var y = height - 1; y >= 0; --y)
+            {
+                var rowBase = y * width;
+                for (var x = 0; x < width; ++x)
+                {
+                    var d = pixelPriority[rowBase + x] == maxPriority ? 0 : dist[x] + 1;
+                    dist[x] = d;
+                    var m = Math.Min((int)colDist[rowBase + x], d);
+                    colDist[rowBase + x] = m >= height ? INFf : (float)(m * m);
+                }
+            }
 
             // 2) Row-wise 1D EDT from column results (parallel over rows)
-            partitioner = Partitioner.Create(0, height);
+            var partitioner = Partitioner.Create(0, height);
             Parallel.ForEach(partitioner, range =>
             {
                 var y1 = range.Item1;
@@ -1081,20 +1084,30 @@ public sealed class ThetaStar
                 for (var y = y1; y < y2; ++y)
                 {
                     var rowBase = y * width;
+                    var allZero = true;
                     for (var x = 0; x < n; ++x)
                     {
-                        f[x] = colDist[rowBase + x];
+                        var val = colDist[rowBase + x];
+                        f[x] = val;
+                        if (val != 0f)
+                        {
+                            allZero = false;
+                        }
                     }
 
-                    DistanceTransform1D(f, d, v, z, n, INFd);
+                    if (allZero)
+                    {
+                        continue;
+                    }
+
+                    DistanceTransform1D(f, d, v, z, n, INFd, INFf);
 
                     for (var x = 0; x < n; ++x)
                     {
-                        var iCell = rowBase + x;
-                        if (pixelPriority[iCell] < maxPriority)
+                        var dx = d[x];
+                        if (dx > 0f && pixelPriority[rowBase + x] < maxPriority)
                         {
-                            ref var nd = ref nodes[iCell];
-                            nd.HScore = MathF.Sqrt(d[x]) * deltaGSide;
+                            nodes[rowBase + x].HScore = MathF.Sqrt(dx) * deltaGSide;
                         }
                     }
                 }
@@ -1102,31 +1115,38 @@ public sealed class ThetaStar
         }
         finally
         {
+            ArrayPool<int>.Shared.Return(dist, false);
             ArrayPool<float>.Shared.Return(colDist, false);
         }
 
-        // Felzenszwalb 1D squared distance transform
-        // f: 0 at sites, +INF elsewhere. d: output squared distance
-        static void DistanceTransform1D(Span<float> f, Span<float> d, Span<int> v, Span<double> z, int n, double INF)
+        static void DistanceTransform1D(Span<float> f, Span<float> d, Span<int> v, Span<double> z, int n, double INF, float infF)
         {
-            var k = 0;
-            v[0] = 0;
-            z[0] = -INF;
-            z[1] = +INF;
+            var k = -1;
 
-            for (var q = 1; q < n; ++q)
+            for (var q = 0; q < n; ++q)
             {
-                // compute intersection with current lower envelope
-                var s = Intersection(f, q, v[k]);
+                if (f[q] >= infF)
+                {
+                    continue;
+                }
 
-                // important invariant: z[0] stays -INF; we never allow k < 0
+                if (k < 0)
+                {
+                    k = 0;
+                    v[0] = q;
+                    z[0] = -INF;
+                    z[1] = +INF;
+                    continue;
+                }
+
+                var s = Intersection(f, q, v[k]);
                 while (s <= z[k])
                 {
                     --k;
                     if (k < 0)
                     {
-                        k = 0; // keep envelope valid
-                        break; // will recompute s below with v[0]
+                        k = 0;
+                        break;
                     }
                     s = Intersection(f, q, v[k]);
                 }
@@ -1137,7 +1157,12 @@ public sealed class ThetaStar
                 z[k + 1] = +INF;
             }
 
-            // evaluate distances
+            if (k < 0)
+            {
+                d.Fill(infF);
+                return;
+            }
+
             k = 0;
             for (var q = 0; q < n; ++q)
             {
@@ -1152,8 +1177,6 @@ public sealed class ThetaStar
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             static double Intersection(Span<float> f, int q, int vk)
             {
-                // s = ((f[q] + q^2) - (f[vk] + vk^2)) / (2(q - vk))
-                // use double for stability
                 double fq = f[q];
                 double fv = f[vk];
                 return (fq + q * q - (fv + vk * vk)) / (2d * (q - vk));

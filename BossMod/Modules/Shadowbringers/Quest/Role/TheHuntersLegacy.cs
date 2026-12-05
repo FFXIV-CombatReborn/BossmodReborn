@@ -51,7 +51,7 @@ class RendaRaeAI(BossModule module) : QuestBattle.RotationModule<RendaRae>(modul
 
 class RonkanAura(BossModule module) : BossComponent(module)
 {
-    private Actor? AuraCenter => Module.Enemies(0x1EADA5).FirstOrDefault();
+    private Actor? AuraCenter => Module.Enemies(0x1EADA5) is [var center, ..] ? center : null;
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {

@@ -66,16 +66,16 @@ sealed class AIBehaviour(AIController ctrl, RotationModuleManager autorot, Prese
                 var forbidTargeting = _config.ForbidActions || _afkMode || gazeImminent || pyreticImminent;
                 var hadNavi = _naviDecision.Destination != null;
                 var hints = autorot.Hints;
+                var playerTarget = autorot.WorldState.Actors.Find(player.TargetID);
                 Targeting target = default;
                 if (!forbidTargeting && AIPreset != null && (!_config.ForbidAIMovementMounted || _config.ForbidAIMovementMounted && player.MountId == default))
                 {
                     target = SelectPrimaryTarget(player, master);
                     if (_config.ManualTarget)
                     {
-                        var t = autorot.WorldState.Actors.Find(player.TargetID);
-                        if (t != null)
+                        if (playerTarget != null)
                         {
-                            target.Target = new AIHints.Enemy(t, 100, false);
+                            target.Target = new AIHints.Enemy(playerTarget, 100, false);
                         }
                         else
                         {
@@ -96,14 +96,18 @@ sealed class AIBehaviour(AIController ctrl, RotationModuleManager autorot, Prese
                 // note: if there are pending knockbacks, don't update navigation decision to avoid fucking up positioning
                 if (player.PendingKnockbacks.Count == 0)
                 {
-                    var actorTarget = autorot.WorldState.Actors.Find(player.TargetID);
-                    var naviDecision = followTarget && actorTarget != null
-                        ? await BuildNavigationDecision(player, actorTarget, target).ConfigureAwait(false)
-                        : await BuildNavigationDecision(player, master, target).ConfigureAwait(false);
+                    var naviDecision = followTarget && playerTarget != null
+                        ? await BuildNavigationDecision(player, playerTarget, playerTarget, target).ConfigureAwait(false)
+                        : await BuildNavigationDecision(player, master, playerTarget, target).ConfigureAwait(false);
                     _naviDecision = naviDecision;
 
                     // there is a difference between having a small positive leeway and having a negative one for pathfinding, prefer to keep positive
                     _naviDecision.LeewaySeconds = Math.Max(0f, _naviDecision.LeewaySeconds - 0.1f);
+                }
+
+                if (cancel)
+                {
+                    return;
                 }
 
                 var masterIsMoving = TrackMasterMovement(master);
@@ -233,7 +237,7 @@ sealed class AIBehaviour(AIController ctrl, RotationModuleManager autorot, Prese
         }
     }
 
-    private async Task<NavigationDecision> BuildNavigationDecision(Actor player, Actor master, Targeting targeting)
+    private async Task<NavigationDecision> BuildNavigationDecision(Actor player, Actor master, Actor? playerTarget, Targeting targeting)
     {
         var hints = autorot.Hints;
         if (_config.ForbidMovement || _config.ForbidAIMovementMounted && player.MountId != default
@@ -244,7 +248,7 @@ sealed class AIBehaviour(AIController ctrl, RotationModuleManager autorot, Prese
 
         if (_config.MovementMode == AIMovementMode.PositionalOnly)
         {
-            return await BuildPositionalDecision(player).ConfigureAwait(false);
+            return await BuildPositionalDecision(player, playerTarget).ConfigureAwait(false);
         }
 
         if (hints.ImminentSpecialMode.mode == AIHints.SpecialMode.Freezing && hints.ImminentSpecialMode.activation <= WorldState.FutureTime(2.1d))
@@ -274,7 +278,7 @@ sealed class AIBehaviour(AIController ctrl, RotationModuleManager autorot, Prese
         }
         if (_followMaster)
         {
-            var target = autorot.WorldState.Actors.Find(player.TargetID);
+            var target = playerTarget;
             if ((!_config.FollowTarget || _config.FollowTarget && target == null) && master != player)
             {
                 autorot.Hints.GoalZones.Add(AIHints.GoalSingleTarget(master, Positional.Any, _config.FollowTarget && player.InCombat ? _config.MaxDistanceToTarget : _config.MaxDistanceToSlot));
@@ -314,13 +318,12 @@ sealed class AIBehaviour(AIController ctrl, RotationModuleManager autorot, Prese
         return await Task.Run(() => NavigationDecision.Build(_naviCtx, WorldState.CurrentTime, autorot.Hints, player, autorot.Bossmods.WorldState.Client.MoveSpeed, _config.PreferredDistance)).ConfigureAwait(false);
     }
 
-    private async Task<NavigationDecision> BuildPositionalDecision(Actor player)
+    private async Task<NavigationDecision> BuildPositionalDecision(Actor player, Actor? target)
     {
         const float positionalRange = 2.6f;
         const float positionalCushion = 0.5f;
         var idle = new NavigationDecision() { LeewaySeconds = float.MaxValue };
         var hints = autorot.Hints;
-        var target = WorldState.Actors.Find(player.TargetID);
         if (target == null || target.IsAlly || target.IsDead || target.Omnidirectional || !player.InCombat || player.FindStatus((uint)ClassShared.SID.TrueNorth) != null)
         {
             return idle;
@@ -334,7 +337,7 @@ sealed class AIBehaviour(AIController ctrl, RotationModuleManager autorot, Prese
 
         var pos = player.Position;
         var meleeRange = target.HitboxRadius + player.HitboxRadius + 3f;
-        if ((pos - target.Position).LengthSq() > meleeRange * meleeRange || AIHints.GoalSingleTarget(target, positional, positionalRange)(pos) >= 2f)
+        if ((pos - target.Position).LengthSq() > meleeRange * meleeRange || AIHints.InPositional(pos, target, positional, positionalRange))
         {
             return idle;
         }

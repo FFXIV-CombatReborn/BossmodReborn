@@ -272,6 +272,7 @@ public class CastWeakpoint(BossModule module, uint aid, AOEShape shape, uint sta
     public bool? RestrictToArenaProjectionLayer = restrictToArenaProjectionLayer;
     protected readonly List<Actor> _casters = [];
     private readonly Dictionary<ulong, Angle> _playerWeakpoints = [];
+    private readonly Eye[] _activeEye = new Eye[1];
     protected float fallbackTime;
 
     public override ReadOnlySpan<Eye> ActiveEyes(int slot, Actor actor)
@@ -305,8 +306,9 @@ public class CastWeakpoint(BossModule module, uint aid, AOEShape shape, uint sta
         if (caster != null && _playerWeakpoints.TryGetValue(actor.InstanceID, out var angle))
         {
             var loc = caster.Position.Quantized();
-            return new Eye[1] { new(loc, Module.CastFinishAt(caster.CastInfo), angle, inverted: true, eyeCenter: IndicatorWorldPos(loc),
-                arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer) };
+            _activeEye[0] = new(loc, Module.CastFinishAt(caster.CastInfo), angle, inverted: true, eyeCenter: IndicatorWorldPos(loc),
+                arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer);
+            return _activeEye;
         }
 
         return [];

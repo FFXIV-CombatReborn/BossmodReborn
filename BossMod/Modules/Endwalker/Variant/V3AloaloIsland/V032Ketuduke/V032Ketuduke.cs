@@ -79,6 +79,7 @@ public enum AID : uint
     BubbleFetters = 35459, // WavefoamBubble->player, no cast, single-target, bind in bubble
     UpdraftStone = 35477, // Boss->self, 6.0s cast, single-target, elevate bubble
     UpdraftStoneAOE = 35478, // Helper->self, 8.0s cast, range 35 circle, visual
+    Shock = 35482, // AloaloOgrebon->self, 9.7s cast, range 35 circle, raidwide
     AerialShock = 35483, // AloaloOgrebon->self, 8.6+1.1s cast, single-target, visual
     AerialShockAOE = 35484, // Helper->self, 9.7s cast, range 35 circle
 
@@ -103,6 +104,7 @@ sealed class BubbleNet(BossModule module) : Components.RaidwideCast(module, (uin
 sealed class BubbleNetSand(BossModule module) : Components.RaidwideCast(module, (uint)AID.BubbleNetSandAOE);
 sealed class Hydrobomb(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HydrobombAOE, 5);
 sealed class Hydroblast(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Hydroblast);
+sealed class Shock(BossModule module) : Components.RaidwideCast(module, (uint)AID.Shock);
 sealed class Roar(BossModule module) : Components.CastHint(module, (uint)AID.Roar, "Zaratan adds spawning");
 
 sealed class WaterIII(BossModule module) : Components.GenericAOEs(module, (uint)AID.WaterIII)
@@ -454,7 +456,7 @@ sealed class WavefoamBubbles(BossModule module) : Components.GenericTowers(modul
         if (actor.OID != (uint)OID.WavefoamBubble)
             return;
         // if fish is bubbled, don't soak towers
-        if (Module.Enemies((uint)OID.AloaloOgrebon).Any(o => !o.IsDeadOrDestroyed && o.FindStatus((uint)SID.Bubble) != null))
+        if (Module.Enemies((uint)OID.AloaloOgrebon).Exists(o => !o.IsDeadOrDestroyed && o.FindStatus((uint)SID.Bubble) != null))
             return;
         Towers.Add(new(actor.Position, 2, activation: WorldState.FutureTime(12)));
     }
@@ -590,6 +592,7 @@ sealed class V032KetudukeStates : StateMachineBuilder
             .ActivateOnEnter<FlukeTyphoonAnila>()
             .ActivateOnEnter<Roar>()
             .ActivateOnEnter<HundredLashings>()
+            .ActivateOnEnter<Shock>()
             .ActivateOnEnter<AerialShock>();
     }
 }

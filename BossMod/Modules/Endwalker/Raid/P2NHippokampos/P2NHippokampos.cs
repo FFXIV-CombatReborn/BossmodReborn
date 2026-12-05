@@ -123,7 +123,7 @@ sealed class SewageDelugeArena(BossModule module) : BossComponent(module)
             return;
         switch (state)
         {
-            case 0x00200010:
+            case 0x00200010 or 0x00020001:
                 Arena.Bounds = _flooded;
                 break;
             case 0x00080004:

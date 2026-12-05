@@ -32,28 +32,45 @@ public sealed class DisjointSegmentList
 
     public bool Contains(float x)
     {
-        var firstIndex = Segments.FindIndex(s => s.Max >= x);
-        return firstIndex != -1 && Segments[firstIndex].Min <= x;
+        var segs = CollectionsMarshal.AsSpan(Segments);
+        for (var i = 0; i < segs.Length; ++i)
+        {
+            ref readonly var s = ref segs[i];
+            if (s.Max >= x)
+            {
+                return s.Min <= x;
+            }
+        }
+        return false;
     }
 
     // if there is intersection - return index of the first intersecting segment and number of subsequent intersecting segments (touching by endpoint is considered an intersection)
     // otherwise - return index of the first segment greater than range (i.e. insertion point) and 0
     public (int first, int count) Intersect(float min, float max)
     {
-        var index = Segments.FindIndex(s => s.Max >= min);
+        var segs = CollectionsMarshal.AsSpan(Segments);
+        var len = segs.Length;
+        var index = -1;
+        for (var i = 0; i < len; ++i)
+        {
+            if (segs[i].Max >= min)
+            {
+                index = i;
+                break;
+            }
+        }
         if (index < 0)
         {
-            return (Segments.Count, 0); // greater than any existing segments
+            return (len, 0);
         }
 
-        if (max < Segments[index].Min)
+        if (max < segs[index].Min)
         {
-            return (index, 0); // first or middle non-intersecting
+            return (index, 0);
         }
 
-        // count intersections
         var last = index + 1;
-        while (last < Segments.Count && Segments[last].Min <= max)
+        while (last < len && segs[last].Min <= max)
         {
             ++last;
         }

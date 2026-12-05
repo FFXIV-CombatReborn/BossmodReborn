@@ -34,7 +34,7 @@ class AutoBranden(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
         if (primaryTarget == null)
             return;
 
-        var numAOETargets = Hints.PotentialTargets.Count(x => x.Actor.Position.InCircle(Player.Position, 5));
+        var numAOETargets = Hints.CountPotentialTargets(x => x.Actor.Position.InCircle(Player.Position, 5));
 
         if (numAOETargets > 1)
         {
@@ -140,5 +140,12 @@ class TadricTheVaingloriousStates : StateMachineBuilder
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68783, NameID = 8339)]
 public class TadricTheVainglorious(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f))
 {
-    protected override void DrawEnemies(int pcSlot, Actor pc) => Arena.Actors(WorldState.Actors.Where(x => !x.IsAlly));
+    protected override void DrawEnemies(int pcSlot, Actor pc)
+    {
+        foreach (var a in WorldState.Actors)
+        {
+            if (!a.IsAlly)
+                Arena.Actor(a);
+        }
+    }
 }

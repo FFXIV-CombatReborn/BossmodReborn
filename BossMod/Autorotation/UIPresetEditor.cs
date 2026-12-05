@@ -65,7 +65,7 @@ public sealed class UIPresetEditor
         NameConflict = CheckNameConflict();
         Modified = true;
         _availableModules = BuildAvailableModules();
-        _currentModuleHasHealerAI = preset.Modules.Any(m => m.Type == THealerAI);
+        _currentModuleHasHealerAI = HasModuleOfType(preset, THealerAI);
         SelectModule(FindModuleByType(initiallySelectedModuleType));
     }
 
@@ -77,7 +77,11 @@ public sealed class UIPresetEditor
         if (index >= 0)
         {
             var md = Preset.Modules[index].Definition;
-            _orderedTrackList.AddRange(Enumerable.Range(0, md.Configs.Count));
+            var configCount = md.Configs.Count;
+            for (var i = 0; i < configCount; ++i)
+            {
+                _orderedTrackList.Add(i);
+            }
             _orderedTrackList.Sort((b, a) => md.Configs[a].UIPriority.CompareTo(md.Configs[b].UIPriority));
         }
     }
@@ -371,10 +375,26 @@ public sealed class UIPresetEditor
         return false;
     }
 
+    private static bool HasModuleOfType(Preset preset, Type type)
+    {
+        var modules = preset.Modules;
+        var count = modules.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            if (modules[i].Type == type)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private bool CheckNameConflict()
     {
-        if (_db.DefaultPresets.Any(p => p.Name == Preset.Name))
-            return true;
+        var defaults = _db.DefaultPresets;
+        for (var i = 0; i < defaults.Count; ++i)
+            if (defaults[i].Name == Preset.Name)
+                return true;
 
         for (var i = 0; i < _db.UserPresets.Count; ++i)
             if (i != _sourcePresetIndex && _db.UserPresets[i].Name == Preset.Name)

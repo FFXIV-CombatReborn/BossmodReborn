@@ -16,7 +16,7 @@ sealed class P2Flarethrower(BossModule module) : Components.GenericBaitAway(modu
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         base.AddHints(slot, actor, hints);
-        if (_source != null && CurrentBaits.Any(b => b.Target == actor) && Module.Enemies((uint)OID.LiquidRage).Any(r => !_shape.Check(r.Position, _source.Position, Angle.FromDirection(actor.Position - _source.Position))))
+        if (_source != null && CurrentBaits.Exists(b => b.Target == actor) && Module.Enemies((uint)OID.LiquidRage).Exists(r => !_shape.Check(r.Position, _source.Position, Angle.FromDirection(actor.Position - _source.Position))))
             hints.Add("Aim towards tornado!");
     }
 

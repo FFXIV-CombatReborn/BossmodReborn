@@ -12,7 +12,7 @@ sealed class CetaceanRage(BossModule module) : Components.RaidwideCasts(module, 
 sealed class PowerfulGust(BossModule module) : Components.SingleTargetCast(module, (uint)AID.PowerfulGust);
 sealed class DryFin(BossModule module) : Components.Cleave(module, (uint)AID.DryFin, new AOEShapeCone(12.5f, 45f.Degrees()), [(uint)OID.Sosanuwa]);
 sealed class WetFin(BossModule module) : Components.Cleave(module, (uint)AID.WetFin, new AOEShapeCone(12.5f, 45f.Degrees()), [(uint)OID.Ulsanuwa]);
-sealed class FunnelCloud(BossModule module) : Components.Voidzone(module, 4.5f, static m => m.Enemies((uint)OID.FunnelCloud).Where(static z => !z.IsDead));
+sealed class FunnelCloud(BossModule module) : Components.Voidzone(module, 4.5f, static m => Components.Voidzone.AliveActors(m, (uint)OID.FunnelCloud));
 
 sealed class PrimalTears(BossModule module) : Components.GenericAOEs(module, (uint)AID.PrimalTears)
 {
@@ -154,7 +154,7 @@ sealed class Weather(BossModule module) : BossComponent(module)
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        if (Module.Enemies((uint)OID.VaporBubble).Any(static b => !b.IsDead))
+        if (Module.Enemies((uint)OID.VaporBubble).Exists(static b => !b.IsDead))
         {
             if (Current == Kind.Thunder)
                 hints.Add("Thunder: keep the Vapor Bubbles alive!");

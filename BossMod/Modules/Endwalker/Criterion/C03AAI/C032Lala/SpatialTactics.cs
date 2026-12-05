@@ -97,7 +97,18 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
         }
     }
 
-    private DateTime FontActivation(Actor font) => _array?.AOEs.FirstOrDefault(aoe => aoe.Check(font.Position)).Activation.AddSeconds(0.2d) ?? default;
+    private DateTime FontActivation(Actor font)
+    {
+        if (_array == null)
+            return default;
+        var aoes = _array.AOEs;
+        for (var i = 0; i < aoes.Count; ++i)
+        {
+            if (aoes[i].Check(font.Position))
+                return aoes[i].Activation.AddSeconds(0.2d);
+        }
+        return default;
+    }
 
     private List<(Actor actor, DateTime activation)> NextFonts()
     {

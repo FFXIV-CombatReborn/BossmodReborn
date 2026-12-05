@@ -297,8 +297,19 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
         if (len == 0)
             return;
 
-        var balls = Module.Enemies((uint)OID.BallOfFire).Where(b => !b.IsDead);
-        var pivot = balls.Any() ? balls.MinBy(b => (b.Position - spell.LocXZ).LengthSq())!.Position : spell.LocXZ;
+        var pivot = spell.LocXZ;
+        var bestDistSq = float.MaxValue;
+        foreach (var b in Module.Enemies((uint)OID.BallOfFire))
+        {
+            if (b.IsDead)
+                continue;
+            var distSq = (b.Position - spell.LocXZ).LengthSq();
+            if (distSq < bestDistSq)
+            {
+                bestDistSq = distSq;
+                pivot = b.Position;
+            }
+        }
         // short sit on the ball, long start further along and leave a gap
         var along = len < 6 ? 0f : (spell.LocXZ - pivot).Length();
 
@@ -354,7 +365,7 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
         if (actor.OID != (uint)OID.BallOfFire)
             return;
         Sequences.RemoveAll(s => s.Pivot.AlmostEqual(actor.Position, 3));
-        if (!Module.Enemies((uint)OID.BallOfFire).Any(b => !b.IsDead))
+        if (!Module.Enemies((uint)OID.BallOfFire).Exists(b => !b.IsDead))
             Sequences.Clear();
     }
 
@@ -653,7 +664,7 @@ sealed class JackInTheBox(BossModule module) : Components.GenericAOEs(module)
 
     private void Mark(Actor box)
     {
-        if (_aoes.Any(a => a.Caster == box))
+        if (_aoes.FindIndex(a => a.Caster == box) >= 0)
             return;
         _aoes.Add((box, WorldState.CurrentTime));
     }

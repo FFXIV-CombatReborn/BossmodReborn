@@ -112,8 +112,16 @@ sealed class P6SpreadingEntangledFlames(BossModule module) : Components.UniformS
     private readonly DSW2Config _config = Service.Config.Get<DSW2Config>();
     private readonly P6WrothAssignments? _assignments = module.FindComponent<P6WrothAssignments>();
     private readonly P6HotWingTail? _wingTail = module.FindComponent<P6HotWingTail>();
-    private readonly bool _voidzonesNorth = module.Enemies((uint)OID.VoidzoneAhkMorn).Sum(z => z.PosRot.Z - module.Center.Z) < 0;
+    private readonly bool _voidzonesNorth = SumOffsetZ(module) < 0;
     private bool? _tail;
+
+    private static float SumOffsetZ(BossModule module)
+    {
+        var sum = 0f;
+        foreach (var z in module.Enemies((uint)OID.VoidzoneAhkMorn))
+            sum += z.PosRot.Z - module.Center.Z;
+        return sum;
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {

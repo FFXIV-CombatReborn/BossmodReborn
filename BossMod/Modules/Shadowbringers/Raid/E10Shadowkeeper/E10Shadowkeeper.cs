@@ -113,30 +113,53 @@ sealed class ShadowsEdge(BossModule module) : Components.GenericBaitAway(module,
     }
 }
 
-sealed class Voidgate(BossModule module) : Components.GenericTowers(module, (uint)AID.VoidPulse)
+sealed class Voidgate(BossModule module) : Components.GenericTowers(module, (uint)AID.VoidPulse, prioritizeInsufficient: true)
 {
+    private static readonly WPos[] gatePositions =
+    [
+        new(100f, 110f), new(100f, 90f), new(110f, 100f), new(90f, 100f),
+        new(107.071f, 107.071f), new(92.929f, 107.071f), new(107.071f, 92.929f), new(92.929f, 92.929f)
+    ];
+
     public override void OnMapEffect(byte index, uint state)
     {
-        var pos = TowerPos(index);
-        if (pos == default)
+        if (index >= gatePositions.Length)
             return;
-        if (state == 0x00020001)
-            Towers.Add(new(pos, 2.5f, minSoakers: 2, maxSoakers: 2, activation: WorldState.FutureTime(14.5f)));
-        else if (state is 0x00080004 or 0x40000004)
-            for (var i = Towers.Count - 1; i >= 0; --i)
+        var pos = gatePositions[index];
+        if (state == 0x00020001u)
+        {
+            Towers.Add(new(pos, 3f, minSoakers: 2, maxSoakers: 2, activation: WorldState.FutureTime(14.2d)));
+        }
+        else if ((state & 0xFFFFu) == 0x0004u)
+        {
+            var count = Towers.Count;
+            for (var i = count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position.AlmostEqual(pos, 1f))
                     Towers.RemoveAt(i);
             }
+        }
     }
 
-    // these stupid things are mapeffects. they're about 8.5y from the middle and are indeces of a clock
-    private WPos TowerPos(byte index)
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (index is < 2 or > 7)
-            return default;
-        var start = Module.Center + new WDir(0, -8.5f);
-        return Module.Center + (start - Module.Center).Rotate((-45f * index).Degrees());
+        if (spell.Action.ID == WatchedAction)
+        {
+            var activation = Module.CastFinishAt(spell);
+            var towers = CollectionsMarshal.AsSpan(Towers);
+            var len = towers.Length;
+            for (var i = 0; i < len; ++i)
+                towers[i].Activation = activation;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            Towers.Clear();
+        }
     }
 }
 

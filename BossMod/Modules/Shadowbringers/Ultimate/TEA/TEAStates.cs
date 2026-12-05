@@ -299,14 +299,14 @@ sealed class TEAStates : StateMachineBuilder
         ComponentCondition<P2Enumeration>(id + 0x60u, 2.1f, static comp => !comp.Active, "Enumerations + Ice")
             .ActivateOnEnter<P2EarthMissileIce>()
             .DeactivateOnExit<P2Enumeration>();
-        ComponentCondition<P2EarthMissileIce>(id + 0x70u, 0.8f, comp => comp.Sources(Module).Any());
+        ComponentCondition<P2EarthMissileIce>(id + 0x70u, 0.8f, static comp => comp.HasSources());
         // +4.0s: ice voidzone grows
         // +5.6s: gelid gaol spawns where tornado is (assuming it is in ice voidzone)
         // +6.3s: tornado is destroyed
         // +6.3s: if any mine is not soaked, they explode now
         // +6.8s: smaller ice voidzone disappears (eventstate 7)
         // +7.7s: fire voidzones disappear (eventstate 7)
-        ComponentCondition<P2EarthMissileIce>(id + 0x80u, 9.8f, comp => !comp.Sources(Module).Any(), "Voidzones disappear")
+        ComponentCondition<P2EarthMissileIce>(id + 0x80u, 9.8f, static comp => !comp.HasSources(), "Voidzones disappear")
             .ExecOnEnter<P2Nisi>(static comp => comp.ShowPassHint = 2) // second nisi pass should happen after enumerations are resolved
             .ExecOnEnter<P2CompressedWaterLightning>(static comp => comp.ResolveImminent = true) // should start moving to debuff stacks after nisi pass
             .DeactivateOnExit<P2Drainage>()

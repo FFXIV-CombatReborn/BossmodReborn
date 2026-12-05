@@ -93,6 +93,10 @@ internal static class MaterialUI
             _settings = null;
         }
         Try(M3.Dispose);
+        RebornFoldWindow.ResetLogoCache();
+        ModuleViewer.ResetIconCache();
+        _lastRotationPresetName = null;
+        _lastRotationStatus = "";
         _dalamud = null;
         _frameFailed = false;
     }
@@ -127,12 +131,27 @@ internal static class MaterialUI
         }
     }
 
+    private static string? _lastRotationPresetName;
+    private static string _lastRotationStatus = "";
+
     private static (string, Vector4?) RotationStatus(RotationModuleManager rotation)
     {
         var preset = rotation.Preset;
-        return preset == RotationModuleManager.ForceDisable ? ("Force-disabled", M3.Scheme.Error)
-            : preset != null ? ($"Running {preset.Name}", M3.Severity(M3Severity.Success))
-            : ("No preset active", null);
+        if (preset == RotationModuleManager.ForceDisable)
+        {
+            return ("Force-disabled", M3.Scheme.Error);
+        }
+        if (preset == null)
+        {
+            return ("No preset active", null);
+        }
+        var name = preset.Name;
+        if (_lastRotationPresetName != name)
+        {
+            _lastRotationPresetName = name;
+            _lastRotationStatus = $"Running {name}";
+        }
+        return (_lastRotationStatus, M3.Severity(M3Severity.Success));
     }
 
     private static (string, Vector4?) AIStatus(AIManager ai)

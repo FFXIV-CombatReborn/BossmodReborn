@@ -167,7 +167,14 @@ sealed class P2StrengthOfTheWard2Charges(DSW2 module) : Components.CastCounter(m
         var dir = target.Position - source.Position;
         var len = dir.Length();
         dir /= len;
-        return Raid.WithoutSlot(false, true, true).Any(p => p.Role != Role.Tank && p.Position.InRect(source.Position, dir, len, default, _chargeHalfWidth));
+        var party = Raid.WithoutSlot(false, true, true);
+        for (var i = 0; i < party.Length; ++i)
+        {
+            var p = party[i];
+            if (p.Role != Role.Tank && p.Position.InRect(source.Position, dir, len, default, _chargeHalfWidth))
+                return true;
+        }
+        return false;
     }
 
     private bool IsInChargeAOE(Actor player)

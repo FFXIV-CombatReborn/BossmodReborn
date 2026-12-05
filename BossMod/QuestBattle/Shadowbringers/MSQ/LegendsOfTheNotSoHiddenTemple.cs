@@ -25,8 +25,7 @@ public class LegendsOfTheNotSoHiddenTemple(WorldState ws) : QuestBattle(ws)
                         return;
                     }
 
-                    var executioners = World.Actors.Where(x => x.OID == 0x2954 && !x.IsDead);
-                    obj.CompleteIf(executioners.Any(ex => inRoom1SafeLane(ex.Position)));
+                    obj.CompleteIf(World.Actors.AnyMatching(ex => ex.OID == 0x2954 && !ex.IsDead && inRoom1SafeLane(ex.Position)));
                 };
             });
 

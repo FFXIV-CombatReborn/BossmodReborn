@@ -33,7 +33,16 @@ sealed class HydrofallHydrobullet(BossModule module) : Components.UniformStackSp
     {
         var firstMech = Math.Max(ActiveMechanic, 0);
         if (Mechanics.Count > firstMech)
-            hints.Add(string.Join(" -> ", Mechanics.Skip(firstMech).Select(m => m.Spread ? "Spread" : "Stack")));
+        {
+            var sb = new StringBuilder();
+            for (var i = firstMech; i < Mechanics.Count; ++i)
+            {
+                if (i > firstMech)
+                    sb.Append(" -> ");
+                sb.Append(Mechanics[i].Spread ? "Spread" : "Stack");
+            }
+            hints.Add(sb.ToString());
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)

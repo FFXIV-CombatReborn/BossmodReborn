@@ -294,12 +294,18 @@ internal static class SettingsRenderer
             ? custom != SettingsLayout.NoCustom
             : type.GetMethod(nameof(ConfigNode.DrawCustom))?.DeclaringType != typeof(ConfigNode);
 
+        var fieldsByName = new Dictionary<string, FieldView>(fields.Length);
+        for (var i = 0; i < fields.Length; ++i)
+        {
+            fieldsByName.Add(fields[i].Meta.Name, fields[i]);
+        }
+
         return _views[type] = new()
         {
             Metadata = metadata,
             Layout = layout,
             Fields = fields,
-            FieldsByName = fields.ToDictionary(f => f.Meta.Name),
+            FieldsByName = fieldsByName,
             Groups = groups,
             Children = children,
             HasCustom = hasCustom,

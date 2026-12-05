@@ -209,9 +209,8 @@ sealed class Catabasis(BossModule module) : Components.RaidwideCast(module, (uin
 {
     private static readonly ArenaBoundsCircle _smallBounds = new(15f);
 
-    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
-        base.OnCastStarted(caster, spell);
         if (spell.Action.ID == WatchedAction)
             Arena.Bounds = _smallBounds;
     }

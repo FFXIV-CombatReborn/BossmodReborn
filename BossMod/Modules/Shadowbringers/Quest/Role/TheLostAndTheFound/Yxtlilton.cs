@@ -46,10 +46,20 @@ class LamittAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
             return count;
         });
 
-        var lowest = party.MinBy(p => p.PendingHPRatio)!;
-        var esunable = party.FirstOrDefault(x => x.FindStatus(482) != null);
-        var doomed = party.FirstOrDefault(x => x.FindStatus(1769) != null);
-        var partyHealth = party.Average(p => p.PendingHPRatio);
+        if (party.Length == 0)
+            return;
+        var lowest = party[0];
+        for (var i = 1; i < party.Length; ++i)
+        {
+            if (party[i].PendingHPRatio < lowest.PendingHPRatio)
+                lowest = party[i];
+        }
+        var esunable = Array.Find(party, x => x.FindStatus(482) != null);
+        var doomed = Array.Find(party, x => x.FindStatus(1769) != null);
+        var partyHealth = 0f;
+        for (var i = 0; i < party.Length; ++i)
+            partyHealth += party[i].PendingHPRatio;
+        partyHealth /= party.Length;
 
         // pre heal during doom cast since it does insane damage for some reason
         if (primaryTarget.CastInfo is { Action.ID: 17011 } ci && ci.TargetID == Player.InstanceID)
@@ -93,5 +103,12 @@ class YxtliltonStates : StateMachineBuilder
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68806, NameID = 8393)]
 public class Yxtlilton(WorldState ws, Actor primary) : BossModule(ws, primary, new(-120f, -770f), new ArenaBoundsCircle(20f))
 {
-    protected override void DrawEnemies(int pcSlot, Actor pc) => Arena.Actors(WorldState.Actors.Where(x => !x.IsAlly));
+    protected override void DrawEnemies(int pcSlot, Actor pc)
+    {
+        foreach (var a in WorldState.Actors)
+        {
+            if (!a.IsAlly)
+                Arena.Actor(a);
+        }
+    }
 }

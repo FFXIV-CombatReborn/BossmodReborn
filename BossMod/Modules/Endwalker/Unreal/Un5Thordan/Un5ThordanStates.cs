@@ -145,10 +145,10 @@ sealed class Un5ThordanStates : StateMachineBuilder
 
     private void SacredCrossSpiralThrust(uint id, float delay)
     {
-        ComponentCondition<SerZephirin>(id, delay, comp => comp.ActiveActors.Any(), "Add appears")
+        ComponentCondition<SerZephirin>(id, delay, static comp => comp.ActiveActorsCount != 0, "Add appears")
             .ActivateOnEnter<SerZephirin>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
-        ComponentCondition<SerZephirin>(id + 0x10, 20.1f, comp => !comp.ActiveActors.Any(), "DPS check")
+        ComponentCondition<SerZephirin>(id + 0x10, 20.1f, static comp => comp.ActiveActorsCount == 0, "DPS check")
             .ActivateOnEnter<SpiralThrust1>()
             .DeactivateOnExit<SerZephirin>()
             .SetHint(StateMachine.StateHint.DowntimeStart | StateMachine.StateHint.Raidwide);
@@ -203,14 +203,14 @@ sealed class Un5ThordanStates : StateMachineBuilder
             .ActivateOnEnter<FaithUnmoving>()
             .DeactivateOnExit<FaithUnmoving>();
 
-        ComponentCondition<MeteorCircle>(id + 0x1000, 3.4f, comp => comp.ActiveActors.Any(), "Comets appear") // note: quite large variance
+        ComponentCondition<MeteorCircle>(id + 0x1000, 3.4f, static comp => comp.ActiveActorsCount != 0, "Comets appear") // note: quite large variance
             .ActivateOnEnter<CometCircle>()
             .ActivateOnEnter<MeteorCircle>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
         // +3.4s: prey icons, first aoe after 4.1s, then every 1.1s
         // +29.9s: all live comets cast raidwides
         // TODO: proper small/large enrage deadlines
-        ComponentCondition<MeteorCircle>(id + 0x1010, 50, comp => !comp.ActiveActors.Any(), "Large comet enrage", 10000) // TODO: proper time
+        ComponentCondition<MeteorCircle>(id + 0x1010, 50, static comp => comp.ActiveActorsCount == 0, "Large comet enrage", 10000) // TODO: proper time
             .ActivateOnEnter<HeavyImpact>()
             .DeactivateOnExit<HeavyImpact>()
             .DeactivateOnExit<CometCircle>()
@@ -345,7 +345,7 @@ sealed class Un5ThordanStates : StateMachineBuilder
             .DeactivateOnExit<HeavenswardLeap>()
             .SetHint(StateMachine.StateHint.Raidwide);
 
-        ComponentCondition<SerZephirin>(id + 0x1000, 7.7f, comp => comp.ActiveActors.Any(), "Boss invuln")
+        ComponentCondition<SerZephirin>(id + 0x1000, 7.7f, static comp => comp.ActiveActorsCount != 0, "Boss invuln")
             .ActivateOnEnter<SerZephirin>();
         // +0.1s: zephirin starts 25s cast
         ComponentCondition<PureOfSoul>(id + 0x1010, 6.1f, comp => comp.NumCasts > 0, "Raidwide")
@@ -358,7 +358,7 @@ sealed class Un5ThordanStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Raidwide);
         Cast(id + 0x1030, AID.DragonsGaze, 2.3f, 3, "Gaze")
             .DeactivateOnExit<DragonsGaze>();
-        ComponentCondition<SerZephirin>(id + 0x1040, 2.8f, comp => !comp.ActiveActors.Any(), "Add enrage")
+        ComponentCondition<SerZephirin>(id + 0x1040, 2.8f, static comp => comp.ActiveActorsCount == 0, "Add enrage")
             .DeactivateOnExit<SerZephirin>();
     }
 }

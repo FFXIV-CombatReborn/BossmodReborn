@@ -4,6 +4,7 @@ public enum OID : uint
 {
     Boss = 0x222A,
     RiverUnkiu = 0x2228,
+    Jinmenju = 0x2229,
     RiverRay = 0x222B,
     RiverScorpion = 0x222C,
     SaiTaisui = 0x2221,
@@ -16,10 +17,12 @@ public enum AID : uint
     AutoAttackSaiTaisui = 876,
     MaledictionOfWater = 11266,
     Upwell = 11270,
+    BadBreath = 11378,
     ScaleRipple = 11380,
     ElectricWhorl = 11381
 }
 
+sealed class BadBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BadBreath, new AOEShapeCone(16.55f, 60f.Degrees()));
 sealed class ScaleRipple(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ScaleRipple, 6.45f);
 sealed class ElectricWhorl(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ElectricWhorl, new AOEShapeDonut(8f, 60f));
 
@@ -129,6 +132,7 @@ sealed class D120RiverHikagiriStates : StateMachineBuilder
             .ActivateOnEnter<UpwellWave>()
             .ActivateOnEnter<UpwellKnockback>()
             .ActivateOnEnter<UpwellHint>()
+            .ActivateOnEnter<BadBreath>()
             .ActivateOnEnter<ScaleRipple>()
             .ActivateOnEnter<ElectricWhorl>()
             .Raw.Update = () => ((D120RiverHikagiri)module).AllDeadOrDestroyedInHallway();
@@ -138,7 +142,7 @@ sealed class D120RiverHikagiriStates : StateMachineBuilder
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 536, NameID = 7214)]
 public sealed class D120RiverHikagiri : BossModule
 {
-    public static readonly uint[] Trash = [(uint)OID.Boss, (uint)OID.RiverUnkiu, (uint)OID.RiverRay, (uint)OID.RiverScorpion, (uint)OID.SaiTaisui];
+    public static readonly uint[] Trash = [(uint)OID.Boss, (uint)OID.RiverUnkiu, (uint)OID.Jinmenju, (uint)OID.RiverRay, (uint)OID.RiverScorpion, (uint)OID.SaiTaisui];
 
     private static readonly WPos[] _hallway1NorthVertices =
     [

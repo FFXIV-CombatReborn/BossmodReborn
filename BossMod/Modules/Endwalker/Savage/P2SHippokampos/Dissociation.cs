@@ -7,7 +7,7 @@ sealed class Dissociation(BossModule module) : BossComponent(module)
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        var head = Module.Enemies((uint)OID.DissociatedHead).FirstOrDefault();
+        var head = Module.Enemies((uint)OID.DissociatedHead) is [var h, ..] ? h : null;
         if (_shape == null || head == null || Arena.InBounds(head.Position))
             return; // inactive or head not teleported yet
 
@@ -19,7 +19,7 @@ sealed class Dissociation(BossModule module) : BossComponent(module)
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
-        var head = Module.Enemies((uint)OID.DissociatedHead).FirstOrDefault();
+        var head = Module.Enemies((uint)OID.DissociatedHead) is [var h, ..] ? h : null;
         if (_shape == null || head == null || Arena.InBounds(head.Position))
             return; // inactive or head not teleported yet
 

@@ -288,7 +288,7 @@ sealed class PoisonStones(BossModule module) : Components.GenericAOEs(module)
     {
         if (actor.OID != (uint)OID.TopazStone)
             return;
-        if (state is 0x00100080 or 0x00100020 && !_stones.Any(s => s.stone == actor))
+        if (state is 0x00100080 or 0x00100020 && _stones.FindIndex(s => s.stone == actor) < 0)
             _stones.Add((actor, WorldState.FutureTime(5)));
         else if (state == 0x00040200)
             _stones.RemoveAll(s => s.stone == actor);
@@ -300,6 +300,18 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
     private const float Radius = 12;
     private const float JumpInterval = 1.05f;
     private const float MarkerInterval = 1.55f;
+
+    private int CountActiveSpots()
+    {
+        var spots = Module.Enemies((uint)OID.StampedeSpot);
+        var count = 0;
+        for (var i = 0; i < spots.Count; ++i)
+        {
+            if (!spots[i].IsDestroyed)
+                ++count;
+        }
+        return count;
+    }
     private static readonly AOEShapeCircle Shape = new(Radius);
     private readonly List<WPos> _path = [];
     private int _numJumps;
@@ -346,7 +358,7 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
         {
             case (uint)AID.StampedeMarkerMove:
                 _path.Add(spell.TargetXZ);
-                _nextJump = WorldState.FutureTime(7.3f + MarkerInterval * Math.Max(0, Module.Enemies((uint)OID.StampedeSpot).Count(s => !s.IsDestroyed) - _path.Count));
+                _nextJump = WorldState.FutureTime(7.3f + MarkerInterval * Math.Max(0, CountActiveSpots() - _path.Count));
                 break;
             case (uint)AID.StarvingStampede:
                 if (_casts.Count > 0)
@@ -384,9 +396,36 @@ sealed class P5NProtoCarbuncleStates : StateMachineBuilder
             .ActivateOnEnter<SonicHowl>()
             .ActivateOnEnter<AcidicSlaver>()
             .ActivateOnEnter<StarvingStampede>()
-            .ActivateOnEnter<Impact>();
+            .ActivateOnEnter<Impact>()
+            .Raw.Update = () =>
+            {
+                var bosses = module.Enemies((uint)OID.Boss);
+                var count = bosses.Count;
+                for (var i = 0; i < count; ++i)
+                    if (!bosses[i].IsDeadOrDestroyed)
+                        return false;
+                return true;
+            };
     }
 }
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 872, NameID = 11440)]
-public sealed class P5NProtoCarbuncle(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(15));
+public sealed class P5NProtoCarbuncle(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(15), onlyLoadIfTargetable: true)
+{
+    protected override void UpdateModule()
+    {
+        if (!PrimaryActor.IsDeadOrDestroyed && PrimaryActor.IsTargetable)
+            return;
+        var bosses = Enemies((uint)OID.Boss);
+        var count = bosses.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var b = bosses[i];
+            if (b != PrimaryActor && !b.IsDeadOrDestroyed && b.IsTargetable)
+            {
+                PrimaryActor = b;
+                return;
+            }
+        }
+    }
+}

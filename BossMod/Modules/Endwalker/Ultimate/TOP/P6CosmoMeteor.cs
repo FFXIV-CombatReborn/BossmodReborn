@@ -32,7 +32,7 @@ sealed class P6CosmoMeteorFlares(BossModule module) : Components.UniformStackSpr
             if (Spreads.Count == 3)
             {
                 // TODO: how is the stack target selected?
-                var stackTarget = Raid.WithoutSlot(false, true, true).FirstOrDefault(p => !IsSpreadTarget(p));
+                var stackTarget = Array.Find(Raid.WithoutSlot(false, true, true), p => !IsSpreadTarget(p));
                 if (stackTarget != null)
                     AddStack(stackTarget, WorldState.FutureTime(8.1f));
             }

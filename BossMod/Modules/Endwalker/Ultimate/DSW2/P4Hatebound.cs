@@ -9,7 +9,16 @@ sealed class P4Hatebound(BossModule module) : BossComponent(module)
     private readonly List<(Actor orb, Color color, bool exploded)> _orbs = []; // 'red' is actually 'yellow orb'
     private readonly Color[] _playerColors = new Color[PartyState.MaxPartySize];
 
-    public bool ColorReady(Color c) => _orbs.Any(o => o.color == c && OrbReady(o.orb));
+    public bool ColorReady(Color c)
+    {
+        for (var i = 0; i < _orbs.Count; ++i)
+        {
+            var o = _orbs[i];
+            if (o.color == c && OrbReady(o.orb))
+                return true;
+        }
+        return false;
+    }
     public bool YellowReady => ColorReady(Color.Red);
     public bool BlueReady => ColorReady(Color.Blue);
 
@@ -77,6 +86,12 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
 
     private const float _radius = 4f;
 
+    private bool AnyBaiterInRadius(WPos pos)
+    {
+        var mask = _baiters & ~_forbidden;
+        return Raid.WithSlot(true, true, true).AnyInRadius(mask, pos, _radius);
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_baiters[slot])
@@ -87,7 +102,7 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
             if (!_forbidden[slot] && Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, _radius))
                 hints.Add("GTFO from raid!");
         }
-        else if (Raid.WithSlot(true, true, true).IncludedInMask(_baiters).ExcludedFromMask(_forbidden).InRadius(actor.Position, _radius).Any())
+        else if (AnyBaiterInRadius(actor.Position))
         {
             hints.Add("GTFO from baiters!");
         }

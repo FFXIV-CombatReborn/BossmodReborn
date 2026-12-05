@@ -40,6 +40,7 @@ public sealed unsafe class MovementOverride : IDisposable
     private bool? _forcedControlState;
     public bool LegacyMode;
     private bool[]? _navmeshPathIsRunning;
+    private long _nextNavmeshCheckMs;
     public static MovementOverride? Instance;
 
     public bool IsMoving() => ActualMove != default;
@@ -108,9 +109,17 @@ public sealed unsafe class MovementOverride : IDisposable
 
     public bool FollowPathActive()
     {
-        if (_navmeshPathIsRunning == null && _dalamud.TryGetData<bool[]>("vnav.PathIsRunning", out var data))
+        if (_navmeshPathIsRunning == null)
         {
-            _navmeshPathIsRunning = data;
+            var now = Environment.TickCount64;
+            if (now >= _nextNavmeshCheckMs)
+            {
+                _nextNavmeshCheckMs = now + 1000;
+                if (_dalamud.TryGetData<bool[]>("vnav.PathIsRunning", out var data))
+                {
+                    _navmeshPathIsRunning = data;
+                }
+            }
         }
 
         return _navmeshPathIsRunning != null && _navmeshPathIsRunning[0];

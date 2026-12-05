@@ -24,8 +24,7 @@ sealed class P1ProgramLoop(BossModule module) : P1CommonAssignments(module)
         if (order == 0)
             return;
 
-        var nextTowers = _towers.Skip(NumTowersDone).Take(2);
-        var soakingTower = nextTowers.InRadius(actor.Position, _towerRadius).Any();
+        var soakingTower = _towers.SpanRange(NumTowersDone, 2).AnyInRadius(actor.Position, _towerRadius);
         if (order == NextTowersOrder())
             hints.Add("Soak next tower", !soakingTower);
         else if (soakingTower)
@@ -35,7 +34,7 @@ sealed class P1ProgramLoop(BossModule module) : P1CommonAssignments(module)
         {
             if (_tethers[slot])
                 hints.Add("Pass the tether!");
-            if (Raid.WithSlot(false, true, true).IncludedInMask(_tethers).InRadiusExcluding(actor, _tetherRadius).Any())
+            if (Raid.WithSlot(false, true, true).AnyInRadius(_tethers, actor.Position, _tetherRadius, actor))
                 hints.Add("GTFO from tether targets!");
         }
         else if (_tethers.Any())
@@ -55,7 +54,7 @@ sealed class P1ProgramLoop(BossModule module) : P1CommonAssignments(module)
         var ps = PlayerStates[pcSlot];
         var soakTowers = ps.Order == NextTowersOrder();
         var towerToSoak = soakTowers ? SelectTowerForGroup(ps.Group) : null;
-        foreach (var t in _towers.Skip(NumTowersDone).Take(2))
+        foreach (var t in _towers.SpanRange(NumTowersDone, 2))
         {
             Arena.ZoneCircleOutline(t.Position, _towerRadius, soakTowers && (towerToSoak == null || towerToSoak == t) ? Colors.Safe : default, 2f);
         }

@@ -26,8 +26,13 @@ public sealed class PassiveAggressive(RotationModuleManager manager, Actor playe
             return;
 
         // stop pulling extra guys when forlorn spawns
-        if (Hints.PotentialTargets.Any(p => p.Actor.AggroPlayer && p.Actor.NameID is 6737 or 6738))
-            return;
+        var targets = CollectionsMarshal.AsSpan(Hints.PotentialTargets);
+        for (var i = 0; i < targets.Length; ++i)
+        {
+            var a = targets[i].Actor;
+            if (a.AggroPlayer && a.NameID is 6737u or 6738u)
+                return;
+        }
 
         float maxRange;
 
@@ -38,7 +43,23 @@ public sealed class PassiveAggressive(RotationModuleManager manager, Actor playe
         else
             maxRange = 20;
 
-        if (Hints.PotentialTargets.Where(p => p.Priority >= 0 && !p.Actor.AggroPlayer && !p.Actor.IncomingEffects.Any(e => e.SourceInstanceID == Player.InstanceID)).MinBy(p => (p.Actor.Position - Player.Position).LengthSq()) is not { } target)
+        AIHints.Enemy? target = null;
+        var minDistSq = float.MaxValue;
+        var playerPos = Player.Position;
+        var playerID = Player.InstanceID;
+        for (var i = 0; i < targets.Length; ++i)
+        {
+            var p = targets[i];
+            if (p.Priority < 0 || p.Actor.AggroPlayer || p.Actor.HasIncomingEffectFrom(playerID))
+                continue;
+            var distSq = (p.Actor.Position - playerPos).LengthSq();
+            if (distSq < minDistSq)
+            {
+                minDistSq = distSq;
+                target = p;
+            }
+        }
+        if (target == null)
             return;
 
         Hints.GoalZones.Add(AIHints.GoalSingleTarget(target.Actor.Position, target.Actor.HitboxRadius + maxRange + Player.HitboxRadius, 20));

@@ -45,6 +45,9 @@ public enum AID : uint
     Prey = 10093, // Boss->player, no cast, single-target
     ArmAndHammer = 10092, // Boss->player, 4.0s cast, single-target
     DiffractiveLaserAirForce = 10047, // AirForce->self, 3.0s cast, range 60+R 90-degree cone
+    AuraCannon = 10087, // Dadaluma->self, 3.0s cast, range 60+R width 10 rect
+    DeepDarkness = 10687, // Bibliotaph->self, 4.0s cast, range 82 circle
+    MagicBurst = 10688, // Bibliotaph->self, 4.0s cast, range 15 circle
 }
 
 public enum IconID : uint
@@ -60,6 +63,9 @@ sealed class Wallop(BossModule module) : Components.SimpleAOEs(module, (uint)AID
 sealed class MagitekRay(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MagitekRay, new AOEShapeRect(44.2f, 3));
 sealed class AirForceLaser(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DiffractiveLaserAirForce, new AOEShapeCone(63.5f, 45.Degrees()));
 sealed class ArmAndHammer(BossModule module) : Components.SingleTargetCast(module, (uint)AID.ArmAndHammer);
+sealed class AuraCannon(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AuraCannon, new AOEShapeRect(62.7f, 5f));
+sealed class DeepDarkness(BossModule module) : Components.RaidwideCast(module, (uint)AID.DeepDarkness);
+sealed class MagicBurst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MagicBurst, 15f);
 sealed class Shockwave(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.Shockwave, 20, shape: new AOEShapeCircle(60));
 
 sealed class Missiles(BossModule module) : Components.GenericAOEs(module, (uint)AID.Explosion)
@@ -417,6 +423,9 @@ sealed class O7NGuardianStates : StateMachineBuilder
             .ActivateOnEnter<MagitekRay>()
             .ActivateOnEnter<AirForceLaser>()
             .ActivateOnEnter<ArmAndHammer>()
+            .ActivateOnEnter<AuraCannon>()
+            .ActivateOnEnter<DeepDarkness>()
+            .ActivateOnEnter<MagicBurst>()
             .ActivateOnEnter<Shockwave>()
             .ActivateOnEnter<Missiles>()
             .ActivateOnEnter<ChainCannon>()

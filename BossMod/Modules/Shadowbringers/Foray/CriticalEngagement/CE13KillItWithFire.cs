@@ -58,27 +58,33 @@ sealed class DeadLeaves(BossModule module) : Components.GenericAOEs(module, defa
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        switch (status.ID)
+        if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
-            case (uint)SID.TenderAnaphylaxis:
-                _tenderStatuses[Raid.FindSlot(actor.InstanceID)] = true;
-                break;
-            case (uint)SID.JealousAnaphylaxis:
-                _jealousStatuses[Raid.FindSlot(actor.InstanceID)] = true;
-                break;
+            switch (status.ID)
+            {
+                case (uint)SID.TenderAnaphylaxis:
+                    _tenderStatuses[slot] = true;
+                    break;
+                case (uint)SID.JealousAnaphylaxis:
+                    _jealousStatuses[slot] = true;
+                    break;
+            }
         }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        switch (status.ID)
+        if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
-            case (uint)SID.TenderAnaphylaxis:
-                _tenderStatuses[Raid.FindSlot(actor.InstanceID)] = false;
-                break;
-            case (uint)SID.JealousAnaphylaxis:
-                _jealousStatuses[Raid.FindSlot(actor.InstanceID)] = false;
-                break;
+            switch (status.ID)
+            {
+                case (uint)SID.TenderAnaphylaxis:
+                    _tenderStatuses[slot] = false;
+                    break;
+                case (uint)SID.JealousAnaphylaxis:
+                    _jealousStatuses[slot] = false;
+                    break;
+            }
         }
     }
 

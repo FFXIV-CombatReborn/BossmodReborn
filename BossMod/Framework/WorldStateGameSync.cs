@@ -35,8 +35,17 @@ sealed class WorldStateGameSync : IDisposable
     private readonly List<WorldState.Operation> _globalOps = [];
     private readonly Dictionary<ulong, List<WorldState.Operation>> _actorOps = [];
     private readonly Dictionary<ulong, Vector3> _lastCastPositions = []; // unfortunately, game only saves cast location for area-targeted spells
+    private struct ActorVisibilityCache
+    {
+        public Vector3 PlayerPos;
+        public Vector3 TargetPos;
+        public Visibility Value;
+        public long NextCheckMs;
+    }
+
     private readonly Actor?[] _actorsByIndex = new Actor?[ObjectTableSize];
     private readonly ActorNameCacheEntry[] _actorNamesByIndex = new ActorNameCacheEntry[ObjectTableSize];
+    private readonly ActorVisibilityCache[] _actorVisibilityCache = new ActorVisibilityCache[ObjectTableSize];
 
     private bool _needInventoryUpdate = true;
 
@@ -249,6 +258,8 @@ sealed class WorldStateGameSync : IDisposable
         if (_ws.CurrentZone != Service.ClientState.TerritoryType || _ws.CurrentCFCID != GameMain.Instance()->CurrentContentFinderConditionId)
         {
             _ws.Execute(new WorldState.OpZoneChange((ushort)Service.ClientState.TerritoryType, GameMain.Instance()->CurrentContentFinderConditionId));
+            Array.Clear(_actorVisibilityCache);
+            _lastCastPositions.Clear();
         }
 
         var isPVP = GameMain.IsInPvPArea();
@@ -257,7 +268,6 @@ sealed class WorldStateGameSync : IDisposable
             _ws.Execute(new WorldState.OpPvPArea(isPVP));
         }
 
-        var proxy = fwk->NetworkModuleProxy->ReceiverCallback;
         var scramble = Network.IDScramble.Get();
         if (_ws.Network.IDScramble != scramble)
         {
@@ -326,11 +336,16 @@ sealed class WorldStateGameSync : IDisposable
         for (var i = 0; i < len; ++i)
         {
             var actor = _actorsByIndex[i];
+            if (actor == null)
+            {
+                continue;
+            }
+
             var obj = mgr->Objects.IndexSorted[i].Value;
 
             if (obj != null && obj->EntityId == InvalidEntityId)
             {
-                obj = null; // ignore non-networked objects (really?..)
+                obj = null;
             }
 
             if (obj != null && (obj->EntityId & 0xFF000000) == 0xFF000000)
@@ -338,14 +353,13 @@ sealed class WorldStateGameSync : IDisposable
                 Service.LogVerbose($"[WorldState] Skipping bad object #{i} with id {obj->EntityId:X}");
                 obj = null;
             }
-            var existing = obj != null ? _ws.Actors.Find(obj->EntityId) : null;
 
-            if (actor != null && (obj == null || existing == null || actor.InstanceID != obj->EntityId))
+            if (obj == null || actor.InstanceID != obj->EntityId || _ws.Actors.Find(obj->EntityId) == null)
             {
                 _actorsByIndex[i] = null;
-                _actorNamesByIndex[i].Text = null; // invalidate the name, retaining the reusable byte buffer
+                _actorNamesByIndex[i].Text = null;
+                _actorVisibilityCache[i] = default;
                 RemoveActor(actor);
-                actor = null;
             }
         }
 
@@ -356,11 +370,6 @@ sealed class WorldStateGameSync : IDisposable
             if (obj == null || obj->EntityId == InvalidEntityId || (obj->EntityId & 0xFF000000) == 0xFF000000)
             {
                 continue;
-            }
-
-            if (actor != _ws.Actors.Find(obj->EntityId))
-            {
-                Service.Log($"[WorldState] Actor position mismatch for #{i} {actor}");
             }
 
             UpdateActor(obj, i, actor);
@@ -445,7 +454,7 @@ sealed class WorldStateGameSync : IDisposable
 
         // currently we don't care about Actors that are not targetable, not an enemy or more than 50 yalms away because the raycasting is stupidly expensive
         // targetable returns true even if the actor is not actually targetable due to being too far away
-        var visibility = targetable && act?.Type == ActorType.Enemy ? DetermineVisibility(obj) : Visibility.Unknown;
+        var visibility = !isDead && targetable && act?.Type == ActorType.Enemy ? DetermineVisibility(obj, index) : Visibility.Unknown;
 
         if (act == null)
         {
@@ -571,7 +580,7 @@ sealed class WorldStateGameSync : IDisposable
                     ActorStatus curStatus = new(s.StatusId, s.Param, _ws.CurrentTime.AddSeconds(dur), SanitizedObjectID(s.SourceObject));
                     UpdateActorStatus(act, i, ref curStatus);
                 }
-                else
+                else if (act.Statuses[i].ID != default)
                 {
                     ActorStatus curStatus = default;
                     UpdateActorStatus(act, i, ref curStatus);
@@ -586,7 +595,7 @@ sealed class WorldStateGameSync : IDisposable
             for (var i = 0; i < len; ++i)
             {
                 ref var eff = ref aeh->IncomingEffects[i];
-                ref var prev = ref act.IncomingEffects[i];
+                ref readonly var prev = ref act.IncomingEffectSlots[i];
                 if ((prev.GlobalSequence, prev.TargetIndex) != (eff.GlobalSequence != 0 ? (eff.GlobalSequence, eff.TargetIndex) : (0, 0)))
                 {
                     var effects = new ActionEffects();
@@ -647,7 +656,7 @@ sealed class WorldStateGameSync : IDisposable
         }));
     }
 
-    private unsafe Visibility DetermineVisibility(GameObject* obj)
+    private unsafe Visibility DetermineVisibility(GameObject* obj, int index)
     {
         var playerObj = GameObjectManager.Instance()->Objects.IndexSorted[0].Value;
 
@@ -659,21 +668,38 @@ sealed class WorldStateGameSync : IDisposable
 
         var sourcePos = playerObj->Position;
         var targetPos = obj->Position;
+        var now = Environment.TickCount64;
+        ref var cache = ref _actorVisibilityCache[index];
+        if (cache.NextCheckMs != 0 && now < cache.NextCheckMs && Vector3.DistanceSquared(sourcePos, cache.PlayerPos) <= 0.01f && Vector3.DistanceSquared(targetPos, cache.TargetPos) <= 0.01f)
+        {
+            return cache.Value;
+        }
+
         sourcePos.Y += 2f;
         targetPos.Y += 2f;
         var offset = targetPos - sourcePos;
         var distanceSq = offset.SqrMagnitude;
+        Visibility result;
         if (distanceSq > 2500f)
         {
-            return Visibility.Blocked;
+            result = Visibility.Blocked;
         }
-        if (distanceSq <= 1e-5f)
+        else if (distanceSq <= 1e-5f)
         {
-            return Visibility.Visible;
+            result = Visibility.Visible;
         }
-        var distance = MathF.Sqrt(distanceSq);
-        var direction = offset / distance;
-        return BGCollisionModule.RaycastMaterialFilter(sourcePos, direction, out _, distance) ? Visibility.Blocked : Visibility.Visible;
+        else
+        {
+            var distance = MathF.Sqrt(distanceSq);
+            var direction = offset / distance;
+            result = BGCollisionModule.RaycastMaterialFilter(sourcePos, direction, out _, distance) ? Visibility.Blocked : Visibility.Visible;
+        }
+
+        cache.PlayerPos = playerObj->Position;
+        cache.TargetPos = obj->Position;
+        cache.Value = result;
+        cache.NextCheckMs = now + 250;
+        return result;
     }
 
     private void UpdateActorStatus(Actor act, int index, ref readonly ActorStatus value)
@@ -839,7 +865,6 @@ sealed class WorldStateGameSync : IDisposable
             var instanceID = dutyhelpers.DutyHelpers[i].EntityId;
             if (instanceID != InvalidEntityId && _ws.Party.FindSlot(instanceID) < 0)
             {
-                var obj = GameObjectManager.Instance()->Objects.GetObjectByEntityId(instanceID);
                 AddPartyMember(new(0, instanceID, false));
             }
             // else: buddy is non-existent or already updated, skip
@@ -1033,10 +1058,11 @@ sealed class WorldStateGameSync : IDisposable
             }
         }
 
-        var dutyActions = _amex.GetDutyActions();
+        Span<ClientState.DutyAction> dutyActions = stackalloc ClientState.DutyAction[5];
+        _amex.GetDutyActions(dutyActions);
         if (!MemoryExtensions.SequenceEqual(_ws.Client.DutyActions.AsSpan(), dutyActions))
         {
-            _ws.Execute(new ClientState.OpDutyActionsChange(dutyActions));
+            _ws.Execute(new ClientState.OpDutyActionsChange(dutyActions.ToArray()));
         }
 
         Span<byte> bozjaHolster = stackalloc byte[_ws.Client.BozjaHolster.Length];
@@ -1299,7 +1325,7 @@ sealed class WorldStateGameSync : IDisposable
         var lenValues = values.Length;
         var lenReference = reference.Length;
         var max = lenValues < lenReference ? lenValues : lenReference;
-        var res = new List<(int, Cooldown)>(max);
+        var res = new List<(int, Cooldown)>(8);
         for (int i = 0, cnt = max; i < cnt; ++i)
         {
             ref var value = ref values[i];
@@ -1353,14 +1379,20 @@ sealed class WorldStateGameSync : IDisposable
     private unsafe void ServerIPCReceived(DateTime sendTimestamp, uint sourceServerActor, uint targetServerActor, ushort opcode, uint epoch, Span<byte> payload)
     {
         var id = _opcodeMap.ID(opcode);
-        // targetServerActor is always a player?..
+        var record = _netConfig.Data.RecordServerPackets && (!_netConfig.Data.FilterNoisyServerPackets || !IsNoisyServerPacket(id));
+        var dump = _netConfig.Data.DumpServerPackets && (!_netConfig.Data.DumpServerPacketsPlayerOnly || sourceServerActor == UIState.Instance()->PlayerState.EntityId);
+        if (!record && !dump)
+        {
+            return;
+        }
+
         var ipc = new NetworkState.ServerIPC(id, opcode, epoch, sourceServerActor, sendTimestamp, [.. payload]);
-        if (_netConfig.Data.RecordServerPackets && (!_netConfig.Data.FilterNoisyServerPackets || !IsNoisyServerPacket(id)))
+        if (record)
         {
             _globalOps.Add(new NetworkState.OpServerIPC(ipc));
         }
 
-        if (_netConfig.Data.DumpServerPackets && (!_netConfig.Data.DumpServerPacketsPlayerOnly || sourceServerActor == UIState.Instance()->PlayerState.EntityId))
+        if (dump)
         {
             _decoder.LogNode(_decoder.Decode(ipc, DateTime.UtcNow), "");
         }
