@@ -52,7 +52,7 @@ class UnceremoniousBeheading(BossModule module) : Components.SimpleAOEs(module, 
 class HotPursuit(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HotPursuit1, 5f);
 class NexusOfThunder(BossModule module) : Components.SimpleAOEs(module, (uint)AID.NexusOfThunder, new AOEShapeRect(60f, 2.5f));
 class CoiledLevin(BossModule module) : Components.SimpleAOEs(module, (uint)AID.CoiledLevin1, 6f);
-class LightningVoidzone(BossModule module) : Components.Voidzone(module, 6f, m => m.Enemies((uint)OID.LightningVoidzone).Where(x => x.EventState != 7));
+class LightningVoidzone(BossModule module) : Components.Voidzone(module, 6f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.LightningVoidzone));
 
 class ThancredAI(BossModule module) : QuestBattle.RotationModule<AutoThancred>(module);
 

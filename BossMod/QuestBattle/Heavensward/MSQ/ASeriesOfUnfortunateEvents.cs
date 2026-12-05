@@ -16,7 +16,7 @@ public sealed class ASeriesOfUnfortunateEvents(WorldState ws) : QuestBattle(ws)
         new QuestObjective(ws).Named("Escort Emmanellain to safety")
             .Hints((player, hints) =>
             {
-                var emmanellain = World.Actors.FirstOrDefault(i => i.OID == 0x1003);
+                var emmanellain = World.Actors.FirstMatching(i => i.OID == 0x1003);
                 if (emmanellain != null)
                 {
                     foreach (var h in hints.PotentialTargets) { if (h.Actor.TargetID == emmanellain.InstanceID) { h.Priority = 0; } } if (!player.InCombat && player.DistanceToHitbox(emmanellain) > 50) { hints.ForcedMovement = player.DirectionTo(emmanellain).ToVec3(); } }

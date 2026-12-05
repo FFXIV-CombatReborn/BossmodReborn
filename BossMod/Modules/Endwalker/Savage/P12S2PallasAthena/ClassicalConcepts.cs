@@ -65,7 +65,7 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
         {
             for (var col = 0; col < _resolvedShapes.Length; ++col)
             {
-                var hexa = _hexa.FirstOrDefault(h => Utils.AlmostEqual(h.PosRot.X, 88 + col * 8, 1));
+                var hexa = _hexa.Find(h => Utils.AlmostEqual(h.PosRot.X, 88 + col * 8, 1));
                 if (hexa == null)
                 {
                     ReportError($"Failed to find hexagon at column {col}");
@@ -149,9 +149,35 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
         var d = (l.Position - r.Position).Abs();
         return Utils.AlmostEqual(d.X + d.Z, 8, 1);
     }
-    private IEnumerable<Actor> Neighbours(IEnumerable<Actor> list, Actor shape) => list.Where(s => ShapesAreNeighbours(s, shape));
-    private int NumNeighbouringHexagons(Actor shape) => _hexa.Count(h => ShapesAreNeighbours(h, shape));
-    private Actor? LinkedShape(List<Actor> shapes, Actor hexa) => Neighbours(shapes, hexa).MinBy(NumNeighbouringHexagons);
+    private int NumNeighbouringHexagons(Actor shape)
+    {
+        var count = 0;
+        for (var i = 0; i < _hexa.Count; ++i)
+        {
+            if (ShapesAreNeighbours(_hexa[i], shape))
+                ++count;
+        }
+        return count;
+    }
+
+    private Actor? LinkedShape(List<Actor> shapes, Actor hexa)
+    {
+        Actor? best = null;
+        var bestCount = int.MaxValue;
+        for (var i = 0; i < shapes.Count; ++i)
+        {
+            var s = shapes[i];
+            if (!ShapesAreNeighbours(s, hexa))
+                continue;
+            var n = NumNeighbouringHexagons(s);
+            if (n < bestCount)
+            {
+                bestCount = n;
+                best = s;
+            }
+        }
+        return best;
+    }
 
     private WPos InvertedPos(WPos p) => new(200 - p.X, 184 - p.Z);
 

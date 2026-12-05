@@ -9,7 +9,7 @@ internal class ReturnToTheRift(WorldState ws) : QuestBattle(ws)
         new QuestObjective(ws)
             .WithConnection(new Vector3(12.68f, -175.50f, 365.46f))
             .Hints((player, hints) => {
-                var checker = hints.PotentialTargets.FirstOrDefault(x => x.Actor.OID == 0x21A4);
+                var checker = hints.FirstPotentialTarget(x => x.Actor.OID == 0x21A4);
                 if (checker != null)
                 {
                     if (checker.Actor.InCombat)

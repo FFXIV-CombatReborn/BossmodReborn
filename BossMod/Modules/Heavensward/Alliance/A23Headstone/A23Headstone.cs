@@ -4,6 +4,7 @@ class TremblingEpigraph(BossModule module) : Components.RaidwideCast(module, (ui
 class FlaringEpigraph(BossModule module) : Components.RaidwideCast(module, (uint)AID.FlaringEpigraph);
 class BigBurst(BossModule module) : Components.RaidwideCast(module, (uint)AID.BigBurst);
 class Epigraph(BossModule module) : Components.Cleave(module, (uint)AID.Epigraph, new AOEShapeRect(100f, 4f), activeWhileCasting: false);
+class TailSlap(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailSlap, new AOEShapeCone(12f, 60f.Degrees()));
 class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.VoidFire, (uint)OID.Parthenope]);
 
 class FlaringEpigraphShield(BossModule module) : BossComponent(module)

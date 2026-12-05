@@ -403,9 +403,28 @@ public record class StrategyValueInt : StrategyValue
     }
 }
 
-public readonly record struct StrategyValues(List<StrategyConfig> Configs) : IStrategyCommon
+public readonly record struct StrategyValues : IStrategyCommon
 {
-    public readonly StrategyValue[] Values = [.. Configs.Select(c => c.CreateEmpty())];
+    public readonly List<StrategyConfig> Configs;
+    public readonly StrategyValue[] Values;
+
+    public StrategyValues(List<StrategyConfig> configs)
+    {
+        Configs = configs;
+        var count = configs.Count;
+        var values = new StrategyValue[count];
+        for (var i = 0; i < count; ++i)
+        {
+            values[i] = configs[i].CreateEmpty();
+        }
+        Values = values;
+    }
+
+    public StrategyValues(List<StrategyConfig> configs, StrategyValue[] values)
+    {
+        Configs = configs;
+        Values = values;
+    }
 
     // unfortunately, c# doesn't support partial type inference, and forcing user to spell out track enum twice is obnoxious, so here's the hopefully cheap solution
     public readonly struct OptionRef(StrategyConfigTrack config, StrategyValueTrack value)
@@ -417,7 +436,7 @@ public readonly record struct StrategyValues(List<StrategyConfig> Configs) : ISt
         {
             if (Config.OptionEnum != typeof(OptionType))
                 throw new ArgumentException($"Unexpected option type for {Config.InternalName}: expected {Config.OptionEnum.FullName}, got {typeof(OptionType).FullName}");
-            return (OptionType)(object)Value.Option;
+            return EnumCast.FromInt32<OptionType>(Value.Option);
         }
 
         public float Priority(float defaultPrio) => float.IsNaN(Value.PriorityOverride) ? defaultPrio : Value.PriorityOverride;
@@ -426,7 +445,7 @@ public readonly record struct StrategyValues(List<StrategyConfig> Configs) : ISt
 
     public readonly OptionRef Option<TrackIndex>(TrackIndex index) where TrackIndex : Enum
     {
-        var idx = (int)(object)index;
+        var idx = EnumCast.ToInt32(index);
         if (Configs[idx] is StrategyConfigTrack c)
             return new(c, (StrategyValueTrack)Values[idx]);
         throw new ArgumentException($"wrong type for strategy option: got {Configs[idx].GetType()}/{Values[idx].GetType()}, expected Track type");
@@ -434,7 +453,7 @@ public readonly record struct StrategyValues(List<StrategyConfig> Configs) : ISt
 
     public float GetFloat<TrackIndex>(TrackIndex index) where TrackIndex : Enum
     {
-        var idx = (int)(object)index;
+        var idx = EnumCast.ToInt32(index);
         if (Configs[idx] is StrategyConfigFloat)
             return ((StrategyValueFloat)Values[idx]).Value;
         throw new ArgumentException($"wrong type for strategy option: got {Configs[idx].GetType()}/{Values[idx].GetType()}, expected Float type");
@@ -442,7 +461,7 @@ public readonly record struct StrategyValues(List<StrategyConfig> Configs) : ISt
 
     public long GetInt<TrackIndex>(TrackIndex index) where TrackIndex : Enum
     {
-        var idx = (int)(object)index;
+        var idx = EnumCast.ToInt32(index);
         if (Configs[idx] is StrategyConfigInt)
             return ((StrategyValueInt)Values[idx]).Value;
         throw new ArgumentException($"wrong type for strategy option: got {Configs[idx].GetType()}/{Values[idx].GetType()}, expected Int type");

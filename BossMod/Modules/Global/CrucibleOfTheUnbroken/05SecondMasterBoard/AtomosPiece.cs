@@ -153,7 +153,7 @@ sealed class WaterPuddles(BossModule module) : Components.PersistentInvertibleVo
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (!Sources(Module).Any())
+        if (!HasSources())
         {
             return;
         }

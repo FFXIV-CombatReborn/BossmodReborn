@@ -10,13 +10,22 @@ sealed class P3TemporalStasis(BossModule module) : Components.GenericBaitAway(mo
     private readonly AOEShapeCone _shapeBJ = new(100f, 45f.Degrees()); // TODO: verify angle
     private readonly AOEShapeCone _shapeCC = new(30f, 45f.Degrees()); // TODO: verify angle
 
+    private readonly List<Actor> _sorted = [];
+
+    private void AddClosest(Actor source, int count, AOEShape shape)
+    {
+        Raid.WithoutSlot(false, true, true).SortedByRange(source.Position, _sorted);
+        for (var i = 0; i < _sorted.Count && i < count; ++i)
+            CurrentBaits.Add(new(source, _sorted[i], shape));
+    }
+
     public override void Update()
     {
         CurrentBaits.Clear();
         if (BJ() is var bj && bj != null)
-            CurrentBaits.AddRange(Raid.WithoutSlot(false, true, true).SortedByRange(bj.Position).Take(2).Select(t => new Bait(bj, t, _shapeBJ)));
+            AddClosest(bj, 2, _shapeBJ);
         if (CC() is var cc && cc != null)
-            CurrentBaits.AddRange(Raid.WithoutSlot(false, true, true).SortedByRange(cc.Position).Take(3).Select(t => new Bait(cc, t, _shapeCC)));
+            AddClosest(cc, 3, _shapeCC);
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)

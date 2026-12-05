@@ -23,11 +23,18 @@ public enum AID : uint
     Exsanguination3 = 17565, // 2AD6->self, 5.0s cast, range 12-17 180-degree donut segment
     DiffractiveLaser = 17574, // 2A48->self, 3.0s cast, range 45+R width 4 rect
     SnakeShot = 17569, // Boss->self, 4.0s cast, range 20 240-degree cone
+    Bastardbluss = 17570, // Boss->self, no cast, range 8 cone
+    Guilt = 17571, // Boss->self, no cast, range 6 cone
+    Fustuarium = 17573, // Fustuarium->self, 20.0s cast, range 100+R width 40 rect
     ScaldingTank1 = 17558, // Fustuarium->2A4A, 6.0s cast, range 6 circle
     ToTheSlaughter = 17559, // Boss->self, 4.0s cast, range 40 180-degree cone
+    IndustrialForce = 17989, // IndustrialForce->self, no cast, range 50 circle
 }
 
 class ScaldingTank(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.ScaldingTank1, 6f);
+class Fustuarium(BossModule module) : Components.RaidwideCast(module, (uint)AID.Fustuarium);
+class Bastardbluss(BossModule module) : Components.Cleave(module, (uint)AID.Bastardbluss, new AOEShapeCone(8f, 45f.Degrees()));
+class Guilt(BossModule module) : Components.Cleave(module, (uint)AID.Guilt, new AOEShapeCone(6f, 45f.Degrees()));
 class ToTheSlaughter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ToTheSlaughter, new AOEShapeCone(40f, 90f.Degrees()));
 class Exsanguination1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Exsanguination1, new AOEShapeDonutSector(2f, 7f, 90f.Degrees()));
 class Exsanguination2(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Exsanguination2, new AOEShapeDonutSector(7f, 12f, 90f.Degrees()));
@@ -104,7 +111,10 @@ class VitusQuoMessallaStates : StateMachineBuilder
             .ActivateOnEnter<Exsanguination2>()
             .ActivateOnEnter<Exsanguination3>()
             .ActivateOnEnter<ToTheSlaughter>()
-            .ActivateOnEnter<ScaldingTank>();
+            .ActivateOnEnter<ScaldingTank>()
+            .ActivateOnEnter<Fustuarium>()
+            .ActivateOnEnter<Bastardbluss>()
+            .ActivateOnEnter<Guilt>();
     }
 }
 

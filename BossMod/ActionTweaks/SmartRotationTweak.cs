@@ -20,7 +20,10 @@ class SmartRotationConfig : ConfigNode
 // - when gaze is imminent (with some configurable short leeway) and it's not possible to hit target without being hit by a gaze, block casts and attacks
 public sealed class SmartRotationTweak(WorldState ws, AIHints hints)
 {
+    private readonly record struct SpellOrientationFlags(bool NeedFace, bool TargetArea, bool SelfOnly);
+
     private static readonly SmartRotationConfig _config = Service.Config.Get<SmartRotationConfig>();
+    private static readonly Dictionary<uint, SpellOrientationFlags> _spellOrientationCache = [];
     private readonly DisjointSegmentList _forbidden = new();
     private static readonly Angle _minWindow = 5f.Degrees();
     public static bool Enabled => _config.Enabled;
@@ -28,19 +31,31 @@ public sealed class SmartRotationTweak(WorldState ws, AIHints hints)
     // return 'ideal orientation' for a spell, or null if spell is not oriented (self-targeted or does not require facing)
     public Angle? GetSpellOrientation(uint spellId, WPos playerPos, bool targetIsSelf, WPos? targetPos, WPos targetLoc)
     {
-        var data = Service.LuminaRow<Lumina.Excel.Sheets.Action>(spellId);
-        if (data == null || !data.Value.NeedToFaceTarget || data.Value.Range == 0) // does not require facing
+        if (!_spellOrientationCache.TryGetValue(spellId, out var flags))
+        {
+            var data = Service.LuminaRow<Lumina.Excel.Sheets.Action>(spellId);
+            if (data == null || !data.Value.NeedToFaceTarget || data.Value.Range == 0)
+            {
+                flags = default;
+            }
+            else
+            {
+                flags = new(true, data.Value.TargetArea, ActionDefinitions.Instance.SpellAllowedTargets(data.Value) == ActionTargets.Self);
+            }
+            _spellOrientationCache[spellId] = flags;
+        }
+
+        if (!flags.NeedFace)
         {
             return null;
         }
 
-        if (data.Value.TargetArea)
+        if (flags.TargetArea)
         {
             return Angle.FromDirection(targetLoc - playerPos);
         }
-        // see ActionManager.ResolveTarget
-        targetIsSelf |= ActionDefinitions.Instance.SpellAllowedTargets(data.Value) == ActionTargets.Self;
-        return targetIsSelf || targetPos == null ? null : Angle.FromDirection(targetPos.Value - playerPos); // self-targeted don't have ideal orientation
+        targetIsSelf |= flags.SelfOnly;
+        return targetIsSelf || targetPos == null ? null : Angle.FromDirection(targetPos.Value - playerPos);
     }
 
     public Angle? GetSafeRotation(Angle currentDirection, Angle? preferredDirection, Angle preferredHalfWidth)
@@ -53,6 +68,11 @@ public sealed class SmartRotationTweak(WorldState ws, AIHints hints)
 
         var midpoint = preferredDirection ?? default; // center angles in forbidden list around this midpoint, to simplify preferred check later
         var currentOffset = (currentDirection - midpoint).Normalized();
+
+        if (hints.ForbiddenDirections.Count == 0 || !(_config.AvoidGazes || aiEnabled))
+        {
+            return preferredDirection != null && currentOffset.Abs().Rad >= preferredHalfWidth.Rad ? midpoint : null;
+        }
 
         _forbidden.Clear();
         if (_config.AvoidGazes || aiEnabled)

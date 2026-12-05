@@ -23,11 +23,15 @@ abstract class DragonsGaze(BossModule module, uint bossOID, double activationDel
         // seen indices: 2 = E, 5 = SW, 6 = W => inferring 0=N, 1=NE, ... cw order
         if (index <= 0x07 && state == 0x00020001u)
         {
+            if (Module.Enemies(_bossOID) is not [var boss, ..])
+            {
+                return;
+            }
             if (_activation == default)
             {
                 _activation = WorldState.FutureTime(activationDelay);
             }
-            _boss = Module.Enemies(_bossOID)[0];
+            _boss = boss;
             var bossLoc = _boss.Position.Quantized();
             var eyePosition = (Arena.Center + 40f * (180f - index * 45f).Degrees().ToDirection()).Quantized();
             _eyes = new Eye[2];

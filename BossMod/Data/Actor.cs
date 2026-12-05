@@ -38,11 +38,25 @@ public sealed class ActorCastInfo
     public bool Interruptible;
     public bool EventHappened;
 
+    private ActionID _cachedExtraAction;
+    private float _cachedExtra;
+
     public WPos LocXZ => new(Location);
     public float RemainingTime => TotalTime - ElapsedTime;
     public float NPCTotalTime => TotalTime + NPCFinishDelay;
     public float NPCRemainingTime => RemainingTime <= 0f ? 0f : NPCTotalTime - ElapsedTime;
-    public float AdjustedTotalTime => TotalTime + Action.CastTimeExtra();
+    public float AdjustedTotalTime
+    {
+        get
+        {
+            if (_cachedExtraAction != Action)
+            {
+                _cachedExtra = Action.CastTimeExtra();
+                _cachedExtraAction = Action;
+            }
+            return TotalTime + _cachedExtra;
+        }
+    }
 
     public bool IsSpell() => Action.Type == ActionType.Spell;
     public bool IsSpell<AID>(AID aid) where AID : Enum => Action == ActionID.MakeSpell(aid);
@@ -217,7 +231,22 @@ public sealed class Actor(ulong instanceID, uint oid, int spawnIndex, uint layou
     public const int NumStatuses = 60;
     public ActorStatus[] Statuses = new ActorStatus[NumStatuses]; // empty slots have ID=0
     public const int NumIncomingEffects = 32;
-    public ActorIncomingEffect[] IncomingEffects = new ActorIncomingEffect[NumIncomingEffects];
+    private static readonly ActorIncomingEffect[] EmptyIncomingEffects = new ActorIncomingEffect[NumIncomingEffects];
+    private ActorIncomingEffect[]? _incomingEffects;
+    internal ReadOnlySpan<ActorIncomingEffect> IncomingEffectSlots => _incomingEffects ?? EmptyIncomingEffects;
+    public ActorIncomingEffect[] IncomingEffects
+    {
+        get => _incomingEffects ??= new ActorIncomingEffect[NumIncomingEffects];
+        set => _incomingEffects = value;
+    }
+
+    internal bool HasIncomingEffectFrom(ulong sourceID)
+    {
+        foreach (ref readonly var effect in IncomingEffectSlots)
+            if (effect.SourceInstanceID == sourceID)
+                return true;
+        return false;
+    }
 
     // all pending lists are sorted by expiration time
     public List<PendingEffectDelta> PendingHPDifferences = []; // damage and heal effects applied to the target that were not confirmed yet
@@ -338,7 +367,7 @@ public sealed class Actor(ulong instanceID, uint oid, int spawnIndex, uint layou
         return null;
     }
 
-    public ActorStatus? FindStatus<SID>(SID sid, DateTime? expirationForPending = null) where SID : Enum => FindStatus((uint)(object)sid, expirationForPending);
+    public ActorStatus? FindStatus<SID>(SID sid, DateTime? expirationForPending = null) where SID : Enum => FindStatus(EnumCast.ToUInt32(sid), expirationForPending);
 
     public WDir DirectionTo(WPos other) => (other - Position).Normalized();
     public WDir DirectionTo(Actor other) => DirectionTo(other.Position);

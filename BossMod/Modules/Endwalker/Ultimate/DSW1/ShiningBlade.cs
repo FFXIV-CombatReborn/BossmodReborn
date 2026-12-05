@@ -18,7 +18,7 @@ sealed class ShiningBladeKnockback(BossModule module) : Components.SimpleKnockba
             var e = movements[i];
             if (!Arena.InBounds(e.to))
                 hints.Add("About to be knocked into wall!");
-            if (_tears.InRadius(e.to, _tearRadius).Any())
+            if (_tears.AnyInRadius(e.to, _tearRadius))
                 hints.Add("About to be knocked into tear!");
             if (_dirToAdelphel.Dot(e.to - Arena.Center) > 0)
                 hints.Add("Aim away from boss!");

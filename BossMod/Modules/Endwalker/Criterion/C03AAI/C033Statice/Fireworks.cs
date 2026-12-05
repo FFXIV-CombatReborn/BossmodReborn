@@ -322,7 +322,17 @@ sealed class Fireworks2Hints(BossModule module) : BossComponent(module)
         if (_relNorth == null && _fireSpread?.Sequences.Count == 3 && _dartboard != null && _dartboard.ForbiddenColor != Dartboard.Color.None)
         {
             // relative north is the direction to fire spread that has two non-forbidden colors at both sides
-            _relNorth = _fireSpread.Sequences.FirstOrDefault(s => _dartboard.DirToColor(s.NextRotation - 5f.Degrees(), false) != _dartboard.ForbiddenColor && _dartboard.DirToColor(s.NextRotation + 5.Degrees(), false) != _dartboard.ForbiddenColor).NextRotation;
+            _relNorth = default;
+            var sequences = _fireSpread.Sequences;
+            for (var i = 0; i < sequences.Count; ++i)
+            {
+                var s = sequences[i];
+                if (_dartboard.DirToColor(s.NextRotation - 5f.Degrees(), false) != _dartboard.ForbiddenColor && _dartboard.DirToColor(s.NextRotation + 5f.Degrees(), false) != _dartboard.ForbiddenColor)
+                {
+                    _relNorth = s.NextRotation;
+                    break;
+                }
+            }
         }
     }
 

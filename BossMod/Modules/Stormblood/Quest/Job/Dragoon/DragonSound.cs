@@ -45,7 +45,7 @@ class Enervation(BossModule module) : BossComponent(module)
         if (!Active)
             return;
 
-        OrnKhai ??= WorldState.Actors.FirstOrDefault(x => x.OID == 0x1CDF);
+        OrnKhai ??= WorldState.Actors.FirstMatching(x => x.OID == 0x1CDF);
         if (OrnKhai == null)
             return;
 

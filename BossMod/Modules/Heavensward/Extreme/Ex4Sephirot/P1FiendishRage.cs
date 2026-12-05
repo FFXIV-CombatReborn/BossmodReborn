@@ -10,7 +10,7 @@ sealed class P1FiendishRage(BossModule module) : Components.CastCounter(module, 
     {
         if (_targets.Any())
         {
-            var numClips = Raid.WithSlot(true, true, true).IncludedInMask(_targets).InRadius(actor.Position, _range).Count();
+            var numClips = Raid.WithSlot(true, true, true).CountInRadius(_targets, actor.Position, _range);
             if (Module.PrimaryActor.TargetID == actor.InstanceID)
             {
                 if (numClips > 0)

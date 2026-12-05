@@ -30,6 +30,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
     private int _screenWidth;
     private int _screenHeight;
     private float _inverseGlobalScale;
+    private bool? _lastVisible;
     private bool _disposed;
 
     public bool IsAttached => !_disposed && _addon != null && _imageNode != null && ((AtkResNode*)_imageNode)->ParentNode == _addon->RootNode;
@@ -74,6 +75,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
         SetImageSize(width, height);
         _asset->AtkTexture.KernelTexture = texture;
         _asset->AtkTexture.TextureType = texture != null ? TextureType.KernelTexture : 0;
+        MarkNodeDirty((AtkResNode*)_imageNode);
 
         var previous = _currentTexture;
         _currentTexture = texture;
@@ -131,6 +133,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
             _part = null;
             _asset = null;
             _currentTexture = null;
+            _lastVisible = null;
             return;
         }
 
@@ -138,6 +141,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
         DetachImageNode();
         DestroyImageNode();
         _addon = null;
+        _lastVisible = null;
     }
 
     private void OnFrameworkUpdate(IFramework framework)
@@ -183,19 +187,26 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
             _screenWidth = 0;
             _screenHeight = 0;
             _inverseGlobalScale = 0f;
+            _lastVisible = null;
         }
 
         UpdateAddonLayout(addon);
         AttachImageNode(addon);
 
         var uiHidden = (unitManager->Flags & AtkUnitManagerFlags.UiHidden) != 0;
-        ((AtkResNode*)_imageNode)->ToggleVisibility(namePlate->IsVisible && !uiHidden && !BossModule.WindowConfig.StreamSafeWorldOverlays);
+        var visible = namePlate->IsVisible && !uiHidden && !BossModule.WindowConfig.StreamSafeWorldOverlays;
+        if (_lastVisible != visible)
+        {
+            ((AtkResNode*)_imageNode)->ToggleVisibility(visible);
+            _lastVisible = visible;
+        }
     }
 
     private void OnNamePlatePreFinalize(AddonEvent type, AddonArgs args)
     {
         DetachImageNode();
         _addon = null;
+        _lastVisible = null;
     }
 
     private void OnOverlayAddonPreFinalize(AddonEvent type, AddonArgs args)
@@ -208,6 +219,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
 
         DetachImageNode();
         _addon = null;
+        _lastVisible = null;
     }
 
     private void UpdateAddonLayout(AtkUnitBase* addon)
@@ -295,10 +307,15 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
 
         var clampedWidth = (ushort)Math.Clamp(width, 0, ushort.MaxValue);
         var clampedHeight = (ushort)Math.Clamp(height, 0, ushort.MaxValue);
+        var resNode = (AtkResNode*)_imageNode;
+        if (_part->Width == clampedWidth && _part->Height == clampedHeight && resNode->Width == clampedWidth && resNode->Height == clampedHeight)
+        {
+            return;
+        }
+
         _part->Width = clampedWidth;
         _part->Height = clampedHeight;
 
-        var resNode = (AtkResNode*)_imageNode;
         resNode->Width = clampedWidth;
         resNode->Height = clampedHeight;
         MarkNodeDirty(resNode);

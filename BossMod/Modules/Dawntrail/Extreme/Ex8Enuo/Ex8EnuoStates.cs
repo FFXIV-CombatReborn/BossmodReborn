@@ -42,6 +42,7 @@ sealed class Ex8EnuoStates : StateMachineBuilder
             .ActivateOnEnter<CurseoftheFlesh>()
             .ActivateOnEnter<BeaconAdd>()
             .ActivateOnEnter<Nothingness>()
+            .ActivateOnEnter<SelfDestruct>()
             .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed || (Module.PrimaryActor.CastInfo?.Action.ID ?? 0u) == (uint)AID.LightlessWorldCastbar;
         SimplePhase(3u, Phase2, "P2")
             .ActivateOnEnter<ArenaChanges>()
@@ -93,38 +94,38 @@ sealed class Ex8EnuoStates : StateMachineBuilder
     private void AddPhase(uint id)
     {
         Cast(id, AID.AllForNaught, 0f, 5f, "Add Transition");
-        ActorCast(id + 0x01u, _module.CastingAdd, AID.LoomingEmptinessCastbar, 14.2f, 5.0f, false, "Knockback");
-        ActorCast(id + 0x02u, _module.CastingAdd, AID.VoidalTurbulenceCastBar, 3.2f, 7f, false, "Cones + Towers");
-        ActorCast(id + 0x03u, _module.CastingAdd, AID.VoidalTurbulenceCastBar, 13.6f, 7f, false, "Cones + Towers (again)"); // Timing on this one could be 'fun'
-        SimpleState(id + 0x04u, 60f, "Add Enrage?"); // I have no idea when this would actually go off.
+        ActorCast(id + 0x010000u, _module.CastingAdd, AID.LoomingEmptinessCastbar, 14.2f, 5.0f, false, "Knockback");
+        ActorCast(id + 0x020000u, _module.CastingAdd, AID.VoidalTurbulenceCastBar, 3.2f, 7f, false, "Cones + Towers");
+        ActorCast(id + 0x030000u, _module.CastingAdd, AID.VoidalTurbulenceCastBar, 30f, 7f, false, "Cones + Towers (again)"); // Timing on this one could be 'fun'
+        SimpleState(id + 0x040000u, 60f, "Add Enrage?"); // I have no idea when this would actually go off.
     }
 
     private void Phase2(uint id)
     {
-        LightlessWorld(id, 96.8f);
-        Almagest(id + 0x01, 10.2f);
-        DoubleNaughtGrows(id + 0x02, 5.8f);
-        NaughtWakesActive(id + 0x03, 7.3f);
-        ShroudedHoly(id + 0x04, 19.5f);
-        DoubleNaughtGrows(id + 0x05, 8.5f);
-        DimensionZero(id + 0x06, 7.2f);
-        VacuumMeltdown(id + 0x07, 11f);
-        GazeOfTheVoid(id + 0x09, 13.3f);
-        Almagest(id + 0x10, 28.3f);
-        NaughtWakesActive(id + 0x11, 8.4f);
-        NaughtHunts(id + 0x12, 2.1f);
-        Emptiness(id + 0x13, 23.3f);
-        NaughtHunts(id + 0x14, 6.3f);
-        Emptiness(id + 0x15, 23.2f);
-        DimensionZero(id + 0x16, 5.2f);
-        Almagest(id + 0x17, 10.1f);
-        DoubleNaughtGrows(id + 0x18, 5.7f);
-        NaughtWakesActive(id + 0x19, 7.2f);
-        DeepFreeze(id + 0x20, 19.4f);
-        DoubleNaughtGrows(id + 0x21, 7f); //? Timing unknown
-        DimensionZero(id + 0x22, 7f); //? timing unknown
-        Meteorain(id + 0x23, 7f); //? timing unknown
-        Meteorain(id + 0x24, 7f); //? timing unknown
+        LightlessWorld(id, 0f);
+        Almagest(id + 0x010000u, 10.2f);
+        DoubleNaughtGrows(id + 0x020000u, 5.8f);
+        NaughtWakesActive(id + 0x030000u, 7.3f);
+        ShroudedHoly(id + 0x040000u, 19.5f);
+        DoubleNaughtGrows(id + 0x050000u, 8.5f);
+        DimensionZero(id + 0x060000u, 7.2f);
+        VacuumMeltdown(id + 0x070000u, 11f);
+        GazeOfTheVoid(id + 0x080000u, 13.3f);
+        Almagest(id + 0x090000u, 28.3f);
+        NaughtWakesActive(id + 0x0A0000u, 8.4f);
+        NaughtHunts(id + 0x0B0000u, 2.1f);
+        Emptiness(id + 0x0C0000u, 23.3f);
+        NaughtHunts(id + 0x0D0000u, 6.3f);
+        Emptiness(id + 0x0E0000u, 23.2f);
+        DimensionZero(id + 0x0F0000u, 5.2f);
+        Almagest(id + 0x100000u, 10.1f);
+        DoubleNaughtGrows(id + 0x110000u, 5.7f);
+        NaughtWakesActive(id + 0x120000u, 7.2f);
+        DeepFreeze(id + 0x130000u, 19.4f);
+        DoubleNaughtGrows(id + 0x140000u, 7f); //? Timing unknown
+        DimensionZero(id + 0x150000u, 7f); //? timing unknown
+        Meteorain(id + 0x160000u, 7f); //? timing unknown
+        Meteorain(id + 0x170000u, 7f); //? timing unknown
     }
 
     private void Meteorain(uint id, float delay)

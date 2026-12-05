@@ -377,6 +377,7 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
 
     private readonly List<Doom> _dooms = [];
     private readonly Doom?[] _doomArray = new Doom?[PartyState.MaxPartySize];
+    private readonly List<WPos> _extraPuddles = [];
     private readonly DoomExpirationComparer _comparer = new();
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -498,7 +499,20 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
             }
             else
             {
-                ReportError($"Failed to find voidzone predicted pos for {actor}");
+                var foundExtra = false;
+                for (var i = 0; i < _extraPuddles.Count; ++i)
+                {
+                    if (_extraPuddles[i].AlmostEqual(actor.Position, 1f))
+                    {
+                        _extraPuddles.RemoveAt(i);
+                        foundExtra = true;
+                        break;
+                    }
+                }
+                if (!foundExtra)
+                {
+                    ReportError($"Failed to find voidzone predicted pos for {actor}");
+                }
             }
         }
     }
@@ -583,6 +597,10 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
             {
                 first.ZonePredicted = spell.LocXZ;
             }
+            else if (_dooms.Count < 3)
+            {
+                _extraPuddles.Add(spell.LocXZ);
+            }
             else
             {
                 ReportError($"No spare dooms for puddle at {spell.LocXZ}");
@@ -596,6 +614,7 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
         {
             _dooms.Clear();
             Array.Fill(_doomArray, null);
+            _extraPuddles.Clear();
             ++NumDeathstorms;
         }
     }

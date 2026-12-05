@@ -417,6 +417,29 @@ sealed class PreludeToLiberationLine(BossModule module) : Components.SimpleAOEs(
 sealed class Liberation(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Liberation, new AOEShapeCone(43.5f, 135f.Degrees()));
 sealed class LiberationDonut(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LiberationDonut, new AOEShapeDonut(6f, 20f));
 sealed class LiberationCircle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LiberationCircle, 15f);
+
+abstract class AOEBarrierKnockback(BossModule module, uint aid, float distance, AOEShape shape) : Components.SimpleKnockbacks(module, aid, distance, shape: shape, stopAtWall: true)
+{
+    public override bool DestinationUnsafe(int slot, Actor actor, WPos pos) => Module.FindComponent<IronGates>()?.IsDestinationUnsafe(pos) ?? false;
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count == 0)
+            return;
+        ref readonly var kb = ref CollectionsMarshal.AsSpan(Casters)[0];
+        if ((kb.Activation - WorldState.CurrentTime).TotalSeconds >= 1.5d)
+            return;
+        var movements = CalculateMovements(slot, actor);
+        if (movements.Count != 0 && DestinationUnsafe(slot, actor, movements[0].to))
+        {
+            hints.ActionsToExecute.Push(ActionDefinitions.Armslength, actor, ActionQueue.Priority.High);
+            hints.ActionsToExecute.Push(ActionDefinitions.Surecast, actor, ActionQueue.Priority.High);
+        }
+    }
+}
+
+sealed class LiberationKnockback(BossModule module) : AOEBarrierKnockback(module, (uint)AID.Liberation, 10f, new AOEShapeCone(43.5f, 135f.Degrees()));
+sealed class LiberationCircleKnockback(BossModule module) : AOEBarrierKnockback(module, (uint)AID.LiberationCircle, 30f, new AOEShapeCircle(15f));
 sealed class SwiftLiberation(BossModule module) : Components.CastHint(module, (uint)AID.SwiftLiberation, "Numbered targets: go to your edge, then back to the center", true);
 sealed class FinalLiberation(BossModule module) : Components.CastHint(module, (uint)AID.FinalLiberation, "Prey targets: go to opposite edges, others stay off the charge lines", true);
 

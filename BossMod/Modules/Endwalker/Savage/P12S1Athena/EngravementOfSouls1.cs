@@ -57,11 +57,36 @@ class EngravementOfSouls1Spread(BossModule module) : Components.UniformStackSpre
                 case P12S1AthenaConfig.EngravementOfSouls1Strategy.Default:
                     WDir[] offsets = [new(+1f, -1f), new(+1f, +1f), new(-1f, +1f), new(-1f, -1f)]; // CW from N
                     var relevantTether = _states[slot].Debuff == DebuffType.Light ? EngravementOfSoulsTethers.TetherType.Dark : EngravementOfSoulsTethers.TetherType.Light;
-                    var expectedPositions = _tethers.States.Where(s => s.Source != null).Select(s => (s.Source!.Position + 40f * s.Source.Rotation.ToDirection(), s.Tether == relevantTether)).ToList();
-                    var offsetsOrdered = (Raid[slot]?.Class.IsSupport() ?? false) ? offsets.AsEnumerable() : offsets.AsEnumerable().Reverse();
-                    var positionsOrdered = offsetsOrdered.Select(d => Arena.Center + 7f * d);
-                    var firstMatch = positionsOrdered.First(p => expectedPositions.MinBy(ep => (ep.Item1 - p).LengthSq()).Item2);
-                    _states[slot].CachedSafespot = firstMatch;
+                    List<(WPos pos, bool relevant)> expectedPositions = [];
+                    var states = _tethers.States;
+                    for (var i = 0; i < states.Length; ++i)
+                    {
+                        var s = states[i];
+                        if (s.Source != null)
+                            expectedPositions.Add((s.Source.Position + 40f * s.Source.Rotation.ToDirection(), s.Tether == relevantTether));
+                    }
+                    if (!(Raid[slot]?.Class.IsSupport() ?? false))
+                        Array.Reverse(offsets);
+                    WPos? firstMatch = null;
+                    for (var i = 0; i < offsets.Length && firstMatch == null; ++i)
+                    {
+                        var p = Arena.Center + 7f * offsets[i];
+                        var bestDistSq = float.MaxValue;
+                        var bestRelevant = false;
+                        for (var j = 0; j < expectedPositions.Count; ++j)
+                        {
+                            var distSq = (expectedPositions[j].pos - p).LengthSq();
+                            if (distSq < bestDistSq)
+                            {
+                                bestDistSq = distSq;
+                                bestRelevant = expectedPositions[j].relevant;
+                            }
+                        }
+                        if (bestRelevant)
+                            firstMatch = p;
+                    }
+                    if (firstMatch != null)
+                        _states[slot].CachedSafespot = firstMatch.Value;
                     break;
             }
         }

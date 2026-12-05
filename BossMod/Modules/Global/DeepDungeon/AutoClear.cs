@@ -306,8 +306,12 @@ public abstract partial class AutoClear : ZoneModule
 
     private bool CanAutoUse(PomanderID p, Actor player)
     {
-        if (Palace.Party.Count(p => p.EntityId > 0ul) > 1)
-            return false;
+        var partyCount = 0;
+        foreach (var member in Palace.Party)
+        {
+            if (member.EntityId > 0ul && ++partyCount > 1)
+                return false;
+        }
 
         if (!Config.AutoPoms[(int)p])
             return false;
@@ -388,7 +392,7 @@ public abstract partial class AutoClear : ZoneModule
 
         CalculateExtraHints(playerSlot, player, hints);
 
-        var isStunned = IsPlayerTransformed(player) || player.Statuses.Any(s => s.ID is (uint)SID.Silence or (uint)SID.Pacification);
+        var isStunned = IsPlayerTransformed(player) || player.FindStatus((uint)SID.Silence) != null || player.FindStatus((uint)SID.Pacification) != null;
         var isOccupied = player.InCombat || isStunned;
 
         Actor? coffer = null;
@@ -407,7 +411,7 @@ public abstract partial class AutoClear : ZoneModule
                 continue;
             }
 
-            if (_chestContentsSilver.ContainsKey(a.InstanceID) && Palace.Magicite.All(m => m > 0))
+            if (_chestContentsSilver.ContainsKey(a.InstanceID) && Array.TrueForAll(Palace.Magicite, m => m > 0))
                 // TODO use magicite/demiclone to prevent overcap
                 continue;
 
@@ -684,7 +688,7 @@ public abstract partial class AutoClear : ZoneModule
         });
     }
 
-    private static bool IsPlayerTransformed(Actor player) => player.Statuses.Any(Autorotation.RotationModuleManager.IsTransformStatus);
+    private static bool IsPlayerTransformed(Actor player) => Autorotation.RotationModuleManager.HasTransformationStatus(player);
     private static bool IsDangerousOutOfCombatStatus(uint statusRaw) => statusRaw is (uint)SID.DamageUp or (uint)SID.DreadBeastAura or (uint)SID.PhysicalDamageUp;
 
     private void HandleFloorPathfind(Actor player, AIHints hints)

@@ -22,7 +22,8 @@ sealed class FlukeGale(BossModule module) : Components.GenericKnockback(module)
             hints.Add($"Debuff: {(_debuffs[slot] == Debuff.BubbleWeave ? "bubble" : "bind")}", false);
         if (_resolution != Resolve.None && _debuffs[slot] != Debuff.None && Gales.Count == 4 && _crystals != null)
         {
-            var finalPos = CalculateMovements(slot, actor).LastOrDefault((actor.Position, actor.Position)).Item2;
+            var movements = CalculateMovements(slot, actor);
+            var finalPos = movements.Count != 0 ? movements[^1].to : actor.Position;
             var inSafeZone = false;
             foreach (var c in SafeZones(slot))
             {

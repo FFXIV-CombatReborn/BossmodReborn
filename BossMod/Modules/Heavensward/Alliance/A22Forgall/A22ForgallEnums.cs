@@ -45,6 +45,7 @@ public enum AID : uint
 
     SweetSteel = 6093,
     BeguilingMist = 6094,
+    VoidFireIV = 6095,
     TailDrive = 6097,
 
     Unknown = 6087,

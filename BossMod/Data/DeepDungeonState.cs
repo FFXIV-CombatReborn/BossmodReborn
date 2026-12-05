@@ -57,11 +57,41 @@ public sealed class DeepDungeonState
         }
     }
 
+    private DungeonType _cachedPomanderDungeon;
+    private PomanderID[]? _pomanderSlots;
+
+    private PomanderID[] GetPomanderSlots()
+    {
+        if (_pomanderSlots == null || _cachedPomanderDungeon != DungeonId)
+        {
+            var slots = GetDungeonDefinition().PomanderSlot;
+            var arr = new PomanderID[slots.Count];
+            for (var i = 0; i < arr.Length; ++i)
+            {
+                arr[i] = (PomanderID)slots[i].RowId;
+            }
+            _pomanderSlots = arr;
+            _cachedPomanderDungeon = DungeonId;
+        }
+        return _pomanderSlots;
+    }
+
     public Lumina.Excel.Sheets.DeepDungeon GetDungeonDefinition() => Service.LuminaRow<Lumina.Excel.Sheets.DeepDungeon>((uint)DungeonId)!.Value;
-    public int GetPomanderSlot(PomanderID pid) => GetDungeonDefinition().PomanderSlot.FindIndex(p => p.RowId == (uint)pid);
+    public int GetPomanderSlot(PomanderID pid)
+    {
+        var slots = GetPomanderSlots();
+        for (var i = 0; i < slots.Length; ++i)
+        {
+            if (slots[i] == pid)
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
     public PomanderState GetPomanderState(PomanderID pid) => GetPomanderSlot(pid) is var s && s >= 0 ? Pomanders[s] : default;
-    public PomanderID GetPomanderID(int slot) => GetDungeonDefinition().PomanderSlot is var slots && slot >= 0 && slot < slots.Count ? (PomanderID)slots[slot].RowId : PomanderID.None;
-    public ActionID GetPomanderActionID(int slot) => new(ActionType.Pomander, GetDungeonDefinition().PomanderSlot[slot].RowId);
+    public PomanderID GetPomanderID(int slot) => GetPomanderSlots() is var slots && (uint)slot < (uint)slots.Length ? slots[slot] : PomanderID.None;
+    public ActionID GetPomanderActionID(int slot) => new(ActionType.Pomander, (uint)GetPomanderSlots()[slot]);
 
     public List<WorldState.Operation> CompareToInitial()
     {

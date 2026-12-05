@@ -51,6 +51,7 @@ public enum AID : uint
 
     SteelClaw = 10802, // Hakutei1->self, no cast, range 13+R ?-degree cone
     StormPulse = 10799, // Boss->self, 4.0s cast, range 100 circle // Raidwide
+    StormPulseAOE = 10830, // Boss->self, no cast, range 100 circle // Raidwide
 
     SweepTheLeg1 = 10798, // Boss->self, 4.0s cast, range 24+R 270-degree cone
     SweepTheLeg2 = 10821, // Boss->self, no cast, single-target

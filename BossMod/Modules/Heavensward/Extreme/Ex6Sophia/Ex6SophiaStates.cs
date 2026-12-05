@@ -97,7 +97,7 @@ sealed class Ex6SophiaStates : StateMachineBuilder
 
     private void Gnosis(uint id, float delay)
     {
-        ActorCast(id, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.Gnosis, delay, 3f, false, "Knockback")
+        ActorCast(id, () => Module.Enemies((uint)OID.Barbelo) is [var barbelo, ..] ? barbelo : null, AID.Gnosis, delay, 3f, false, "Knockback")
             .ActivateOnEnter<Gnosis>()
             .DeactivateOnExit<Gnosis>();
     }
@@ -171,11 +171,11 @@ sealed class Ex6SophiaStates : StateMachineBuilder
         ArmsOfWisdom(id + 0x200u, 5.2f);
 
         CastStart(id + 0x300u, AID.Execute, 7.3f);
-        ActorCastStart(id + 0x301u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.LightDewShort, 2.1f)
+        ActorCastStart(id + 0x301u, () => Module.Enemies((uint)OID.Barbelo) is [var barbelo, ..] ? barbelo : null, AID.LightDewShort, 2.1f)
             .ActivateOnEnter<ExecuteDonut>()
             .ActivateOnEnter<ExecuteAero>()
             .ActivateOnEnter<ExecuteCone>();
-        ActorCastEnd(id + 0x302u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, 2f, false, "Line")
+        ActorCastEnd(id + 0x302u, () => Module.Enemies((uint)OID.Barbelo) is [var barbelo, ..] ? barbelo : null, 2f, false, "Line")
             .ActivateOnEnter<LightDewShort>()
             .DeactivateOnExit<LightDewShort>();
         CastEnd(id + 0x303u, 0.9f, "Repeat by copies")
@@ -253,7 +253,7 @@ sealed class Ex6SophiaStates : StateMachineBuilder
             .ActivateOnEnter<Quasar>();
         ComponentCondition<Quasar>(id + 0x20u, 7.8f, static comp => comp.NumCasts > 0, "Tilt")
             .DeactivateOnExit<Quasar>();
-        ActorCast(id + 0x30u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.LightDewShort, 0.5f, 2f, false, "Line")
+        ActorCast(id + 0x30u, () => Module.Enemies((uint)OID.Barbelo) is [var barbelo, ..] ? barbelo : null, AID.LightDewShort, 0.5f, 2f, false, "Line")
             .ActivateOnEnter<LightDewShort>()
             .DeactivateOnExit<LightDewShort>();
     }
@@ -264,7 +264,7 @@ sealed class Ex6SophiaStates : StateMachineBuilder
         Targetable(id + 0x10u, false, 0.9f, "Boss disappear");
         ComponentCondition<Quasar>(id + 0x20u, 0f, static comp => comp.WeightLeft + comp.WeightRight > 0)
             .ActivateOnEnter<Quasar>();
-        ActorCastStart(id + 0x30u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, AID.LightDewLong, 3.3f);
+        ActorCastStart(id + 0x30u, () => Module.Enemies((uint)OID.Barbelo) is [var barbelo, ..] ? barbelo : null, AID.LightDewLong, 3.3f);
         CastStart(id + 0x31u, AID.Onrush, 3.0f)
             .ActivateOnEnter<LightDewLong>();
         ComponentCondition<Quasar>(id + 0x40u, 1.5f, static comp => comp.NumCasts > 0, "Tilt")
@@ -272,7 +272,7 @@ sealed class Ex6SophiaStates : StateMachineBuilder
             .DeactivateOnExit<Quasar>();
         CastEnd(id + 0x42u, 1.5f, "Half room aoe")
             .DeactivateOnExit<Onrush>();
-        ActorCastEnd(id + 0x43u, Module.Enemies((uint)OID.Barbelo).FirstOrDefault, 1f, false, "Line")
+        ActorCastEnd(id + 0x43u, () => Module.Enemies((uint)OID.Barbelo) is [var barbelo, ..] ? barbelo : null, 1f, false, "Line")
             .DeactivateOnExit<LightDewLong>();
         Targetable(id + 0x50u, true, 4.2f, "Boss reappear");
     }

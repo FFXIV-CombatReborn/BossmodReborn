@@ -98,7 +98,7 @@ sealed class DimensionalCollapse(BossModule module) : Components.SimpleAOEs(modu
 sealed class Conviction(BossModule module) : Components.CastTowers(module, (uint)AID.Conviction, 2f);
 
 // four expanding 270-degree rings with a safe gap behind the knight
-sealed class HeavyImpact(BossModule module) : Components.ConcentricAOEs(module, [new AOEShapeCone(6f, 135f.Degrees()), new AOEShapeDonutSector(6f, 12f, 135f.Degrees()),
+sealed class HeavyImpact(BossModule module) : Components.ConcentricAOEs(module, [new AOEShapeCone(6.5f, 135f.Degrees()), new AOEShapeDonutSector(6.5f, 12f, 135f.Degrees()),
 new AOEShapeDonutSector(12f, 18f, 135f.Degrees()), new AOEShapeDonutSector(18f, 27f, 135f.Degrees())])
 {
     public override void Update()

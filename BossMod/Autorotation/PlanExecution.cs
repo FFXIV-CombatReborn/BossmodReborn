@@ -23,7 +23,12 @@ public sealed class PlanExecution
         public bool IsActive(float t, StateData s) => t >= WindowStart && t <= WindowEnd && IntersectBranchRange(s.BranchID, s.NumBranches);
     }
 
-    public readonly record struct ModuleData(Type Type, RotationModuleDefinition Definition, List<List<EntryData>> Tracks, List<StrategyValue> Defaults);
+    public readonly record struct ModuleData(Type Type, RotationModuleDefinition Definition, List<List<EntryData>> Tracks, List<StrategyValue> Defaults)
+    {
+        public readonly StrategyValue[] ResolvedValues = new StrategyValue[Definition.Configs.Count];
+    }
+
+    private static readonly PartyRolesConfig _partyRoles = Service.Config.Get<PartyRolesConfig>();
 
     public readonly BossModule Module;
     public readonly Plan? Plan;
@@ -85,17 +90,15 @@ public sealed class PlanExecution
         var s = FindCurrentStateData();
         var t = GetVirtualTime(s);
         var data = Strategies[moduleIndex];
-        var res = new StrategyValues(data.Definition.Configs);
+        var resolved = data.ResolvedValues;
         for (var i = 0; i < data.Tracks.Count; ++i)
         {
-            // set global default
-            res.Values[i] = data.Defaults[i];
-            // then override with entries
+            resolved[i] = data.Defaults[i];
             var entry = GetEntryAt(data.Tracks[i], ws, playerSlot, t, s);
             if (entry != null)
-                res.Values[i] = entry.Value with { ExpireIn = entry.WindowEnd - t };
+                resolved[i] = entry.Value with { ExpireIn = entry.WindowEnd - t };
         }
-        return res;
+        return new(data.Definition.Configs, resolved);
     }
 
     public StrategyValueTrack? ActiveForcedTarget(WorldState ws, int playerSlot)
@@ -249,12 +252,27 @@ public sealed class PlanExecution
             case StrategyCondition.AssignedRole:
                 var role = (PartyRolesConfig.Assignment)data.ConditionParam;
                 var member = world.Party.Members.BoundSafeAt(playerSlot);
-                return member.ContentId != 0 && Service.Config.Get<PartyRolesConfig>()[member.ContentId] == role;
+                return member.ContentId != 0 && _partyRoles[member.ContentId] == role;
             default:
                 return true;
         }
     }
 
     // if there are several intersecting entries, select one with biggest windowstart
-    private EntryData? GetEntryAt(List<EntryData> entries, WorldState world, int playerSlot, float t, StateData s) => entries.Where(e => FilterEntry(e, world, playerSlot) && e.IsActive(t, s)).MaxBy(s => s.WindowStart);
+    private static EntryData? GetEntryAt(List<EntryData> entries, WorldState world, int playerSlot, float t, StateData s)
+    {
+        var span = CollectionsMarshal.AsSpan(entries);
+        EntryData? best = null;
+        var bestStart = float.NegativeInfinity;
+        for (var i = 0; i < span.Length; ++i)
+        {
+            var e = span[i];
+            if (e.IsActive(t, s) && FilterEntry(e, world, playerSlot) && (best == null || e.WindowStart > bestStart))
+            {
+                best = e;
+                bestStart = e.WindowStart;
+            }
+        }
+        return best;
+    }
 }

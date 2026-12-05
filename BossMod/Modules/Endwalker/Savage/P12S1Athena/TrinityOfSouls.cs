@@ -120,7 +120,7 @@ sealed class TrinityOfSouls(BossModule module) : Components.GenericAOEs(module)
             ReportError($"Unexpected boss position: expected {_aoes[0].Origin}, have {Module.PrimaryActor.Position}");
 
         var rotation = (!last && _invertMiddle) ? Module.PrimaryActor.Rotation - offset : Module.PrimaryActor.Rotation + offset;
-        _aoes.Add(new(_shape, Module.PrimaryActor.Position, rotation, _aoes.LastOrDefault().Activation.AddSeconds(2.6f)));
+        _aoes.Add(new(_shape, Module.PrimaryActor.Position, rotation, (_aoes.Count != 0 ? _aoes[^1].Activation : default).AddSeconds(2.6f)));
         if (_aoes.Count > 1 && !_aoes[^1].Rotation.AlmostEqual(_aoes[^2].Rotation, 0.05f))
             _moves |= last ? 2u : 1u;
     }

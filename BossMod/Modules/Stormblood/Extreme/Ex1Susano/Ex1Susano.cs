@@ -108,7 +108,7 @@ sealed class DarkLevin(BossModule module) : Components.GenericAOEs(module)
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        if (Module.Enemies((uint)OID.DarkLevin).Any(static o => !o.IsDead))
+        if (Module.Enemies((uint)OID.DarkLevin).Exists(static o => !o.IsDead))
             hints.Add("Off-tank bursts the Dark Levin orbs (NE, SE, SW, NW)");
     }
 }

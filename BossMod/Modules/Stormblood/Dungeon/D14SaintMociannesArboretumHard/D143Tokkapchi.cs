@@ -25,6 +25,7 @@ public enum AID : uint
     FromMud = 12605,
     Teleport = 12606,
     Quagmire2 = 12828,
+    Rapture = 13196,
     Corrupture1 = 13197,
     Corrupture2 = 13216
 }
@@ -39,6 +40,7 @@ sealed class RoyalFlush(BossModule module) : Components.SimpleAOEs(module, (uint
 sealed class BogBequest(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BogBequest, new AOEShapeDonut(10f, 20f));
 sealed class FeculentFlood(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FeculentFlood, new AOEShapeCone(40f, 30f.Degrees()));
 sealed class MuddyPuddles(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MuddyPuddles, 4f);
+sealed class Rapture(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Rapture, 6f);
 sealed class Corrupture(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.Corrupture1, (uint)AID.Corrupture2]);
 sealed class MuddyDorpokkur(BossModule module) : Components.Adds(module, (uint)OID.MuddyDorpokkur, 1);
 
@@ -207,6 +209,7 @@ sealed class D143TokkapchiStates : StateMachineBuilder
             .ActivateOnEnter<BogBequest>()
             .ActivateOnEnter<FeculentFlood>()
             .ActivateOnEnter<MuddyPuddles>()
+            .ActivateOnEnter<Rapture>()
             .ActivateOnEnter<Corrupture>()
             .ActivateOnEnter<MuddyDorpokkur>()
             .ActivateOnEnter<MudSlime>()

@@ -10,6 +10,7 @@ class A23HeadstoneStates : StateMachineBuilder
             .ActivateOnEnter<FlaringEpigraphShield>()
             .ActivateOnEnter<BigBurst>()
             .ActivateOnEnter<Epigraph>()
+            .ActivateOnEnter<TailSlap>()
             .ActivateOnEnter<Adds>();
     }
 }

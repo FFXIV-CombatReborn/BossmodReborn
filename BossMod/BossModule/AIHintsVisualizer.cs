@@ -144,6 +144,7 @@ public sealed class AIHintsVisualizer(AIHints hints, WorldState ws, Actor player
                     hints.GoalZones.Add(AIHints.GoalSingleTarget(target, preferredDistance));
                 }
 
+                _naviCtx.Invalidate();
                 _navi = NavigationDecision.Build(_naviCtx, ws.CurrentTime, hints, player, forbiddenZoneCushion: cushionSize);
 
                 _naviTimePathfinding = _navi.PathfindTime * 1000d / Stopwatch.Frequency;
@@ -205,6 +206,7 @@ public sealed class AIHintsVisualizer(AIHints hints, WorldState ws, Actor player
             hints.GoalZones.Add(AIHints.GoalSingleTarget(target, preferredDistance));
         }
 
+        _naviCtx.Invalidate();
         _navi = NavigationDecision.Build(_naviCtx, ws.CurrentTime, hints, player, forbiddenZoneCushion: cushionSize);
 
         _naviTimePathfinding = _navi.PathfindTime * 1000d / Stopwatch.Frequency;

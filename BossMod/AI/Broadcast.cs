@@ -24,13 +24,15 @@ internal sealed partial class Broadcast
             return;
         }
 
+        List<IntPtr>? slaves = null;
         for (var i = 0; i < _broadcasts.Count; ++i)
         {
             var vk = _broadcasts[i].Item1;
             var pressed = (GetKeyState((int)vk) & 0x8000) == 0x8000;
             if (pressed != _broadcasts[i].Item2)
             {
-                foreach (var w in EnumerateSlaves())
+                slaves ??= EnumerateSlaves();
+                foreach (var w in slaves)
                 {
                     Service.Log($"Broadcast: {vk} to {w}");
                     PostMessageW(w, pressed ? 0x0100u : 0x0101u, (ulong)vk, 0);
@@ -58,15 +60,15 @@ internal sealed partial class Broadcast
     {
         List<IntPtr> res = [];
         var active = GetActiveWindow();
-        var name = WindowName(active);
-        if (name.Length == 0)
+        var activeName = WindowName(active);
+        if (activeName.Length == 0)
         {
             return res;
         }
 
         _ = EnumWindows((hwnd, lparam) =>
         {
-            if (hwnd != active && !IsIconic(hwnd) && WindowName(hwnd) == name)
+            if (hwnd != active && !IsIconic(hwnd) && WindowNameMatches(hwnd, activeName))
             {
                 res.Add(hwnd);
             }
@@ -84,11 +86,27 @@ internal sealed partial class Broadcast
             return "";
         }
 
-        var buffer = new char[size + 1];
-        fixed (char* pbuf = &buffer[0])
+        Span<char> buf = size < 256 ? stackalloc char[256] : new char[size + 1];
+        fixed (char* pbuf = buf)
         {
-            size = GetWindowTextW(hwnd, pbuf, size + 1);
-            return new(pbuf);
+            var len = GetWindowTextW(hwnd, pbuf, buf.Length);
+            return len > 0 ? new(pbuf, 0, len) : "";
+        }
+    }
+
+    private static unsafe bool WindowNameMatches(IntPtr hwnd, string target)
+    {
+        var size = GetWindowTextLengthW(hwnd);
+        if (size != target.Length)
+        {
+            return false;
+        }
+
+        Span<char> buf = size < 256 ? stackalloc char[256] : new char[size + 1];
+        fixed (char* pbuf = buf)
+        {
+            var len = GetWindowTextW(hwnd, pbuf, buf.Length);
+            return len == target.Length && buf[..len].SequenceEqual(target);
         }
     }
 

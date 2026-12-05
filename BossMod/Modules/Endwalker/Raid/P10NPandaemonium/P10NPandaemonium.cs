@@ -108,7 +108,19 @@ sealed class HarrowingHell(BossModule module) : Components.CastCounter(module, (
         }
     }
 }
-sealed class HarrowingHellKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.HarrowingHellKnockback, 25, ignoreImmunes: true, kind: Kind.DirForward);
+sealed class HarrowingHellKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.HarrowingHellKnockback, 25f, ignoreImmunes: true, kind: Kind.DirForward)
+{
+    private readonly RelSimplifiedComplexPolygon _poly = Platforms.Build(false, false).Shape.Offset(-0.5f);
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count != 0)
+        {
+            ref readonly var c = ref Casters.Ref(0);
+            hints.AddForbiddenZone(new SDKnockbackInComplexPolygonFixedDirection(Arena.Center, 25f * c.Direction.ToDirection(), _poly), c.Activation);
+        }
+    }
+}
 sealed class PandaemoniacMeltdown(BossModule module) : Components.LineStack(module, aidMarker: (uint)AID.PandaemoniacMeltdownTargetSelect, (uint)AID.PandaemoniacMeltdownAOE, 6.2d, 50f, 3f);
 sealed class SoulGrasp(BossModule module) : Components.IconSharedTankbuster(module, (uint)IconID.SoulGrasp, (uint)AID.SoulGraspAOE, 4, 5.8f)
 {
@@ -164,8 +176,11 @@ sealed class WickedStep(BossModule module) : Components.GenericTowers(module)
         if (spell.Action.ID is (uint)AID.WickedStepAOE1 or (uint)AID.WickedStepAOE2)
         {
             var activation = Module.CastFinishAt(spell);
-            if (Towers.Count > 0 && Towers.Min(t => t.Activation) is var first && first < activation)
-                activation = first;
+            for (var i = 0; i < Towers.Count; ++i)
+            {
+                if (Towers[i].Activation < activation)
+                    activation = Towers[i].Activation;
+            }
             for (var i = 0; i < Towers.Count; ++i)
                 if (Towers[i].Activation > activation)
                     Towers[i] = Towers[i] with { Activation = activation };

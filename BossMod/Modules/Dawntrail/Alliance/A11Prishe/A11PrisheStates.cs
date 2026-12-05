@@ -4,7 +4,7 @@ sealed class A11PrisheStates : StateMachineBuilder
 {
     public A11PrisheStates(BossModule module) : base(module)
     {
-        DeathPhase(0u, SinglePhase)
+        SimplePhase(0u, SinglePhase, "Single phase")
             .ActivateOnEnter<ArenaChanges>()
             .ActivateOnEnter<CrystallineThornsHint>()
             .ActivateOnEnter<Banishga>()
@@ -16,7 +16,8 @@ sealed class A11PrisheStates : StateMachineBuilder
             .ActivateOnEnter<AuroralUppercut>()
             .ActivateOnEnter<AuroralUppercutHint>()
             .ActivateOnEnter<Holy>()
-            .ActivateOnEnter<NullifyingDropkick>();
+            .ActivateOnEnter<NullifyingDropkick>()
+            .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed || (!Module.PrimaryActor.IsTargetable && Module.PrimaryActor.HPMP.CurHP <= 1);
     }
 
     private void SinglePhase(uint id)

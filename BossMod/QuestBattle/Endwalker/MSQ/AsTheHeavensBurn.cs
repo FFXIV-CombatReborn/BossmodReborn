@@ -13,12 +13,15 @@ sealed class AlphinaudAI(WorldState ws) : UnmanagedRotation(ws, 25f)
     {
         PartyHealth.Update(Hints);
 
-        Hints.InteractWithTarget = World.Actors.FirstOrDefault(x => x.OID is 0x1EB44Fu or 0x1EB2FBu && x.IsTargetable);
+        Hints.InteractWithTarget = World.Actors.FirstMatching(x => x.OID is 0x1EB44Fu or 0x1EB2FBu && x.IsTargetable);
 
-        var refugee = World.Party.WithoutSlot(false, true, true).FirstOrDefault(x => x.OID == 0x35F1u && x.HPMP.CurHP < x.HPMP.MaxHP && x.IsTargetable);
-        if (refugee is Actor r)
+        foreach (var r in World.Party.WithoutSlot(false, true, true))
         {
-            UseAction(RID.Diagnosis, r);
+            if (r.OID == 0x35F1u && r.HPMP.CurHP < r.HPMP.MaxHP && r.IsTargetable)
+            {
+                UseAction(RID.Diagnosis, r);
+                break;
+            }
         }
 
         AutoHeal();
@@ -34,8 +37,10 @@ sealed class AlphinaudAI(WorldState ws) : UnmanagedRotation(ws, 25f)
 
     private void AutoHeal()
     {
-        foreach (var h in Hints.PredictedDamage.Where(pd => pd.Players.NumSetBits() == 1))
+        foreach (var h in Hints.PredictedDamage)
         {
+            if (h.Players.NumSetBits() != 1)
+                continue;
             foreach (var (_, player) in World.Party.WithSlot(false, true, false).IncludedInMask(h.Players))
             {
                 if (StatusDetails(player, 2844, Player.InstanceID).Left == 0)

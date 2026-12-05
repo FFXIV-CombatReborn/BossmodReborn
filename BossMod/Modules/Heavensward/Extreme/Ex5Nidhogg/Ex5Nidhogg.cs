@@ -19,9 +19,9 @@ sealed class Geirskogul(BossModule module) : Components.SimpleAOEs(module, (uint
 sealed class AlaMorn(BossModule module) : Components.SingleTargetCast(module, (uint)AID.AlaMorn);
 sealed class SelfDetonate(BossModule module) : Components.CastHint(module, (uint)AID.SelfDetonate, "Kill the Fang and the Claw!", true);
 sealed class SuperJump(BossModule module) : Components.ProximityAOEs(module, (uint)AID.SuperJump, 20f);
-sealed class FlareStar(BossModule module) : Components.Voidzone(module, 6f, static m => m.Enemies((uint)OID.TheSablePrice).Where(static o => !o.IsDead));
-sealed class HighJumpVoidzone(BossModule module) : Components.Voidzone(module, 8f, static m => m.Enemies((uint)OID.HighJumpVoidzone).Where(static z => z.EventState != 7));
-sealed class DarkdragonDiveVoidzone(BossModule module) : Components.Voidzone(module, 6f, static m => m.Enemies((uint)OID.DarkdragonDiveVoidzone).Where(static z => z.EventState != 7));
+sealed class FlareStar(BossModule module) : Components.Voidzone(module, 6f, static m => Components.Voidzone.AliveActors(m, (uint)OID.TheSablePrice));
+sealed class HighJumpVoidzone(BossModule module) : Components.Voidzone(module, 8f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.HighJumpVoidzone));
+sealed class DarkdragonDiveVoidzone(BossModule module) : Components.Voidzone(module, 6f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.DarkdragonDiveVoidzone));
 
 sealed class Bloodrage(BossModule module) : Components.CastCounter(module, (uint)AID.Bloodrage)
 {
