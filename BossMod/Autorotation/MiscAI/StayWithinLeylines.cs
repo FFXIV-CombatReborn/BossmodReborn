@@ -50,7 +50,15 @@ public sealed class StayWithinLeylines(RotationModuleManager manager, Actor play
         if (Player.FindStatus(BLM.SID.CircleOfPower) != null)
             return;
 
-        var zone = World.Actors.FirstOrDefault(x => x.OID == 0x179 && x.OwnerID == Player.InstanceID);
+        Actor? zone = null;
+        foreach (var x in World.Actors)
+        {
+            if (x.OID == 0x179 && x.OwnerID == Player.InstanceID)
+            {
+                zone = x;
+                break;
+            }
+        }
         if (zone == null)
             return;
 

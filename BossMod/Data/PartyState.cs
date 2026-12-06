@@ -39,6 +39,8 @@ public sealed class PartyState
 
     public readonly Member[] Members = Utils.MakeArray(MaxAllies, EmptySlot);
     private readonly Actor?[] _actors = new Actor?[MaxAllies]; // transient
+    private int _maxOccupiedSlot = -1;
+    private int _maxActorSlot = -1;
 
     public Actor? this[int slot] => (slot >= 0 && slot < _actors.Length) ? _actors[slot] : null; // bounds-checking accessor
     public Actor? Player() => this[PlayerSlot];
@@ -56,22 +58,65 @@ public sealed class PartyState
             if (slot >= 0)
             {
                 _actors[slot] = actor;
+                UpdateMaxActorSlot(slot, actor != null);
             }
         }
         actorState.Added.Subscribe(actor => assign(actor.InstanceID, actor));
         actorState.Removed.Subscribe(actor => assign(actor.InstanceID, null));
     }
 
+    private void UpdateMaxActorSlot(int slot, bool present)
+    {
+        if (present)
+        {
+            if (slot > _maxActorSlot)
+            {
+                _maxActorSlot = slot;
+            }
+        }
+        else if (slot == _maxActorSlot)
+        {
+            var next = slot - 1;
+            while (next >= 0 && _actors[next] == null)
+            {
+                --next;
+            }
+            _maxActorSlot = next;
+        }
+    }
+
+    private void UpdateMaxOccupiedSlot(int slot, bool occupied)
+    {
+        if (occupied)
+        {
+            if (slot > _maxOccupiedSlot)
+            {
+                _maxOccupiedSlot = slot;
+            }
+        }
+        else if (slot == _maxOccupiedSlot)
+        {
+            var next = slot - 1;
+            while (next >= 0 && Members[next].InstanceId == 0)
+            {
+                --next;
+            }
+            _maxOccupiedSlot = next;
+        }
+    }
+
     // select non-null and optionally alive raid members
     public Actor[] WithoutSlot(bool includeDead = false, bool excludeAlliance = false, bool excludeNPCs = false)
     {
         var limit = excludeNPCs && excludeAlliance ? MaxPartySize : excludeNPCs ? MaxAllianceSize : MaxAllies;
-        var result = new Actor[CountSelectedActors(includeDead, excludeAlliance, limit)];
+        var effectiveLimit = Math.Min(limit, _maxActorSlot + 1);
+        var result = new Actor[CountSelectedActors(includeDead, excludeAlliance, effectiveLimit)];
         var count = 0;
 
         if (excludeAlliance)
         {
-            for (var i = 0; i < MaxPartySize; ++i)
+            var partyLimit = Math.Min(MaxPartySize, effectiveLimit);
+            for (var i = 0; i < partyLimit; ++i)
             {
                 var player = _actors[i];
                 if (player == null || !includeDead && player.IsDead)
@@ -80,7 +125,7 @@ public sealed class PartyState
                 }
                 result[count++] = player;
             }
-            for (var i = MaxAllianceSize; i < limit; ++i)
+            for (var i = MaxAllianceSize; i < effectiveLimit; ++i)
             {
                 var player = _actors[i];
                 if (player == null || !includeDead && player.IsDead)
@@ -92,7 +137,7 @@ public sealed class PartyState
         }
         else
         {
-            for (var i = 0; i < limit; ++i)
+            for (var i = 0; i < effectiveLimit; ++i)
             {
                 var player = _actors[i];
                 if (player == null || !includeDead && player.IsDead)
@@ -108,12 +153,14 @@ public sealed class PartyState
     public (int, Actor)[] WithSlot(bool includeDead = false, bool excludeAlliance = false, bool excludeNPCs = false)
     {
         var limit = excludeNPCs && excludeAlliance ? MaxPartySize : excludeNPCs ? MaxAllianceSize : MaxAllies;
-        var result = new (int, Actor)[CountSelectedActors(includeDead, excludeAlliance, limit)];
+        var effectiveLimit = Math.Min(limit, _maxActorSlot + 1);
+        var result = new (int, Actor)[CountSelectedActors(includeDead, excludeAlliance, effectiveLimit)];
         var count = 0;
 
         if (excludeAlliance)
         {
-            for (var i = 0; i < MaxPartySize; ++i)
+            var partyLimit = Math.Min(MaxPartySize, effectiveLimit);
+            for (var i = 0; i < partyLimit; ++i)
             {
                 var player = _actors[i];
                 if (player == null || !includeDead && player.IsDead)
@@ -122,7 +169,7 @@ public sealed class PartyState
                 }
                 result[count++] = (i, player);
             }
-            for (var i = MaxAllianceSize; i < limit; ++i)
+            for (var i = MaxAllianceSize; i < effectiveLimit; ++i)
             {
                 var player = _actors[i];
                 if (player == null || !includeDead && player.IsDead)
@@ -134,7 +181,7 @@ public sealed class PartyState
         }
         else
         {
-            for (var i = 0; i < limit; ++i)
+            for (var i = 0; i < effectiveLimit; ++i)
             {
                 var player = _actors[i];
                 if (player == null || !includeDead && player.IsDead)
@@ -147,12 +194,13 @@ public sealed class PartyState
         return result;
     }
 
-    private int CountSelectedActors(bool includeDead, bool excludeAlliance, int limit)
+    private int CountSelectedActors(bool includeDead, bool excludeAlliance, int effectiveLimit)
     {
         var count = 0;
         if (excludeAlliance)
         {
-            for (var i = 0; i < MaxPartySize; ++i)
+            var partyLimit = Math.Min(MaxPartySize, effectiveLimit);
+            for (var i = 0; i < partyLimit; ++i)
             {
                 var actor = _actors[i];
                 if (actor != null && (includeDead || !actor.IsDead))
@@ -161,7 +209,7 @@ public sealed class PartyState
                 }
             }
 
-            for (var i = MaxAllianceSize; i < limit; ++i)
+            for (var i = MaxAllianceSize; i < effectiveLimit; ++i)
             {
                 var actor = _actors[i];
                 if (actor != null && (includeDead || !actor.IsDead))
@@ -172,7 +220,7 @@ public sealed class PartyState
         }
         else
         {
-            for (var i = 0; i < limit; ++i)
+            for (var i = 0; i < effectiveLimit; ++i)
             {
                 var actor = _actors[i];
                 if (actor != null && (includeDead || !actor.IsDead))
@@ -191,8 +239,8 @@ public sealed class PartyState
         {
             return -1;
         }
-        var len = Members.Length;
-        for (var i = 0; i < len; ++i)
+        var max = _maxOccupiedSlot;
+        for (var i = 0; i <= max; ++i)
         {
             ref var m = ref Members[i];
             if (m.InstanceId == instanceID)
@@ -235,7 +283,10 @@ public sealed class PartyState
             {
                 ref readonly var m = ref Member;
                 ws.Party.Members[Slot] = m;
-                ws.Party._actors[Slot] = ws.Actors.Find(m.InstanceId);
+                var actor = ws.Actors.Find(m.InstanceId);
+                ws.Party._actors[Slot] = actor;
+                ws.Party.UpdateMaxOccupiedSlot(Slot, m.InstanceId != 0);
+                ws.Party.UpdateMaxActorSlot(Slot, actor != null);
                 ws.Party.Modified.Fire(this);
             }
             else
@@ -246,7 +297,7 @@ public sealed class PartyState
         public override void Write(ReplayRecorder.Output output)
         {
             ref readonly var m = ref Member;
-            output.EmitFourCC("PAR "u8).Emit(Slot).Emit(m.ContentId, "X").Emit(m.InstanceId, "X8").Emit(m.InCutscene);
+            output.EmitFourCC("PAR "u8).Emit(Slot).EmitContentID(m.ContentId).Emit(m.InstanceId, "X8").Emit(m.InCutscene);
         }
     }
 

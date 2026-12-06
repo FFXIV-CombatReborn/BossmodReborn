@@ -9,10 +9,14 @@ sealed class P4CeruleumVent(BossModule module) : Components.GenericAOEs(module, 
 
     public bool Active => _source != null;
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_source != null)
-            return new AOEInstance[1] { new(_shape, _source.Position, _source.Rotation, _activation) };
+        {
+            _oneAOEInstance[0] = new(_shape, _source.Position, _source.Rotation, _activation);
+            return _oneAOEInstance;
+        }
         return [];
     }
 

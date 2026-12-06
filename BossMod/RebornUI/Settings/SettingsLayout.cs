@@ -4,6 +4,7 @@ using BossMod.ClassShared;
 using BossMod.Pathfinding;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
+using Dalamud.Interface.Utility.Raii;
 using RebornMaterial;
 
 namespace BossMod.RebornUI;
@@ -22,26 +23,51 @@ internal static class SettingsLayout
         public Section[]? Sections { get; init; }
         public Dictionary<string, Field> Fields { get; init; } = [];
         public Action<ConfigNode, UITree, WorldState>? Custom { get; init; }
+        public Action<ConfigNode, string, UITree, WorldState>? SectionLead { get; init; }
         public Action<ConfigNode, string, UITree, WorldState>? SectionExtras { get; init; }
     }
 
     public sealed record class Section(string Label, FontAwesomeIcon Icon, string[] Fields, string? StripPrefix = null);
 
     public sealed record class Field(string? Label = null, string? Tooltip = null, string? Depends = null, string? Format = null, string[]? Options = null, float? Min = null, float? Max = null,
-        M3ColorChoice[]? Choices = null);
+        M3ColorChoice[]? Choices = null, float Step = 0f, float Factor = 1f, Func<ConfigNode, bool>? EnabledWhen = null);
 
     private static readonly string[] _maturityOptions = ["Dummy (dev work only)", "Work in progress", "Contributed", "Verified", "AI support"];
 
     private static readonly M3ColorChoice[] _accentChoices =
     [
         new("Reborn teal (default)", M3ColorMath.FromRgb(0x5BA7B7)),
-        new("Sapphire", M3ColorMath.FromRgb(0x2F6DB5)),
-        new("Violet", M3ColorMath.FromRgb(0x7E57C2)),
-        new("Rose", M3ColorMath.FromRgb(0xC2185B)),
-        new("Crimson", M3ColorMath.FromRgb(0xC62828)),
-        new("Amber", M3ColorMath.FromRgb(0xC98A00)),
+        new("Ocean", M3ColorMath.FromRgb(0x2F6DB5)),
+        new("Teal", M3ColorMath.FromRgb(0x00897B)),
         new("Forest", M3ColorMath.FromRgb(0x3E8E41)),
+        new("Amber", M3ColorMath.FromRgb(0xC98A00)),
+        new("Violet", M3ColorMath.FromRgb(0x7E57C2)),
+        new("Crimson", M3.DefaultSeed),
     ];
+
+    private const string ThemeSection = "Theme";
+    private const string AIMovementSection = "Automovement";
+    private const string AIFollowingSection = "Following";
+    private const string AIPresetSection = "AI autorotation";
+
+    private static bool FullMovement(ConfigNode node) => ((AIConfig)node).MovementMode == AIMovementMode.Full;
+
+    private static bool PositionalsUsed(ConfigNode node) => node is AIConfig { MovementMode: AIMovementMode.PositionalOnly } or AIConfig { FollowTarget: true };
+
+    private static void DrawResetSizes(InterfaceConfig config)
+    {
+        var isDefault = config.TextScale == 1f && config.ElementScale == 1f && config.PaddingScale == 1f && config.MotionScale == 1f;
+        if (!M3Widgets.Button("##theme_reset_sizes", "Reset sizes", M3ButtonStyle.Text, FontAwesomeIcon.Undo, enabled: !isDefault))
+        {
+            return;
+        }
+
+        config.TextScale = 1f;
+        config.ElementScale = 1f;
+        config.PaddingScale = 1f;
+        config.MotionScale = 1f;
+        config.Modified.Fire();
+    }
 
     public static Node? For(Type type) => _nodes.GetValueOrDefault(type);
 
@@ -50,23 +76,29 @@ internal static class SettingsLayout
         [typeof(InterfaceConfig)] = new()
         {
             Icon = FontAwesomeIcon.PaintBrush,
-            Description = "Accent color, sizing and animations of the BossMod Reborn windows",
+            Description = "Accent color, sizes, spacing, animations and layout of the BossMod Reborn windows",
             Sections =
             [
-                new("Theme", FontAwesomeIcon.Palette, [nameof(InterfaceConfig.AccentColor)]),
-                new("Sizing", FontAwesomeIcon.TextHeight,
+                new(ThemeSection, FontAwesomeIcon.Palette,
                 [
-                    nameof(InterfaceConfig.TextScale), nameof(InterfaceConfig.ElementScale), nameof(InterfaceConfig.PaddingScale), nameof(InterfaceConfig.MotionScale),
-                    nameof(InterfaceConfig.CompactSettings),
+                    nameof(InterfaceConfig.AccentColor), nameof(InterfaceConfig.TextScale), nameof(InterfaceConfig.ElementScale), nameof(InterfaceConfig.PaddingScale),
+                    nameof(InterfaceConfig.MotionScale), nameof(InterfaceConfig.CompactSettings), nameof(InterfaceConfig.InlineDescriptions), nameof(InterfaceConfig.IconSidebar),
                 ]),
             ],
             Fields = new()
             {
                 [nameof(InterfaceConfig.AccentColor)] = new(Choices: _accentChoices),
-                [nameof(InterfaceConfig.TextScale)] = new(Format: "%.2fx"),
-                [nameof(InterfaceConfig.ElementScale)] = new(Format: "%.2fx"),
-                [nameof(InterfaceConfig.PaddingScale)] = new(Format: "%.2fx"),
-                [nameof(InterfaceConfig.MotionScale)] = new(Format: "%.2fx"),
+                [nameof(InterfaceConfig.TextScale)] = new(Format: "%.2fx", Step: 0.05f),
+                [nameof(InterfaceConfig.ElementScale)] = new(Format: "%.2fx", Step: 0.05f),
+                [nameof(InterfaceConfig.PaddingScale)] = new(Format: "%.2fx", Step: 0.05f),
+                [nameof(InterfaceConfig.MotionScale)] = new(Format: "%.0f%", Step: 0.05f, Factor: 100f),
+            },
+            SectionExtras = static (node, section, _, _) =>
+            {
+                if (section == ThemeSection && node is InterfaceConfig config)
+                {
+                    DrawResetSizes(config);
+                }
             },
         },
 
@@ -78,7 +110,7 @@ internal static class SettingsLayout
             Tags = ["boss modules and radar", "radar", "hints", "arena", "3d"],
             Sections =
             [
-                new("Boss modules", FontAwesomeIcon.PuzzlePiece, [nameof(BossModuleConfig.MinMaturity), nameof(BossModuleConfig.AllowAutomaticActions), nameof(BossModuleConfig.MaxLoadDistance)]),
+                new("Boss modules", FontAwesomeIcon.PuzzlePiece, [nameof(BossModuleConfig.MinMaturity), nameof(BossModuleConfig.AllowAutomaticActions), nameof(BossModuleConfig.ShowDutyFinderIndicator), nameof(BossModuleConfig.MaxLoadDistance)]),
                 new("Radar window", FontAwesomeIcon.WindowMaximize,
                 [
                     nameof(BossModuleConfig.EnableRadar), nameof(BossModuleConfig.ShowDemo), nameof(BossModuleConfig.Lock), nameof(BossModuleConfig.TrishaMode),
@@ -96,6 +128,7 @@ internal static class SettingsLayout
                 [
                     nameof(BossModuleConfig.ShowPrePullHints), nameof(BossModuleConfig.HintsInSeparateWindow), nameof(BossModuleConfig.HintsInSeparateWindowTransparent),
                     nameof(BossModuleConfig.ShowMechanicTimers), nameof(BossModuleConfig.ShowGlobalHints), nameof(BossModuleConfig.ShowPlayerHints),
+                    nameof(BossModuleConfig.BoldHintText), nameof(BossModuleConfig.HintTextOutline),
                 ]),
                 new("3D world projection", FontAwesomeIcon.Cube,
                 [
@@ -121,12 +154,23 @@ internal static class SettingsLayout
             },
 
             Custom = NoCustom,
-            SectionExtras = static (_, section, _, _) =>
+            SectionExtras = static (node, section, _, _) =>
             {
                 if (section == "Radar window" && M3Widgets.RowButton("Radar window position###recenter", "Recenter",
                     "Moves the radar window back to the middle of the screen. Also available as /bmr radar reset.", icon: FontAwesomeIcon.Crosshairs))
                 {
                     Service.BossModWindow?.RecenterWindow();
+                }
+                else if (section == "Hints")
+                {
+                    var config = (BossModuleConfig)node;
+                    ImGui.TextUnformatted("Hint preview");
+                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextColor11))
+                        UIText.DrawHint("Raidwide damage incoming", config);
+                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.Danger))
+                        UIText.DrawHint("Move out of the AoE!", config);
+                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.Safe))
+                        UIText.DrawHint("In a safe spot", config);
                 }
             },
         },
@@ -237,30 +281,59 @@ internal static class SettingsLayout
         [typeof(AIConfig)] = new()
         {
             Icon = FontAwesomeIcon.Robot,
-            Description = "The AI that follows a party member and moves to the safe spots the boss modules find",
-            Tags = ["ai", "follow"],
+            Description = "The AI that follows a party member, moves to the safe spots the boss modules find, or only handles positionals",
+            Tags = ["ai", "follow", "positional", "movement"],
             Sections =
             [
                 new("Interface", FontAwesomeIcon.Desktop, [nameof(AIConfig.DrawUI), nameof(AIConfig.ShowDTR), nameof(AIConfig.EchoToChat)]),
-                new("Following", FontAwesomeIcon.Users,
+                new(AIMovementSection, FontAwesomeIcon.Robot,
                 [
-                    nameof(AIConfig.FollowSlot), nameof(AIConfig.FocusTargetMaster), nameof(AIConfig.FollowDuringCombat), nameof(AIConfig.FollowDuringActiveBossModule),
-                    nameof(AIConfig.FollowOutOfCombat), nameof(AIConfig.MaxDistanceToSlot), nameof(AIConfig.FollowTarget), nameof(AIConfig.DesiredPositional),
-                    nameof(AIConfig.FollowRSRDesiredPositional), nameof(AIConfig.MaxDistanceToTarget), nameof(AIConfig.MinDistance), nameof(AIConfig.PreferredDistance),
+                    nameof(AIConfig.FollowSlot), nameof(AIConfig.MovementMode), nameof(AIConfig.ForbidMovement), nameof(AIConfig.ForbidAIMovementMounted),
                 ]),
-                new("Restrictions", FontAwesomeIcon.Ban, [nameof(AIConfig.ForbidActions), nameof(AIConfig.ForbidMovement), nameof(AIConfig.ManualTarget), nameof(AIConfig.ForbidAIMovementMounted)]),
-                new("Behaviour", FontAwesomeIcon.SlidersH, [nameof(AIConfig.AutoAFK), nameof(AIConfig.AFKModeTimer), nameof(AIConfig.MoveDelay), nameof(AIConfig.DisableObstacleMaps), nameof(AIConfig.BroadcastToSlaves)]),
+                new(AIFollowingSection, FontAwesomeIcon.Users,
+                [
+                    nameof(AIConfig.FollowDuringCombat), nameof(AIConfig.FollowDuringActiveBossModule), nameof(AIConfig.FollowOutOfCombat), nameof(AIConfig.MaxDistanceToSlot),
+                    nameof(AIConfig.FocusTargetMaster), nameof(AIConfig.FollowTarget), nameof(AIConfig.MaxDistanceToTarget), nameof(AIConfig.MinDistance),
+                ]),
+                new("Positionals", FontAwesomeIcon.Crosshairs, [nameof(AIConfig.DesiredPositional), nameof(AIConfig.FollowRSRDesiredPositional)]),
+                new("Advanced", FontAwesomeIcon.Cogs, [nameof(AIConfig.MoveDelay), nameof(AIConfig.PreferredDistance), nameof(AIConfig.DisableObstacleMaps), nameof(AIConfig.BroadcastToSlaves)]),
+                new(AIPresetSection, FontAwesomeIcon.Bolt, [nameof(AIConfig.ForbidActions), nameof(AIConfig.ManualTarget), nameof(AIConfig.AutoAFK), nameof(AIConfig.AFKModeTimer)]),
             ],
             Fields = new()
             {
-                [nameof(AIConfig.FollowSlot)] = new(Tooltip: "Party slot of the player to follow, from 0 (usually yourself) to 7.", Min: 0, Max: 7),
-                [nameof(AIConfig.MaxDistanceToSlot)] = new(Tooltip: "How close to stay to the followed player."),
-                [nameof(AIConfig.FollowTarget)] = new(Tooltip: "In combat, follow the target instead of the followed player, at the distances below."),
-                [nameof(AIConfig.DesiredPositional)] = new(Depends: nameof(AIConfig.FollowTarget)),
-                [nameof(AIConfig.FollowRSRDesiredPositional)] = new(Depends: nameof(AIConfig.FollowTarget)),
-                [nameof(AIConfig.MaxDistanceToTarget)] = new(Depends: nameof(AIConfig.FollowTarget)),
-                [nameof(AIConfig.ManualTarget)] = new(Tooltip: "Allows manual targeting with an active AI autorotation."),
-                [nameof(AIConfig.AFKModeTimer)] = new(Depends: nameof(AIConfig.AutoAFK)),
+                [nameof(AIConfig.FollowDuringCombat)] = new(EnabledWhen: FullMovement),
+                [nameof(AIConfig.FollowDuringActiveBossModule)] = new(Depends: nameof(AIConfig.FollowDuringCombat)),
+                [nameof(AIConfig.FollowOutOfCombat)] = new(EnabledWhen: FullMovement),
+                [nameof(AIConfig.MaxDistanceToSlot)] = new(Format: "%.1f y", Step: 0.1f, EnabledWhen: FullMovement),
+                [nameof(AIConfig.FollowTarget)] = new(EnabledWhen: FullMovement),
+                [nameof(AIConfig.MaxDistanceToTarget)] = new(Depends: nameof(AIConfig.FollowTarget), Format: "%.1f y", Step: 0.1f),
+                [nameof(AIConfig.MinDistance)] = new(Depends: nameof(AIConfig.FollowTarget), Format: "%.1f y", Step: 0.1f),
+                [nameof(AIConfig.DesiredPositional)] = new(EnabledWhen: PositionalsUsed),
+                [nameof(AIConfig.FollowRSRDesiredPositional)] = new(EnabledWhen: PositionalsUsed),
+                [nameof(AIConfig.AFKModeTimer)] = new(Depends: nameof(AIConfig.AutoAFK), Format: "%.0f s", Step: 1f),
+                [nameof(AIConfig.MoveDelay)] = new(Format: "%.2f s", Step: 0.05f),
+                [nameof(AIConfig.PreferredDistance)] = new(Format: "%.1f y", Step: 0.1f),
+            },
+            SectionLead = static (_, section, _, _) =>
+            {
+                if (AIManager.Instance is not { } ai)
+                {
+                    return;
+                }
+
+                if (section == AIMovementSection)
+                {
+                    AIControls.EnabledRow(ai, true);
+                }
+                else if (section == AIFollowingSection && !FullMovement(Service.Config.Get<AIConfig>()))
+                {
+                    M3Widgets.Banner("##ai_following_off", "Following is off while Movement is set to Positional only.", M3Severity.Info, FontAwesomeIcon.InfoCircle);
+                    ImGui.Dummy(new(0f, M3.Space1));
+                }
+                else if (section == AIPresetSection)
+                {
+                    AIControls.PresetRow(ai, "A BossMod autorotation preset for the AI to run. Not supported by Combat Reborn; leave it on None when you use Rotation Solver Reborn.");
+                }
             },
         },
 
@@ -316,13 +389,14 @@ internal static class SettingsLayout
                 ]),
                 new("Packets", FontAwesomeIcon.NetworkWired,
                 [
-                    nameof(ReplayManagementConfig.RecordServerPackets), nameof(ReplayManagementConfig.DumpServerPackets), nameof(ReplayManagementConfig.DumpServerPacketsPlayerOnly),
+                    nameof(ReplayManagementConfig.RecordServerPackets), nameof(ReplayManagementConfig.FilterNoisyServerPackets), nameof(ReplayManagementConfig.DumpServerPackets), nameof(ReplayManagementConfig.DumpServerPacketsPlayerOnly),
                     nameof(ReplayManagementConfig.DumpClientPackets),
                 ]),
             ],
             Fields = new()
             {
                 [nameof(ReplayManagementConfig.MaxReplays)] = new(Tooltip: "0 keeps every replay."),
+                [nameof(ReplayManagementConfig.FilterNoisyServerPackets)] = new(Depends: nameof(ReplayManagementConfig.RecordServerPackets)),
                 [nameof(ReplayManagementConfig.DumpServerPacketsPlayerOnly)] = new(Depends: nameof(ReplayManagementConfig.DumpServerPackets)),
             },
         },

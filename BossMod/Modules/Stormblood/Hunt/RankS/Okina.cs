@@ -17,7 +17,6 @@ public enum AID : uint
     RubyTide = 7992, // Boss->self, 2.0s cast, single-target, boss gives itself Dmg up buff
 }
 
-class Hydrocannon(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Hydrocannon, new AOEShapeRect(30, 3));
 class ElectricWhorl(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ElectricWhorl, new AOEShapeDonut(8, 60));
 class Expulsion(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Expulsion, 14);
 class ExpulsionKB(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.Expulsion, 30, shape: new AOEShapeCircle(14));
@@ -32,7 +31,6 @@ class OkinaStates : StateMachineBuilder
     public OkinaStates(BossModule module) : base(module)
     {
         TrivialPhase()
-            .ActivateOnEnter<Hydrocannon>()
             .ActivateOnEnter<ElectricSwipe>()
             .ActivateOnEnter<ElectricWhorl>()
             .ActivateOnEnter<Expulsion>()

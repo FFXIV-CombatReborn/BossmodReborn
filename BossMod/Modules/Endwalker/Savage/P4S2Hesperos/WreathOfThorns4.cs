@@ -53,14 +53,23 @@ sealed class WreathOfThorns4(BossModule module) : BossComponent(module)
             if (_playerIcons[slot] == (uint)IconID.AkanthaiWater)
             {
                 hints.Add("Break tether!");
-                if (Raid.WithoutSlot(false, true, true).InRadiusExcluding(actor, _waterExplosionRange).Any())
+                if (Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, _waterExplosionRange))
                 {
                     hints.Add("GTFO from others!");
                 }
             }
             else if (_playerIcons[slot] == (uint)IconID.AkanthaiDark)
             {
-                var soakedTower = _playerTetherSource.Zip(_playerIcons).Where(si => si.First != null && si.Second == (uint)IconID.AkanthaiWater).Select(si => si.First!).InRadius(actor.Position, P4S2.WreathTowerRadius).FirstOrDefault();
+                Actor? soakedTower = null;
+                for (var i = 0; i < _playerTetherSource.Length; ++i)
+                {
+                    var src = _playerTetherSource[i];
+                    if (src != null && _playerIcons[i] == (uint)IconID.AkanthaiWater && src.Position.InCircle(actor.Position, P4S2.WreathTowerRadius))
+                    {
+                        soakedTower = src;
+                        break;
+                    }
+                }
                 hints.Add("Soak the tower!", soakedTower == null);
             }
         }
@@ -86,7 +95,14 @@ sealed class WreathOfThorns4(BossModule module) : BossComponent(module)
         if (_darkOrder != null && _activeTethers > 0)
         {
             var skip = 4 - Math.Min(_activeTethers, 4);
-            hints.Add($"Dark order: {string.Join(" -> ", _darkOrder.Skip(skip).Select(src => WorldState.Actors.Find(src.Tether.Target)?.Name ?? "???"))}");
+            var sb = new StringBuilder();
+            for (var i = skip; i < _darkOrder.Count; ++i)
+            {
+                if (i > skip)
+                    sb.Append(" -> ");
+                sb.Append(WorldState.Actors.Find(_darkOrder[i].Tether.Target)?.Name ?? "???");
+            }
+            hints.Add($"Dark order: {sb}");
         }
     }
 
@@ -189,9 +205,15 @@ sealed class WreathOfThorns4(BossModule module) : BossComponent(module)
 
     private void AddAOETargetToOrder(List<Actor> order, Predicate<WPos> sourcePred)
     {
-        var source = _playerTetherSource.Zip(_playerIcons).FirstOrDefault(si => si.Second == (uint)IconID.AkanthaiDark && si.First != null && sourcePred(si.First.Position)).First;
-        if (source != null)
-            order.Add(source);
+        for (var i = 0; i < _playerTetherSource.Length; ++i)
+        {
+            var source = _playerTetherSource[i];
+            if (_playerIcons[i] == (uint)IconID.AkanthaiDark && source != null && sourcePred(source.Position))
+            {
+                order.Add(source);
+                return;
+            }
+        }
     }
 
     private WPos RotateCW(WPos pos, Angle angle, float radius)
@@ -211,7 +233,13 @@ sealed class WreathOfThorns4(BossModule module) : BossComponent(module)
     {
         var ccw = Service.Config.Get<P4S2Config>().Act4DarkSoakCCW;
         var pos = RotateCW(source.Position, (ccw ? -1 : 1) * 45f.Degrees(), 18f);
-        return _playerTetherSource.FirstOrDefault(x => x != null && x.Position.InCircle(pos, 4f));
+        for (var i = 0; i < _playerTetherSource.Length; ++i)
+        {
+            var x = _playerTetherSource[i];
+            if (x != null && x.Position.InCircle(pos, 4f))
+                return x;
+        }
+        return null;
     }
 
     private Actor? NextAOE()

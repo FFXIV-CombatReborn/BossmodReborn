@@ -14,8 +14,13 @@ sealed class P1Ratzon(BossModule module) : BossComponent(module)
         if ((_greenTargets | _purpleTargets).None())
             return;
 
-        var clippedByGreen = Raid.WithSlot(false, true, true).Exclude(slot).IncludedInMask(_greenTargets).InRadius(actor.Position, _greenRadius).Any();
-        var clippedByPurple = Raid.WithSlot(false, true, true).Exclude(slot).IncludedInMask(_purpleTargets).InRadius(actor.Position, _purpleRadius).Any();
+        var party = Raid.WithSlot(false, true, true);
+        var green = _greenTargets;
+        green.Clear(slot);
+        var purple = _purpleTargets;
+        purple.Clear(slot);
+        var clippedByGreen = party.AnyInRadius(green, actor.Position, _greenRadius);
+        var clippedByPurple = party.AnyInRadius(purple, actor.Position, _purpleRadius);
         hints.Add($"Spread! (debuff: {(_greenTargets[slot] ? "green" : _purpleTargets[slot] ? "purple" : "none")})", clippedByGreen || clippedByPurple);
     }
 
@@ -26,10 +31,12 @@ sealed class P1Ratzon(BossModule module) : BossComponent(module)
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        foreach (var (slot, actor) in Raid.WithSlot(false, true, true).IncludedInMask(_greenTargets))
-            Arena.ZoneCircleOutline(actor.Position, _greenRadius, Colors.Safe, slot == pcSlot ? 2 : 1);
-        foreach (var (slot, actor) in Raid.WithSlot(false, true, true).IncludedInMask(_purpleTargets))
-            Arena.ZoneCircleOutline(actor.Position, _purpleRadius, Colors.Vulnerable, slot == pcSlot ? 2 : 1);
+        foreach (var (slot, actor) in Raid.WithSlot(false, true, true))
+            if (_greenTargets[slot])
+                Arena.ZoneCircleOutline(actor.Position, _greenRadius, Colors.Safe, slot == pcSlot ? 2 : 1);
+        foreach (var (slot, actor) in Raid.WithSlot(false, true, true))
+            if (_purpleTargets[slot])
+                Arena.ZoneCircleOutline(actor.Position, _purpleRadius, Colors.Vulnerable, slot == pcSlot ? 2 : 1);
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

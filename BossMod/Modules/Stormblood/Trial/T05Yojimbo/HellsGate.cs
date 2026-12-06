@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Trial.T05Yojimbo;
+﻿namespace BossMod.Stormblood.Trial.T05Yojimbo;
 
 class HellsGate(BossModule module) : BossComponent(module)
 {
@@ -16,13 +16,22 @@ class HellsGate(BossModule module) : BossComponent(module)
         if (tether.ID == 81 && source.Type == ActorType.Player)
         {
             _targets.Remove(source);
-            _ironChains.RemoveAll(chain => chain.IsDeadOrDestroyed);
+            RemoveDeadChains();
+        }
+    }
+
+    private void RemoveDeadChains()
+    {
+        for (var i = _ironChains.Count - 1; i >= 0; --i)
+        {
+            if (_ironChains[i].IsDeadOrDestroyed)
+                _ironChains.RemoveAt(i);
         }
     }
 
     public override void OnActorCreated(Actor actor)
     {
-        if ((OID)actor.OID == OID.IronChain)
+        if (actor.OID == (uint)OID.IronChain)
             _ironChains.Add(actor);
     }
 
@@ -31,7 +40,7 @@ class HellsGate(BossModule module) : BossComponent(module)
         if (_targets.Count > 0)
         {
             _targets.Remove(actor);
-            _ironChains.RemoveAll(chain => chain.IsDeadOrDestroyed);
+            RemoveDeadChains();
         }
     }
 

@@ -28,6 +28,7 @@ sealed class MainDebugWindow(WorldState ws, RotationModuleManager autorot, ZoneM
     private readonly DebugCollision _debugCollision = new();
     private readonly DebugQuests _debugQuests = new();
     private readonly DebugCastMovement _debugCastMovement = new(ws, autorot.Hints, amex, move, rsr);
+    private readonly DebugArenaRecorder _debugArenaRecorder = new();
 
     protected override void Dispose(bool disposing)
     {
@@ -61,6 +62,8 @@ sealed class MainDebugWindow(WorldState ws, RotationModuleManager autorot, ZoneM
             DebugObjects.DumpObjectTable();
             DebugGraphics.DumpScene();
         }
+
+        _debugArenaRecorder.UpdateAndDrawOverlay();
 
         if (ImGui.CollapsingHeader("Obstacles"))
         {
@@ -217,6 +220,11 @@ sealed class MainDebugWindow(WorldState ws, RotationModuleManager autorot, ZoneM
         if (ImGui.CollapsingHeader("Cast / movement (RSR)"))
         {
             _debugCastMovement.Draw();
+        }
+
+        if (ImGui.CollapsingHeader("Arena vertex recorder"))
+        {
+            _debugArenaRecorder.Draw();
         }
     }
 

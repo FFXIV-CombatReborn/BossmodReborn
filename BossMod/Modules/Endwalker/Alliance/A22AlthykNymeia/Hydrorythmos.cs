@@ -8,9 +8,11 @@ sealed class Hydrorythmos(BossModule module) : Components.GenericAOEs(module)
     private readonly AOEShapeRect _shapeFirst = new(25f, 5f, 25f);
     private readonly AOEShapeRect _shapeRest = new(25f, 2.5f, 25f);
 
+    private readonly List<AOEInstance> _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        var aoes = new List<AOEInstance>();
+        var aoes = _aoesBuffer;
+        aoes.Clear();
         if (NumCasts > 0)
         {
             var offset = (2.5f + ((NumCasts + 1) >> 1) * 5f) * _dir.ToDirection().OrthoL();
@@ -22,6 +24,19 @@ sealed class Hydrorythmos(BossModule module) : Components.GenericAOEs(module)
             aoes.Add(new(_shapeFirst, Arena.Center, _dir, _activation));
         }
         return CollectionsMarshal.AsSpan(aoes);
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (_activation == default)
+        {
+            return;
+        }
+        var center = Arena.Center;
+        var normal = _dir.ToDirection().OrthoL();
+        var limit = NumCasts == 0 ? 7f : 5f;
+        hints.GoalZones.Add(p => Math.Abs((p - center).Dot(normal)) < limit ? 1f : 0f);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

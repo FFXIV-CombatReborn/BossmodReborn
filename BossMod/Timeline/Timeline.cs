@@ -104,7 +104,14 @@ public sealed class Timeline
             return Columns[^1];
         }
 
-        public override IEnumerable<string> GetSupportedFilters() => Columns.SelectMany(c => c.GetSupportedFilters());
+        public override IEnumerable<string> GetSupportedFilters()
+        {
+            List<string> result = [];
+            var count = Columns.Count;
+            for (var i = 0; i < count; ++i)
+                result.AddRange(Columns[i].GetSupportedFilters());
+            return result;
+        }
     }
 
     public readonly ColorConfig Colors = Service.Config.Get<ColorConfig>();
@@ -218,8 +225,21 @@ public sealed class Timeline
 
     public void UpdateFilters()
     {
-        _allFilters = [.. Columns.GetSupportedFilters().Distinct()];
-        ActiveFilters = [.. _allFilters.Except(_hiddenFilters)];
+        var seen = new HashSet<string>();
+        List<string> all = [];
+        foreach (var f in Columns.GetSupportedFilters())
+        {
+            if (seen.Add(f))
+                all.Add(f);
+        }
+        _allFilters = all;
+        var active = ImmutableSortedSet.CreateBuilder<string>();
+        for (var i = 0; i < all.Count; ++i)
+        {
+            if (!_hiddenFilters.Contains(all[i]))
+                active.Add(all[i]);
+        }
+        ActiveFilters = active.ToImmutable();
     }
 
     // API below is supposed to be called during column's Draw() function

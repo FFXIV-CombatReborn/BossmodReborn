@@ -83,7 +83,7 @@ sealed class NeedleStormSuperstorm(BossModule module) : Components.GenericAOEs(m
 
     private readonly BarrelBreaker _kb = module.FindComponent<BarrelBreaker>()!;
     private readonly HeavyweightNeedles _aoe = module.FindComponent<HeavyweightNeedles>()!;
-    private bool cactiActive;
+    private bool cactiActive, awaitingFollowUp;
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
@@ -99,16 +99,21 @@ sealed class NeedleStormSuperstorm(BossModule module) : Components.GenericAOEs(m
         }
         var aoes = CollectionsMarshal.AsSpan(AOEs);
 
-        var kb = _kb;
-        var isKnockback = kb.Casters.Count != 0;
-        var isKnockbackImmune = isKnockback && _kb.IsImmune(slot, _kb.Casters.Ref(0).Activation);
-        var isKnockbackButImmune = isKnockback && isKnockbackImmune;
+        var risky = !awaitingFollowUp && (_kb.Casters.Count == 0 || _kb.IsImmune(slot, _kb.Casters.Ref(0).Activation));
         for (var i = 0; i < max; ++i)
         {
-            ref var aoe = ref aoes[i];
-            aoe.Risky = !isKnockback || isKnockbackButImmune;
+            aoes[i].Risky = risky;
         }
         return aoes[..max];
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (awaitingFollowUp && AOEs.Count != 0)
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center, 5f), AOEs[0].Activation);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -127,18 +132,27 @@ sealed class NeedleStormSuperstorm(BossModule module) : Components.GenericAOEs(m
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID == (uint)AID.TenderDrop)
+        switch (spell.Action.ID)
         {
-            cactiActive = true;
-            var count = AOEs.Count;
-            var max = count > 8 ? 8 : count;
-            var aoes = CollectionsMarshal.AsSpan(AOEs)[..max];
+            case (uint)AID.TenderDrop:
+                cactiActive = true;
+                awaitingFollowUp = true;
+                var count = AOEs.Count;
+                var max = count > 8 ? 8 : count;
+                var aoes = CollectionsMarshal.AsSpan(AOEs)[..max];
 
-            for (var i = 0; i < max; ++i)
-            {
-                ref var aoe = ref aoes[i];
-                aoe.Activation = Module.CastFinishAt(spell, 13.7d);
-            }
+                for (var i = 0; i < max; ++i)
+                {
+                    ref var aoe = ref aoes[i];
+                    aoe.Activation = Module.CastFinishAt(spell, 13.7d);
+                }
+                break;
+            case (uint)AID.BarrelBreaker:
+            case (uint)AID.HeavyweightNeedlesVisual:
+            case (uint)AID.NeedleStorm:
+            case (uint)AID.NeedleSuperstorm:
+                awaitingFollowUp = false;
+                break;
         }
     }
 

@@ -26,9 +26,21 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
 
     public const float Radius = 8f;
 
-    public bool Twister;
+    // players that should wait for their twister to drop before stepping into the neurolink; cleared once twister positions are predicted
+    public BitMask WaitForTwister;
+
+    public enum Phase
+    {
+        P1,
+        Tenstrike,
+        Adds
+    }
+
+    public Phase CurrentPhase = Phase.P1;
 
     public bool IsTarget(int slot) => _targets[slot];
+    // only set for tenstrike
+    public bool IsUntargeted(int slot) => _tenstrikeUntargeted[slot];
 
     public void Reset()
     {
@@ -109,9 +121,8 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (Module.PrimaryActor.IsTargetable)
+        if (Module.PrimaryActor.IsTargetable && hints.FindEnemy(Module.PrimaryActor) is { } twintania)
         {
-            var twintania = hints.FindEnemy(Module.PrimaryActor)!;
             switch (_neurolinks.Count)
             {
                 case 0:
@@ -145,6 +156,19 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
             shapeDistances[i] = new SDCircle(_neurolinks[i].Position, 2f);
         }
         var linkShape = new SDUnion(shapeDistances);
+
+        // if twin is HP locked during P1, we can ignore the rest of the mechanic
+        if (Module.PrimaryActor is { IsTargetable: true, PendingHPClamped: <= 1 })
+        {
+            hints.AddForbiddenZone(linkShape, DateTime.MaxValue);
+            var oviforms = Module.Enemies((uint)OID.Oviform);
+            var countOvi = oviforms.Count;
+            for (var i = 0; i < countOvi; ++i)
+            {
+                hints.AddForbiddenZone(new SDCircle(oviforms[i].Position, 2f), DateTime.MaxValue);
+            }
+            return;
+        }
 
         if (_targets[slot])
         {
@@ -188,7 +212,7 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
 
             hints.GoalZones.Add(AIHints.GoalSingleTarget(myLink.Position, 5f, 0.5f));
 
-            if (Twister)
+            if (WaitForTwister[slot])
             {
                 hints.AddForbiddenZone(new SDInvertedDonutSector(myLink.Position, 3f, 5f, Module.PrimaryActor.AngleTo(myLink), 90f.Degrees()), WorldState.FutureTime(leewaySeconds));
             }
@@ -217,7 +241,7 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
                     {
                         for (var j = 0; j < lenR; ++j)
                         {
-                            var p = raid[i];
+                            var p = raid[j];
                             if (_targets[p.Item1])
                             {
                                 hints.AddForbiddenZone(new SDCapsule(orb.Position, orb.AngleTo(p.Item2), 6f, 2f), WorldState.FutureTime(2d));
@@ -384,13 +408,105 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
 
     private void AssignLinks()
     {
-        if (_targets.NumSetBits() == 3)
+        switch (CurrentPhase)
         {
-            AssignTenstrike();
+            case Phase.P1:
+                AssignP1();
+                break;
+            case Phase.Tenstrike:
+                AssignTenstrike();
+                break;
+            case Phase.Adds:
+                AssignAdds();
+                break;
         }
-        else
+    }
+
+    // adds phase: fixed role-based assignment (M1 north, M2 east, R1 west and waits for twister); any leftover target takes the remaining link
+    private void AssignAdds()
+    {
+        Array.Fill(_assignedLinks, null);
+        _intercepts.Clear();
+
+        if (_neurolinks.Count != 3)
         {
-            AssignP1();
+            return;
+        }
+
+        var roles = Service.Config.Get<PartyRolesConfig>().AssignmentsPerSlot(Raid);
+        if (roles.Length == 0)
+        {
+            return;
+        }
+
+        var links = new Actor?[3];
+        for (var i = 0; i < 3; ++i)
+        {
+            var n = _neurolinks[i];
+            var index = n.PosRot.Z < 0f ? 0 : n.PosRot.X > 0f ? 1 : 2;
+            if (links[index] != null)
+            {
+                return; // unexpected layout
+            }
+            links[index] = n;
+        }
+
+        var toAssign = _targets;
+        var raid = Raid.WithSlot();
+        var len = raid.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            var slot = raid[i].Item1;
+            if (!toAssign[slot])
+            {
+                continue;
+            }
+            var index = roles[slot] switch
+            {
+                PartyRolesConfig.Assignment.M1 => 0,
+                PartyRolesConfig.Assignment.M2 => 1,
+                PartyRolesConfig.Assignment.R1 => 2,
+                _ => -1
+            };
+            if (index < 0)
+            {
+                continue;
+            }
+            _assignedLinks[slot] = links[index];
+            links[index] = null;
+            toAssign.Clear(slot);
+            if (index == 2)
+            {
+                WaitForTwister.Set(slot);
+            }
+        }
+
+        // hatch assignments are messed up due to deaths or missing role assignments, it's a free for all
+        if (toAssign.NumSetBits() > 1)
+        {
+            Array.Fill(_assignedLinks, null);
+            return;
+        }
+
+        for (var i = 0; i < len; ++i)
+        {
+            var slot = raid[i].Item1;
+            if (!toAssign[slot])
+            {
+                continue;
+            }
+            for (var j = 0; j < 3; ++j)
+            {
+                if (links[j] != null)
+                {
+                    _assignedLinks[slot] = links[j];
+                    break;
+                }
+            }
+            if (links[2] != null)
+            {
+                WaitForTwister.Set(slot);
+            }
         }
     }
 
@@ -513,7 +629,7 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
                 if (_orbs[i].orb == caster)
                 {
                     _orbs.RemoveAt(i);
-                    return;
+                    break;
                 }
             }
             var targets = CollectionsMarshal.AsSpan(spell.Targets);
@@ -572,6 +688,15 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
                     return;
                 }
             }
+        }
+    }
+
+    public override void Update()
+    {
+        // once twister positions are known, it's safe to step into the neurolink
+        if (WaitForTwister.Any() && Module.FindComponent<TwisterBase>() is { NumPredicted: > 0 })
+        {
+            WaitForTwister.Reset();
         }
     }
 }

@@ -353,7 +353,7 @@ sealed class TOPStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.DowntimeStart);
         ComponentCondition<P5DeltaOpticalLaser>(id + 0x11u, 0.1f, static comp => comp.Source != null);
         ComponentCondition<P5Delta>(id + 0x20u, 8.2f, static comp => comp.NumPunchesSpawned > 0, "Fists spawn");
-        ComponentCondition<P5Delta>(id + 0x30u, 7.0f, static comp => comp.ArmRotations.Any(r => r != default));
+        ComponentCondition<P5Delta>(id + 0x30u, 7.0f, static comp => Array.Exists(comp.ArmRotations, r => r != default));
         ComponentCondition<P5Delta>(id + 0x40u, 2.7f, static comp => comp.TethersActive, "Tethers active"); // first tether should be broken immediately (inner blue)
 
         ComponentCondition<P5DeltaOpticalLaser>(id + 0x50u, 2.1f, static comp => comp.NumCasts > 0)

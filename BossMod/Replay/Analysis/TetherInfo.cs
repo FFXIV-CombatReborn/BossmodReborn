@@ -68,8 +68,13 @@ sealed class TetherInfo : CommonEnumInfo
         _tidType = moduleInfo?.TetherIDType;
         foreach (var replay in replays)
         {
-            foreach (var enc in replay.Encounters.Where(enc => enc.OID == oid))
+            for (var i = 0; i < replay.Encounters.Count; ++i)
             {
+                var enc = replay.Encounters[i];
+                if (enc.OID != oid)
+                {
+                    continue;
+                }
                 foreach (var tether in replay.EncounterTethers(enc))
                 {
                     var data = _data.GetOrAdd(tether.ID);
@@ -109,33 +114,39 @@ sealed class TetherInfo : CommonEnumInfo
     {
         if (ImGui.MenuItem("Generate enum for boss module"))
         {
-            var sb = new StringBuilder("public enum TetherID : uint\n{\n");
-            foreach (var (tid, data) in _data)
-            {
-                sb.Append($"    {EnumMemberString(tid, data)}\n");
-            }
+            ImGui.SetClipboardText(EnumText("TetherID", EnumMembers(false)));
+        }
 
-            sb.Append("}\n");
-            ImGui.SetClipboardText(sb.ToString());
+        if (ImGui.MenuItem("Generate merged enum for boss module (keeps existing values)"))
+        {
+            ImGui.SetClipboardText(EnumText("TetherID", EnumMembers(false), _tidType, SeenValues(_data.Keys)));
         }
 
         if (ImGui.MenuItem("Generate missing enum values for boss module"))
         {
-            var sb = new StringBuilder();
-            foreach (var (tid, data) in _data.Where(kv => _tidType?.GeneratedEnumName(kv.Key) == null))
-            {
-                sb.AppendLine(EnumMemberString(tid, data));
-            }
-
-            ImGui.SetClipboardText(sb.ToString());
+            ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
     }
 
-    private string EnumMemberString(uint tid, TetherData data)
+    private List<string> EnumMembers(bool missingOnly)
+    {
+        var used = ReservedEnumNames(_tidType);
+        var members = new List<string>(_data.Count);
+        foreach (var (tid, data) in _data)
+        {
+            if (!missingOnly || _tidType?.GeneratedEnumName(tid) == null)
+            {
+                members.Add(EnumMemberString(tid, data, used));
+            }
+        }
+        return members;
+    }
+
+    private string EnumMemberString(uint tid, TetherData data, HashSet<string> used)
     {
         string generateTetherName() => Service.LuminaRow<Channeling>(tid)?.File.ToString() ?? tid.ToString();
 
-        var name = _tidType?.GeneratedEnumName(tid) ?? $"_Gen_Tether_{generateTetherName()}";
+        var name = _tidType?.GeneratedEnumName(tid) ?? UniqueEnumName($"Tether_{generateTetherName()}", used);
         return $"{name} = {tid}, // {OIDListString(data.SourceOIDs)}->{OIDListString(data.TargetOIDs)}";
     }
 }

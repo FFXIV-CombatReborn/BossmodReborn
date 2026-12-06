@@ -8,7 +8,7 @@ sealed class Buffet(BossModule module) : BossComponent(module)
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
-        if (tether.ID == (uint)TetherID.Buffet && Raid.FindSlot(source.InstanceID) is var slot && slot >= 0)
+        if (tether.ID == (uint)TetherID.Buffet && Raid.FindSlot(source.InstanceID) is var slot && slot is >= 0 and < PartyState.MaxPartySize)
         {
             AssignedBoss[slot] = WorldState.Actors.Find(tether.Target);
         }
@@ -23,7 +23,7 @@ sealed class Buffet(BossModule module) : BossComponent(module)
             (uint)SID.FatedHero => bossModule.BlueHead(),
             _ => null
         };
-        if (boss != null && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (boss != null && Raid.FindSlot(actor.InstanceID) is var slot && slot is >= 0 and < PartyState.MaxPartySize)
         {
             AssignedBoss[slot] = boss;
         }
@@ -40,7 +40,7 @@ sealed class Buffet(BossModule module) : BossComponent(module)
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (slot < PartyState.MaxPartySize && AssignedBoss[slot] is var assignedSlot && assignedSlot != null && WorldState.Actors.Find(actor.TargetID) is Actor target)
+        if (slot is >= 0 and < PartyState.MaxPartySize && AssignedBoss[slot] is var assignedSlot && assignedSlot != null && WorldState.Actors.Find(actor.TargetID) is Actor target)
         {
             if (target != assignedSlot)
             {
@@ -51,7 +51,7 @@ sealed class Buffet(BossModule module) : BossComponent(module)
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (slot < PartyState.MaxAllianceSize && AssignedBoss[slot] is var assignedSlot /*&& assignedSlot != null*/ && WorldState.Actors.Find(actor.TargetID) is Actor target)
+        if (slot is >= 0 and < PartyState.MaxPartySize && AssignedBoss[slot] is var assignedSlot /*&& assignedSlot != null*/ && WorldState.Actors.Find(actor.TargetID) is Actor target)
         {
             if (assignedSlot != null)
             {

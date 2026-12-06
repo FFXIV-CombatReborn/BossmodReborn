@@ -13,7 +13,7 @@ class IceBubbleBlizzardIIITowers(BossModule module) : Components.GenericTowers(m
         if (actor.OID == (uint)OID.BlizzardIIITowers)
         {
             if (state == 0x00040008)
-                Towers.Add(new(actor.Position, 2f, 3, 3, default, WorldState.FutureTime(10d)));
+                Towers.Add(new(actor.Position, 2.8f, 3, 3, default, WorldState.FutureTime(10d)));
             else if (state is 0x00010002 or 0x04000800)
                 RemoveTower(actor.Position);
         }

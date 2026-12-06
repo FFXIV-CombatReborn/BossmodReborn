@@ -5,7 +5,7 @@ class ThePallOfLight(BossModule module) : Components.StackWithCastTargets(module
 class InnerDemonsGaze(BossModule module) : Components.CastGaze(module, (uint)AID.InnerDemons);
 class InnerDemonsAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.InnerDemons, 7);
 
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "The Combat Reborn Team", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 264, NameID = 6385)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 264, NameID = 6385)]
 public class Ex2Lakshmi : BossModule
 {
     public readonly List<Actor> DreamingKshatriya;

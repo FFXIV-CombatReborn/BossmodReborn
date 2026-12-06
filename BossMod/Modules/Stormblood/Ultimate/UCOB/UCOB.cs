@@ -42,6 +42,8 @@ sealed class P5MornAfah(BossModule module) : Components.StackWithCastTargets(mod
 [ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.Twintania, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 280u, NameID = 3210u, PlanLevel = 70)]
 public sealed class UCOB(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsCircle(21f))
 {
+    public static readonly ArenaBoundsSquare PathfindHugBorderBounds = new(22f); // used by AI when it needs to bait right next to the arena edge
+
     private Actor? _nael;
     private Actor? _bahamutPrime;
 
@@ -62,5 +64,12 @@ public sealed class UCOB(WorldState ws, Actor primary) : BossModule(ws, primary,
         Arena.Actor(Twintania());
         Arena.Actor(Nael());
         Arena.Actor(BahamutPrime());
+    }
+
+    protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        // pathfinder doesn't try to move out of blocked pixels unless the destination has a goal value > 0
+        // we can run into blocked pixels e.g. when baiting p2 divebombs since they have to be close to the edge
+        hints.GoalZones.Add(static _ => 0.1f);
     }
 }

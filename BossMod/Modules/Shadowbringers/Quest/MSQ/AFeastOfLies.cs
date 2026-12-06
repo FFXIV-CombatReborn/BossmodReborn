@@ -59,7 +59,19 @@ class Electrocution(BossModule module) : Components.SimpleAOEs(module, (uint)AID
     {
         if (Casters.Count == 12)
         {
-            var enemy = hints.PotentialTargets.Where(x => x.Actor.OID == 0x295B).MinBy(e => actor.DistanceToHitbox(e.Actor));
+            AIHints.Enemy? enemy = null;
+            var minDist = float.MaxValue;
+            foreach (var x in hints.PotentialTargets)
+            {
+                if (x.Actor.OID != 0x295B)
+                    continue;
+                var dist = actor.DistanceToHitbox(x.Actor);
+                if (dist < minDist)
+                {
+                    minDist = dist;
+                    enemy = x;
+                }
+            }
             for (var i = 0; i < hints.PotentialTargets.Count; ++i)
             {
                 var e = hints.PotentialTargets[i];

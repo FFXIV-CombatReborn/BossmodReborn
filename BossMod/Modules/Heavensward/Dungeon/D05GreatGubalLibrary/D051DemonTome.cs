@@ -27,6 +27,7 @@ class Repel(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.R
 class LiquefyCenter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LiquefyCenter, new AOEShapeRect(57.84f, 4));
 class LiquefySides(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LiquefySides, new AOEShapeRect(57.84f, 3.5f));
 class Disclosure(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Disclosure, new AOEShapeRect(20.5f, 11f));
+class WordsOfWinter(BossModule module) : Components.RaidwideCast(module, (uint)AID.WordsOfWinter);
 
 class DisclosureSpin(BossModule module) : Components.GenericAOEs(module)
 {
@@ -66,7 +67,8 @@ class D051DemonTomeStates : StateMachineBuilder
             .ActivateOnEnter<LiquefySides>()
             .ActivateOnEnter<Repel>()
             .ActivateOnEnter<Disclosure>()
-            .ActivateOnEnter<DisclosureSpin>();
+            .ActivateOnEnter<DisclosureSpin>()
+            .ActivateOnEnter<WordsOfWinter>();
     }
 }
 

@@ -4,13 +4,13 @@
 public sealed class ReplayPlayer(Replay r)
 {
     public Replay Replay = r;
-    public WorldState WorldState = new(r.QPF, r.GameVersion);
+    public WorldState WorldState = new(r.QPF, r.GameVersion) { UpdateGlobalRSV = false };
     private int _nextOp; // first unexecuted operation; note that it corresponds to first operation with timestamp > that worldstate's current
 
     // reset to empty state; note that world state is recreated
     public void Reset()
     {
-        WorldState = new(Replay.QPF, Replay.GameVersion);
+        WorldState = new(Replay.QPF, Replay.GameVersion) { UpdateGlobalRSV = false };
         _nextOp = 0;
     }
 
@@ -40,6 +40,38 @@ public sealed class ReplayPlayer(Replay r)
             TickForward();
             update();
         }
+    }
+
+    public sealed record class Checkpoint(int NextOp, DateTime Timestamp, List<WorldState.Operation> Ops);
+
+    public Checkpoint CreateCheckpoint()
+    {
+        var ops = WorldState.CompareToInitial();
+        for (var i = 0; i < ops.Count; ++i)
+        {
+            if (ops[i] is ActorState.OpCastInfo { Value: not null } cast)
+            {
+                ops[i] = new ActorState.OpCastInfo(cast.InstanceID, cast.Value.Clone());
+            }
+        }
+        foreach (var actor in WorldState.Actors)
+        {
+            if (actor.AggroPlayer)
+            {
+                ops.Add(new ActorState.OpAggroPlayer(actor.InstanceID, true));
+            }
+        }
+        return new(_nextOp, WorldState.CurrentTime, ops);
+    }
+
+    public void ApplyCheckpoint(Checkpoint checkpoint)
+    {
+        var ops = checkpoint.Ops;
+        for (var i = 0; i < ops.Count; ++i)
+        {
+            WorldState.Execute(ops[i]);
+        }
+        _nextOp = checkpoint.NextOp;
     }
 
     public DateTime NextTimestamp() => _nextOp < Replay.Ops.Count ? Replay.Ops[_nextOp].Timestamp : default;

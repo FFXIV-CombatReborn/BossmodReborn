@@ -14,19 +14,23 @@ abstract class WickedWheelBase(BossModule module) : Components.GenericAOEs(modul
 
     public bool Active => Sources.Count > 0;
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = Sources.Count;
         if (count == 0)
             return [];
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
 
         for (var i = 0; i < count; ++i)
         {
             var s = Sources[i];
             aoes[i] = new(s.shape, s.source.Position, s.source.Rotation, s.activation);
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -79,5 +83,20 @@ sealed class P4WickedWheel(BossModule module) : WickedWheelBase(module)
     {
         if (actor.OID == (uint)OID.Garuda && id == 0x1E43)
             Sources.Add((actor, ShapeCombined, WorldState.FutureTime(8.1d)));
+    }
+}
+
+// primal roulette: stay close to garuda for the out, so that the in can be dodged quickly
+sealed class P5WickedWheel(BossModule module) : WickedWheelBase(module)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+
+        if (NumCasts == 0 && Sources.Count != 0)
+        {
+            var (source, _, activation) = Sources[0];
+            hints.AddForbiddenZone(new SDInvertedCircle(source.Position, 10f), activation);
+        }
     }
 }

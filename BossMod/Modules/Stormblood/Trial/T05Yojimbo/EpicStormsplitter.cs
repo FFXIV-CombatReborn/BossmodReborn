@@ -67,14 +67,23 @@ class EpicStormsplitter(BossModule module) : Components.GenericAOEs(module)
 
         if (WorldState.CurrentTime >= _stormsplitterCastStart.AddSeconds(5d))
         {
-            _aoes.RemoveAll(aoe => aoe.Shape == _centerRect);
+            RemoveShape(_centerRect);
             UpdateSideAOEColors();
         }
 
         if (_sideAOEsDisplayed && WorldState.CurrentTime >= _seasplitterCastEnd)
         {
-            _aoes.RemoveAll(aoe => aoe.Shape == _sideRect);
+            RemoveShape(_sideRect);
             _sideAOEsDisplayed = false;
+        }
+    }
+
+    private void RemoveShape(AOEShape shape)
+    {
+        for (var i = _aoes.Count - 1; i >= 0; --i)
+        {
+            if (_aoes[i].Shape == shape)
+                _aoes.RemoveAt(i);
         }
     }
 
@@ -82,11 +91,11 @@ class EpicStormsplitter(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.EpicStormsplitter)
         {
-            _aoes.RemoveAll(aoe => aoe.Shape == _centerRect);
+            RemoveShape(_centerRect);
         }
         else if (spell.Action.ID == (uint)AID.Seasplitter1)
         {
-            _aoes.RemoveAll(aoe => aoe.Shape == _sideRect);
+            RemoveShape(_sideRect);
             _sideAOEsDisplayed = false;
         }
     }

@@ -6,38 +6,90 @@ sealed class P4UltimatePredation(BossModule module) : BossComponent(module)
     public enum State { Inactive, Predicted, First, Second, Done }
 
     public State CurState;
-    private readonly List<WPos> _hints = [];
-    private readonly ArcList _first = new(new(), _dodgeRadius);
-    private readonly ArcList _second = new(new(), _dodgeRadius);
+    private readonly List<WPos> _hints = new(2);
+    private readonly ArcList _first = new(new(), DodgeRadius);
+    private readonly ArcList _second = new(new(), DodgeRadius);
 
-    private const float _dodgeRadius = 19f;
+    // actors that played the 'prepare' timeline; positions/rotations of these are what matters for the prediction
+    private Actor? _predGaruda;
+    private Actor? _predIfrit;
+    private Actor? _predTitan;
+    private Actor? _predUltima;
+
+    private const float DodgeRadius = 19f;
     private static readonly Angle _dodgeCushion = 2.5f.Degrees();
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
-        foreach (var h in EnumerateHints(actor.Position))
-            movementHints.Add(h);
+        var from = actor.Position;
+        var color = Colors.Safe;
+        var count = _hints.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var to = _hints[i];
+            movementHints.Add((from, to, color));
+            from = to;
+            color = Colors.Danger;
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        foreach (var h in EnumerateHints(pc.Position))
-            Arena.AddLine(h.from, h.to, h.color);
+        var from = pc.Position;
+        var color = Colors.Safe;
+        var count = _hints.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var to = _hints[i];
+            Arena.AddLine(from, to, color);
+            from = to;
+            color = Colors.Danger;
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_hints.Count != 0)
+        {
+            // safe spots are right next to the edge, so pathfinding needs to see past the arena border
+            hints.PathfindMapBounds = UWU.PathfindHugBorderBounds;
+            hints.AddForbiddenZone(new SDPrecisePosition(_hints[0], new(0f, 1f), Arena.Bounds.MapResolution, actor.Position, 0.1f));
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
-        if (CurState == State.Inactive && id == 0x1E43)
+        if (CurState != State.Inactive || id != 0x1E43)
         {
-            RecalculateHints();
-            CurState = State.Predicted;
+            return;
         }
+
+        switch (actor.OID)
+        {
+            case (uint)OID.Garuda:
+                _predGaruda = actor;
+                break;
+            case (uint)OID.Ifrit:
+                _predIfrit = actor;
+                break;
+            case (uint)OID.Titan:
+                _predTitan = actor;
+                break;
+            case (uint)OID.UltimaWeapon:
+                _predUltima = actor;
+                break;
+            default:
+                return;
+        }
+        RecalculateHints();
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (CurState == State.Predicted && spell.Action.ID == (uint)AID.CrimsonCyclone)
+        {
             CurState = State.First;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -48,8 +100,10 @@ sealed class P4UltimatePredation(BossModule module) : BossComponent(module)
                 if (CurState == State.First)
                 {
                     CurState = State.Second;
-                    if (_hints.Count > 0)
+                    if (_hints.Count != 0)
+                    {
                         _hints.RemoveAt(0);
+                    }
                 }
                 break;
             case (uint)AID.CrimsonCycloneCross:
@@ -62,31 +116,18 @@ sealed class P4UltimatePredation(BossModule module) : BossComponent(module)
         }
     }
 
-    private IEnumerable<(WPos from, WPos to, uint color)> EnumerateHints(WPos starting)
-    {
-        var color = Colors.Safe;
-        foreach (var p in _hints)
-        {
-            yield return (starting, p, color);
-            starting = p;
-            color = Colors.Danger;
-        }
-    }
-
+    // only predict once all four participants have played their timeline - otherwise positions are stale
     private void RecalculateHints()
     {
+        if (_predGaruda is not { } garuda || _predTitan is not { } titan || _predIfrit is not { } ifrit || _predUltima is not { } ultima)
+        {
+            return;
+        }
+
         _first.Center = _second.Center = Arena.Center;
         _first.Forbidden.Clear();
         _second.Forbidden.Clear();
         _hints.Clear();
-
-        var castModule = (UWU)Module;
-        var garuda = castModule.Garuda();
-        var titan = castModule.Titan();
-        var ifrit = castModule.Ifrit();
-        var ultima = castModule.Ultima();
-        if (garuda == null || titan == null || ifrit == null || ultima == null)
-            return;
 
         _first.ForbidInfiniteRect(titan.Position, titan.Rotation, 3f);
         _first.ForbidInfiniteRect(titan.Position, titan.Rotation + 45f.Degrees(), 3f);
@@ -101,13 +142,28 @@ sealed class P4UltimatePredation(BossModule module) : BossComponent(module)
         _second.ForbidCircle(garuda.Position, 20f);
         _second.ForbidCircle(ultima.Position, 14f);
 
-        var safespots = EnumeratePotentialSafespots();
-        var (a1, a2) = safespots.MinBy(AngularDistance);
-        _hints.Add(GetSafePositionAtAngle(a1));
-        _hints.Add(GetSafePositionAtAngle(a2));
+        var found = false;
+        (Angle, Angle) best = default;
+        var bestDist = float.MaxValue;
+        foreach (var candidate in EnumeratePotentialSafespots())
+        {
+            var dist = AngularDistance(candidate);
+            if (dist < bestDist)
+            {
+                bestDist = dist;
+                best = candidate;
+                found = true;
+            }
+        }
+        CurState = State.Predicted; // advance even without a safespot, so that the state machine doesn't stall
+        if (found)
+        {
+            _hints.Add(GetSafePositionAtAngle(best.Item1));
+            _hints.Add(GetSafePositionAtAngle(best.Item2));
+        }
     }
 
-    private WPos GetSafePositionAtAngle(Angle angle) => Arena.Center + _dodgeRadius * angle.ToDirection();
+    private WPos GetSafePositionAtAngle(Angle angle) => Arena.Center + DodgeRadius * angle.ToDirection();
 
     private IEnumerable<(Angle, Angle)> EnumeratePotentialSafespots()
     {

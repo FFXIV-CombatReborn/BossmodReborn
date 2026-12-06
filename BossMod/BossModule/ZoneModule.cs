@@ -34,7 +34,7 @@ public abstract class ZoneModule(WorldState ws) : IDisposable
         var count = hints.Count;
         for (var i = 0; i < count; ++i)
         {
-            UIText.TextUnformatted(hints[i]);
+            UIText.DrawHint(hints[i], BossModuleManager.Config);
             //ImGui.SameLine();
         }
         //ImGui.NewLine();

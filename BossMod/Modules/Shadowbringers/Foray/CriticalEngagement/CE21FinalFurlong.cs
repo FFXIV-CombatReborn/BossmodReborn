@@ -56,7 +56,7 @@ sealed class GraspingRancor : Components.SimpleAOEs
         base.AddHints(slot, actor, hints);
         if (Casters.Count > 0)
         {
-            var hand = _hands.FirstOrDefault(h => h.Tether.Target == actor.InstanceID);
+            var hand = _hands.Find(h => h.Tether.Target == actor.InstanceID);
             if (hand != null)
             {
                 var shouldBeFrozen = Shape.Check(hand.Position, Casters[0].Origin, default);
@@ -68,7 +68,7 @@ sealed class GraspingRancor : Components.SimpleAOEs
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        var hand = _hands.FirstOrDefault(h => h.Tether.Target == pc.InstanceID);
+        var hand = _hands.Find(h => h.Tether.Target == pc.InstanceID);
         if (hand != null)
         {
             var isFrozen = hand.Tether.ID == (uint)TetherID.Frozen;
@@ -126,5 +126,5 @@ public sealed class CE21FinalFurlong(WorldState ws, Actor primary) : BossModule(
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(644f, 228f), 29.5f, 32)]);
 
-    protected override bool CheckPull() => base.CheckPull() && Raid.Player()!.Position.InCircle(Arena.Center, 30f);
+    protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && player.Position.InCircle(Arena.Center, 30f);
 }

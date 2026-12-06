@@ -1,4 +1,4 @@
-namespace BossMod.Shadowbringers.Foray.CriticalEngagement.CE23FiresOfWar;
+﻿namespace BossMod.Shadowbringers.Foray.CriticalEngagement.CE23FiresOfWar;
 
 public enum OID : uint
 {
@@ -142,13 +142,17 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
     private readonly List<AOEInstance> _aoes = [with(9)];
     private WPos? mater;
 
+    private readonly AOEInstance[] _filteredAOEs = new AOEInstance[8];
+
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = _aoes.Count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count == 9)
         {
-            mater ??= Module.Enemies((uint)OID.PyrobolusMater)[0].Position;
+            mater ??= Module.Enemies((uint)OID.PyrobolusMater) is [var materActor, ..] ? materActor.Position : null;
+            if (mater == null)
+                return aoes;
             var pos = mater.Value;
             WPos furthest = default;
             var maxDistSq = float.MinValue;
@@ -162,7 +166,7 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
                     furthest = aoe.Origin;
                 }
             }
-            Span<AOEInstance> filteredAOEs = new AOEInstance[8];
+            Span<AOEInstance> filteredAOEs = _filteredAOEs;
             var index = 0;
             for (var i = 0; i < 9; ++i)
             {
@@ -170,7 +174,7 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
                 if (aoe.Origin != furthest)
                     filteredAOEs[index++] = aoe;
             }
-            return filteredAOEs;
+            return filteredAOEs[..index];
         }
         return aoes;
     }
@@ -203,7 +207,9 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
         var count = _aoes.Count;
         if (count == 9)
         {
-            mater ??= Module.Enemies((uint)OID.PyrobolusMater)[0].Position;
+            mater ??= Module.Enemies((uint)OID.PyrobolusMater) is [var materActor, ..] ? materActor.Position : null;
+            if (mater == null)
+                return;
             var pos = mater.Value;
             var aoes = CollectionsMarshal.AsSpan(_aoes);
             WPos furthest = default;
@@ -309,7 +315,7 @@ public sealed class CE23FiresOfWar(WorldState ws, Actor primary) : BossModule(ws
     private Actor? _bossMater;
     public Actor? BossMater() => _bossMater;
 
-    protected override bool CheckPull() => base.CheckPull() && Raid.Player()!.Position.InCircle(Arena.Center, 20f);
+    protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && player.Position.InCircle(Arena.Center, 20f);
 
     protected override void UpdateModule()
     {

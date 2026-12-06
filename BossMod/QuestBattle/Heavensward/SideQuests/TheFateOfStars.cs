@@ -7,7 +7,7 @@ internal class ABloodyReunion(WorldState ws) : QuestBattle(ws)
         new QuestObjective(ws)
             .WithConnection(new Vector3(288.62f, 222.20f, 271.82f))
             .Hints((player, hints) => {
-                if (World.Actors.FirstOrDefault(x => x.OID == 0x1EA080u && x.EventState != 7) is Actor shield)
+                if (World.Actors.FirstMatching(x => x.OID == 0x1EA080u && x.EventState != 7) is Actor shield)
                 {
                     hints.AddForbiddenZone(new SDInvertedCircle(shield.Position, 5f));
                 }

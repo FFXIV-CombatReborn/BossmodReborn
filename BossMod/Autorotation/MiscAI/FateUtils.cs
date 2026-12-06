@@ -55,7 +55,20 @@ public sealed class FateUtils(RotationModuleManager manager, Actor player) : Rot
         }
         else if (goal is CollectFateGoal.Pickup)
         {
-            var target = World.Actors.Where(a => a.FateID == World.Client.ActiveFate.ID && a.IsTargetable && a.Type == ActorType.EventObj).MinBy(Player.DistanceToHitbox);
+            Actor? target = null;
+            var minDist = float.MaxValue;
+            var fateID = World.Client.ActiveFate.ID;
+            foreach (var a in World.Actors)
+            {
+                if (a.FateID != fateID || !a.IsTargetable || a.Type != ActorType.EventObj)
+                    continue;
+                var dist = Player.DistanceToHitbox(a);
+                if (dist < minDist)
+                {
+                    minDist = dist;
+                    target = a;
+                }
+            }
             Hints.InteractWithTarget = target;
             if (target != null && ShouldForceMovement(target))
                 Hints.ForcedMovement = Player.DirectionTo(target).ToVec3(Player.PosRot.Y);

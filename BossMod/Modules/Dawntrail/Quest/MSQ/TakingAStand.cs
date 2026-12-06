@@ -258,7 +258,7 @@ sealed class Roar(BossModule module) : Components.RaidwideCasts(module, [(uint)A
 sealed class LethalSwipe(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LethalSwipe, new AOEShapeCone(45f, 90f.Degrees()));
 sealed class Fireshower(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Fireshower, 6f);
 sealed class RunThrough(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.RunThrough1, (uint)AID.RunThrough2], new AOEShapeRect(45f, 2.5f));
-sealed class Fireflood(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Fireflood, 18f);
+sealed class Fireflood(BossModule module) : Components.ProximityAOEs(module, (uint)AID.Fireflood, 18f);
 sealed class TuraliStoneIII(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TuraliStoneIII, 4f);
 sealed class TuraliQuake(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TuraliQuake, 9f, maxCasts: 5);
 
@@ -357,7 +357,7 @@ public sealed class TakingAStand(WorldState ws, Actor primary) : BossModule(ws, 
     private static readonly WPos arenaCenter = new(500f, -175f);
     private static readonly ArenaBoundsCustom startingArena = new([new Polygon(arenaCenter, 24.5f, 20)]);
     public static readonly ArenaBoundsCustom DefaultArena = new([new Polygon(arenaCenter, 20f, 20)]);
-    private static readonly uint[] all = [(uint)OID.Boss, (uint)OID.HiredThug1, (uint)OID.HiredThug2, (uint)OID.HiredThug3, (uint)OID.HiredThug3, (uint)OID.HoobigoGuardian,
+    private static readonly uint[] all = [(uint)OID.Boss, (uint)OID.HiredThug1, (uint)OID.HiredThug2, (uint)OID.HiredThug3, (uint)OID.HoobigoGuardian,
     (uint)OID.HoobigoLancer, (uint)OID.DopproIllusionist];
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {

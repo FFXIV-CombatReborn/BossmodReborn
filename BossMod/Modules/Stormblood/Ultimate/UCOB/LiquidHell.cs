@@ -1,19 +1,99 @@
 ﻿namespace BossMod.Stormblood.Ultimate.UCOB;
 
-abstract class LiquidHellBase(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.LiquidHell, m => m.Enemies((uint)OID.VoidzoneLiquidHell).Where(z => z.EventState != 7), 1.3d) // 1.8
+abstract class LiquidHellBase(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.LiquidHell, GetVoidzones, 1.3d) // 1.8
 {
-    public int NumSources => Sources(Module).Count();
+    private readonly List<Actor> _voidzones = module.Enemies((uint)OID.VoidzoneLiquidHell);
+
+    private static Actor[] GetVoidzones(BossModule module)
+    {
+        var enemies = module.Enemies((uint)OID.VoidzoneLiquidHell);
+        var count = enemies.Count;
+        if (count == 0)
+        {
+            return [];
+        }
+
+        var voidzones = new Actor[count];
+        var index = 0;
+        for (var i = 0; i < count; ++i)
+        {
+            var z = enemies[i];
+            if (z.EventState != 7)
+            {
+                voidzones[index++] = z;
+            }
+        }
+        return voidzones[..index];
+    }
+
+    public int NumSources
+    {
+        get
+        {
+            var res = 0;
+            var count = _voidzones.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                if (_voidzones[i].EventState != 7)
+                {
+                    ++res;
+                }
+            }
+            return res;
+        }
+    }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         // we only add hints for spawned fireballs since the activation is so delayed
         // this helps party not kill themselves during blackfire trio, and gives ranged lots of extra room in p1
-        foreach (var z in Sources(Module))
-            hints.AddForbiddenZone(Shape, z.Position); // activation: spawn.AddSeconds(ActivationDelay)
+        var count = _voidzones.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var z = _voidzones[i];
+            if (z.EventState != 7)
+            {
+                hints.AddForbiddenZone(Shape, z.Position); // activation: spawn.AddSeconds(ActivationDelay)
+            }
+        }
     }
 }
 
 sealed class LiquidHell(BossModule module) : LiquidHellBase(module);
+
+// adds phase: R1 baits the five puddles along a fixed path at the south edge
+sealed class P3LiquidHell(BossModule module) : LiquidHellBase(module)
+{
+    private DateTime _nextCast = module.WorldState.FutureTime(8.2d);
+    private readonly List<Actor> _twintania = module.Enemies((uint)OID.Twintania);
+
+    private static readonly WPos[] _fixedBaits = [new(9f, 17f), new(4.5f, 17.8f), new(-0.2f, 18f), new(-4f, 17.3f), new(-7.2f, 15.3f)];
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (assignment == PartyRolesConfig.Assignment.R1 && _twintania.Count != 0 && NumCasts < 5)
+        {
+            hints.AddForbiddenZone(new SDPrecisePosition(_fixedBaits[NumCasts], new(0f, 1f), 0.5f, actor.Position, 0.1f), _nextCast);
+            return;
+        }
+
+        base.AddAIHints(slot, actor, assignment, hints);
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+
+        if (spell.Action.ID == WatchedAction)
+        {
+            _nextCast = WorldState.FutureTime(1.2d);
+        }
+        if (NumCasts >= 5)
+        {
+            _nextCast = default;
+        }
+    }
+}
 
 sealed class P1LiquidHell(BossModule module) : LiquidHellBase(module)
 {

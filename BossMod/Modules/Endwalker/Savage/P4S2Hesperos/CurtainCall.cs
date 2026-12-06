@@ -9,7 +9,29 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
 
     public override void Update()
     {
-        _playersInBreakOrder ??= [.. Raid.WithSlot(true, true, true).WhereSlot(i => _playerOrder[i] != 0).OrderBy(ip => _playerOrder[ip.Item1]).Actors()];
+        if (_playersInBreakOrder == null)
+        {
+            List<(int order, Actor actor)> ordered = [];
+            var party = Raid.WithSlot(true, true, true);
+            for (var i = 0; i < party.Length; ++i)
+            {
+                var (slot, player) = party[i];
+                var order = _playerOrder[slot];
+                if (order == 0)
+                    continue;
+                var j = ordered.Count;
+                ordered.Add((order, player));
+                while (j > 0 && ordered[j - 1].order > order)
+                {
+                    ordered[j] = ordered[j - 1];
+                    --j;
+                }
+                ordered[j] = (order, player);
+            }
+            _playersInBreakOrder = new(ordered.Count);
+            for (var i = 0; i < ordered.Count; ++i)
+                _playersInBreakOrder.Add(ordered[i].actor);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -24,7 +46,16 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_playersInBreakOrder != null)
-            hints.Add($"Order: {string.Join(" -> ", _playersInBreakOrder.Skip(_numCasts).Select(OrderTextForPlayer))}");
+        {
+            var sb = new StringBuilder();
+            for (var i = _numCasts; i < _playersInBreakOrder.Count; ++i)
+            {
+                if (i > _numCasts)
+                    sb.Append(" -> ");
+                sb.Append(OrderTextForPlayer(_playersInBreakOrder[i]));
+            }
+            hints.Add($"Order: {sb}");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)

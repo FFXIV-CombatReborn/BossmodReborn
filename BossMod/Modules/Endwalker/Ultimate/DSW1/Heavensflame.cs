@@ -35,8 +35,14 @@ sealed class HeavensflameKnockback(BossModule module) : Components.SimpleKnockba
         if (!Arena.InBounds(actorAdjPos))
             hints.Add("About to be knocked into wall!");
 
-        if (Raid.WithSlot(false, true, true).Exclude(actor).WhereSlot(s => _playerAdjustedPositions[s].InCircle(actorAdjPos, _aoeRadius)).Any())
-            hints.Add("Spread!");
+        foreach (var (s, p) in Raid.WithSlot(false, true, true))
+        {
+            if (p != actor && _playerAdjustedPositions[s].InCircle(actorAdjPos, _aoeRadius))
+            {
+                hints.Add("Spread!");
+                break;
+            }
+        }
 
         var partner = FindTetheredPartner(slot);
         if (partner >= 0 && _playerAdjustedPositions[partner].InCircle(actorAdjPos, _tetherBreakDistance))

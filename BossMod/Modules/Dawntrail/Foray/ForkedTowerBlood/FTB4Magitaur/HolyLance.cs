@@ -218,7 +218,10 @@ sealed class HolyIV(BossModule module) : Components.GenericStackSpread(module)
                     if (p.Order == order)
                     {
                         Stacks.Add(new(p.Actor, 6f, 16, 16, p.expireAt));
-                        IsCurrentTarget[Raid.FindSlot(p.Actor.InstanceID)] = true;
+                        if (Raid.FindSlot(p.Actor.InstanceID) is var s && s >= 0)
+                        {
+                            IsCurrentTarget[s] = true;
+                        }
                     }
                 }
             }
@@ -234,6 +237,10 @@ sealed class HolyIVHints(BossModule module) : Components.GenericAOEs(module)
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
+        if (slot is < 0 or >= PartyState.MaxPartySize)
+        {
+            return [];
+        }
         if (_status.Stacks.Count != 0)
         {
             var count = _status.Status.Count;

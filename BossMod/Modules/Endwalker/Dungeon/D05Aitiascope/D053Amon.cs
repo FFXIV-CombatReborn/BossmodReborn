@@ -58,7 +58,7 @@ class Epode(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Epode, 
 class EruptionForte(BossModule module) : Components.SimpleAOEs(module, (uint)AID.EruptionForte, 8f);
 
 class FiragaForte(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.LeftFiragaForte, (uint)AID.RightFiragaForte], new AOEShapeRect(40f, 10f));
-class ThundagaForteProximity(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThundagaForteProximity, 15f);
+class ThundagaForteProximity(BossModule module) : Components.ProximityAOEs(module, (uint)AID.ThundagaForteProximity, 15f);
 class DarkForte(BossModule module) : Components.SingleTargetCast(module, (uint)AID.DarkForte);
 class Entracte(BossModule module) : Components.RaidwideCast(module, (uint)AID.Entracte);
 class DreamsOfIce(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DreamsOfIce, 6f);

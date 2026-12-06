@@ -178,7 +178,7 @@ class StartingPositions(BossModule module) : BossComponent(module)
 }
 class Interact(BossModule module) : BossComponent(module)
 {
-    public Actor? InteractNPC => Module.Enemies((uint)OID.MasterOfTrials).FirstOrDefault();
+    public Actor? InteractNPC => Module.Enemies((uint)OID.MasterOfTrials) is [var npc, ..] ? npc : null;
     public bool interactReady;
     public bool trialComplete;
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -346,7 +346,7 @@ class NA01FrigidRing(BossModule module) : Components.GenericAOEs(module)
     private static readonly AOEShapeDonut donut = new(10, 20);
     private static readonly AOEShapeCircle circ = new(10);
 
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(aoes.Count() == 0 ? aoes : aoes[..1]);
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(aoes)[..Math.Min(1, aoes.Count)];
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -474,7 +474,7 @@ class NA03TetherIntercept(BossModule module) : BossComponent(module)
         base.AddAIHints(slot, actor, assignment, hints);
         if (Active)
         {
-            var bomb = tethers.First();
+            var bomb = tethers[0];
 
             var distance = Module.PrimaryActor.Position - bomb.Position;
             const float divisor = 1f / 2f / 3f * 2f;
@@ -496,7 +496,7 @@ class NA03TetherIntercept(BossModule module) : BossComponent(module)
         if (!Active)
             return;
 
-        var bomb = WorldState.Actors.FirstOrDefault(a => a.OID == (uint)OID.NA03Bomb);
+        var bomb = WorldState.Actors.FirstMatching(a => a.OID == (uint)OID.NA03Bomb);
 
         if (bomb == null)
             return;

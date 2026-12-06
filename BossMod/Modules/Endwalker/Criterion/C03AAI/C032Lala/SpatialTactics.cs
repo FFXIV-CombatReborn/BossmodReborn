@@ -8,6 +8,7 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
 
     private static readonly AOEShapeCross _shape = new(50f, 4f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_array == null)
@@ -34,7 +35,10 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
         if (count == 0)
             return [];
 
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         var index = 0;
 
         for (var i = 0; i < max; ++i)
@@ -49,7 +53,7 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
                 }
             }
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -93,7 +97,18 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
         }
     }
 
-    private DateTime FontActivation(Actor font) => _array?.AOEs.FirstOrDefault(aoe => aoe.Check(font.Position)).Activation.AddSeconds(0.2d) ?? default;
+    private DateTime FontActivation(Actor font)
+    {
+        if (_array == null)
+            return default;
+        var aoes = _array.AOEs;
+        for (var i = 0; i < aoes.Count; ++i)
+        {
+            if (aoes[i].Check(font.Position))
+                return aoes[i].Activation.AddSeconds(0.2d);
+        }
+        return default;
+    }
 
     private List<(Actor actor, DateTime activation)> NextFonts()
     {

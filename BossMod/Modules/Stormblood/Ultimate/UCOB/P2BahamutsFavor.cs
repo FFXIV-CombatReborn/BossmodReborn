@@ -1,21 +1,107 @@
 ﻿namespace BossMod.Stormblood.Ultimate.UCOB;
 
+// party positioning around nael during P2; the mode is advanced by the state machine
 sealed class P2HugNael(UCOB module) : BossComponent(module)
 {
-    private readonly Actor _nael = module.Nael()!;
+    public enum Pos
+    {
+        DalamudDivePreTargetable,
+        QuoteChainLightning1,
+        Set1,
+        Sets23,
+        None
+    }
+
+    public Pos Mode = Pos.DalamudDivePreTargetable;
+
+    private readonly UCOB _module = module;
+    private WPos? _desiredPositionOverride;
+    private Angle _lastWings = 120f.Degrees();
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (hints.FindEnemy(_nael) is AIHints.Enemy nael && nael.Actor.IsTargetable)
+        if (_module.Nael() is not { } nael)
         {
-            hints.GoalZones.Add(AIHints.GoalSingleTarget(nael.Actor.Position, 10f, 0.5f));
-            // we prefer to keep nael center to give casters/ranged the most options when trying to spread during mechanics
-            nael.DesiredPosition = Arena.Center;
+            return;
+        }
 
-            if (nael.Actor.HPMP.CurHP == 1u)
+        if (hints.FindEnemy(nael) is { } ne)
+        {
+            // we prefer to keep nael center to give casters/ranged the most options when trying to spread during mechanics
+            ne.DesiredPosition = _desiredPositionOverride ?? Arena.Center;
+
+            // at end of p2, party should target pointless nael to build gauge
+            if (nael.HPMP.CurHP == 1u)
             {
-                nael.ShouldBeTargeted = true;
+                ne.ShouldBeTargeted = true;
             }
+        }
+
+        switch (Mode)
+        {
+            // 0, -15 is her spawn point; follow her dive so that party is stacked when she becomes targetable
+            case Pos.DalamudDivePreTargetable:
+                if (!nael.IsTargetable && !nael.Position.AlmostEqual(new(default, -15f), 1f))
+                {
+                    hints.GoalZones.Add(AIHints.GoalSingleTarget(nael.Position, nael.HitboxRadius));
+                }
+                break;
+
+            case Pos.QuoteChainLightning1:
+                hints.GoalZones.Add(AIHints.GoalSingleTarget(Arena.Center + new WDir(default, 5f), 1f, 0.1f));
+                break;
+
+            // nothing special here since there are no concurrent mechanics happening
+            case Pos.Set1:
+                hints.GoalZones.Add(AIHints.GoalSingleTarget(nael.Position, nael.HitboxRadius + 0.5f, 0.1f));
+                break;
+
+            // bait around nael CW
+            case Pos.Sets23:
+                var closeSpot = new WDir(default, 3f).Rotate(_lastWings - 120f.Degrees());
+                hints.GoalZones.Add(AIHints.GoalSingleTarget(nael.Position + closeSpot, 1f, 0.2f));
+                break;
+
+            case Pos.None:
+                if (nael.IsTargetable)
+                {
+                    hints.GoalZones.Add(AIHints.GoalSingleTarget(nael.Position, 10f, 0.5f));
+                }
+                break;
+        }
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.WingsOfSalvation && _module.Nael() is { } nael)
+        {
+            var offset = spell.LocXZ - nael.Position;
+            var len = offset.Length();
+            _lastWings = offset.ToAngle();
+            if (len > 7.5f)
+            {
+                _lastWings += 120f.Degrees();
+            }
+            else if (len < 1.5f)
+            {
+                _desiredPositionOverride = nael.Position - offset.Normalized();
+            }
+        }
+    }
+
+    public override void OnStatusGain(Actor actor, ref ActorStatus status)
+    {
+        if (status.ID == (uint)SID.Thunderstruck && _module.Nael() is { } nael)
+        {
+            _desiredPositionOverride = nael.Position;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.ChainLightningAOE)
+        {
+            _desiredPositionOverride = null;
         }
     }
 }
@@ -291,6 +377,7 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
 
     private readonly List<Doom> _dooms = [];
     private readonly Doom?[] _doomArray = new Doom?[PartyState.MaxPartySize];
+    private readonly List<WPos> _extraPuddles = [];
     private readonly DoomExpirationComparer _comparer = new();
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -412,7 +499,20 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
             }
             else
             {
-                ReportError($"Failed to find voidzone predicted pos for {actor}");
+                var foundExtra = false;
+                for (var i = 0; i < _extraPuddles.Count; ++i)
+                {
+                    if (_extraPuddles[i].AlmostEqual(actor.Position, 1f))
+                    {
+                        _extraPuddles.RemoveAt(i);
+                        foundExtra = true;
+                        break;
+                    }
+                }
+                if (!foundExtra)
+                {
+                    ReportError($"Failed to find voidzone predicted pos for {actor}");
+                }
             }
         }
     }
@@ -497,6 +597,10 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
             {
                 first.ZonePredicted = spell.LocXZ;
             }
+            else if (_dooms.Count < 3)
+            {
+                _extraPuddles.Add(spell.LocXZ);
+            }
             else
             {
                 ReportError($"No spare dooms for puddle at {spell.LocXZ}");
@@ -510,6 +614,7 @@ sealed class P2BahamutsFavorDeathstorm(BossModule module) : BossComponent(module
         {
             _dooms.Clear();
             Array.Fill(_doomArray, null);
+            _extraPuddles.Clear();
             ++NumDeathstorms;
         }
     }

@@ -22,6 +22,7 @@ public enum AID : uint
     BlackEruption2 = 46900, // Helper->location, 1.5s cast, range 5 circle
     AncientAero = 46869, // BoneBishop->self, 5.0+0.7s cast, single-target
     AncientAero1 = 46870, // Helper->self, 5.7s cast, range 40 width 8 rect
+    Skullsplinter = 46872, // BoneKnight->player, 5.0s cast, single-target
     Tumulus = 46866 // BoneKnight->self, 5.0s cast, range 6 circle
 }
 
@@ -35,12 +36,13 @@ public enum SID : uint
 
 sealed class Ossify(BossModule module) : Components.CastInterruptHint(module, (uint)AID.Ossify, showNameInHint: true);
 sealed class DeathSpiral(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DeathSpiral1, new AOEShapeDonut(4f, 40f));
+sealed class Skullsplinter(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Skullsplinter);
 
 // Puts a shield in front of himself. Player should have pet snarl why they get behind and beat him up.
 sealed class ForwardGuard(BoneBishop module) : Components.DirectionalParry(module, [(uint)OID.BoneKnight])
 {
     private bool active;
-    private readonly Actor boneKnight = module.BoneKnight!;
+    private readonly BoneBishop bossModule = module;
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -69,7 +71,16 @@ sealed class ForwardGuard(BoneBishop module) : Components.DirectionalParry(modul
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (active && boneKnight.TargetID != actor.InstanceID)
+        if (!active || bossModule.BoneKnight is not Actor boneKnight)
+        {
+            return;
+        }
+
+        if (boneKnight.TargetID == actor.InstanceID)
+        {
+            hints.FindEnemy(boneKnight)?.PreferShirking = true;
+        }
+        else
         {
             base.AddAIHints(slot, actor, assignment, hints);
         }
@@ -94,7 +105,12 @@ sealed class BlackEruption(BossModule module) : Components.GenericAOEs(module)
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var count = aoes.Length;
-        var max = count > 4 ? 4 : count;
+        var deadline = aoes[0].Activation.AddSeconds(1d);
+        var max = 1;
+        while (max < count && aoes[max].Activation <= deadline)
+        {
+            ++max;
+        }
         return aoes[..max];
     }
 
@@ -129,6 +145,10 @@ sealed class BlackEruption(BossModule module) : Components.GenericAOEs(module)
         {
             var aoes = CollectionsMarshal.AsSpan(_aoes);
             var len = aoes.Length;
+            if (len == 0)
+            {
+                return;
+            }
             var pos = spell.LocXZ;
             for (var i = 0; i < len; ++i)
             {
@@ -153,48 +173,37 @@ sealed class BlackEruption(BossModule module) : Components.GenericAOEs(module)
             _aoes.Clear();
             var position = caster.Position;
             var rotation = caster.Rotation;
-            var distance = 3f;
-            var remaining = 24;
             var castFinish = WorldState.CurrentTime;
-            var rays = new (Angle, WDir)[4];
-            for (var i = 0; i < 4; ++i)
-            {
-                var rot = rotation + i * 90f.Degrees();
-                rays[i] = new(rot, rot.ToDirection() * distance);
-            }
-
             var center = Arena.Center;
-            // 24 aoes in total, if more than 2.5y outside of arena radius line ends and other lines become longer
-            for (var i = 1; remaining > 0; ++i)
+            var active = new bool[4] { true, true, true, true };
+            for (var i = 1; i <= 7; ++i)
             {
-                var addedThisStep = false;
-                var activation = castFinish.AddSeconds(i * 2.5d);
-
+                var activation = castFinish.AddSeconds(i * 2.6d);
                 for (var j = 0; j < 4; ++j)
                 {
-                    ref var ray = ref rays[j];
-                    var loc = (position + ray.Item2 * i).Quantized();
-
-                    if (!loc.InCircle(center, 22.5f))
+                    if (!active[j])
                     {
                         continue;
                     }
-                    _aoes.Add(new(_circle, loc, ray.Item1, activation, shapeDistance: _circle.Distance(loc, default)));
-
-                    addedThisStep = true;
-
-                    if (--remaining == 0)
+                    var rot = rotation + j * 90f.Degrees();
+                    var loc = (position + 3f * i * rot.ToDirection()).Quantized();
+                    if (!loc.InCircle(center, 22.85f))
                     {
-                        return;
+                        active[j] = false;
+                        continue;
                     }
-                }
-
-                if (!addedThisStep)
-                {
-                    ReportError($"Failed to place 24 AOEs: only {24 - remaining} positions fit with the current directions and spacing.");
-                    return;
+                    _aoes.Add(new(_circle, loc, rot, activation, shapeDistance: _circle.Distance(loc, default)));
                 }
             }
+        }
+    }
+
+    public override void Update()
+    {
+        if (_aoes.Count != 0)
+        {
+            var now = WorldState.CurrentTime;
+            _aoes.RemoveAll(aoe => aoe.Activation.AddSeconds(2d) < now);
         }
     }
 
@@ -216,6 +225,7 @@ sealed class BoneBishopStates : StateMachineBuilder
         _module = module;
         TrivialPhase()
             .ActivateOnEnter<Ossify>()
+            .ActivateOnEnter<Skullsplinter>()
             .ActivateOnEnter<DeathSpiral>()
             .ActivateOnEnter<ForwardGuard>()
             .ActivateOnEnter<BlackEruption>()
@@ -225,7 +235,10 @@ sealed class BoneBishopStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.BoneBishop, Contributors = "wen", GroupType = BossModuleInfo.GroupType.CrucibleOfTheUnbroken, GroupID = 1088u, NameID = 14532u, SortOrder = 3)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.BoneBishop, Contributors = "wen", GroupType = BossModuleInfo.GroupType.CrucibleOfTheUnbroken, GroupID = 1088u, NameID = 14532u, SortOrder = 1)]
+[PreferredKinship(BST.Kinship.Soul, "Interrupt Bone Knight's Ossify")]
+[PreferredKinship(BST.Kinship.Wave, "Remove Bone Knight's Physical Damage Up if Ossify goes off")]
+[PreferredKinship(BST.Kinship.Ash, "Cleanse Windburn from Ancient Aero")]
 public sealed class BoneBishop(WorldState ws, Actor primary) : BossModule(ws, primary, new(120f, -420f), new ArenaBoundsCircle(20f))
 {
     public Actor? BoneKnight;

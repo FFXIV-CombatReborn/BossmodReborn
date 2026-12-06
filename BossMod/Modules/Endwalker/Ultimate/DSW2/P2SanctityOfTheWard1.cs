@@ -12,7 +12,7 @@ sealed class P2SanctityOfTheWard1Gaze : DragonsGaze
 sealed class P2SanctityOfTheWard1Sever(BossModule module) : Components.UniformStackSpread(module, 6f, default, 4)
 {
     public int NumCasts;
-    public Actor? Source = module.Enemies((uint)OID.SerZephirin).FirstOrDefault();
+    public Actor? Source = module.Enemies((uint)OID.SerZephirin) is [var source, ..] ? source : null;
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -61,6 +61,7 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
     private const float _chargeHalfWidth = 3f;
     private static readonly AOEShapeCircle _brightflareShape = new(9);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = 0;
@@ -74,7 +75,10 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
         if (count == 0)
             return [];
 
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         var index = 0;
 
         for (var i = 0; i < countC; ++i)
@@ -90,12 +94,14 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
             for (var k = 0; k < max; ++k)
                 aoes[index++] = new AOEInstance(_brightflareShape, spheres[k]);
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
+    private readonly List<Actor> _enemiesBuffer = [];
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        List<Actor> enemies = [];
+        var enemies = _enemiesBuffer;
+        enemies.Clear();
         var count = Charges.Count;
         for (var i = 0; i < count; ++i)
         {
@@ -238,7 +244,7 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
                     if (_groupEast.NumSetBits() != 4)
                     {
                         // to balance, unmarked player of designated role should swap
-                        var (swapSlot, swapper) = Raid.WithSlot(true, true, true).FirstOrDefault(sa => sa.Item2 != _sever.Stacks[0].Target && sa.Item2 != _sever.Stacks[1].Target && effRoles[sa.Item1] == config.P2SanctitySwapRole);
+                        var (swapSlot, swapper) = Array.Find(Raid.WithSlot(true, true, true), sa => sa.Item2 != _sever.Stacks[0].Target && sa.Item2 != _sever.Stacks[1].Target && effRoles[sa.Item1] == config.P2SanctitySwapRole);
                         if (swapper != null)
                         {
                             _groupEast.Toggle(swapSlot);
@@ -289,7 +295,7 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        foreach (var safespot in MovementHintOffsets(pcSlot).Take(1))
+        if (MovementHintOffsets(pcSlot) is [var safespot, ..])
         {
             Arena.ZoneCircleOutline(Arena.Center + safespot, 1f, Colors.Safe);
             if (_groupEast.None())
@@ -311,7 +317,7 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
         if (shouldGoEast == _groupEast[slot])
             return; // target is already assigned to correct position, no need to swap
         var role = effRoles[slot];
-        var (partnerSlot, partner) = Raid.WithSlot(true, true, true).Exclude(slot).FirstOrDefault(sa => effRoles[sa.Item1] == role);
+        var (partnerSlot, partner) = Array.Find(Raid.WithSlot(true, true, true), sa => sa.Item1 != slot && effRoles[sa.Item1] == role);
         if (partner == null)
             return;
 
@@ -331,11 +337,13 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
         return 20f * dir.ToDirection();
     }
 
+    private readonly List<WDir> _hintsBuffer = [];
     private List<WDir> MovementHintOffsets(int slot)
     {
         if (_inited && _flares?.Charges.Count == 2)
         {
-            var hints = new List<WDir>(1);
+            var hints = _hintsBuffer;
+            hints.Clear();
             var count = _flares.Charges[0].Spheres.Count;
             // second safe spot could be either 3rd or 5th explosion
             if (count > (_chargeEarly ? 6 : 4))

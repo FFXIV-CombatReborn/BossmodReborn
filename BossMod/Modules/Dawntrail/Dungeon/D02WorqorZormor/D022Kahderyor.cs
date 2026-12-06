@@ -147,11 +147,17 @@ sealed class WindShotStack(BossModule module) : Components.DonutStack(module, (u
         {
             return;
         }
+        if (_aoe.AOE.Length == 0) // crystal AOE not (or no longer) active, fall back to generic stack hints
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+            return;
+        }
 
         ref var aoe = ref _aoe.AOE[0];
-        var forbidden = new List<ShapeDistance>(3);
         var party = Raid.WithoutSlot(false, true, true);
         var len = party.Length;
+        var forbidden = new ShapeDistance[len];
+        var count = 0;
         for (var i = 0; i < len; ++i)
         {
             var p = party[i];
@@ -160,20 +166,19 @@ sealed class WindShotStack(BossModule module) : Components.DonutStack(module, (u
                 continue;
             }
 
-            var addForbidden = false;
             if (aoe.Shape is AOEShapeDonut && !aoe.Check(p.Position) || aoe.Shape is AOEShapeCustom && aoe.Check(p.Position))
             {
-                addForbidden = true;
-            }
-            if (addForbidden)
-            {
-                forbidden.Add(new SDInvertedCircle(p.Position, 1.66f));
+                forbidden[count++] = new SDInvertedCircle(p.Position, 1.66f);
             }
         }
 
-        if (forbidden.Count != 0)
+        if (count != 0)
         {
-            hints.AddForbiddenZone(new SDIntersection([.. forbidden]), Stacks.Ref(0).Activation);
+            if (count != len)
+            {
+                Array.Resize(ref forbidden, count);
+            }
+            hints.AddForbiddenZone(new SDIntersection(forbidden), Stacks.Ref(0).Activation);
         }
     }
 }

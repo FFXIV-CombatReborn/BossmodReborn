@@ -5,6 +5,7 @@ public enum OID : uint
     Boss = 0x20F7, // R4.300, x1
     Actor1e8ea9 = 0x1E8EA9, // R0.500, x0 (spawn during fight), EventObj type
     Actor1ea87e = 0x1EA87E, // R0.500, x0 (spawn during fight), EventObj type
+    ArenaFeatures = 0x1EA1A1,
     AratamaForce = 0x20F9, // R0.700, x0 (spawn during fight)
     Hakutei1 = 0x20F8, // R4.750, x1
     Hakutei2 = 0x2162, // R4.750, x0 (spawn during fight)
@@ -50,6 +51,7 @@ public enum AID : uint
 
     SteelClaw = 10802, // Hakutei1->self, no cast, range 13+R ?-degree cone
     StormPulse = 10799, // Boss->self, 4.0s cast, range 100 circle // Raidwide
+    StormPulseAOE = 10830, // Boss->self, no cast, range 100 circle // Raidwide
 
     SweepTheLeg1 = 10798, // Boss->self, 4.0s cast, range 24+R 270-degree cone
     SweepTheLeg2 = 10821, // Boss->self, no cast, single-target

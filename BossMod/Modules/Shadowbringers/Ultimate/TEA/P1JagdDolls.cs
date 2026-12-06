@@ -14,12 +14,25 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
 
     private const float _exhaustRadius = 8.8f;
 
-    private IEnumerable<Actor> ActiveDolls => _dolls.Where(d => d.IsTargetable && !d.IsDead);
-    public bool Active => ActiveDolls.Any();
+    private List<Actor> ActiveDolls
+    {
+        get
+        {
+            var result = new List<Actor>(_dolls.Count);
+            for (var i = 0; i < _dolls.Count; ++i)
+            {
+                var d = _dolls[i];
+                if (d.IsTargetable && !d.IsDead)
+                    result.Add(d);
+            }
+            return result;
+        }
+    }
+    public bool Active => _dolls.Exists(d => d.IsTargetable && !d.IsDead);
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (NumExhausts < 2 && ActiveDolls.InRadius(actor.Position, _exhaustRadius).Count() > 1)
+        if (NumExhausts < 2 && ActiveDolls.CountInRadius(actor.Position, _exhaustRadius) > 1)
         {
             hints.Add("GTFO from exhaust intersection");
         }
@@ -99,15 +112,32 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
         if (!_assignment.Validate())
             return;
 
-        var pairs = _assignment.Resolve(Raid).ToList();
+        var pairs = _assignment.Resolve(Raid);
         if (pairs.Count == 0)
             return;
 
         var rages = Module.Enemies((uint)OID.LiquidRage);
-        var ragesPos = rages.Select(r => r.Position).Aggregate((a, b) => new WPos(a.X + b.X, a.Z + b.Z));
-        var average = new WPos(ragesPos.X / 3f, ragesPos.Z / 3f);
-        var south = rages.MinBy(r => r.DistanceToPoint(average));
-        var relSouth = (south!.Position - Arena.Center).ToAngle();
+        if (rages.Count == 0)
+            return;
+        float sumX = 0f, sumZ = 0f;
+        for (var i = 0; i < rages.Count; ++i)
+        {
+            sumX += rages[i].Position.X;
+            sumZ += rages[i].Position.Z;
+        }
+        var average = new WPos(sumX / rages.Count, sumZ / rages.Count);
+        var south = rages[0];
+        var southDist = south.DistanceToPoint(average);
+        for (var i = 1; i < rages.Count; ++i)
+        {
+            var dist = rages[i].DistanceToPoint(average);
+            if (dist < southDist)
+            {
+                southDist = dist;
+                south = rages[i];
+            }
+        }
+        var relSouth = (south.Position - Arena.Center).ToAngle();
 
         _haveDollAssignments = true;
 

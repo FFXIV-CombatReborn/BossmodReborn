@@ -133,7 +133,8 @@ sealed class M12SLindwurmStates : StateMachineBuilder
         .ActivateOnEnter<BringDownTheHouse0>()
         .ActivateOnEnter<BringDownTheHouse1>()
         .ActivateOnEnter<DramaticLysis1>()
-        .ActivateOnEnter<SplitScourge1>()
+        .ActivateOnEnter<SplitScourge>()
+        .ActivateOnEnter<VenomousScourge>()
         .ActivateOnEnter<GrandEntrance2>()
         .ActivateOnEnter<BringDownTheHouse2>()
         .ActivateOnEnter<GrotesquerieCurtainCall>()
@@ -158,5 +159,4 @@ sealed class M12SLindwurmStates : StateMachineBuilder
         .ActivateOnEnter<UnmitigatedImpact>()
         .ActivateOnEnter<HeavySlam2>();
     }
-
 }

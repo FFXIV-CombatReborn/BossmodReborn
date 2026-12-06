@@ -38,10 +38,10 @@ abstract class SpinnersWheelGaze(BossModule module, bool inverted, uint aid, uin
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        if (status.ID == sid)
+        if (status.ID == sid && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
-            _activation = status.ExpireAt;
-            _affected.Set(Raid.FindSlot(actor.InstanceID));
+            _activation = status.Extra == 0x28 ? WorldState.FutureTime(1.7d) : status.ExpireAt;
+            _affected.Set(slot);
         }
     }
 }
@@ -57,12 +57,12 @@ sealed class SpinnersWheelStayMove(BossModule module) : Components.StayMove(modu
         switch (status.ID)
         {
             case (uint)SID.ArcaneFever:
-                if (Raid.FindSlot(actor.InstanceID) is var feverSlot && feverSlot >= 0)
-                    PlayerStates[feverSlot] = new(Requirement.Stay, status.ExpireAt);
+                if (Raid.FindSlot(actor.InstanceID) is var feverSlot && feverSlot >= 0 && feverSlot < PlayerStates.Length)
+                    PlayerStates[feverSlot] = new(Requirement.Stay, status.Extra == 0x28 ? WorldState.FutureTime(1.7d) : status.ExpireAt);
                 break;
             case (uint)SID.FeverReversed:
-                if (Raid.FindSlot(actor.InstanceID) is var revSlot && revSlot >= 0)
-                    PlayerStates[revSlot] = new(Requirement.Move, status.ExpireAt);
+                if (Raid.FindSlot(actor.InstanceID) is var revSlot && revSlot >= 0 && revSlot < PlayerStates.Length)
+                    PlayerStates[revSlot] = new(Requirement.Move, status.Extra == 0x28 ? WorldState.FutureTime(1.7d) : status.ExpireAt);
                 break;
             case (uint)SID.Pyretic:
             case (uint)SID.FreezingUp:
@@ -76,7 +76,7 @@ sealed class SpinnersWheelStayMove(BossModule module) : Components.StayMove(modu
         if (status.ID is (uint)SID.Pyretic or (uint)SID.FreezingUp)
         {
             --ActiveDebuffs;
-            if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+            if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < PlayerStates.Length)
             {
                 PlayerStates[slot] = default;
             }

@@ -3,9 +3,17 @@ namespace BossMod.Dawntrail.Alliance.A11Prishe;
 sealed class AuroralUppercut(BossModule module) : Components.GenericKnockback(module)
 {
     private Knockback[] _kb = [];
-    private RelSimplifiedComplexPolygon poly;
+    private RelSimplifiedComplexPolygon? poly;
 
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => _kb;
+
+    public override void Update()
+    {
+        if (_kb.Length != 0 && !Module.PrimaryActor.IsTargetable && Module.PrimaryActor.HPMP.CurHP <= 1)
+        {
+            _kb = [];
+        }
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -37,7 +45,7 @@ sealed class AuroralUppercut(BossModule module) : Components.GenericKnockback(mo
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (_kb.Length != 0)
+        if (_kb.Length != 0 && poly != null)
         {
             ref readonly var kb = ref _kb[0];
             var center = Arena.Center;
@@ -52,6 +60,14 @@ sealed class AuroralUppercutHint(BossModule module) : Components.GenericAOEs(mod
     private AOEInstance[] _aoe = [];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
+
+    public override void Update()
+    {
+        if (_aoe.Length != 0 && !Module.PrimaryActor.IsTargetable && Module.PrimaryActor.HPMP.CurHP <= 1)
+        {
+            _aoe = [];
+        }
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {

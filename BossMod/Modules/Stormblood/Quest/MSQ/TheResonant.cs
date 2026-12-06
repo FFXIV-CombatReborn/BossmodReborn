@@ -30,6 +30,7 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
     private DateTime? Activation;
     private static readonly AOEShapeRect rect = new(41f, 2f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Activation == null)
@@ -37,7 +38,10 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
         var terminii = Module.Enemies((uint)OID.Terminus);
         var count = terminii.Count;
 
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         var act = Activation.Value;
         for (var i = 0; i < count; ++i)
         {
@@ -47,7 +51,7 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
                 aoes[i] = new(rect, t.Position, t.Rotation, activation: act);
             }
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

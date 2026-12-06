@@ -9,7 +9,16 @@ sealed class P4Hatebound(BossModule module) : BossComponent(module)
     private readonly List<(Actor orb, Color color, bool exploded)> _orbs = []; // 'red' is actually 'yellow orb'
     private readonly Color[] _playerColors = new Color[PartyState.MaxPartySize];
 
-    public bool ColorReady(Color c) => _orbs.Any(o => o.color == c && OrbReady(o.orb));
+    public bool ColorReady(Color c)
+    {
+        for (var i = 0; i < _orbs.Count; ++i)
+        {
+            var o = _orbs[i];
+            if (o.color == c && OrbReady(o.orb))
+                return true;
+        }
+        return false;
+    }
     public bool YellowReady => ColorReady(Color.Red);
     public bool BlueReady => ColorReady(Color.Blue);
 
@@ -23,8 +32,10 @@ sealed class P4Hatebound(BossModule module) : BossComponent(module)
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        foreach (var o in _orbs.Where(o => !o.exploded))
+        foreach (var o in _orbs)
         {
+            if (!!o.exploded)
+                continue;
             Arena.Actor(o.orb, Colors.Object, true);
             if (OrbReady(o.orb))
                 Arena.ZoneCircleOutline(o.orb.Position, 6, _playerColors[pcSlot] == Color.Red ? Colors.Safe : default);
@@ -75,6 +86,12 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
 
     private const float _radius = 4f;
 
+    private bool AnyBaiterInRadius(WPos pos)
+    {
+        var mask = _baiters & ~_forbidden;
+        return Raid.WithSlot(true, true, true).AnyInRadius(mask, pos, _radius);
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_baiters[slot])
@@ -82,10 +99,10 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
             // note: not showing this hint, since typically pc will wait until someone swaps the color
             //if (_forbidden[slot])
             //    hints.Add("Pass the tether!");
-            if (!_forbidden[slot] && Raid.WithoutSlot(false, true, true).InRadiusExcluding(actor, _radius).Any())
+            if (!_forbidden[slot] && Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, _radius))
                 hints.Add("GTFO from raid!");
         }
-        else if (Raid.WithSlot(true, true, true).IncludedInMask(_baiters).ExcludedFromMask(_forbidden).InRadius(actor.Position, _radius).Any())
+        else if (AnyBaiterInRadius(actor.Position))
         {
             hints.Add("GTFO from baiters!");
         }
@@ -96,8 +113,10 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         var pcCanSwap = !_forbidden[pcSlot] && !_baiters[pcSlot];
-        foreach (var (slot, player) in Raid.WithSlot(true, true, true).IncludedInMask(_baiters))
+        foreach (var (slot, player) in Raid.WithSlot(true, true, true))
         {
+            if (!_baiters[slot])
+                continue;
             var canSwap = pcCanSwap && _forbidden[slot];
             Arena.ZoneCircleOutline(player.Position, _radius, canSwap ? Colors.Safe : Colors.Danger);
         }

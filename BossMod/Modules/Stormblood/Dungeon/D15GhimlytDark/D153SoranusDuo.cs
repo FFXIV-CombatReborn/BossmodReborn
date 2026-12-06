@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D15TheGhimlytDark.D153SoranusDuo;
+﻿namespace BossMod.Stormblood.Dungeon.D15TheGhimlytDark.D153SoranusDuo;
 
 public enum OID : uint
 {
@@ -80,11 +80,12 @@ class Crossbones(BossModule module) : Components.BaitAwayChargeCast(module, (uin
 
 class CrossbonesKB(BossModule module) : Components.GenericKnockback(module, stopAtWall: true)
 {
+    private readonly Knockback[] _oneKnockback = new Knockback[1];
     private DateTime _activation;
     private Actor? _caster;
     private readonly Bombardment _aoe = module.FindComponent<Bombardment>()!;
 
-    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => _caster != null ? new Knockback[1] { new(_caster.Position, 15f, _activation) } : [];
+    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => _caster != null ? _oneKnockback.Single(new(_caster.Position, 15f, _activation)) : [];
 
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
     {

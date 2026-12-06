@@ -60,8 +60,9 @@ sealed class ArchaicRockbreakerPairs : Components.UniformStackSpread
 {
     public ArchaicRockbreakerPairs(BossModule module) : base(module, 6f, default, 2)
     {
-        foreach (var p in Raid.WithoutSlot(true, true, true).Where(p => p.Class.IsSupport()))
-            AddStack(p, WorldState.FutureTime(7.8f));
+        foreach (var p in Raid.WithoutSlot(true, true, true))
+            if (p.Class.IsSupport())
+                AddStack(p, WorldState.FutureTime(7.8f));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -163,7 +164,7 @@ sealed class ArchaicDemolish(BossModule module) : Components.UniformStackSpread(
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ArchaicDemolish)
-            AddStacks(Raid.WithoutSlot(true, true, true).Where(a => a.Role == Role.Healer), Module.CastFinishAt(spell, 1.2d));
+            AddStacks(Array.FindAll(Raid.WithoutSlot(true, true, true), a => a.Role == Role.Healer), Module.CastFinishAt(spell, 1.2d));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

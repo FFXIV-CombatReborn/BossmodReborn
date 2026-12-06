@@ -166,17 +166,39 @@ sealed class P1BoundOfFaithAIStack(BossModule module) : BossComponent(module)
 
         if (_haveFetters)
         {
-            var stackWith = _comp.Stacks.MinBy(s => (s.Target.Position - actor.Position).LengthSq());
+            Actor? stackWith = null;
             if (Service.Config.Get<FRUConfig>().P123ManaStrategy)
             {
-                var stackIndex = ManaStackIndex(_comp.AssignedGroups[slot], _comp.Stacks.Select(s => Raid.FindSlot(s.Target.InstanceID) is var targetSlot && targetSlot >= 0 ? _comp.AssignedGroups[targetSlot] : 0).ToArray());
+                var stacksCount = _comp.Stacks.Count;
+                var stackGroups = new int[stacksCount];
+                for (var i = 0; i < stacksCount; ++i)
+                {
+                    var targetSlot = Raid.FindSlot(_comp.Stacks[i].Target.InstanceID);
+                    stackGroups[i] = targetSlot >= 0 ? _comp.AssignedGroups[targetSlot] : 0;
+                }
+                var stackIndex = ManaStackIndex(_comp.AssignedGroups[slot], stackGroups);
                 if (stackIndex < 0 || _comp.Stacks[stackIndex].Target.IsDeadOrDestroyed)
                     return;
-                stackWith = _comp.Stacks[stackIndex];
+                stackWith = _comp.Stacks[stackIndex].Target;
+            }
+            else
+            {
+                // stack with closest (note: we could also stack with assigned, but that won't work well if people swap and assignments end up wrong)
+                //var stackWith = _comp.Stacks.FirstOrDefault(s => _comp.AssignedGroups[Raid.FindSlot(s.Target.InstanceID)] == _comp.AssignedGroups[slot]);
+                var bestDistSq = float.MaxValue;
+                foreach (var s in _comp.Stacks)
+                {
+                    var distSq = (s.Target.Position - actor.Position).LengthSq();
+                    if (distSq < bestDistSq)
+                    {
+                        bestDistSq = distSq;
+                        stackWith = s.Target;
+                    }
+                }
             }
             foreach (var s in _comp.Stacks)
             {
-                ShapeDistance zone = s.Target == stackWith.Target
+                ShapeDistance zone = s.Target == stackWith
                     ? new SDInvertedCircle(s.Target.Position, 4f) // stay a bit closer to the target to avoid spooking people
                     : new SDCircle(s.Target.Position, 6f);
                 hints.AddForbiddenZone(zone, _comp.Activation);

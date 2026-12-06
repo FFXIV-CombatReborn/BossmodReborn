@@ -32,27 +32,24 @@ public sealed class OutOfCombatActionsTweak : IDisposable
 
     public void FillActions(Actor player, AIHints hints)
     {
-        var transcendent2 = false;
-        foreach (var s in player.Statuses)
-        {
-            if (s.ID is 418u or 2648u) { transcendent2 = true; break; }
-        }
-
-        if (!_config.Enabled || player.InCombat || _ws.Client.CountdownRemaining != null || player.MountId != 0 || transcendent2) // note: in overworld content, you leave combat on death...
+        if (!_config.Enabled || !_config.AutoPeloton || player.InCombat || _ws.Client.CountdownRemaining != null || player.MountId != 0 || player.ClassCategory != ClassCategory.PhysRanged || _ws.CurrentTime < _nextAutoPeloton)
         {
             return;
         }
 
-        if (_config.AutoPeloton && player.ClassCategory == ClassCategory.PhysRanged && _ws.CurrentTime >= _nextAutoPeloton)
+        foreach (var s in player.Statuses)
         {
-            var movementThreshold = 5f * _ws.Frame.Duration;
-            if (player.LastFrameMovement.LengthSq() >= movementThreshold * movementThreshold)
+            if (s.ID is 418u or 2648u)
             {
-                hints.ActionsToExecute.Push(ActionID.MakeSpell(ClassShared.AID.Peloton), player, ActionQueue.Priority.VeryLow);
+                return;
             }
         }
 
-        // TODO: other things
+        var movementThreshold = 5f * _ws.Frame.Duration;
+        if (player.LastFrameMovement.LengthSq() >= movementThreshold * movementThreshold)
+        {
+            hints.ActionsToExecute.Push(ActionID.MakeSpell(ClassShared.AID.Peloton), player, ActionQueue.Priority.VeryLow);
+        }
     }
 
     private void OnStatusGain(Actor actor, int index)

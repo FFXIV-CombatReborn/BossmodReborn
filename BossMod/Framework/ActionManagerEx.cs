@@ -273,6 +273,30 @@ public sealed unsafe class ActionManagerEx : IDisposable
         var (cur, max) = charges(slot);
         return new(new(ActionType.Spell, dm->ActionId[slot]), cur, max);
     }
+    public void GetDutyActions(Span<ClientState.DutyAction> dest)
+    {
+        var dm = DutyActionManager.GetInstanceIfReady();
+        if (dm == null || !dm->ActionActive[0])
+        {
+            dest.Clear();
+            return;
+        }
+
+        var numValid = dm->NumValidSlots;
+        var len = dest.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            if (i >= numValid)
+            {
+                dest[i] = default;
+            }
+            else
+            {
+                var (cur, max) = i < 2 ? (dm->CurCharges[i], dm->MaxCharges[i]) : default;
+                dest[i] = new(new(ActionType.Spell, dm->ActionId[i]), cur, max);
+            }
+        }
+    }
     public ClientState.DutyAction[] GetDutyActions() => [GetDutyAction(0), GetDutyAction(1), GetDutyAction(2), GetDutyAction(3), GetDutyAction(4)];
 
     public uint GetAdjustedActionID(uint actionID) => _inst->GetAdjustedActionId(actionID);
@@ -475,6 +499,10 @@ public sealed unsafe class ActionManagerEx : IDisposable
 
         // restore rotation logic; note that movement abilities (like charge) can take multiple frames until they allow changing facing
         var restored = MoveMightInterruptCast || actionImminent ? null : _restoreRotTweak.TryRestore(current);
+        if (!SmartRotationTweak.Enabled && AI.AIManager.Instance?.Beh == null && Autorotation.MiscAI.NormalMovement.Instance == null)
+        {
+            return restored;
+        }
 
         // gaze avoidance & targeting
         // note: to execute an oriented action (cast a spell or use instant), target has to be within 45 degrees of character orientation (reversed)
@@ -531,52 +559,54 @@ public sealed unsafe class ActionManagerEx : IDisposable
         var actionImminent = EffectiveAnimationLock <= 0f && AutoQueue.Action && !IsRecastTimerActive(AutoQueue.Action) && !(blockMovement && _movement.IsMoving());
         var desiredRotation = CalculateDesiredOrientation(actionImminent);
 
-        // execute rotation, if needed
-        var autoRotateConfig = fwk->SystemConfig.GetConfigOption((uint)ConfigOption.AutoFaceTargetOnAction);
-        var autoRotateOriginal = autoRotateConfig->Value.UInt;
-        if (desiredRotation != null)
-        {
-            autoRotateConfig->Value.UInt = 1;
-            FaceDirection(desiredRotation.Value);
-        }
-
         var autoDismount = false;
 
-        if (actionImminent)
+        if (desiredRotation != null || actionImminent)
         {
-            var actionAdj = NormalizeActionForQueue(AutoQueue.Action);
-            var targetID = AutoQueue.Target?.InstanceID ?? InvalidEntityId;
-            var status = GetActionStatus(actionAdj, targetID);
-            if (status == 0 && AllowPlannedMchUtility(actionAdj))
+            var autoRotateConfig = fwk->SystemConfig.GetConfigOption((uint)ConfigOption.AutoFaceTargetOnAction);
+            var autoRotateOriginal = autoRotateConfig->Value.UInt;
+            if (desiredRotation != null)
             {
-                // disable in-game auto rotation, to prevent fucking up with our logic
-                autoRotateConfig->Value.UInt = SmartRotationTweak.Enabled || AI.AIManager.Instance?.Beh != null ? 0 : autoRotateOriginal;
-                var res = ExecuteAction(actionAdj, targetID, AutoQueue.TargetPos);
-                if (res && AutoQueue.PlannedMchUtility)
-                    Service.Logger.Information($"[planner weave] BMR request accepted action={actionAdj} target={targetID:X} deadline={AutoQueue.Expire:f3}s nativeGCD={GCD():f3}s");
-                //Service.Log($"[AMEx] Auto-execute {AutoQueue.Source} action {AutoQueue.Action} (=> {actionAdj}) @ {targetID:X} {Utils.Vec3String(AutoQueue.TargetPos)} => {res}");
+                autoRotateConfig->Value.UInt = 1;
+                FaceDirection(desiredRotation.Value);
             }
-            else if (status == 0)
-            {
-                // RSR needs this slot for its GCD/burst handoff. Re-evaluate the native plan next frame.
-            }
-            else if (_dismountTweak.IsMountPreventingAction(actionAdj))
-            {
-                Service.Log("[AMEx] Trying to dismount...");
-                autoDismount = _dismountTweak.AutoDismountEnabled;
-            }
-            else
-            {
-                Service.Log($"[AMEx] Can't execute prio {AutoQueue.Priority} action {AutoQueue.Action} (=> {actionAdj}) @ {targetID:X}: status {status} '{Service.LuminaRow<Lumina.Excel.Sheets.LogMessage>(status)?.Text}'");
-                blockMovement = false;
-            }
-        }
 
-        autoRotateConfig->Value.UInt = autoRotateOriginal;
-        _cooldownTweak.StopAdjustment(); // clear any potential adjustments
+            if (actionImminent)
+            {
+                var actionAdj = NormalizeActionForQueue(AutoQueue.Action);
+                var targetID = AutoQueue.Target?.InstanceID ?? InvalidEntityId;
+                var status = GetActionStatus(actionAdj, targetID);
+                if (status == 0 && AllowPlannedMchUtility(actionAdj))
+                {
+                    // disable in-game auto rotation, to prevent fucking up with our logic
+                    autoRotateConfig->Value.UInt = SmartRotationTweak.Enabled || AI.AIManager.Instance?.Beh != null ? 0 : autoRotateOriginal;
+                    var res = ExecuteAction(actionAdj, targetID, AutoQueue.TargetPos);
+                    if (res && AutoQueue.PlannedMchUtility)
+                        Service.Logger.Information($"[planner weave] BMR request accepted action={actionAdj} target={targetID:X} deadline={AutoQueue.Expire:f3}s nativeGCD={GCD():f3}s");
+                    //Service.Log($"[AMEx] Auto-execute {AutoQueue.Source} action {AutoQueue.Action} (=> {actionAdj}) @ {targetID:X} {Utils.Vec3String(AutoQueue.TargetPos)} => {res}");
+                }
+                else if (status == 0)
+                {
+                    // RSR needs this slot for its GCD/burst handoff. Re-evaluate the native plan next frame.
+                }
+                else if (_dismountTweak.IsMountPreventingAction(actionAdj))
+                {
+                    Service.Log("[AMEx] Trying to dismount...");
+                    autoDismount = _dismountTweak.AutoDismountEnabled;
+                }
+                else
+                {
+                    Service.Log($"[AMEx] Can't execute prio {AutoQueue.Priority} action {AutoQueue.Action} (=> {actionAdj}) @ {targetID:X}: status {status} '{Service.LuminaRow<Lumina.Excel.Sheets.LogMessage>(status)?.Text}'");
+                    blockMovement = false;
+                }
+            }
+
+            autoRotateConfig->Value.UInt = autoRotateOriginal;
+        }
+        _cooldownTweak.StopAdjustment();
         _movement.MovementBlocked = blockMovement;
 
-        if (!Service.Condition.Any(ConditionFlag.DutyRecorderPlayback, ConditionFlag.InThisState89))
+        if (!Service.Condition[ConditionFlag.DutyRecorderPlayback] && !Service.Condition[ConditionFlag.InThisState89])
         {
             var autosEnabled = UIState.Instance()->WeaponState.AutoAttackState.IsAutoAttacking;
             if (_autoAutosTweak.GetDesiredState(autosEnabled, _ws.Party.Player()?.TargetID ?? 0ul) != autosEnabled)
@@ -587,7 +617,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
 
         var shouldDismount = _hints.WantDismount && _dismountTweak.AllowManualDismount() || autoDismount && _dismountTweak.AllowAutoDismount();
 
-        if (!_movement.FollowPathActive() && shouldDismount)
+        if (shouldDismount && !_movement.FollowPathActive())
         {
             _inst->UseAction(CSActionType.GeneralAction, 23u);
         }

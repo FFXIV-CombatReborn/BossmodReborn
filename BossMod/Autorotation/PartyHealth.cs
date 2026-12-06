@@ -24,7 +24,7 @@ public sealed class TrackPartyHealth(WorldState World)
         public DateTime LastCombat;
     }
 
-    public record PartyHealthState
+    public record struct PartyHealthState
     {
         public int LowestHPSlotCurrent;
         public int LowestHPSlotPredicted;
@@ -45,34 +45,25 @@ public sealed class TrackPartyHealth(WorldState World)
 
     public IEnumerable<(int, Actor)> TrackedMembers => World.Party.WithSlot().IncludedInMask(_trackedActors);
 
-    private static readonly uint[] NoHealStatuses = [
-        82, // Hallowed Ground
-        409, // Holmgang
-        810, // Living Dead
-        811, // Walking Dead
-        1220, // Excogitation
-        1836, // Superbolide
-        2685, // Catharsis of Corundum
-        (uint)WAR.SID.BloodwhettingDefenseLong,
-        3902, // Vigilant
-
-        // everything called "HP Recovery Down"
-        2852,
-        2977,
-        2978,
-        3967,
-
-        // Accretion, triggers earth raidwide when healing target to full, let players handle it manually
-        1604
-    ];
-
-    private static readonly uint[] DoomStatuses = [
-        1769
-    ];
+    private static bool IsNoHealStatus(uint id) => id is
+        82 or
+        409 or
+        810 or
+        811 or
+        1220 or
+        1836 or
+        2685 or
+        (uint)WAR.SID.BloodwhettingDefenseLong or
+        3902 or
+        2852 or
+        2977 or
+        2978 or
+        3967 or
+        1604;
 
     private float StatusDuration(DateTime expireAt) => Math.Max((float)(expireAt - World.CurrentTime).TotalSeconds, 0.0f);
 
-    private PartyHealthState CalculatePartyHealthState(Func<Actor, bool> filter)
+    private PartyHealthState CalculatePartyHealthState(bool filterArea = false, WPos center = default, float radius = 0f)
     {
         var count = 0;
         var meanPred = 0f;
@@ -84,13 +75,14 @@ public sealed class TrackPartyHealth(WorldState World)
         var minCur = float.MaxValue;
         var minSlotCur = -1;
         var invCount = 0f;
-        var mask = _trackedActors.SetBits();
-        var len = mask.Length;
-        for (var i = 0; i < len; ++i)
+        var bits = _trackedActors.Raw;
+        while (bits != 0)
         {
-            var p = PartyMemberStates[mask[i]];
+            var slot = BitOperations.TrailingZeroCount(bits);
+            bits &= bits - 1;
+            var p = PartyMemberStates[slot];
             var act = World.Party[p.Slot];
-            if (act == null || !filter(act))
+            if (act == null || filterArea && !act.Position.InCircle(center, radius))
             {
                 continue;
             }
@@ -156,7 +148,7 @@ public sealed class TrackPartyHealth(WorldState World)
         };
     }
 
-    private PartyHealthState CalcPartyHealthInArea(WPos center, float radius) => CalculatePartyHealthState(act => act.Position.InCircle(center, radius));
+    private PartyHealthState CalcPartyHealthInArea(WPos center, float radius) => CalculatePartyHealthState(true, center, radius);
 
     public (Actor Target, PartyMemberState State)? BestSTHealTarget => PartyHealth.StdDevCurrent > AOEBreakpointHPVariance || PartyHealth.Count == 1 ? (World.Party[PartyHealth.LowestHPSlotCurrent]!, PartyMemberStates[PartyHealth.LowestHPSlotCurrent]) : null;
 
@@ -178,8 +170,22 @@ public sealed class TrackPartyHealth(WorldState World)
     {
         // copied from veyn's HealerActions in EW bossmod - i am a thief
         BitMask esunas = default;
-        foreach (var caster in World.Party.WithoutSlot(excludeAlliance: true).Where(a => a.CastInfo?.IsSpell(WHM.AID.Esuna) == true))
-            esunas.Set(World.Party.FindSlot(caster.CastInfo!.TargetID));
+        for (var i = 0; i < PartyState.MaxPartySize; ++i)
+        {
+            var caster = World.Party[i];
+            if (caster != null && !caster.IsDead && caster.CastInfo?.IsSpell(WHM.AID.Esuna) == true)
+            {
+                esunas.Set(World.Party.FindSlot(caster.CastInfo.TargetID));
+            }
+        }
+        for (var i = PartyState.MaxAllianceSize; i < PartyState.MaxAllies; ++i)
+        {
+            var caster = World.Party[i];
+            if (caster != null && !caster.IsDead && caster.CastInfo?.IsSpell(WHM.AID.Esuna) == true)
+            {
+                esunas.Set(World.Party.FindSlot(caster.CastInfo.TargetID));
+            }
+        }
 
         _haveRealPartyMembers = false;
 
@@ -223,15 +229,19 @@ public sealed class TrackPartyHealth(WorldState World)
             state.DoomRemaining = 0;
             state.NoHealStatusRemaining = 0;
             var canEsuna = actor.IsTargetable && !esunas[i];
-            foreach (var s in actor.Statuses)
+            foreach (ref readonly var s in actor.Statuses.AsSpan())
             {
+                if (s.ID == 0)
+                {
+                    continue;
+                }
                 if (canEsuna && Utils.StatusIsRemovable(s.ID))
                     state.EsunableStatusRemaining = Math.Max(StatusDuration(s.ExpireAt), state.EsunableStatusRemaining);
 
-                if (NoHealStatuses.Contains(s.ID))
+                if (IsNoHealStatus(s.ID))
                     state.NoHealStatusRemaining = StatusDuration(s.ExpireAt);
 
-                if (DoomStatuses.Contains(s.ID))
+                if (s.ID == 1769u)
                     state.DoomRemaining = StatusDuration(s.ExpireAt);
             }
 
@@ -262,9 +272,16 @@ public sealed class TrackPartyHealth(WorldState World)
         }
 
         foreach (var predicted in Hints.PredictedDamage)
-            foreach (var bit in predicted.Players.SetBits())
+        {
+            var bits = predicted.Players.Raw;
+            while (bits != 0)
+            {
+                var bit = BitOperations.TrailingZeroCount(bits);
+                bits &= bits - 1;
                 PartyMemberStates[bit].PredictedHPRatio -= 0.30f;
+            }
+        }
 
-        PartyHealth = CalculatePartyHealthState(_ => true);
+        PartyHealth = CalculatePartyHealthState();
     }
 }

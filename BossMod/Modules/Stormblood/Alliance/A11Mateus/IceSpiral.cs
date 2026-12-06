@@ -64,7 +64,7 @@ class IceSpiral(BossModule module) : Components.GenericAOEs(module)
         var max = count > 20 ? 20 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var maxC = Math.Min(max, count - NumCasts);
-        if (NumCasts < 227)
+        if (NumCasts < count)
             aoes[NumCasts].Color = Colors.Danger;
         return aoes.Slice(NumCasts, maxC);
     }
@@ -73,6 +73,7 @@ class IceSpiral(BossModule module) : Components.GenericAOEs(module)
     {
         if (_aoes.Count == 0 && actor.OID == (uint)OID.AquaBubble)
         {
+            NumCasts = 0;
             var lastActivationTime = 8d;
             for (var i = 0; i < 228; ++i)
             {
@@ -88,11 +89,16 @@ class IceSpiral(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.BallOfIce)
         {
-            if (++NumCasts == 228)
+            if (_aoes.Count != 0 && ++NumCasts == 228)
             {
                 _aoes.Clear();
                 NumCasts = 0;
             }
+        }
+        else if (spell.Action.ID is (uint)AID.Rebind or (uint)AID.IcePhaseEnd)
+        {
+            _aoes.Clear();
+            NumCasts = 0;
         }
     }
 }

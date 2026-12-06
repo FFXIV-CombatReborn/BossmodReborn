@@ -6,12 +6,39 @@ public sealed class ActorState : IEnumerable<Actor>
 {
     public readonly Dictionary<ulong, Actor> Actors = [];
 
-    public IEnumerator<Actor> GetEnumerator() => Actors.Values.GetEnumerator();
+    public Dictionary<ulong, Actor>.ValueCollection.Enumerator GetEnumerator() => Actors.Values.GetEnumerator();
+    IEnumerator<Actor> IEnumerable<Actor>.GetEnumerator() => Actors.Values.GetEnumerator();
     IEnumerator IEnumerable.GetEnumerator() => Actors.Values.GetEnumerator();
 
     public const uint StatusIDDirectionalDisregard = 3808u;
 
     public Actor? Find(ulong instanceID) => instanceID is not 0u and not 0xE0000000 ? Actors.GetValueOrDefault(instanceID) : null;
+
+    public Actor? FirstMatching(Func<Actor, bool> predicate)
+    {
+        foreach (var a in Actors.Values)
+        {
+            if (predicate(a))
+            {
+                return a;
+            }
+        }
+        return null;
+    }
+
+    public bool AnyMatching(Func<Actor, bool> predicate) => FirstMatching(predicate) != null;
+
+    public Actor? FindByOID(uint oid)
+    {
+        foreach (var a in Actors.Values)
+        {
+            if (a.OID == oid)
+            {
+                return a;
+            }
+        }
+        return null;
+    }
 
     // all actor-related operations have instance ID to which they are applied
     // in addition to worldstate's modification event, extra event with actor pointer is dispatched for all actor events
@@ -92,7 +119,7 @@ public sealed class ActorState : IEnumerable<Actor>
 
             for (var i = 0; i < Actor.NumIncomingEffects; ++i)
             {
-                ref readonly var effect = ref act.IncomingEffects[i];
+                ref readonly var effect = ref act.IncomingEffectSlots[i];
                 if (effect.GlobalSequence != default)
                 {
                     ops.Add(new OpIncomingEffect(instanceID, i, effect));
@@ -114,108 +141,123 @@ public sealed class ActorState : IEnumerable<Actor>
                 act.CastInfo!.ElapsedTime = Math.Min(castinfo.ElapsedTime + frame.Duration, castinfo.AdjustedTotalTime);
             }
 
-            var span = CollectionsMarshal.AsSpan(act.PendingHPDifferences);
-            var len = span.Length;
-            var dst = 0;
-
-            for (var src = 0; src < len; ++src)
+            if (act.PendingHPDifferences.Count != 0)
             {
-                ref readonly var item = ref span[src];
-                ref readonly var e = ref item.Effect;
-                if (e.Expiration >= ts)
+                var span = CollectionsMarshal.AsSpan(act.PendingHPDifferences);
+                var len = span.Length;
+                var dst = 0;
+
+                for (var src = 0; src < len; ++src)
                 {
-                    ref var s = ref span[dst];
-                    s = item;
-                    ++dst;
+                    ref readonly var item = ref span[src];
+                    ref readonly var e = ref item.Effect;
+                    if (e.Expiration >= ts)
+                    {
+                        ref var s = ref span[dst];
+                        s = item;
+                        ++dst;
+                    }
+                }
+
+                if (dst < len)
+                {
+                    act.PendingHPDifferences.RemoveRange(dst, len - dst);
                 }
             }
 
-            if (dst < len)
+            if (act.PendingMPDifferences.Count != 0)
             {
-                act.PendingHPDifferences.RemoveRange(dst, len - dst);
-            }
+                var span = CollectionsMarshal.AsSpan(act.PendingMPDifferences);
+                var len = span.Length;
+                var dst = 0;
 
-            span = CollectionsMarshal.AsSpan(act.PendingMPDifferences);
-            len = span.Length;
-            dst = 0;
-
-            for (var src = 0; src < len; ++src)
-            {
-                ref readonly var item = ref span[src];
-                ref readonly var e = ref item.Effect;
-                if (e.Expiration >= ts)
+                for (var src = 0; src < len; ++src)
                 {
-                    ref var s = ref span[dst];
-                    s = item;
-                    ++dst;
+                    ref readonly var item = ref span[src];
+                    ref readonly var e = ref item.Effect;
+                    if (e.Expiration >= ts)
+                    {
+                        ref var s = ref span[dst];
+                        s = item;
+                        ++dst;
+                    }
+                }
+
+                if (dst < len)
+                {
+                    act.PendingMPDifferences.RemoveRange(dst, len - dst);
                 }
             }
 
-            if (dst < len)
+            if (act.PendingStatuses.Count != 0)
             {
-                act.PendingMPDifferences.RemoveRange(dst, len - dst);
-            }
+                var span2 = CollectionsMarshal.AsSpan(act.PendingStatuses);
+                var len = span2.Length;
+                var dst = 0;
 
-            var span2 = CollectionsMarshal.AsSpan(act.PendingStatuses);
-            len = span2.Length;
-            dst = 0;
-
-            for (var src = 0; src < len; ++src)
-            {
-                ref readonly var item = ref span2[src];
-                ref readonly var e = ref item.Effect;
-                if (e.Expiration >= ts)
+                for (var src = 0; src < len; ++src)
                 {
-                    ref var s = ref span2[dst];
-                    s = item;
-                    ++dst;
+                    ref readonly var item = ref span2[src];
+                    ref readonly var e = ref item.Effect;
+                    if (e.Expiration >= ts)
+                    {
+                        ref var s = ref span2[dst];
+                        s = item;
+                        ++dst;
+                    }
+                }
+
+                if (dst < len)
+                {
+                    act.PendingStatuses.RemoveRange(dst, len - dst);
                 }
             }
 
-            if (dst < len)
+            if (act.PendingDispels.Count != 0)
             {
-                act.PendingStatuses.RemoveRange(dst, len - dst);
-            }
+                var span3 = CollectionsMarshal.AsSpan(act.PendingDispels);
+                var len = span3.Length;
+                var dst = 0;
 
-            var span3 = CollectionsMarshal.AsSpan(act.PendingDispels);
-            len = span3.Length;
-            dst = 0;
-
-            for (var src = 0; src < len; ++src)
-            {
-                ref readonly var item = ref span3[src];
-                ref readonly var e = ref item.Effect;
-                if (e.Expiration >= ts)
+                for (var src = 0; src < len; ++src)
                 {
-                    ref var s = ref span3[dst];
-                    s = item;
-                    ++dst;
+                    ref readonly var item = ref span3[src];
+                    ref readonly var e = ref item.Effect;
+                    if (e.Expiration >= ts)
+                    {
+                        ref var s = ref span3[dst];
+                        s = item;
+                        ++dst;
+                    }
+                }
+
+                if (dst < len)
+                {
+                    act.PendingDispels.RemoveRange(dst, len - dst);
                 }
             }
 
-            if (dst < len)
+            if (act.PendingKnockbacks.Count != 0)
             {
-                act.PendingDispels.RemoveRange(dst, len - dst);
-            }
+                var span4 = CollectionsMarshal.AsSpan(act.PendingKnockbacks);
+                var len = span4.Length;
+                var dst = 0;
 
-            var span4 = CollectionsMarshal.AsSpan(act.PendingKnockbacks);
-            len = span4.Length;
-            dst = 0;
-
-            for (var src = 0; src < len; ++src)
-            {
-                ref readonly var e = ref span4[src];
-                if (e.Expiration >= ts)
+                for (var src = 0; src < len; ++src)
                 {
-                    ref var s = ref span4[dst];
-                    s = e;
-                    ++dst;
+                    ref readonly var e = ref span4[src];
+                    if (e.Expiration >= ts)
+                    {
+                        ref var s = ref span4[dst];
+                        s = e;
+                        ++dst;
+                    }
                 }
-            }
 
-            if (dst < len)
-            {
-                act.PendingKnockbacks.RemoveRange(dst, len - dst);
+                if (dst < len)
+                {
+                    act.PendingKnockbacks.RemoveRange(dst, len - dst);
+                }
             }
         }
     }
@@ -318,7 +360,7 @@ public sealed class ActorState : IEnumerable<Actor>
            .Emit(OID, "X")
            .Emit(SpawnIndex)
            .Emit(LayoutID, "X")
-           .EmitName(Name, Type, Class, Level)
+           .EmitActorName(InstanceID, Name, Type, Class, Level)
            .Emit(NameID)
            .Emit((ushort)Type, "X4")
            .Emit(Class)
@@ -373,7 +415,7 @@ public sealed class ActorState : IEnumerable<Actor>
             wsactors.Removed.Fire(actor);
             wsactors.Actors.Remove(InstanceID);
         }
-        public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("ACT-"u8).Emit(InstanceID, "X8");
+        public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("ACT-"u8).EmitActor(InstanceID);
     }
 
     public Event<Actor> Renamed = new();
@@ -388,8 +430,7 @@ public sealed class ActorState : IEnumerable<Actor>
             actor.NameID = NameID;
             ws.Actors.Renamed.Fire(actor);
         }
-        // note that this op is never triggered for players, so anonymization is unnecessary
-        public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("NAME"u8).Emit(InstanceID, "X8").Emit(Name).Emit(NameID);
+        public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("NAME"u8).Emit(InstanceID, "X8").EmitRename(InstanceID, Name).Emit(NameID);
     }
 
     public Event<Actor> ClassChanged = new();
@@ -616,13 +657,13 @@ public sealed class ActorState : IEnumerable<Actor>
 
         protected override void ExecActor(WorldState ws, Actor actor)
         {
-            if (actor.Tether.Target != default)
+            if (actor.Tether.Target is not (0ul or 0xE0000000))
             {
                 ws.Actors.Untethered.Fire(actor);
             }
 
             actor.Tether = Value;
-            if (Value.Target != default)
+            if (Value.Target is not (0ul or 0xE0000000))
             {
                 ws.Actors.Tethered.Fire(actor);
             }
@@ -750,6 +791,17 @@ public sealed class ActorState : IEnumerable<Actor>
                     break;
                 }
             }
+            var pk = CollectionsMarshal.AsSpan(actor.PendingKnockbacks);
+            var lenPK = pk.Length;
+            for (var i = 0; i < lenPK; ++i)
+            {
+                ref readonly var p = ref pk[i];
+                if (p.GlobalSequence == Seq && p.TargetIndex == TargetIndex)
+                {
+                    actor.PendingKnockbacks.RemoveAt(i);
+                    break;
+                }
+            }
             ws.Actors.EffectResult.Fire(actor, Seq, TargetIndex);
         }
         public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("ER  "u8).EmitActor(InstanceID).Emit(Seq).Emit(TargetIndex);
@@ -818,7 +870,7 @@ public sealed class ActorState : IEnumerable<Actor>
 
         protected override void ExecActor(WorldState ws, Actor actor)
         {
-            ref readonly var prev = ref actor.IncomingEffects[Index];
+            ref readonly var prev = ref actor.IncomingEffectSlots[Index];
             var prevSeq = prev.GlobalSequence;
             var prevIdx = prev.TargetIndex;
             ref readonly var v = ref Value;
@@ -826,7 +878,8 @@ public sealed class ActorState : IEnumerable<Actor>
             {
                 var effects = prev.Effects.ValidEffects();
                 var lenE = effects.Length;
-                for (var i = 0; i < lenE; ++i)
+                var removed = false;
+                for (var i = 0; i < lenE && !removed; ++i)
                 {
                     ref readonly var e = ref effects[i];
                     if (e.Type is >= ActionEffectType.Knockback and <= ActionEffectType.AttractCustom3)
@@ -839,18 +892,18 @@ public sealed class ActorState : IEnumerable<Actor>
                             if (p.GlobalSequence == prevSeq && p.TargetIndex == prevIdx && !p.RequiresEffectResult)
                             {
                                 actor.PendingKnockbacks.RemoveAt(j);
-                                goto done;
+                                removed = true;
+                                break;
                             }
                         }
                     }
                 }
-            done:
                 ws.Actors.IncomingEffectRemove.Fire(actor, Index);
             }
             actor.IncomingEffects[Index] = v;
             if (v.GlobalSequence != default)
             {
-                var effects = prev.Effects.ValidEffects();
+                var effects = v.Effects.ValidEffects();
                 var lenE = effects.Length;
                 for (var i = 0; i < lenE; ++i)
                 {

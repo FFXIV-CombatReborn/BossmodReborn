@@ -135,6 +135,23 @@ public class GenericBaitAway(BossModule module, uint aid = default, bool alwaysD
     protected bool BaitParticipantAppliesToArenaProjectionLayer(Actor actor, in Bait bait)
         => ArenaProjectionLayerParticipantApplies(actor, bait.ResolveArenaProjectionLayer(Module), bait.RestrictToArenaProjectionLayer);
 
+    public bool HasClippedPlayers(ref Bait bait)
+    {
+        var origin = BaitOrigin(ref bait);
+        var layer = bait.ResolveArenaProjectionLayer(Module);
+        for (var i = 0; i < PartyState.MaxAllies; ++i)
+        {
+            var actor = Raid[i];
+            if (actor != null && !actor.IsDead && actor != bait.Target
+                && Module.ActorMatchesArenaProjectionLayer(actor, layer, bait.RestrictToArenaProjectionLayer)
+                && bait.Shape.Check(actor.Position, origin, bait.Rotation))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public List<Actor> PlayersClippedBy(ref Bait bait)
     {
         var actors = Raid.WithoutSlot();
@@ -190,8 +207,7 @@ public class GenericBaitAway(BossModule module, uint aid = default, bool alwaysD
                     continue;
                 }
 
-                var clippedPlayers = PlayersClippedBy(ref bait);
-                if (clippedPlayers.Count != 0)
+                if (HasClippedPlayers(ref bait))
                 {
                     hints.Add(BaitAwayHint);
                     break;
@@ -1169,10 +1185,7 @@ public class GenericBaitProximity(BossModule module, bool alwaysDrawOtherBaits =
     public ReadOnlySpan<Actor> GetTargets(Bait bait)
     {
         var party = Raid.WithSlot(AllowDeadTargets, true, true);
-        if (bait.ForbiddenPlayers.Any())
-        {
-            party = [.. party.ExcludedFromMask(bait.ForbiddenPlayers)];
-        }
+        var forbidden = bait.ForbiddenPlayers;
 
         var partyLen = party.Length;
 
@@ -1180,7 +1193,11 @@ public class GenericBaitProximity(BossModule module, bool alwaysDrawOtherBaits =
         var roleLen = 0;
         for (var i = 0; i < partyLen; ++i)
         {
-            var actor = party[i].Item2;
+            var (slot, actor) = party[i];
+            if (forbidden[slot])
+            {
+                continue;
+            }
             if ((bait.SpecifiedRole == Role.None || actor.Role == bait.SpecifiedRole)
                 && Module.ActorMatchesArenaProjectionLayer(actor, bait.ArenaProjectionLayer, bait.RestrictToArenaProjectionLayer))
             {

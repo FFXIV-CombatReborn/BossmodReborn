@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D02ShisuiOfTheVioletTides.D023ShisuiYohi;
+﻿namespace BossMod.Stormblood.Dungeon.D02ShisuiOfTheVioletTides.D023ShisuiYohi;
 
 public enum OID : uint
 {
@@ -28,10 +28,14 @@ class BlackTide(BossModule module) : Components.GenericAOEs(module)
     private Actor? helper;
     private DateTime activation;
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (NumCasts >= 10 && helper != null) // I have seen logs with upto 18 water splashes, not sure how the amount is decided, need more logs to hopefully see a pattern
-            return new AOEInstance[1] { new(circle, helper.Position.Quantized(), default, activation) };
+        {
+            _oneAOEInstance[0] = new(circle, helper.Position.Quantized(), default, activation);
+            return _oneAOEInstance;
+        }
         return [];
     }
 

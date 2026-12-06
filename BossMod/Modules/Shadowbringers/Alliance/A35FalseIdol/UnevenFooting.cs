@@ -12,7 +12,15 @@ sealed class UnevenFooting(BossModule module) : Components.GenericAOEs(module)
         if (actor.OID == (uint)OID.UnevenFooting)
         {
             var rot = actor.Rotation - 90f.Degrees();
-            _aoe = [new(rect, (actor.Position - 40f * rot.ToDirection()).Quantized(), rot, WorldState.FutureTime(13.2d), risky: false)];
+            _aoe = [new(rect, (actor.Position - 40f * rot.ToDirection()).Quantized(), rot, WorldState.FutureTime(9.3d), risky: false)];
+        }
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.UnevenFooting && _aoe.Length != 0)
+        {
+            _aoe[0].Activation = Module.CastFinishAt(spell);
         }
     }
 
@@ -30,6 +38,7 @@ sealed class UnevenFooting(BossModule module) : Components.GenericAOEs(module)
         {
             ref var aoe = ref _aoe[0];
             aoe.Risky = true;
+            aoe.Activation = WorldState.FutureTime(6.7d);
         }
     }
 }

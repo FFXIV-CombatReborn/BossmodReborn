@@ -53,7 +53,7 @@ public enum AID : uint
 
 class MagitekMissiles(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MagitekMissiles, 15f);
 class ShrapnelShell(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ShrapnelShell, 6f);
-class Firebomb(BossModule module) : Components.Voidzone(module, 4, m => m.Enemies((uint)OID.FireVoidzone).Where(e => e.EventState != 7));
+class Firebomb(BossModule module) : Components.Voidzone(module, 4, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.FireVoidzone));
 
 class AugmentedUprising(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AugmentedUprising, new AOEShapeCone(8.5f, 60f.Degrees()));
 class AugmentedSuffering(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AugmentedSuffering, 6.5f);

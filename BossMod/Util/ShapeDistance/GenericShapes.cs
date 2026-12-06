@@ -1772,12 +1772,38 @@ public sealed class SDInvertedCross : ShapeDistance
 
 public sealed class SDConvexPolygon : ShapeDistance
 {
+    private readonly struct EdgeData
+    {
+        public readonly float AX;
+        public readonly float AZ;
+        public readonly float EX;
+        public readonly float EZ;
+        public readonly float Len;
+        public readonly float InvLen;
+
+        public EdgeData(WPos a, WPos b)
+        {
+            AX = a.X;
+            AZ = a.Z;
+            EX = b.X - AX;
+            EZ = b.Z - AZ;
+            Len = MathF.Sqrt(EX * EX + EZ * EZ);
+            InvLen = Len > Epsilon ? 1f / Len : 0f;
+        }
+    }
+
     private readonly bool cw;
-    private readonly (WPos a, WPos b)[] edges;
+    private readonly EdgeData[] edges;
 
     public SDConvexPolygon((WPos, WPos)[] Edges, bool Cw)
     {
-        edges = Edges;
+        var len = Edges.Length;
+        var data = new EdgeData[len];
+        for (var i = 0; i < len; ++i)
+        {
+            data[i] = new(Edges[i].Item1, Edges[i].Item2);
+        }
+        edges = data;
         cw = Cw;
     }
 
@@ -1785,14 +1811,12 @@ public sealed class SDConvexPolygon : ShapeDistance
     {
         var vertices = Vertices;
         var len = vertices.Length;
-        var edgesA = new (WPos, WPos)[len];
+        var data = new EdgeData[len];
         for (var i = 0; i < len; ++i)
         {
-            var a = vertices[i];
-            var b = vertices[(i + 1) % len];
-            edgesA[i] = (a, b);
+            data[i] = new(vertices[i], vertices[(i + 1) % len]);
         }
-        edges = edgesA;
+        edges = data;
         cw = Cw;
     }
 
@@ -1801,15 +1825,16 @@ public sealed class SDConvexPolygon : ShapeDistance
         var minDistance = float.MaxValue;
         var inside = true;
         var len = edges.Length;
-        var point = p;
+        var px = p.X;
+        var pz = p.Z;
         for (var i = 0; i < len; ++i)
         {
-            ref var edge = ref edges[i];
-            var a = edge.a;
-            var b = edge.b;
-            var ab = b - a;
-            var ap = point - a;
-            var distance = (ab.X * ap.Z - ab.Z * ap.X) / ab.Length();
+            ref readonly var edge = ref edges[i];
+            if (edge.InvLen == 0f)
+            {
+                continue;
+            }
+            var distance = (edge.EX * (pz - edge.AZ) - edge.EZ * (px - edge.AX)) * edge.InvLen;
 
             if (cw && distance > 0f || !cw && distance < 0f)
             {
@@ -1824,19 +1849,13 @@ public sealed class SDConvexPolygon : ShapeDistance
     public override bool Contains(in WPos p)
     {
         var lenEdges = edges.Length;
+        var px = p.X;
+        var pz = p.Z;
         for (var i = 0; i < lenEdges; ++i)
         {
-            ref var edge = ref edges[i];
-            var a = edge.a;
-            var b = edge.b;
+            ref readonly var edge = ref edges[i];
+            var s = edge.EX * (pz - edge.AZ) - edge.EZ * (px - edge.AX);
 
-            var ex = b.X - a.X;
-            var ez = b.Z - a.Z;
-
-            // s = cross(ab, ap) in XZ-plane
-            var s = ex * (p.Z - a.Z) - ez * (p.X - a.X);
-
-            // orientation decides which side is "inside".
             if (cw)
             {
                 if (s > 0f)
@@ -1867,23 +1886,17 @@ public sealed class SDConvexPolygon : ShapeDistance
         var dirz = b.Z - a.Z;
         var lenEdges = edges.Length;
 
-        // Degenerate segment → point-in-inflated-polygon test by half-planes
         if (Math.Abs(dirx) + Math.Abs(dirz) <= Epsilon)
         {
             for (var i = 0; i < lenEdges; ++i)
             {
-                ref var edge = ref edges[i];
-                var eA = edge.a;
-                var eB = edge.b;
-                var ex = eB.X - eA.X;
-                var ez = eB.Z - eA.Z;
-                var len = MathF.Sqrt(ex * ex + ez * ez);
-                if (len <= Epsilon)
+                ref readonly var edge = ref edges[i];
+                if (edge.Len <= Epsilon)
                 {
                     continue;
                 }
-                var off = cushion * len;
-                var s0 = ex * (a.Z - eA.Z) - ez * (a.X - eA.X);
+                var off = cushion * edge.Len;
+                var s0 = edge.EX * (a.Z - edge.AZ) - edge.EZ * (a.X - edge.AX);
                 if (cw)
                 {
                     if (s0 > off + Epsilon)
@@ -1904,25 +1917,18 @@ public sealed class SDConvexPolygon : ShapeDistance
 
         for (var i = 0; i < lenEdges; ++i)
         {
-            ref var edge = ref edges[i];
-            var eA = edge.a;
-            var eB = edge.b;
-            var ex = eB.X - eA.X;
-            var ez = eB.Z - eA.Z;
-            var len = MathF.Sqrt(ex * ex + ez * ez);
-            if (len <= Epsilon)
+            ref readonly var edge = ref edges[i];
+            if (edge.Len <= Epsilon)
             {
-                continue; // skip degenerate
+                continue;
             }
-            var off = cushion * len; // scale cushion by edge length to avoid normalization
+            var off = cushion * edge.Len;
 
-            // s(t) = cross(ex,ez, (a - eA) + t*(b - a)) = s0 + t*s1
-            var s0 = ex * (a.Z - eA.Z) - ez * (a.X - eA.X);
-            var s1 = ex * dirz - ez * dirx;
+            var s0 = edge.EX * (a.Z - edge.AZ) - edge.EZ * (a.X - edge.AX);
+            var s1 = edge.EX * dirz - edge.EZ * dirx;
 
             if (cw)
             {
-                // s(t) <= off
                 if (!ClipLE_Unnormalized(s0, s1, off, ref tmin, ref tmax))
                 {
                     return false;
@@ -1930,7 +1936,6 @@ public sealed class SDConvexPolygon : ShapeDistance
             }
             else
             {
-                // s(t) >= -off
                 if (!ClipGE_Unnormalized(s0, s1, -off, ref tmin, ref tmax))
                 {
                     return false;

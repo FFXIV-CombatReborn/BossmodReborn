@@ -19,25 +19,40 @@ sealed class ParticipantInfo : CommonEnumInfo
     }
 
     private readonly Dictionary<uint, ParticipantData> _data = [];
+    private readonly uint _bossOID;
 
     public ParticipantInfo(List<Replay> replays, uint oid)
     {
         var moduleInfo = BossModuleRegistry.FindByOID(oid);
         _oidType = moduleInfo?.ObjectIDType;
+        _bossOID = oid;
         foreach (var replay in replays)
         {
-            foreach (var enc in replay.Encounters.Where(enc => enc.OID == oid))
+            for (var ei = 0; ei < replay.Encounters.Count; ++ei)
             {
+                var enc = replay.Encounters[ei];
+                if (enc.OID != oid)
+                {
+                    continue;
+                }
                 var minExistence = enc.Time.End.AddSeconds(-1d); // we don't want to add actors that spawned right before wipe, they could belong to reset
                 foreach (var (commonOID, participants) in enc.ParticipantsByOID)
                 {
                     var data = _data.GetOrAdd(commonOID);
                     var spawnedPreFight = 0;
-                    foreach (var p in participants.Where(p => !IsIgnored(p) && p.EffectiveExistence.Start <= minExistence))
+                    for (var pi = 0; pi < participants.Count; ++pi)
                     {
+                        var p = participants[pi];
+                        if (IsIgnored(p) || p.EffectiveExistence.Start > minExistence)
+                        {
+                            continue;
+                        }
                         data.Types.Add(p.Type);
                         data.Zones.Add((p.ZoneID, p.CFCID));
-                        data.Names.AddRange(p.NameHistory.Values);
+                        for (var ni = 0; ni < p.NameHistory.Count; ++ni)
+                        {
+                            data.Names.Add(p.NameHistory[ni].Value);
+                        }
 
                         if (p.ExistsInWorldAt(enc.Time.Start))
                         {
@@ -63,12 +78,20 @@ sealed class ParticipantInfo : CommonEnumInfo
     {
         foreach (var replay in replays)
         {
-            foreach (var p in replay.Participants.Where(p => !IsIgnored(p)))
+            for (var pi = 0; pi < replay.Participants.Count; ++pi)
             {
+                var p = replay.Participants[pi];
+                if (IsIgnored(p))
+                {
+                    continue;
+                }
                 var data = _data.GetOrAdd(p.OID);
                 data.Types.Add(p.Type);
                 data.Zones.Add((p.ZoneID, p.CFCID));
-                data.Names.AddRange(p.NameHistory.Values);
+                for (var ni = 0; ni < p.NameHistory.Count; ++ni)
+                {
+                    data.Names.Add(p.NameHistory[ni].Value);
+                }
                 data.SeenTargetable = p.TargetableHistory.Count > 0;
                 data.MinRadius = Math.Min(data.MinRadius, p.MinRadius);
                 data.MaxRadius = Math.Max(data.MaxRadius, p.MaxRadius);
@@ -90,7 +113,8 @@ sealed class ParticipantInfo : CommonEnumInfo
             };
             // for global, highlight by targetable; for encounter, highlight by being defined in enum
             var highlight = _oidType != null ? name == null : !kv.Value.SeenTargetable;
-            return new($"{kv.Key:X} ({_oidType?.GeneratedEnumName(kv.Key)}) '{kv.Value.Names.FirstOrDefault().name}' ({typeName})", false, highlight ? Colors.TextColor2 : Colors.TextColor1);
+            var firstName = kv.Value.Names.Count > 0 ? kv.Value.Names[0].name : null;
+            return new($"{kv.Key:X} ({_oidType?.GeneratedEnumName(kv.Key)}) '{firstName}' ({typeName})", false, highlight ? Colors.TextColor2 : Colors.TextColor1);
         }
         foreach (var (oid, data) in tree.Nodes(_data, map, kv => DrawSubContextMenu(kv.Key, kv.Value)))
         {
@@ -120,17 +144,17 @@ sealed class ParticipantInfo : CommonEnumInfo
     {
         if (ImGui.MenuItem("Generate enum for boss module"))
         {
-            ImGui.SetClipboardText(AddOIDEnum(new()).ToString());
+            ImGui.SetClipboardText(EnumText("OID", EnumMembers(false), hexValues: true));
+        }
+
+        if (ImGui.MenuItem("Generate merged enum for boss module (keeps existing values)"))
+        {
+            ImGui.SetClipboardText(EnumText("OID", EnumMembers(false), _oidType, SeenValues(_data.Keys), true));
         }
 
         if (ImGui.MenuItem("Generate missing enum values for boss module"))
         {
-            var sb = new StringBuilder();
-            foreach (var (name, val) in Utils.DedupKeys(_data.Where(kv => _oidType?.GeneratedEnumName(kv.Key) == null).Select(d => EnumMemberString(d.Key, d.Value))))
-            {
-                sb.AppendLine($"{name} = {val}");
-            }
-            ImGui.SetClipboardText(sb.ToString());
+            ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
     }
 
@@ -171,11 +195,11 @@ sealed class ParticipantInfo : CommonEnumInfo
 
     private static bool IsIgnored(Replay.Participant p) => p.Type is ActorType.Player or ActorType.Pet or ActorType.Chocobo or ActorType.Area or ActorType.Treasure or ActorType.Buddy;
     private string RadiusString(ParticipantData d) => d.MinRadius != d.MaxRadius ? string.Create(CultureInfo.InvariantCulture, $"{d.MinRadius:f3}-{d.MaxRadius:f3}") : string.Create(CultureInfo.InvariantCulture, $"{d.MinRadius:f3}");
-    private string GuessName(uint oid, ParticipantData d) => Utils.StringToIdentifier(d.Names.Count > 0 ? d.Names[0].name : $"Actor{oid:X}");
+    private string GuessName(uint oid, ParticipantData d) => ValidIdentifier(Utils.StringToIdentifier(d.Names.Count > 0 ? d.Names[0].name : ""), Utils.StringToIdentifier($"Actor{oid:X}"));
 
-    private (string Name, string Value) EnumMemberString(uint oid, ParticipantData data, string? forcedName = null)
+    private (string Name, string Value) EnumMemberString(uint oid, ParticipantData data, HashSet<string> used)
     {
-        var enumName = forcedName ?? _oidType?.GeneratedEnumName(oid) ?? ("_Gen_" + GuessName(oid, data));
+        var enumName = _oidType?.GeneratedEnumName(oid) ?? UniqueEnumName(IsBoss(oid) ? "Boss" : IsHelper(oid, data) ? "Helper" : GuessName(oid, data), used);
         var spawnStr = data.SpawnedPreFight.Count switch
         {
             0 => "?",
@@ -196,20 +220,52 @@ sealed class ParticipantInfo : CommonEnumInfo
         return (enumName, $"0x{oid:X}, // R{RadiusString(data)}, x{spawnStr}{typeStr}");
     }
 
-    private StringBuilder AddOIDEnum(StringBuilder sb, uint forcedBossOID = 0)
+    private List<string> EnumMembers(bool missingOnly)
     {
-        var members = _data.Select(d => EnumMemberString(d.Key, d.Value, d.Key == forcedBossOID ? "Boss" : null));
-
-        sb.AppendLine("public enum OID : uint");
-        sb.AppendLine("{");
-        foreach (var (key, val) in Utils.DedupKeys(members))
+        var ordered = new List<KeyValuePair<uint, ParticipantData>>(_data.Count);
+        foreach (var kv in _data)
         {
-            sb.AppendLine($"    {key} = {val}");
+            if (IsBoss(kv.Key))
+            {
+                ordered.Add(kv);
+            }
+        }
+        foreach (var kv in _data)
+        {
+            if (!IsBoss(kv.Key) && IsHelper(kv.Key, kv.Value))
+            {
+                ordered.Add(kv);
+            }
+        }
+        foreach (var kv in _data)
+        {
+            if (!IsBoss(kv.Key) && !IsHelper(kv.Key, kv.Value))
+            {
+                ordered.Add(kv);
+            }
         }
 
-        sb.AppendLine("}");
-        return sb;
+        var used = ReservedEnumNames(_oidType);
+        var pairs = new List<(string, string)>(ordered.Count);
+        foreach (var (oid, data) in ordered)
+        {
+            if (!missingOnly || _oidType?.GeneratedEnumName(oid) == null)
+            {
+                pairs.Add(EnumMemberString(oid, data, used));
+            }
+        }
+
+        var members = new List<string>(pairs.Count);
+        foreach (var (key, val) in Utils.DedupKeys(pairs))
+        {
+            members.Add($"{key} = {val}");
+        }
+        return members;
     }
+
+    private bool IsBoss(uint oid) => _bossOID != 0 && oid == _bossOID;
+
+    private bool IsHelper(uint oid, ParticipantData data) => _oidType?.GeneratedEnumName(oid) == "Helper" || (data.Types.Count != 0 && data.Types.TrueForAll(static t => t == ActorType.Helper));
 
     private StringBuilder AddBossModuleStub(StringBuilder sb, uint oid, ParticipantData data, bool withStates)
     {

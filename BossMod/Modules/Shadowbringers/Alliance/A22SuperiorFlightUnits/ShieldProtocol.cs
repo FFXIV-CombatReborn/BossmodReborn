@@ -7,8 +7,10 @@ sealed class ShieldProtocol(BossModule module) : BossComponent(module)
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
+        if (slot is < 0 or >= PartyState.MaxAllianceSize)
+            return;
         ref var assignedSlot = ref AssignedBoss[slot];
-        if (slot < PartyState.MaxAllianceSize && assignedSlot != null && WorldState.Actors.Find(actor.TargetID) is Actor target)
+        if (assignedSlot != null && WorldState.Actors.Find(actor.TargetID) is Actor target)
         {
             if (target != assignedSlot && target.OID is (uint)OID.FlightUnitALpha or (uint)OID.FlightUnitBEta or (uint)OID.FlightUnitCHi)
             {
@@ -19,7 +21,7 @@ sealed class ShieldProtocol(BossModule module) : BossComponent(module)
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
-        if (tether.ID == (uint)TetherID.ShieldProtocol && Raid.FindSlot(source.InstanceID) is var slot && slot >= 0)
+        if (tether.ID == (uint)TetherID.ShieldProtocol && Raid.FindSlot(source.InstanceID) is var slot && slot is >= 0 and < PartyState.MaxAllianceSize)
         {
             AssignedBoss[slot] = WorldState.Actors.Find(tether.Target);
         }
@@ -35,7 +37,7 @@ sealed class ShieldProtocol(BossModule module) : BossComponent(module)
             (uint)SID.ShieldProtocolC => bossmod.BossChi,
             _ => null
         };
-        if (boss != null && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (boss != null && Raid.FindSlot(actor.InstanceID) is var slot && slot is >= 0 and < PartyState.MaxAllianceSize)
         {
             AssignedBoss[slot] = boss;
         }
@@ -43,7 +45,7 @@ sealed class ShieldProtocol(BossModule module) : BossComponent(module)
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        if (status.ID is (uint)SID.ShieldProtocolA or (uint)SID.ShieldProtocolB or (uint)SID.ShieldProtocolC && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        if (status.ID is (uint)SID.ShieldProtocolA or (uint)SID.ShieldProtocolB or (uint)SID.ShieldProtocolC && Raid.FindSlot(actor.InstanceID) is var slot && slot is >= 0 and < PartyState.MaxAllianceSize)
         {
             AssignedBoss[slot] = null;
         }
@@ -51,8 +53,10 @@ sealed class ShieldProtocol(BossModule module) : BossComponent(module)
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        if (slot is < 0 or >= PartyState.MaxAllianceSize)
+            return;
         ref var assignedSlot = ref AssignedBoss[slot];
-        if (slot < PartyState.MaxAllianceSize && assignedSlot != null)
+        if (assignedSlot != null)
         {
             var count = hints.PotentialTargets.Count;
             for (var i = 0; i < count; ++i)

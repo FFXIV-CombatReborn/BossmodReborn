@@ -12,6 +12,16 @@ sealed class P3Inception1(BossModule module) : Components.CastCounter(module, (u
     private const float _crystalRadius = 5f;
     private const float _sphereRadius = 6f;
 
+    private bool AnyNearby(Actor actor, float radius, bool tethered)
+    {
+        foreach (var (s, p) in Raid.WithSlot(true, true, true))
+        {
+            if (p != actor && (_tetherSources[s] != null) == tethered && p.Position.InCircle(actor.Position, radius))
+                return true;
+        }
+        return false;
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!AllSpheresSpawned)
@@ -20,12 +30,12 @@ sealed class P3Inception1(BossModule module) : Components.CastCounter(module, (u
         var sphere = _tetherSources[slot];
         if (sphere != null)
         {
-            if (!sphere.IsDead && Raid.WithSlot(true, true, true).WhereSlot(s => _tetherSources[s] != null).InRadiusExcluding(actor, _sphereRadius * 2f).Any())
+            if (!sphere.IsDead && AnyNearby(actor, _sphereRadius * 2f, true))
                 hints.Add("GTFO from other tethers!");
         }
         else if (!CrystalsDone)
         {
-            if (Raid.WithSlot(true, true, true).WhereSlot(s => _tetherSources[s] == null).InRadiusExcluding(actor, _crystalRadius * 2f).Any())
+            if (AnyNearby(actor, _crystalRadius * 2f, false))
                 hints.Add("GTFO from other crystals!");
         }
     }

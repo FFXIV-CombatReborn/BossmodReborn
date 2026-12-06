@@ -205,7 +205,8 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
             p.PairAssignment = p.PartnerSlot == outerSlots.Item1 || p.PartnerSlot == outerSlots.Item2 ? PairAssignment.Outer : PairAssignment.Inner;
         }
         // 2. assign initial north/south
-        foreach (var (s1, s2) in _localTethers.Concat(_remoteTethers))
+        List<(int, int)> allTethers = [.. _localTethers, .. _remoteTethers];
+        foreach (var (s1, s2) in allTethers)
         {
             var p1 = Raid[s1];
             var p2 = Raid[s2];
@@ -359,10 +360,14 @@ sealed class P5DeltaOpticalLaser(BossModule module) : Components.GenericAOEs(mod
 
     private readonly AOEShapeRect _shape = new(100f, 8f);
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Source != null)
-            return new AOEInstance[1] { new(_shape, Source.Position, Source.Rotation, _activation) };
+        {
+            _oneAOEInstance[0] = new(_shape, Source.Position, Source.Rotation, _activation);
+            return _oneAOEInstance;
+        }
         return [];
     }
 
@@ -371,7 +376,7 @@ sealed class P5DeltaOpticalLaser(BossModule module) : Components.GenericAOEs(mod
     {
         if (id == 0x1E43 && actor.OID is (uint)OID.BeetleHelper or (uint)OID.FinalHelper)
         {
-            Source ??= Module.Enemies((uint)OID.OpticalUnit)[0];
+            Source ??= Module.Enemies((uint)OID.OpticalUnit) is [var unit, ..] ? unit : null;
             _activation = WorldState.FutureTime(20d);
         }
     }
@@ -386,7 +391,7 @@ sealed class P5DeltaExplosion(BossModule module) : Components.SimpleAOEs(module,
         if (_delta == null || Casters.Count > 0)
             return;
         var ps = _delta.Players[pcSlot];
-        var partner = Raid.WithSlot(true, true, true).WhereSlot(i => _delta.Players[i].IsLocal == ps.IsLocal && i != ps.PartnerSlot && _delta.Players[i].RocketPunch?.OID != ps.RocketPunch?.OID).FirstOrDefault().Item2;
+        var partner = Array.Find(Raid.WithSlot(true, true, true), e => _delta.Players[e.Item1].IsLocal == ps.IsLocal && e.Item1 != ps.PartnerSlot && _delta.Players[e.Item1].RocketPunch?.OID != ps.RocketPunch?.OID).Item2;
         if (partner != null)
             Arena.ZoneCircleOutline(partner.Position, 3f, Colors.Safe);
     }
@@ -400,6 +405,7 @@ sealed class P5DeltaHyperPulse(BossModule module) : Components.GenericAOEs(modul
     private static readonly AOEShapeRect _shape = new(100f, 4f);
     private const uint _numRepeats = 6u;
 
+    private readonly List<AOEInstance> _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_aoes.Count != 0)
@@ -409,11 +415,12 @@ sealed class P5DeltaHyperPulse(BossModule module) : Components.GenericAOEs(modul
         else if (_delta != null)
         {
             var len = _delta.ArmRotations.Length;
-            var aoes = new List<AOEInstance>(len);
+            var aoes = _aoesBuffer;
+            aoes.Clear();
             for (var i = 0; i < len; ++i)
             {
                 var pos = (Arena.Center + _delta.ArmOffset(i)).Quantized();
-                if (Raid.WithoutSlot(false, true, true).Closest(pos) == actor)
+                if (Raid.WithoutSlot(false, true, true).ClosestTo(pos) == actor)
                 {
                     var angle = Angle.FromDirection(actor.Position - pos);
                     for (var j = 0u; j < _numRepeats; ++j)
@@ -479,7 +486,19 @@ sealed class P5DeltaOversampledWaveCannon(BossModule module) : Components.Unifor
         if (_player == actor)
         {
             // ensure we hit only two intended targets
-            hints.Add("Aim monitor!", Raid.WithSlot(false, true, true).Exclude(actor).Any(ip => _shape.Check(ip.Item2.Position, actor.Position, actor.Rotation + _playerAngle) != _playerIntendedTargets[ip.Item1]));
+            var party = Raid.WithSlot(false, true, true);
+            var badAim = false;
+            var rot = actor.Rotation + _playerAngle;
+            for (var i = 0; i < party.Length; ++i)
+            {
+                var (s, p) = party[i];
+                if (p != actor && _shape.Check(p.Position, actor.Position, rot) != _playerIntendedTargets[s])
+                {
+                    badAim = true;
+                    break;
+                }
+            }
+            hints.Add("Aim monitor!", badAim);
         }
         else if (_player != null)
         {

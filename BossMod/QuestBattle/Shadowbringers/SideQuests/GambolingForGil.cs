@@ -12,7 +12,15 @@ internal class GambolingForGil(WorldState ws) : QuestBattle(ws)
 
                 if (player.FindStatus(DNC.SID.ClosedPosition) == null)
                 {
-                    var nashmeira = World.Party.WithoutSlot(false, true, false).FirstOrDefault(x => x.OID == 0x29D1);
+                    Actor? nashmeira = null;
+                    foreach (var x in World.Party.WithoutSlot(false, true, false))
+                    {
+                        if (x.OID == 0x29D1)
+                        {
+                            nashmeira = x;
+                            break;
+                        }
+                    }
                     if (nashmeira != null) { hints.ActionsToExecute.Push(ActionID.MakeSpell(DNC.AID.ClosedPosition), nashmeira, ActionQueue.Priority.High); } }
 
                 if (g.DanceSteps[0] == 0) { hints.ActionsToExecute.Push(ActionID.MakeSpell(DNC.AID.StandardStep), player, ActionQueue.Priority.High); } if (g.StepIndex == 2) { hints.ActionsToExecute.Push(ActionID.MakeSpell(DNC.AID.DoubleStandardFinish), player, ActionQueue.Priority.High); } })

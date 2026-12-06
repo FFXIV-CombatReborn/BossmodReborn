@@ -19,8 +19,21 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
     public override void Update()
     {
         // create entries for newly activated beacons
-        foreach (var s in Module.Enemies(_savage ? (uint)OID.SBeacon : (uint)OID.NBeacon).Where(s => s.ModelState.AnimState1 == 1 && !_beacons.Any(b => b.Source == s)))
+        foreach (var s in Module.Enemies(_savage ? (uint)OID.SBeacon : (uint)OID.NBeacon))
         {
+            if (s.ModelState.AnimState1 != 1)
+                continue;
+            var known = false;
+            for (var i = 0; i < _beacons.Count; ++i)
+            {
+                if (_beacons[i].Source == s)
+                {
+                    known = true;
+                    break;
+                }
+            }
+            if (known)
+                continue;
             _beacons.Add(new(s, WorldState.FutureTime(17.1d)));
         }
 
@@ -30,8 +43,12 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
             foreach (var b in ActiveBeacons())
             {
                 b.Targets.Clear();
-                foreach (var t in Raid.WithoutSlot(false, true, true).SortedByRange(b.Source.Position).Take(2))
+                Raid.WithoutSlot(false, true, true).SortedByRange(b.Source.Position, _sorted);
+                for (var i = 0; i < _sorted.Count && i < 2; ++i)
+                {
+                    var t = _sorted[i];
                     b.Targets.Add((t, Angle.FromDirection(t.Position - b.Source.Position)));
+                }
             }
         }
     }
@@ -50,7 +67,7 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
                 if (t.target == actor)
                 {
                     ++numBaits;
-                    clipping |= Raid.WithoutSlot(false, true, true).Exclude(actor).InShape(_shape, b.Source.Position, t.dir).Count != 0;
+                    clipping |= Raid.WithoutSlot(false, true, true).AnyInShape(_shape, b.Source.Position, t.dir, actor);
                 }
                 else
                 {
@@ -93,7 +110,19 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
         }
     }
 
-    private IEnumerable<Beacon> ActiveBeacons() => _beacons.Where(b => b.Activation != default).Take(_maxActive);
+    private readonly List<Actor> _sorted = [];
+    private readonly List<Beacon> _active = [];
+
+    private List<Beacon> ActiveBeacons()
+    {
+        _active.Clear();
+        for (var i = 0; i < _beacons.Count && _active.Count < _maxActive; ++i)
+        {
+            if (_beacons[i].Activation != default)
+                _active.Add(_beacons[i]);
+        }
+        return _active;
+    }
 }
 
 sealed class NInfernWave1(BossModule module) : InfernWave(module, false, false, 2);

@@ -29,18 +29,22 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module, (uint)AID.
     private DateTime? CastFinish;
     private static readonly AOEShapeRect rect = new(41f, 2f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = Termini.Count;
         if (count == 0)
             return [];
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var t = Termini[i];
             aoes[i] = new(rect, t.Position, t.Rotation, activation: CastFinish ?? WorldState.FutureTime(10d));
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)

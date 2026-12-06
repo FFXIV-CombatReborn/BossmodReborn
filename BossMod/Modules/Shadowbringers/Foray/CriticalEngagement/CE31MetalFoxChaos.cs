@@ -17,7 +17,8 @@ public enum AID : uint
     LaserShowerVisual = 20136, // Boss->self, 3.0s cast, single-target
     LaserShower = 20140, // Helper->location, 5.0s cast, range 10 circle
     Rush = 20139, // Boss->player, 3.0s cast, width 14 rect charge
-    SatelliteLaser = 20137 // Boss->self, 10.0s cast, range 100 circle
+    SatelliteLaser = 20137, // Boss->self, 10.0s cast, range 100 circle
+    DiffractiveLaserAdd = 21251 // 4th Legion armored weapon->location, 3.0s cast, range 5 circle
 }
 
 sealed class MagitekBitLasers(BossModule module) : Components.GenericAOEs(module)
@@ -29,6 +30,9 @@ sealed class MagitekBitLasers(BossModule module) : Components.GenericAOEs(module
     private static readonly AOEShapeRect rect = new(100f, 3f);
     private static readonly Angle a90 = 90f.Degrees(), a180 = 180f.Degrees();
 
+    private AOEInstance[] _bitAOEs = [];
+    private AOEInstance[] BitAOEsFor(int n) => _bitAOEs.Length >= n ? _bitAOEs : (_bitAOEs = new AOEInstance[n]);
+
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Type == Types.None)
@@ -36,7 +40,7 @@ sealed class MagitekBitLasers(BossModule module) : Components.GenericAOEs(module
 
         var bits = Module.Enemies((uint)OID.MagitekBit);
         var count = bits.Count;
-        Span<AOEInstance> aoes = new AOEInstance[count];
+        Span<AOEInstance> aoes = BitAOEsFor(count);
         var index = 0;
         var time = WorldState.CurrentTime > _times[0];
         if (Type == Types.SatelliteLaser && time)
@@ -106,6 +110,7 @@ sealed class MagitekBitLasers(BossModule module) : Components.GenericAOEs(module
 sealed class Rush(BossModule module) : Components.BaitAwayChargeCast(module, (uint)AID.Rush, 7f);
 sealed class LaserShower(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LaserShower, 10f);
 sealed class DiffractiveLaser(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DiffractiveLaser, new AOEShapeCone(60f, 75f.Degrees()));
+sealed class DiffractiveLaserAdd(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DiffractiveLaserAdd, 5f);
 sealed class SatelliteLaser(BossModule module) : Components.RaidwideCast(module, (uint)AID.SatelliteLaser, "Raidwide + all lasers fire at the same time");
 
 sealed class CE31MetalFoxChaosStates : StateMachineBuilder
@@ -115,6 +120,7 @@ sealed class CE31MetalFoxChaosStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<SatelliteLaser>()
             .ActivateOnEnter<DiffractiveLaser>()
+            .ActivateOnEnter<DiffractiveLaserAdd>()
             .ActivateOnEnter<LaserShower>()
             .ActivateOnEnter<MagitekBitLasers>()
             .ActivateOnEnter<Rush>();
@@ -124,5 +130,5 @@ sealed class CE31MetalFoxChaosStates : StateMachineBuilder
 [ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 13)] // bnpcname=9424
 public sealed class CE31MetalFoxChaos(WorldState ws, Actor primary) : BossModule(ws, primary, new(-234f, 262f), new ArenaBoundsSquare(29.5f))
 {
-    protected override bool CheckPull() => base.CheckPull() && Raid.Player()!.Position.InSquare(Arena.Center, 30f);
+    protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && player.Position.InSquare(Arena.Center, 30f);
 }

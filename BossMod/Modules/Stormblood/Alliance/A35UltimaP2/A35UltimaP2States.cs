@@ -12,11 +12,19 @@ class A35UltimaP2States : StateMachineBuilder
             .ActivateOnEnter<Auralight2>()
             .ActivateOnEnter<Bombardment>()
             .ActivateOnEnter<Embrace2>()
-            .ActivateOnEnter<GrandCrossAOE>()
+            .ActivateOnEnter<EmbraceTraps>()
+            .ActivateOnEnter<FlareIV>()
+            .ActivateOnEnter<GrandCross>()
             .ActivateOnEnter<Holy>()
-            .ActivateOnEnter<HolyIVBait>()
-            .ActivateOnEnter<HolyIVSpread>()
             .ActivateOnEnter<Plummet>()
-            .ActivateOnEnter<Cataclysm>();
+            .ActivateOnEnter<Cataclysm>()
+            .ActivateOnEnter<Shockwave>()
+            .ActivateOnEnter<CataclysmMaze>()
+            .ActivateOnEnter<DamageFloor>()
+            .ActivateOnEnter<BossHitbox>()
+            .ActivateOnEnter<BombardmentDominions>()
+            .ActivateOnEnter<RayOfLight>()
+            .ActivateOnEnter<DemiVirgoTowers>()
+            .ActivateOnEnter<DemiVirgoTether>();
     }
 }

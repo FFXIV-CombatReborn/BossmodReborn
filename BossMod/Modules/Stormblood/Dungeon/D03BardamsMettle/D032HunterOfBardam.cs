@@ -1,4 +1,4 @@
-namespace BossMod.Stormblood.Dungeon.D03BardamsMettle.D032HunterOfBardam;
+﻿namespace BossMod.Stormblood.Dungeon.D03BardamsMettle.D032HunterOfBardam;
 
 public enum OID : uint
 {
@@ -74,6 +74,7 @@ class CometAOE(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AI
 class MeteorImpact(BossModule module) : Components.CastLineOfSightAOE(module, (uint)AID.MeteorImpact, 50f, safeInsideHitbox: false)
 {
     private DateTime activation;
+    private readonly List<Actor> _blockers = [];
 
     public override ReadOnlySpan<Actor> BlockerActors()
     {
@@ -81,7 +82,8 @@ class MeteorImpact(BossModule module) : Components.CastLineOfSightAOE(module, (u
         var count = boulders.Count;
         if (count == 0)
             return [];
-        var actors = new List<Actor>();
+        var actors = _blockers;
+        actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var b = boulders[i];

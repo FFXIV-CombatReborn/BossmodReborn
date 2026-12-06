@@ -88,7 +88,7 @@ sealed class Un2SephirotStates : StateMachineBuilder
         // TODO: adds spawn either when all from previous set are dead or by timeout...
         Timeout(id, 0f)
             .SetHint(StateMachine.StateHint.DowntimeStart);
-        Condition(id + 1u, 2.6f, () => _module.Enemies((uint)OID.Cochma).Any(c => c.IsTargetable), "Initial adds")
+        Condition(id + 1u, 2.6f, () => _module.Enemies((uint)OID.Cochma).Exists(c => c.IsTargetable), "Initial adds")
             .SetHint(StateMachine.StateHint.DowntimeEnd);
         SimpleState(id + 0xFF0000u, 10000f, "Adds enrage");
     }

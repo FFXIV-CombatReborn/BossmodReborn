@@ -117,6 +117,7 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
 
     private readonly AOEShapeRect _shape = new(20f, 2.5f, -8f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = 0;
@@ -131,7 +132,10 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
         if (count == 0)
             return [];
 
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+            _aoesBuffer = new AOEInstance[aoesLen];
+        var aoes = _aoesBuffer;
         var index = 0;
         var center = Arena.Center.Quantized();
         for (var i = 0; i < countS; ++i)
@@ -151,7 +155,7 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
                 aoes[index++] = new(_shape, center, s.NextRotation, s.NextActivation, Colors.Danger);
             }
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -318,7 +322,17 @@ sealed class Fireworks2Hints(BossModule module) : BossComponent(module)
         if (_relNorth == null && _fireSpread?.Sequences.Count == 3 && _dartboard != null && _dartboard.ForbiddenColor != Dartboard.Color.None)
         {
             // relative north is the direction to fire spread that has two non-forbidden colors at both sides
-            _relNorth = _fireSpread.Sequences.FirstOrDefault(s => _dartboard.DirToColor(s.NextRotation - 5f.Degrees(), false) != _dartboard.ForbiddenColor && _dartboard.DirToColor(s.NextRotation + 5.Degrees(), false) != _dartboard.ForbiddenColor).NextRotation;
+            _relNorth = default;
+            var sequences = _fireSpread.Sequences;
+            for (var i = 0; i < sequences.Count; ++i)
+            {
+                var s = sequences[i];
+                if (_dartboard.DirToColor(s.NextRotation - 5f.Degrees(), false) != _dartboard.ForbiddenColor && _dartboard.DirToColor(s.NextRotation + 5f.Degrees(), false) != _dartboard.ForbiddenColor)
+                {
+                    _relNorth = s.NextRotation;
+                    break;
+                }
+            }
         }
     }
 

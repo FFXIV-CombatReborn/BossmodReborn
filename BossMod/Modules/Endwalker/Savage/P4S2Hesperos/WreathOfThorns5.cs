@@ -24,13 +24,20 @@ sealed class WreathOfThorns5(BossModule module) : BossComponent(module)
 
         if (_playersOrder.Count < 8)
         {
-            hints.Add("Spread!", Raid.WithoutSlot(false, true, true).InRadiusExcluding(actor, _impulseAOERadius).Any());
+            hints.Add("Spread!", Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, _impulseAOERadius));
         }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        hints.Add($"Order: {string.Join(" -> ", _playersOrder.Skip(_castsDone).Select(id => WorldState.Actors.Find(id)?.Name ?? "???"))}");
+        var sb = new StringBuilder();
+        for (var i = _castsDone; i < _playersOrder.Count; ++i)
+        {
+            if (i > _castsDone)
+                sb.Append(" -> ");
+            sb.Append(WorldState.Actors.Find(_playersOrder[i])?.Name ?? "???");
+        }
+        hints.Add($"Order: {sb}");
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)

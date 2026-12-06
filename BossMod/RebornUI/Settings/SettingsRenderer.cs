@@ -17,6 +17,9 @@ internal static class SettingsRenderer
         public readonly string? Format = layout?.Format;
         public readonly string[]? Options = layout?.Options ?? meta.Combo?.Values;
         public readonly M3ColorChoice[]? Choices = layout?.Choices;
+        public readonly float Step = layout?.Step ?? 0f;
+        public readonly float Factor = layout?.Factor ?? 1f;
+        public readonly Func<ConfigNode, bool>? EnabledWhen = layout?.EnabledWhen;
         public readonly (float Min, float Max, bool Logarithmic)? Slider = layout is { Min: { } min, Max: { } max } ? (min, max, false)
             : meta.Slider is { } slider ? (slider.Min, slider.Max, slider.Logarithmic) : null;
         public string Section = "";
@@ -80,6 +83,10 @@ internal static class SettingsRenderer
                 M3Widgets.SectionLabel(label);
             }
 
+            if (fields == null)
+            {
+                view.Layout?.SectionLead?.Invoke(node, group.Label ?? "", tree, ws);
+            }
             DrawFields(node, root, tree, ws, view, group.Roots, fields);
             if (fields == null)
             {
@@ -133,6 +140,7 @@ internal static class SettingsRenderer
             var cardIcon = named ? group.Icon : shown == 0 ? icon : FontAwesomeIcon.None;
             using (M3Card.Begin($"{typeName}#{i}", cardTitle, cardIcon, M3.AccentFor(shown + accentOffset)))
             {
+                view.Layout?.SectionLead?.Invoke(node, group.Label ?? "", tree, ws);
                 DrawFields(node, root, tree, ws, view, group.Roots, null);
                 view.Layout?.SectionExtras?.Invoke(node, group.Label ?? "", tree, ws);
                 if (i == last && view.HasCustom)
@@ -286,12 +294,18 @@ internal static class SettingsRenderer
             ? custom != SettingsLayout.NoCustom
             : type.GetMethod(nameof(ConfigNode.DrawCustom))?.DeclaringType != typeof(ConfigNode);
 
+        var fieldsByName = new Dictionary<string, FieldView>(fields.Length);
+        for (var i = 0; i < fields.Length; ++i)
+        {
+            fieldsByName.Add(fields[i].Meta.Name, fields[i]);
+        }
+
         return _views[type] = new()
         {
             Metadata = metadata,
             Layout = layout,
             Fields = fields,
-            FieldsByName = fields.ToDictionary(f => f.Meta.Name),
+            FieldsByName = fieldsByName,
             Groups = groups,
             Children = children,
             HasCustom = hasCustom,
@@ -389,7 +403,7 @@ internal static class SettingsRenderer
     }
 
     private static bool IsEnabled(ConfigNode node, NodeView view, FieldView field)
-        => field.Depends is not { Length: > 0 } depends || (IsDependencyEnabled(node, view, depends, view.Metadata.Fields.Length) ?? true);
+        => (field.EnabledWhen?.Invoke(node) ?? true) && (field.Depends is not { Length: > 0 } depends || (IsDependencyEnabled(node, view, depends, view.Metadata.Fields.Length) ?? true));
 
     private static bool? IsDependencyEnabled(ConfigNode node, NodeView view, string fieldName, int remainingDepth)
     {
@@ -398,7 +412,13 @@ internal static class SettingsRenderer
             return null;
         }
 
-        var parentDepends = view.FieldsByName.TryGetValue(fieldName, out var dependencyView) ? dependencyView.Depends : dependency.Display?.Depends;
+        view.FieldsByName.TryGetValue(fieldName, out var dependencyView);
+        if (dependencyView?.EnabledWhen is { } enabledWhen && !enabledWhen(node))
+        {
+            return false;
+        }
+
+        var parentDepends = dependencyView != null ? dependencyView.Depends : dependency.Display?.Depends;
         if (parentDepends is { Length: > 0 })
         {
             var parentEnabled = IsDependencyEnabled(node, view, parentDepends, remainingDepth - 1);
@@ -526,7 +546,7 @@ internal static class SettingsRenderer
 
     private static bool DrawProperty(in RowText row, ConfigNode node, FieldView field, float v)
     {
-        var changed = field.Slider is { } slider ? DrawSliderRow(row, ref v, slider, field.Format) : DrawNumberRow(row, ref v);
+        var changed = field.Slider is { } slider ? DrawSliderRow(row, ref v, slider, field) : DrawNumberRow(row, ref v);
         if (changed)
         {
             field.Meta.Setter(node, v);
@@ -537,7 +557,7 @@ internal static class SettingsRenderer
     private static bool DrawProperty(in RowText row, ConfigNode node, FieldView field, double v)
     {
         var f = (float)v;
-        var changed = field.Slider is { } slider ? DrawSliderRow(row, ref f, slider, field.Format) : DrawNumberRow(row, ref f);
+        var changed = field.Slider is { } slider ? DrawSliderRow(row, ref f, slider, field) : DrawNumberRow(row, ref f);
         if (changed)
         {
             field.Meta.Setter(node, (double)f);
@@ -789,14 +809,22 @@ internal static class SettingsRenderer
         return changed;
     }
 
-    private static bool DrawSliderRow(in RowText row, ref float v, (float Min, float Max, bool Logarithmic) slider, string? format)
+    private static bool DrawSliderRow(in RowText row, ref float v, (float Min, float Max, bool Logarithmic) slider, FieldView field)
     {
-        var range = slider.Max - slider.Min;
-        format ??= range >= 50f ? "%.0f" : range >= 5f ? "%.1f" : "%.2f";
+        var factor = field.Factor;
+        var min = slider.Min * factor;
+        var max = slider.Max * factor;
+        var range = max - min;
+        var format = field.Format ?? (range >= 50f ? "%.0f" : range >= 5f ? "%.1f" : "%.2f");
+        var shown = v * factor;
         var trackWidth = 150f * Scale;
-        var info = BeginRow(row, new(trackWidth + ReadoutGutter(FormatReadout(format, slider.Min), FormatReadout(format, slider.Max)), M3Widgets.ButtonHeight));
-        var changed = M3Widgets.Slider($"##{row.Id}", ref v, slider.Min, slider.Max, FormatReadout(format, v), trackWidth, slider.Logarithmic, row.Enabled);
+        var info = BeginRow(row, new(trackWidth + ReadoutGutter(FormatReadout(format, min), FormatReadout(format, max)), M3Widgets.ButtonHeight));
+        var changed = M3Widgets.Slider($"##{row.Id}", ref shown, min, max, FormatReadout(format, shown), trackWidth, slider.Logarithmic, row.Enabled, field.Step * factor);
         M3SettingRow.End(info);
+        if (changed)
+        {
+            v = field.Step > 0f ? MathF.Round(shown / factor, 4) : shown / factor;
+        }
         return changed;
     }
 

@@ -22,8 +22,13 @@ sealed class IconInfo : CommonEnumInfo
         _iidType = moduleInfo?.IconIDType;
         foreach (var replay in replays)
         {
-            foreach (var enc in replay.Encounters.Where(enc => enc.OID == oid))
+            for (var i = 0; i < replay.Encounters.Count; ++i)
             {
+                var enc = replay.Encounters[i];
+                if (enc.OID != oid)
+                {
+                    continue;
+                }
                 foreach (var icon in replay.EncounterIcons(enc))
                 {
                     var data = _data.GetOrAdd(icon.ID);
@@ -57,33 +62,39 @@ sealed class IconInfo : CommonEnumInfo
     {
         if (ImGui.MenuItem("Generate enum for boss module"))
         {
-            var sb = new StringBuilder("public enum IconID : uint\n{\n");
-            foreach (var (iid, data) in _data)
-            {
-                sb.Append($"    {EnumMemberString(iid, data)}\n");
-            }
+            ImGui.SetClipboardText(EnumText("IconID", EnumMembers(false)));
+        }
 
-            sb.Append("}\n");
-            ImGui.SetClipboardText(sb.ToString());
+        if (ImGui.MenuItem("Generate merged enum for boss module (keeps existing values)"))
+        {
+            ImGui.SetClipboardText(EnumText("IconID", EnumMembers(false), _iidType, SeenValues(_data.Keys)));
         }
 
         if (ImGui.MenuItem("Generate missing enum values for boss module"))
         {
-            var sb = new StringBuilder();
-            foreach (var (iid, data) in _data.Where(kv => _iidType?.GeneratedEnumName(kv.Key) == null))
-            {
-                sb.AppendLine(EnumMemberString(iid, data));
-            }
-
-            ImGui.SetClipboardText(sb.ToString());
+            ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
     }
 
-    private string EnumMemberString(uint iid, IconData data)
+    private List<string> EnumMembers(bool missingOnly)
+    {
+        var used = ReservedEnumNames(_iidType);
+        var members = new List<string>(_data.Count);
+        foreach (var (iid, data) in _data)
+        {
+            if (!missingOnly || _iidType?.GeneratedEnumName(iid) == null)
+            {
+                members.Add(EnumMemberString(iid, data, used));
+            }
+        }
+        return members;
+    }
+
+    private string EnumMemberString(uint iid, IconData data, HashSet<string> used)
     {
         string generateIconName() => Service.LuminaRow<Lockon>(iid)?.IconName.ToString() ?? iid.ToString();
 
-        var name = _iidType?.GeneratedEnumName(iid) ?? $"_Gen_Icon_{generateIconName()}";
+        var name = _iidType?.GeneratedEnumName(iid) ?? UniqueEnumName($"Icon_{generateIconName()}", used);
         return $"{name} = {iid}, // {OIDListString(data.SourceOIDs)}->{(data.TargetOIDs.Count == 0 ? "???" : data.SeenTargetNonSelf ? OIDListString(data.TargetOIDs) : "self")}";
     }
 }

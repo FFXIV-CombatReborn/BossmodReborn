@@ -18,7 +18,7 @@ internal class AGameOfLifeAndDeath(WorldState ws) : QuestBattle(ws)
             .WithConnection(new Vector3(658.84f, 21.58f, 61.18f))
             .With(obj => {
                 obj.Update += () => {
-                    var yuki = World.Actors.FirstOrDefault(x => x.OID == 0x1E62);
+                    var yuki = World.Actors.FirstMatching(x => x.OID == 0x1E62);
                     if (yuki == null) { return; } obj.CompleteIf(yuki.Position.AlmostEqual(new(659.82f, 56.63f), 3));
                 };
             }),

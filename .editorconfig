@@ -20,6 +20,8 @@ insert_final_newline = true
 # note: we enable analyzers on csproj level rather than here, so that we can avoid build time increase in debug builds
 #dotnet_analyzer_diagnostic.severity = warning
 
+dotnet_diagnostic.RS0030.severity = error
+
 dotnet_code_quality.api_surface = all # all rules should apply to all types
 dotnet_code_quality.CA1826.exclude_ordefault_methods = true # there is no good replacement for FirstOrDefault / LastOrDefault
 dotnet_code_quality.CA1707.api_surface = public, internal # we follow official naming conventions, which recommend private fields to have _ prefix - TODO: reconsider?..
@@ -166,8 +168,8 @@ csharp_style_deconstructed_variable_declaration = true
 dotnet_diagnostic.IDE0044.severity = warning # prefer marking fields as readonly if possible
 dotnet_style_readonly_field = true
 
-dotnet_diagnostic.IDE0045.severity = suggestion # suggest ternary over if-else for assignments, however sometimes it actually complicates code too much
-dotnet_diagnostic.IDE0046.severity = suggestion # suggest ternary over if-else for return, however sometimes it actually complicates code too much
+dotnet_diagnostic.IDE0045.severity = none # suggest ternary over if-else for assignments, however sometimes it actually complicates code too much
+dotnet_diagnostic.IDE0046.severity = none # suggest ternary over if-else for return, however sometimes it actually complicates code too much
 dotnet_style_prefer_conditional_expression_over_assignment = true
 dotnet_style_prefer_conditional_expression_over_return = true
 

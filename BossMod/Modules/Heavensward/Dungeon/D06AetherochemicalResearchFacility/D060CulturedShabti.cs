@@ -37,7 +37,7 @@ class D060CulturedShabtiStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 38u, NameID = 3838u, SortOrder = 9)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 38u, NameID = 3840u, SortOrder = 9)]
 public sealed class D060CulturedShabti : BossModule
 {
     public D060CulturedShabti(WorldState ws, Actor primary) : this(ws, primary, primary.PosRot.Z > 200f ? BuildArena() : D060ClonedConjurer.D060ClonedConjurer.BuildArena2()) { }

@@ -2,36 +2,34 @@ namespace BossMod.Heavensward.Alliance.A24Ozma;
 
 sealed class ArenaChanges(BossModule module) : BossComponent(module)
 {
-    private readonly uint[] arenaStatus = new uint[PartyState.MaxAllianceSize]; // 0 default arena, 1 split arena, 2 ozmashade arena
+    private uint _arenaStatus;
 
-    public override void DrawArenaBackground(int pcSlot, Actor pc)
+    public override void Update()
     {
-        var status = arenaStatus[pcSlot];
+        if (Module.Raid.Player() is not Actor pc)
+            return;
         var pos = pc.Position;
-        if (status != 1u && pos.InRect(new(300f, 260f), 34f, 19f))
+        if (_arenaStatus != 1u && pos.InRect(new(300f, 260f), 34f, 19f))
         {
             HandleSplitArena();
-            SetArenaStatus(pcSlot, 1u);
+            _arenaStatus = 1u;
         }
-        else if (status != 2u && pos.InSquare(new(301.5f, 205.5f), 31.5f))
+        else if (_arenaStatus != 2u && pos.InSquare(new(301.5f, 205.5f), 31.5f))
         {
             HandleOzmaShadeArena();
-            SetArenaStatus(pcSlot, 2u);
+            _arenaStatus = 2u;
         }
-        else if (status > 0u && pos.InSquare(new(280f, -404.5f), 40f))
+        else if (_arenaStatus > 0u && pos.InSquare(new(280f, -404.5f), 40f))
         {
             var arena = A24Ozma.BuildArena();
             Arena.Bounds = arena.arena;
             Arena.Center = arena.center;
-            SetArenaStatus(pcSlot, default);
+            _arenaStatus = default;
         }
     }
 
-    private void SetArenaStatus(int slot, uint status) => arenaStatus[slot] = status;
-
     private void HandleSplitArena()
     {
-        // extracted from collision data - material ID: 000070004
         WPos[] arena1 = [new(273.306f, 242.08784f), new(271.97888f, 242.14471f), new(270.55304f, 242.62935f), new(265.99969f, 242.87611f),
         new(265.99969f, 243.15482f), new(265.99969f, 243.29796f), new(265.99969f, 255.9353f), new(265.99969f, 272.87061f), new(266.20413f, 274.4176f),
         new(266.80356f, 275.85919f), new(267.75705f, 277.09711f), new(268.99969f, 278.047f), new(270.44678f, 278.6441f), new(271.99969f, 278.84778f),

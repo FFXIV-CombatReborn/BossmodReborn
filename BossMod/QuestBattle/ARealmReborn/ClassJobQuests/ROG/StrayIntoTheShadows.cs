@@ -24,7 +24,8 @@ internal class StrayIntoTheShadows(WorldState ws) : QuestBattle(ws)
         }
 
         // prevent autorot from helping v'kebbe since our job is to stealth
-        foreach (var target in hints.PotentialTargets.Where(p => !p.Actor.AggroPlayer))
-            target.Priority = AIHints.Enemy.PriorityUndesirable;
+        foreach (var target in hints.PotentialTargets)
+            if (!target.Actor.AggroPlayer)
+                target.Priority = AIHints.Enemy.PriorityUndesirable;
     }
 }
