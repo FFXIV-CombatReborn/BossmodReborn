@@ -9,9 +9,13 @@ sealed class TrickReload(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (SafeSlice > 0)
+        {
             hints.Add($"Order: {(FirstStack ? "stack" : "spread")} -> {SafeSlice} -> {(FirstStack ? "spread" : "stack")}");
+        }
         else if (NumLoads > 0)
+        {
             hints.Add($"Order: {(FirstStack ? "stack" : "spread")} -> ???");
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -23,9 +27,14 @@ sealed class TrickReload(BossModule module) : BossComponent(module)
                 break;
             case (uint)AID.Misload:
                 if (NumLoads == 0)
+                {
                     FirstStack = true;
+                }
                 else if (SafeSlice == 0)
+                {
                     SafeSlice = NumLoads;
+                }
+
                 ++NumLoads;
                 break;
         }
@@ -46,7 +55,9 @@ sealed class Trapshooting(BossModule module) : Components.UniformStackSpread(mod
             {
                 var target = Raid.WithoutSlot(false, true, true) is [var first, ..] ? first : null; // TODO: dunno how target is selected...
                 if (target != null)
+                {
                     AddStack(target, Module.CastFinishAt(spell, 4.1f));
+                }
             }
             else
             {

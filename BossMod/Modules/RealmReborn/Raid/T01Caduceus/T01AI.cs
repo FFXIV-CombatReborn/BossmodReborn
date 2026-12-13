@@ -46,13 +46,16 @@ class T01AI(BossModule module) : BossComponent(module)
         }
         else
         {
-            var kitedSlime = _slimes.FirstOrDefault(slime => slime.TargetID == actor.InstanceID);
+            var kitedSlime = _slimes.Find(slime => slime.TargetID == actor.InstanceID);
             if (kitedSlime != null)
             {
                 // kiting a slime: bring it near boss until low hp, then into boss
                 var dest = Module.PrimaryActor.Position;
                 if (kitedSlime.HPMP.CurHP > 0.2f * kitedSlime.HPMP.MaxHP)
+                {
                     dest += (kitedSlime.Position - Module.PrimaryActor.Position).Normalized() * (Module.PrimaryActor.HitboxRadius + kitedSlime.HitboxRadius + 6f); // 6 to avoid triggering whip back
+                }
+
                 hints.AddForbiddenZone(new SDInvertedCircle(dest, 2f), DateTime.MaxValue);
             }
             else
@@ -65,7 +68,9 @@ class T01AI(BossModule module) : BossComponent(module)
                     case PartyRolesConfig.Assignment.OT:
                         // when clone is about to spawn, have OT move closer to tank position
                         if (cloneSpawningSoon)
+                        {
                             hints.AddForbiddenZone(new SDInvertedCircle(Platforms.hexaPlatformCenters[6], 20), DateTime.MaxValue);
+                        }
                         //else if (clone != null)
                         //    SetPreferredPlatform(hints, 6);
                         break;
@@ -75,12 +80,18 @@ class T01AI(BossModule module) : BossComponent(module)
                         break;
                     case PartyRolesConfig.Assignment.R1:
                         if (!cloneSpawned)
+                        {
                             SetPreferredPlatform(hints, 8);
+                        }
+
                         break;
                     case PartyRolesConfig.Assignment.R2:
                         // TODO: there's a LOS problem if standing on starting platform - maybe just ignore these platforms?..
                         if (!cloneSpawned && actor.PosRot.Y > Platforms.PlatformHeights[0] - 0.1f)
+                        {
                             SetPreferredPlatform(hints, 0);
+                        }
+
                         break;
                 }
             }
@@ -98,7 +109,9 @@ class T01AI(BossModule module) : BossComponent(module)
                 {
                     e.Priority = 1; // this is a baseline; depending on whether we want to prioritize clone vs boss, clone's priority changes
                     if (cloneSpawningSoon && e.Actor.FindStatus((uint)SID.SteelScales) != null)
+                    {
                         e.Priority = AIHints.Enemy.PriorityPointless; // stop dps until stack can be dropped
+                    }
                 }
                 else
                 {
@@ -114,7 +127,10 @@ class T01AI(BossModule module) : BossComponent(module)
                     e.ShouldBeTanked = assignment == PartyRolesConfig.Assignment.OT;
                     e.PreferProvoking = true;
                     if ((e.Actor.Position - Module.PrimaryActor.Position).LengthSq() < 625)
+                    {
                         e.DesiredPosition = Platforms.hexaPlatformCenters[6];
+                    }
+
                     e.DesiredRotation = -90.Degrees();
                 }
                 e.AttackStrength = _hoodSwing!.SecondsUntilNextCast() < 3 ? 0.5f : 0.2f;
@@ -127,7 +143,6 @@ class T01AI(BossModule module) : BossComponent(module)
                 //e.Priority = predictedHP > 0.7f * e.Actor.HPMP.MaxHP ? (actor.Role is Role.Ranged or Role.Melee ? 3 : AIHints.Enemy.PriorityForbidAI) : AIHints.Enemy.PriorityForbidAI;
                 e.Priority = predictedHP > 0.2f * e.Actor.HPMP.MaxHP ? (e.Actor.TargetID == actor.InstanceID ? 3 : AIHints.Enemy.PriorityPointless) : AIHints.Enemy.PriorityPointless;
                 e.ShouldBeTanked = false;
-                e.ForbidDOTs = true;
             }
         }
     }

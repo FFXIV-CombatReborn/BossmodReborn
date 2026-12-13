@@ -51,7 +51,9 @@ class ForcefulImpactKB(BossModule module) : Components.SimpleKnockbacks(module, 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count != 0)
+        {
             hints.AddPredictedDamage(WorldState.Party.WithSlot(false, true).Mask(), Casters.Ref(0).Activation);
+        }
     }
 }
 class MutableLaws1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MutableLawsBig, 15f);
@@ -87,7 +89,7 @@ class TerminusVanquisherStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 804, NameID = 10935)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 804, NameID = 10935)]
 public class TerminusVanquisher(WorldState ws, Actor primary) : BossModule(ws, primary, TerminusLacerator.ArenaBounds.Center, TerminusLacerator.ArenaBounds)
 {
     public Actor? BossP2 => Enemies((uint)OID.TerminusVanquisher)[0];

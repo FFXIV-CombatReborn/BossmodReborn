@@ -8,7 +8,9 @@ sealed class SunriseSabbath(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (BaitOrder[slot] != 0)
+        {
             hints.Add($"Bait order: {BaitOrder[slot]}", false);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -47,7 +49,10 @@ sealed class SunriseSabbathSoaringSoulpress(BossModule module) : Components.Gene
             case (uint)AID.WickedSpecialCenterAOE:
             case (uint)AID.WickedSpecialSidesAOE:
                 foreach (var b in _birds)
+                {
                     AddTower(b, 2);
+                }
+
                 break;
         }
     }
@@ -91,7 +96,9 @@ sealed class SunriseSabbathElectronStream(BossModule module) : Components.Generi
         {
             var t = ClosestTo(Raid.WithoutSlot(false, true, true), c.cannon.Position);
             if (t != null)
+            {
                 CurrentBaits.Add(new(c.cannon, t, _shape));
+            }
         }
     }
 
@@ -100,11 +107,20 @@ sealed class SunriseSabbathElectronStream(BossModule module) : Components.Generi
         base.DrawArenaForeground(pcSlot, pc);
 
         foreach (var c in Cannons)
+        {
             Arena.ActorInsideBounds(c.cannon.Position, c.cannon.Rotation, Colors.Object); // these cannons are right on bounds, it's quite ugly if half of them are drawn differently...
+        }
+
         if (!ForbiddenPlayers[pcSlot] && _sabbath != null)
+        {
             foreach (var c in Cannons)
+            {
                 if (c.positron == _sabbath.Positron[pcSlot])
+                {
                     Arena.ZoneCircleOutline(c.cannon.Position, 1, Colors.Safe);
+                }
+            }
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)

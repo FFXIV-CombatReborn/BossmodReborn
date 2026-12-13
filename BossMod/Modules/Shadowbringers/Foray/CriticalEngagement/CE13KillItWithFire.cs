@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x2E2F, // R2.25
     RottenMandragora = 0x2E30, // R1.05
     Pheromones = 0x2E31, // R1.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -130,7 +130,7 @@ sealed class CE13KillItWithFireStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 1)] // bnpcname=9391
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 1)] // bnpcname=9391
 public sealed class CE13KillItWithFire(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(-90f, 700f), 29.5f, 32)]);

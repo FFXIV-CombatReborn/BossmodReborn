@@ -8,7 +8,7 @@ public enum OID : uint
     WhirlwindSmall = 0x3AEC, // R1.33
     AntiqueBoulder = 0x39A3, // R1.8
     HatefulVisage = 0x39A0, // R2.25
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x18, Helper type
 }
 
 public enum AID : uint

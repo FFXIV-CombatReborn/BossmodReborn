@@ -11,6 +11,7 @@ sealed class LandslideBurst(BossModule module) : Components.GenericAOEs(module)
     private readonly AOEShapeRect _shapeLandslide = new(40.25f, 3f);
     private readonly AOEShapeCircle _shapeBurst = new(6.3f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var landslideCount = _landslides.Count;
@@ -18,9 +19,17 @@ sealed class LandslideBurst(BossModule module) : Components.GenericAOEs(module)
 
         var totalCount = landslideCount + burstCount;
         if (totalCount == 0)
+        {
             return [];
+        }
 
-        var aoes = new AOEInstance[totalCount];
+        var aoesLen = totalCount;
+        if (_aoesBuffer.Length < aoesLen)
+        {
+            _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
+        var aoes = _aoesBuffer;
         var index = 0;
 
         for (var i = 0; i < landslideCount; ++i)
@@ -33,7 +42,7 @@ sealed class LandslideBurst(BossModule module) : Components.GenericAOEs(module)
             var b = _bursts[i];
             aoes[index++] = new(_shapeBurst, b.CastInfo!.LocXZ, b.CastInfo.Rotation, Module.CastFinishAt(b.CastInfo));
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

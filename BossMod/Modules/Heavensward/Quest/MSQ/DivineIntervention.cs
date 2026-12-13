@@ -52,7 +52,7 @@ class SerGrinnauxStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67133, NameID = 3850)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67133, NameID = 3850)]
 public class SerGrinnaux(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Capsule(new(default, 1.979f), 3.66f, 11.45f, 50, 90f.Degrees())], [new Rectangle(new(default, -9.995f), 4f, 0.7f)]);

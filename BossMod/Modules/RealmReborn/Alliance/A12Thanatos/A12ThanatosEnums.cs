@@ -23,6 +23,7 @@ public enum AID : uint
     TerrorTouch = 1661, // Sandman->MagicPot, no cast, single-target
     AstralLight = 1759, // MagicPot->self, 3.0s cast, range 6+R circle
     SweetSteel = 489, // Nemesis->self, no cast, range 6+R ?-degree cone
+    DarkMist = 1833 // 10y circle
 }
 
 public enum SID : uint

@@ -17,6 +17,12 @@ public enum AID : uint
     Obliterate = 42238 // Boss->self, 2.0s cast, range 60 circle
 }
 
+public enum SID : uint
+{
+    Stun = 2, // Boss->player, extra=0x0
+    VulnerabilityDown = 350, // None->boss, extra=0x0
+}
+
 sealed class BoulderClapTrueGrit(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.BoulderClap, (uint)AID.TrueGrit], new AOEShapeCone(14.2f, 60.Degrees()));
 sealed class Rockslide(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Rockslide, new AOEShapeRect(16.2f, 4f));
 sealed class Obliterate(BossModule module) : Components.RaidwideCast(module, (uint)AID.Obliterate);
@@ -32,7 +38,7 @@ sealed class D082TempleGuardianStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus, Chuggalo", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 9, NameID = 1569)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus, Chuggalo)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 9, NameID = 1569)]
 public sealed class D082TempleGuardian(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly ArenaBoundsCustom arena = new([new PolygonCustom([new(66.5f, -33.7f), new(58.6f, -25), new(51.4f, -22.5f),

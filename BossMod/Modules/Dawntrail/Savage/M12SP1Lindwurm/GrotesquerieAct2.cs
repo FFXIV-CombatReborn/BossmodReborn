@@ -20,23 +20,37 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0 || slot >= 8)
+        {
             return;
+        }
 
         // got alpha/beta
         if (status.ID == (uint)SID.BondsOfFleshAlpha)
+        {
             _alphaBeta[slot] = 1;
+        }
         else if (status.ID == (uint)SID.BondsOfFleshBeta)
+        {
             _alphaBeta[slot] = 0;
+        }
 
         // got X in line
         if (status.ID == (uint)SID.FirstInLine)
+        {
             _position[slot] = 1;
+        }
         else if (status.ID == (uint)SID.SecondInLine)
+        {
             _position[slot] = 2;
+        }
         else if (status.ID == (uint)SID.ThirdInLine)
+        {
             _position[slot] = 3;
+        }
         else if (status.ID == (uint)SID.FourthInLine)
+        {
             _position[slot] = 4;
+        }
 
         if (_alphaBeta[slot] >= 0 && _position[slot] > 0)
         {
@@ -46,20 +60,28 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
 
         // player soaked their tower, clear assignment
         if (status.ID == (uint)SID.PoisonResistanceDownII)
+        {
             _playerAssignedSpawnIndex[slot] = -1;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0 || slot >= 8)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID.BondsOfFleshAlpha || status.ID == (uint)SID.BondsOfFleshBeta)
+        {
             _alphaBeta[slot] = -1;
+        }
 
         if (status.ID is (uint)SID.FirstInLine or (uint)SID.SecondInLine or (uint)SID.ThirdInLine or (uint)SID.FourthInLine)
+        {
             _position[slot] = 0;
+        }
     }
 
     // returns which tower (0-7) a player should soak based on their debuffs
@@ -118,7 +140,9 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
         foreach (var actor in Module.Enemies((uint)OID.BloodVessel))
         {
             if (actor.IsDestroyed || !IsVesselVisible(actor))
+            {
                 continue;
+            }
 
             var alreadyTracked = false;
             for (var i = 0; i < 8; ++i)
@@ -159,11 +183,15 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
         for (var spawnIndex = 0; spawnIndex < _nextSpawnIndex; ++spawnIndex)
         {
             if (_towerSoaked[spawnIndex])
+            {
                 continue;
+            }
 
             var vesselId = _vesselBySpawnIndex[spawnIndex];
             if (vesselId == 0)
+            {
                 continue;
+            }
 
             Actor? vessel = null;
             foreach (var actor in Module.Enemies((uint)OID.BloodVessel))
@@ -176,7 +204,9 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
             }
 
             if (vessel == null)
+            {
                 continue;
+            }
 
             var isAlphaTower = spawnIndex < 4;
             var towerIndexInSet = spawnIndex % 4;
@@ -188,12 +218,14 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
             {
                 var playerIsAlpha = _alphaBeta[slot] == 1;
                 var playerPosition = _position[slot];
-                var shouldSoak = (isAlphaTower == playerIsAlpha) &&
-                                 (playerPosition == requiredPosition) &&
-                                 (_playerAssignedSpawnIndex[slot] == spawnIndex);
+                var shouldSoak = isAlphaTower == playerIsAlpha &&
+                                 playerPosition == requiredPosition &&
+                                 _playerAssignedSpawnIndex[slot] == spawnIndex;
 
                 if (!shouldSoak)
+                {
                     forbidden.Set(slot);
+                }
             }
 
             Towers.Add(new(vessel.Position, TowerRadius, 1, 1, forbidden, default, vesselId));
@@ -232,15 +264,19 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Towers.Count == 0)
+        {
             return;
+        }
 
         base.AddHints(slot, actor, hints);
 
         var spawnIndex = _playerAssignedSpawnIndex[slot];
         if (spawnIndex < 0)
+        {
             return;
+        }
 
-        var towerNum = (spawnIndex % 4) + 1;
+        var towerNum = spawnIndex % 4 + 1;
         var towerType = spawnIndex < 4 ? "Boss" : "Chain";
 
         hints.Add($"Soak {towerType} Tower #{towerNum}", false);
@@ -256,7 +292,9 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
             ref readonly var t = ref towers[i];
 
             if (IsPlayerAssignedTower(pcSlot, t.ActorID))
+            {
                 continue;
+            }
 
             t.Shape.Draw(Arena, t.Position, t.Rotation);
         }
@@ -272,7 +310,9 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
             ref readonly var t = ref towers[i];
 
             if (!IsPlayerAssignedTower(pcSlot, t.ActorID))
+            {
                 continue;
+            }
 
             var isInside = t.IsInside(pc);
             var color = isInside ? Colors.Danger : Colors.Safe;
@@ -284,7 +324,9 @@ sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(modu
     {
         var assignedSpawnIndex = _playerAssignedSpawnIndex[slot];
         if (assignedSpawnIndex < 0 || assignedSpawnIndex >= 8)
+        {
             return false;
+        }
 
         return _vesselBySpawnIndex[assignedSpawnIndex] == towerActorID;
     }

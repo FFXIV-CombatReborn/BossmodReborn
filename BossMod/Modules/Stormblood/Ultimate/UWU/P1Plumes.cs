@@ -49,7 +49,6 @@ sealed class P1Plumes(BossModule module) : BossComponent(module)
                 continue;
             }
 
-            enemy.ForbidDOTs = true;
             enemy.DesiredPosition = dest;
 
             switch (plume.OID)

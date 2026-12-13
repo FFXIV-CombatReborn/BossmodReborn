@@ -18,7 +18,9 @@ sealed class P3SniperCannon(BossModule module) : Components.UniformStackSpread(m
     {
         base.DrawArenaForeground(pcSlot, pc);
         foreach (var s in EnumerateSafeSpots(pcSlot))
+        {
             Arena.ZoneCircleOutline(s, 1f, Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -53,47 +55,77 @@ sealed class P3SniperCannon(BossModule module) : Components.UniformStackSpread(m
     private void Assign(int slot, PlayerRole role)
     {
         if (slot < 0)
+        {
             return;
+        }
+
         _playerStates[slot].Role = role;
 
         if (Spreads.Count < 4 || Stacks.Count < 2)
+        {
             return; // too early to build assignments
+        }
 
         _haveSafeSpots = true;
 
         var slotsInPriorityOrder = Utils.MakeArray(PartyState.MaxPartySize, -1);
         foreach (var a in _config.P3IntermissionAssignments.Resolve(Raid))
+        {
             slotsInPriorityOrder[a.group] = a.slot;
+        }
 
         int[] assignedRoles = [0, 0, 0];
         foreach (var s in slotsInPriorityOrder)
+        {
             if (s >= 0)
+            {
                 _playerStates[s].Order = ++assignedRoles[(int)_playerStates[s].Role];
+            }
+        }
     }
 
     private List<WPos> EnumerateSafeSpots(int slot)
     {
         if (!_haveSafeSpots)
+        {
             return [];
+        }
+
         var safespots = new List<WPos>();
         var ps = _playerStates[slot];
         if (ps.Role == PlayerRole.Spread)
         {
             if (ps.Order is 0 or 1)
+            {
                 safespots.Add(SafeSpotAt(-90f.Degrees()));
+            }
+
             if (ps.Order is 0 or 2)
+            {
                 safespots.Add(SafeSpotAt(-45f.Degrees()));
+            }
+
             if (ps.Order is 0 or 3)
+            {
                 safespots.Add(SafeSpotAt(45f.Degrees()));
+            }
+
             if (ps.Order is 0 or 4)
+            {
                 safespots.Add(SafeSpotAt(90f.Degrees()));
+            }
         }
         else
         {
             if (ps.Order is 0 or 1)
+            {
                 safespots.Add(SafeSpotAt(-135f.Degrees()));
+            }
+
             if (ps.Order is 0 or 2)
+            {
                 safespots.Add(SafeSpotAt(135f.Degrees()));
+            }
         }
         return safespots;
     }
@@ -124,7 +156,9 @@ sealed class P3WaveRepeater(BossModule module) : Components.ConcentricAOEs(modul
             _ => -1
         };
         if (!AdvanceSequence(order, caster.Position, WorldState.FutureTime(2.1d)))
+        {
             ReportError($"Unexpected ring {order}");
+        }
     }
 }
 
@@ -135,7 +169,9 @@ class P3IntermissionVoidzone(BossModule module) : Components.Voidzone(module, 6f
         var enemies = module.Enemies((uint)OID.P3IntermissionVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -143,7 +179,9 @@ class P3IntermissionVoidzone(BossModule module) : Components.Voidzone(module, 6f
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -159,7 +197,10 @@ sealed class P3ColossalBlow(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 3 ? 3 : count;
         return CollectionsMarshal.AsSpan(AOEs)[..max];
     }
@@ -167,7 +208,9 @@ sealed class P3ColossalBlow(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID is (uint)OID.LeftArmUnit or (uint)OID.RightArmUnit && id is 0x1E43 or 0x1E44)
+        {
             AOEs.Add(new(_shape, actor.Position.Quantized(), default, WorldState.FutureTime(13.5d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

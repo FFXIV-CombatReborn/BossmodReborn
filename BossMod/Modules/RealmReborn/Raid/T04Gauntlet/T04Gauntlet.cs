@@ -34,6 +34,7 @@ class GravityThrustPox(BossModule module) : Components.GenericAOEs(module, defau
 {
     private static readonly AOEShape _shape = new AOEShapeRect(50, 50);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var rooks = ((T04Gauntlet)Module).Rooks;
@@ -41,27 +42,41 @@ class GravityThrustPox(BossModule module) : Components.GenericAOEs(module, defau
         var countR = rooks.Count;
 
         if (countR == 0)
+        {
             return [];
+        }
 
         for (var i = 0; i < countR; ++i)
         {
             if (rooks[i].CastInfo?.TargetID == actor.InstanceID)
+            {
                 ++count;
+            }
         }
 
         if (count == 0)
+        {
             return [];
+        }
 
-        var aoes = new AOEInstance[count];
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+        {
+            _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
+        var aoes = _aoesBuffer;
         var index = 0;
 
         for (var i = 0; i < countR; ++i)
         {
             var c = rooks[i];
             if (c.CastInfo?.TargetID == actor.InstanceID)
+            {
                 aoes[index++] = new(_shape, c.Position, c.CastInfo!.Rotation, Module.CastFinishAt(c.CastInfo));
+            }
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 }
 
@@ -85,13 +100,17 @@ class T04GauntletStates : StateMachineBuilder
                 {
                     var t = tStart[0];
                     if (t.IsTargetable || t.IsDestroyed)
+                    {
                         return true;
+                    }
                 }
                 if (countE != 0)
                 {
                     var t = tEnd[0];
                     if (t.IsTargetable || t.IsDestroyed)
+                    {
                         return true;
+                    }
                 }
                 return false;
             };
@@ -105,13 +124,17 @@ class T04GauntletStates : StateMachineBuilder
             for (var i = 0; i < countS; ++i)
             {
                 if (_module.Soldiers[i].IsTargetable)
+                {
                     return true;
+                }
             }
             var countK = _module.Knights.Count;
             for (var i = 0; i < countK; ++i)
             {
                 if (_module.Knights[i].IsTargetable)
+                {
                     return true;
+                }
             }
             return false;
         }, "2x Soldiers + 2x Knights");
@@ -122,7 +145,9 @@ class T04GauntletStates : StateMachineBuilder
             for (var i = 0; i < count; ++i)
             {
                 if (_module.Dreadnaughts[i].IsTargetable)
+                {
                     return true;
+                }
             }
             return false;
         }, "Dreadnaught + 4x Bugs");
@@ -133,7 +158,9 @@ class T04GauntletStates : StateMachineBuilder
             for (var i = 0; i < count; ++i)
             {
                 if (_module.Rooks[i].IsTargetable)
+                {
                     return true;
+                }
             }
             return false;
         }, "2x Rooks + 4x Bugs")
@@ -149,23 +176,35 @@ class T04GauntletStates : StateMachineBuilder
             {
                 var d = _module.Dreadnaughts[i];
                 if (d.IsTargetable && !d.IsDead)
+                {
                     hasDreadnaught = true;
+                }
             }
             if (!hasDreadnaught)
+            {
                 return false;
+            }
+
             for (var i = 0; i < countS; ++i)
             {
                 var s = _module.Soldiers[i];
                 if (s.IsTargetable && !s.IsDead)
+                {
                     hasSoldier = true;
+                }
             }
             if (!hasSoldier)
+            {
                 return false;
+            }
+
             for (var i = 0; i < countK; ++i)
             {
                 var k = _module.Knights[i];
                 if (k.IsTargetable && !k.IsDead)
+                {
                     hasKnight = true;
+                }
             }
             return hasDreadnaught && hasSoldier && hasKnight;
         }, "Dreadnaught + Soldier + Knight")
@@ -182,31 +221,48 @@ class T04GauntletStates : StateMachineBuilder
             {
                 var d = _module.Dreadnaughts[i];
                 if (d.IsTargetable && !d.IsDead)
+                {
                     hasDreadnaught = true;
+                }
             }
             if (!hasDreadnaught)
+            {
                 return false;
+            }
+
             for (var i = 0; i < countS; ++i)
             {
                 var s = _module.Soldiers[i];
                 if (s.IsTargetable && !s.IsDead)
+                {
                     hasSoldier = true;
+                }
             }
             if (!hasSoldier)
+            {
                 return false;
+            }
+
             for (var i = 0; i < countK; ++i)
             {
                 var k = _module.Knights[i];
                 if (k.IsTargetable && !k.IsDead)
+                {
                     hasKnight = true;
+                }
             }
             if (!hasKnight)
+            {
                 return false;
+            }
+
             for (var i = 0; i < countB; ++i)
             {
                 var b = _module.Bugs[i];
                 if (b.IsTargetable && !b.IsDead)
+                {
                     hasBug = true;
+                }
             }
             return hasDreadnaught && hasSoldier && hasKnight && hasBug;
         }, "Dreadnaught + Soldier + Knight + Rook + 2x Bugs");
@@ -216,7 +272,7 @@ class T04GauntletStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.TerminalStart, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 96)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.TerminalStart, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 96)]
 public class T04Gauntlet : BossModule
 {
     public readonly List<Actor> P1Bugs;
@@ -264,7 +320,9 @@ public class T04Gauntlet : BossModule
         {
             var t = tStart[0];
             if (!t.IsTargetable)
+            {
                 return true;
+            }
         }
         return false;
     }

@@ -35,8 +35,12 @@ sealed class ScreamOfTheFallen(BossModule module) : Components.UniformStackSprea
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (!IsSpreadTarget(pc))
+        {
             foreach (var t in ActiveTowers(_second[pcSlot]))
+            {
                 Arena.ZoneCircleOutline(t.Position, _towerRadius, Colors.Safe, 2f);
+            }
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -55,7 +59,9 @@ sealed class ScreamOfTheFallen(BossModule module) : Components.UniformStackSprea
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.NExplosion or (uint)AID.SExplosion)
+        {
             _towers.Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -82,12 +88,16 @@ sealed class ScreamOfTheFallen(BossModule module) : Components.UniformStackSprea
         if (second)
         {
             for (var i = 0; i < 2 && i < count; ++i)
+            {
                 result.Add(_towers[i]);
+            }
         }
         else
         {
             for (var i = 2; i < count; ++i)
+            {
                 result.Add(_towers[i]);
+            }
         }
         return result;
     }

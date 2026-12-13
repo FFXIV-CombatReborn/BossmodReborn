@@ -2,32 +2,32 @@ namespace BossMod.Stormblood.Dungeon.D10HellsLid.D102Kamaitachi;
 
 public enum OID : uint
 {
-    Boss = 0x20BD,
-    TsumujiKaze = 0x20BE,
-    Northerly = 0x20F1,
-    Gale = 0x20F2,
-    Helper = 0x18D6
+    Boss = 0x20BD, // R=4.200
+    TsumujiKaze = 0x20BE, // R=1.200
+    Northerly = 0x20F1, // R=0.600
+    Gale = 0x20F2, // R=1.000
+    Helper = 0x18D6 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
-    WhippingWhittret = 10182,
-    ThePatientBlade = 10183,
-    CirclingWinds = 10184,
-    RollingWinds = 10185,
-    WhisperInTheWind = 10186,
-    ReapersGale = 10187,
-    LateHarvest = 10188,
-    Windage = 10189,
-    TheStormsGrip = 10190,
-    ReapersGaleVisual = 10599,
-    Tornado = 9342
+    AutoAttack = 870, // Boss->player, no cast, single-target
+    WhippingWhittret = 10182, // Boss->player, no cast, single-target
+    ThePatientBlade = 10183, // Boss->self, 5.0s cast, range 40+R 180.000-degree cone
+    CirclingWinds = 10184, // Boss->self, 5.0s cast, range 10-20 donut
+    RollingWinds = 10185, // Boss->self, 5.0s cast, range 80+R width 10 rect
+    WhisperInTheWind = 10186, // Boss->self, 3.0s cast, single-target
+    ReapersGale = 10187, // Boss->self, 5.0s cast, range 40+R circle
+    LateHarvest = 10188, // Boss->location, no cast, width 10 rect charge
+    Windage = 10189, // Northerly->self, no cast, range 4 circle
+    TheStormsGrip = 10190, // Helper->player, no cast, single-target
+    ReapersGaleVisual = 10599, // Helper->self, 5.0s cast, range 45+R circle
+    Tornado = 9342 // TsumujiKaze->location, 5.0s cast, range 6 circle
 }
 
 public enum TetherID : uint
 {
-    LateHarvest = 72
+    LateHarvest = 72 // Gale->Gale
 }
 
 sealed class ThePatientBlade(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThePatientBlade, new AOEShapeCone(44.2f, 90f.Degrees()));
@@ -48,7 +48,9 @@ sealed class Windage(BossModule module) : Components.Voidzone(module, 4f, AliveS
         {
             var e = enemies[i];
             if (!e.IsDeadOrDestroyed)
+            {
                 res.Add(e);
+            }
         }
         return res;
     }
@@ -65,7 +67,9 @@ sealed class TheStormsGrip(BossModule module) : Components.Voidzone(module, 2f, 
         {
             var e = enemies[i];
             if (!e.IsDeadOrDestroyed)
+            {
                 res.Add(e);
+            }
         }
         return res;
     }
@@ -90,7 +94,10 @@ sealed class LateHarvest(BossModule module) : Components.GenericAOEs(module, (ui
     {
         var count = _dashes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         var outCount = 0;
         for (var i = 0; i < count; ++i)
@@ -101,7 +108,9 @@ sealed class LateHarvest(BossModule module) : Components.GenericAOEs(module, (ui
             var diff = end - start;
             var len = diff.Length();
             if (len > 0.1f)
+            {
                 aoes[outCount++] = new(new AOEShapeRect(len, 5f), start, Angle.FromDirection(diff), d.Activation);
+            }
         }
         return aoes.AsSpan(0, outCount);
     }
@@ -126,7 +135,10 @@ sealed class LateHarvest(BossModule module) : Components.GenericAOEs(module, (ui
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.LateHarvest)
+        {
             return;
+        }
+
         for (var i = 0; i < _dashes.Count; ++i)
         {
             var d = _dashes[i];
@@ -144,7 +156,10 @@ sealed class LateHarvest(BossModule module) : Components.GenericAOEs(module, (ui
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.LateHarvest || _dashes.Count == 0)
+        {
             return;
+        }
+
         var bestIdx = -1;
         var bestDist = float.MaxValue;
         for (var i = 0; i < _dashes.Count; ++i)
@@ -160,7 +175,9 @@ sealed class LateHarvest(BossModule module) : Components.GenericAOEs(module, (ui
             }
         }
         if (bestIdx >= 0)
+        {
             _dashes.RemoveAt(bestIdx);
+        }
     }
 
     public override void Update()
@@ -168,7 +185,9 @@ sealed class LateHarvest(BossModule module) : Components.GenericAOEs(module, (ui
         for (var i = _dashes.Count - 1; i >= 0; --i)
         {
             if (WorldState.CurrentTime > _dashes[i].Activation.AddSeconds(4d))
+            {
                 _dashes.RemoveAt(i);
+            }
         }
     }
 }
@@ -190,7 +209,7 @@ sealed class D102KamaitachiStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 284, NameID = 6995)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LTS", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 284, NameID = 6995)]
 public sealed class D102Kamaitachi(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaBounds.Center, ArenaBounds)
 {
     public static readonly ArenaBoundsCustom ArenaBounds = new(

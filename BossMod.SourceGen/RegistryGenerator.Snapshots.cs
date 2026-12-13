@@ -1,10 +1,10 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Text;
 
 namespace BossMod.SourceGen;
 
@@ -229,7 +229,7 @@ public sealed partial class RegistryGenerator
             {
                 var module = modules[i];
                 source.Append("        modules[typeof(").Append(module.TypeName).Append(")] = new global::BossMod.Autorotation.RotationModuleRegistry.Entry(")
-                    .Append(module.TypeName).Append(".Definition(), static (manager, player) => new ").Append(module.TypeName).AppendLine("(manager, player));");
+                    .Append(module.TypeName).Append(".Definition(), static (manager, player) => new ").Append(module.TypeName).Append("(manager, player), ").Append(module.Flag ? "true" : "false").AppendLine(");");
                 source.Append("        modulesByName[").Append(StringLiteral(module.RuntimeFullName)).Append("] = typeof(").Append(module.TypeName).AppendLine(");");
             }
             source.AppendLine("    }");
@@ -768,16 +768,16 @@ public sealed partial class RegistryGenerator
                 }
             }
 
-            if (!type.IsAbstract && InheritsFrom(type, RotationModuleMetadataName))
+            if (!type.IsAbstract && InheritsFrom(type, StrategyModuleMetadataName))
             {
                 string? error = null;
                 if (!CanReference(type))
                 {
                     error = "the type is not accessible from generated code";
                 }
-                else if (!SourceGenUtilities.HasConstructor(type, RotationModuleManagerMetadataName, ActorMetadataName))
+                else if (!SourceGenUtilities.HasConstructor(type, RotationModuleHostMetadataName, ActorMetadataName))
                 {
-                    error = "it needs an accessible constructor accepting (RotationModuleManager, Actor)";
+                    error = "it needs an accessible constructor accepting (IRotationModuleHost, Actor)";
                 }
                 else if (!HasDefinitionMethod(type, RotationModuleDefinitionMetadataName))
                 {
@@ -789,7 +789,7 @@ public sealed partial class RegistryGenerator
                 }
                 else
                 {
-                    rotation = new SimpleTypeSnapshot(typeName, runtime);
+                    rotation = new SimpleTypeSnapshot(typeName, runtime, SourceGenUtilities.Attribute(type, PresetModuleAttributeMetadataName) != null);
                 }
             }
 
@@ -1001,11 +1001,12 @@ public sealed partial class RegistryGenerator
         public string Fingerprint => $"{ModuleTypeName}|{Maturity}|{CfcId}|{TerritoryId}";
     }
 
-    private sealed class SimpleTypeSnapshot(string type, string runtime)
+    private sealed class SimpleTypeSnapshot(string type, string runtime, bool flag = false)
     {
         public readonly string TypeName = type;
         public readonly string RuntimeFullName = runtime;
-        public string Fingerprint => TypeName + "|" + RuntimeFullName;
+        public readonly bool Flag = flag;
+        public string Fingerprint => TypeName + "|" + RuntimeFullName + "|" + (Flag ? "1" : "0");
     }
 
     private sealed class ComponentSnapshot(string type, string runtime, string ns, string[] modules, bool any)

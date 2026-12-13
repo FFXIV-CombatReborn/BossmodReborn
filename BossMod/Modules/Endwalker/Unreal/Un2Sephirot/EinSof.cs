@@ -13,10 +13,16 @@ sealed class EinSof(BossModule module) : Components.GenericAOEs(module, (uint)AI
     {
         var count = _active.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {

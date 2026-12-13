@@ -6,12 +6,16 @@ sealed class LightningStorm(BossModule module) : Components.UniformStackSpread(m
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.LightningStorm)
+        {
             AddSpread(actor, WorldState.FutureTime(4));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.LightningStormAOE)
+        {
             Spreads.Clear();
+        }
     }
 }

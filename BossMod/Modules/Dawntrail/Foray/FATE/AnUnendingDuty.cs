@@ -3,7 +3,7 @@ namespace BossMod.Dawntrail.Foray.FATE.AnUnendingDuty;
 public enum OID : uint
 {
     Boss = 0x4735, // R5.8
-    Helper = 0x4736
+    Helper = 0x4736 // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint
@@ -32,6 +32,11 @@ public enum AID : uint
     ThunderIVVisual = 41991, // Boss->self, 4.3+0,7s cast, single-target
     ThunderIV = 41992, // Helper->location, 5.0s cast, range 40 circle
     Trounce = 41972 // Boss->self, 5.0s cast, range 40 60-degree cone
+}
+
+public enum SID : uint
+{
+    ThunderousMemory = 4382, // Boss->Boss, extra=0x1/0x2
 }
 
 sealed class Trounce(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Trounce, new AOEShapeCone(40f, 30f.Degrees()));

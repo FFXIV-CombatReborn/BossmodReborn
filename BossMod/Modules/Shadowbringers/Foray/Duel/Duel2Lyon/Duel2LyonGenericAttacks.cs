@@ -7,7 +7,9 @@ sealed class HeartOfNature(BossModule module) : Components.ConcentricAOEs(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.NaturesPulse1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -41,16 +43,23 @@ sealed class RavenousGale(BossModule module) : Components.GenericAOEs(module)
         var count = _aoes.Count;
         var countAdj = _aoes.Count + (casting ? 1 : 0);
         if (countAdj == 0)
+        {
             return [];
+        }
 
         var aoesLen = countAdj;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
         if (casting)
+        {
             aoes[index++] = new(circle, actor.Position);
+        }
 
         for (var i = 0; i < count; ++i)
         {
@@ -63,31 +72,41 @@ sealed class RavenousGale(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.RavenousGaleVoidzone)
+        {
             _aoes.Add(new(circle, actor.Position.Quantized(), default, WorldState.FutureTime(4.6d)));
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.RavenousGaleVoidzone)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.RavenousGale)
+        {
             casting = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.RavenousGale)
+        {
             casting = false;
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (casting)
+        {
             hints.Add("Move a little to avoid voidzone spawning under you");
+        }
     }
 }
 
@@ -109,7 +128,9 @@ sealed class WindsPeakKB(BossModule module) : Components.GenericKnockback(module
             return _oneKnockback;
         }
         else
+        {
             return [];
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -149,7 +170,10 @@ sealed class NaturesBlood(BossModule module) : Components.Exaflare(module, 4f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -167,7 +191,9 @@ sealed class SpitefulFlameCircleVoidzone(BossModule module) : Components.Generic
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.VermillionFlame)
+        {
             _aoes.Add(new(circle, actor.Position.Quantized()));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -192,13 +218,17 @@ sealed class DynasticFlame(BossModule module) : Components.BaitAwayTethers(modul
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (CurrentBaits.Count != 0 && CurrentBaits.Ref(0).Target == actor)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 18f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count != 0 && CurrentBaits.Ref(0).Target == actor)
+        {
             hints.Add("Go to the edge and run until 4 orbs are spawned");
+        }
     }
 
     public override void OnActorCreated(Actor actor)

@@ -11,7 +11,9 @@ class CorrosiveBile(BossModule module) : Components.GenericAOEs(module)
     public override void Update()
     {
         if (_aoes.Count > 0 && (WorldState.CurrentTime > _aoes[0].Activation.AddSeconds(1f) || Module.PrimaryActor.IsDead))
+        {
             _aoes.Clear();
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -30,7 +32,9 @@ class CorrosiveBile(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (++_ticks >= 5)
+            {
                 _aoes.Clear();
+            }
         }
     }
 }
@@ -51,7 +55,9 @@ class Devour(BossModule module) : Components.GenericAOEs(module)
     public override void Update()
     {
         if (_aoes.Count > 0 && WorldState.CurrentTime > _aoes[0].Activation.AddSeconds(1.5d))
+        {
             _aoes.Clear();
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -84,7 +90,9 @@ class BileBombardment(BossModule module) : Components.VoidzoneAtCastTarget(modul
         {
             var e = enemies[i];
             if (e.EventState != 7)
+            {
                 active.Add(e);
+            }
         }
         return active;
     }
@@ -122,7 +130,9 @@ class BlackPhlegm(BossModule module) : Components.GenericTowers(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.BlackPhlegm)
+        {
             Towers.Add(new(actor.Position, 3.5f, 1, 24, activation: WorldState.FutureTime(10d), actorID: actor.InstanceID));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -133,7 +143,9 @@ class BlackPhlegm(BossModule module) : Components.GenericTowers(module)
             for (var i = count - 1; i >= 0; --i)
             {
                 if (Towers[i].ActorID == caster.InstanceID)
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -145,14 +157,19 @@ class BlackPhlegm(BossModule module) : Components.GenericTowers(module)
         {
             var a = WorldState.Actors.Find(Towers[i].ActorID);
             if (a == null || a.IsDead || a.IsDestroyed)
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -187,7 +204,7 @@ class BlackPhlegm(BossModule module) : Components.GenericTowers(module)
         for (var i = 0; i < towers.Length; ++i)
         {
             ref readonly var t = ref towers[i];
-            var safe = t.IsInside(pc) || (!inTower && t.NumInside(Module) == 0);
+            var safe = t.IsInside(pc) || !inTower && t.NumInside(Module) == 0;
             t.Shape.Outline(Arena, t.Position, t.Rotation, safe ? Colors.Safe : Colors.Object, 2f);
         }
     }
@@ -197,7 +214,10 @@ class BlackPhlegm(BossModule module) : Components.GenericTowers(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -217,7 +237,9 @@ class BlackPhlegm(BossModule module) : Components.GenericTowers(module)
             {
                 ++emptyCount;
                 if (t.Activation < firstActivation)
+                {
                     firstActivation = t.Activation;
+                }
             }
         }
         if (emptyCount > 0)
@@ -228,7 +250,9 @@ class BlackPhlegm(BossModule module) : Components.GenericTowers(module)
             {
                 ref readonly var t = ref towers[i];
                 if (t.NumInside(Module) == 0)
+                {
                     shapes[idx++] = new SDCircle(t.Position, 3.5f);
+                }
             }
             hints.AddForbiddenZone(new SDInvertedUnion(shapes), firstActivation);
         }

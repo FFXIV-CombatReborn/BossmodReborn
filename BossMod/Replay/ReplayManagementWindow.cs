@@ -1,16 +1,19 @@
-﻿using BossMod.Autorotation;
+using BossMod.Autorotation;
+using BossMod.RebornUI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
+using Dalamud.Interface;
 using Dalamud.Interface.ImGuiFileDialog;
-using Dalamud.Interface.Utility.Raii;
+using Dalamud.Interface.Windowing;
 using Lumina.Excel.Sheets;
+using RebornMaterial;
 using System.Diagnostics;
 using System.IO;
 
 namespace BossMod;
 
-public sealed class ReplayManagementWindow : UIWindow
+public sealed class ReplayManagementWindow : RebornPanelWindow
 {
     private readonly WorldState _ws;
     private readonly DirectoryInfo _defaultLogDir;
@@ -31,14 +34,18 @@ public sealed class ReplayManagementWindow : UIWindow
     private DalamudLinkPayload? _uploadLinkPayload;
     private DalamudLinkPayload? _disableAlertLinkPayload;
 
-    private const string _windowID = "###Replay recorder";
+    private static readonly WindowSizeConstraints _constraints = new()
+    {
+        MinimumSize = new(420f, 320f),
+        MaximumSize = new(5000f, 5000f),
+    };
 
-    public ReplayManagementWindow(WorldState ws, BossModuleManager bmm, RotationDatabase rotationDB, DirectoryInfo logDir) : base(_windowID, false, new(300f, 200f))
+    public ReplayManagementWindow(WorldState ws, BossModuleManager bmm, PlanDatabase plans, DirectoryInfo logDir) : base("Replay Management###Replay recorder", "BMR - Replay Management", new(680f, 580f), _constraints)
     {
         _ws = ws;
         _defaultLogDir = logDir;
         _logDir = string.IsNullOrEmpty(_config.ReplayFolder) ? _defaultLogDir : new DirectoryInfo(_config.ReplayFolder);
-        _manager = new(rotationDB, _logDir.FullName);
+        _manager = new(plans, _logDir.FullName);
         _bmm = bmm;
         _subscriptions = new
         (
@@ -51,10 +58,7 @@ public sealed class ReplayManagementWindow : UIWindow
             _bmm.ModuleActivated.Subscribe(OnModuleActivation),
             _bmm.ModuleDeactivated.Subscribe(OnModuleDeactivation)
         );
-        if (!OnZoneChange(_ws.CurrentCFCID))
-        {
-            UpdateTitle();
-        }
+        OnZoneChange(_ws.CurrentCFCID);
 
         RespectCloseHotkey = false;
     }
@@ -93,72 +97,82 @@ public sealed class ReplayManagementWindow : UIWindow
 
     public override void PreOpenCheck() => _manager.Update();
 
-    public override void Draw()
+    protected override string Title => "Replay Management";
+
+    protected override (string Text, Vector4? Color) Status
+        => IsRecording() ? ("Recording", M3.Scheme.Error) : ("Idle", null);
+
+    protected override void DrawContents()
     {
-        if (ImGui.Button(!IsRecording() ? "Start recording" : "Stop recording"))
+        using (M3Card.Begin("replay_recording", "Recording", FontAwesomeIcon.Video))
         {
-            if (!IsRecording())
+            var recording = IsRecording();
+            var flow = new M3Flow();
+            if (ReplayManager.ActionButton(ref flow, "##record", recording ? "Stop recording" : "Start recording",
+                    recording ? M3ButtonStyle.Tonal : M3ButtonStyle.Filled, recording ? FontAwesomeIcon.Stop : FontAwesomeIcon.Circle))
             {
-                StartRecording("", true);
+                if (recording)
+                {
+                    StopRecording();
+                }
+                else
+                {
+                    StartRecording("", true);
+                    _lastErrorMessage = IsRecording() ? "" : "Could not start recording. Check the replay folder and try again.";
+                }
             }
-            else
+
+            if (ReplayManager.ActionButton(ref flow, "##select_replay_folder", "Select folder", M3ButtonStyle.Outlined, FontAwesomeIcon.Folder))
             {
-                StopRecording();
-            }
-        }
-        ImGui.SameLine();
-        if (ImGui.Button("Select replay folder"))
-        {
-            _folderDialog.OpenFolderDialog(
-                "Select replay folder",
-                (success, path) =>
+                _folderDialog.OpenFolderDialog("Select replay folder", (success, path) =>
                 {
                     if (success)
                     {
+                        _lastErrorMessage = "";
                         _config.ReplayFolder = path;
                         _config.Modified.Fire();
                     }
-                },
-                _config.ReplayFolder
-            );
-        }
+                }, _logDir.FullName);
+            }
 
-        _folderDialog.Draw();
-        if (_recorder != null)
-        {
-            ImGui.InputText("###msg", ref _message, 1024);
-            ImGui.SameLine();
-            if (ImGui.Button("Add log marker") && _message.Length > 0)
+            if (ReplayManager.ActionButton(ref flow, "##open_replay_folder", "Open folder", M3ButtonStyle.Text, FontAwesomeIcon.FolderOpen))
             {
-                _ws.Execute(new WorldState.OpUserMarker(_message));
-                _message = "";
+                _lastErrorMessage = OpenDirectory(_logDir);
+            }
+
+            M3Text.Draw(_logDir.FullName, M3TextStyle.Muted, wrap: true);
+
+            if (IsRecording())
+            {
+                M3Widgets.Divider();
+                var width = MathF.Max(1f, ImGui.GetContentRegionAvail().X - M3Card.RightInset);
+                M3Widgets.TextField("##log_marker", "Log marker", ref _message, width, 1024);
+                if (M3Widgets.Button("##add_log_marker", "Add marker", M3ButtonStyle.Tonal, FontAwesomeIcon.Tag, enabled: _message.Length > 0))
+                {
+                    _ws.Execute(new WorldState.OpUserMarker(_message));
+                    _message = "";
+                }
+            }
+
+            if (_lastErrorMessage.Length > 0)
+            {
+                M3Widgets.Banner("##replay_folder_error", _lastErrorMessage, M3Severity.Error, FontAwesomeIcon.ExclamationCircle);
             }
         }
 
-        ImGui.SameLine();
-        if (ImGui.Button("Open replay folder") && _logDir != null)
-        {
-            _lastErrorMessage = OpenDirectory(_logDir);
-        }
-
-        if (_lastErrorMessage.Length > 0)
-        {
-            ImGui.SameLine();
-            using var color = ImRaii.PushColor(ImGuiCol.Text, Colors.TextColor3);
-            ImGui.TextUnformatted(_lastErrorMessage);
-        }
-
-        ImGui.Separator();
+        _folderDialog.Draw();
         _manager.Draw();
     }
 
     public bool IsRecording() => _recorder != null;
 
-    public override void OnClose() => SetVisible(false);
+    public override void OnClose()
+    {
+        SetVisible(false);
+        base.OnClose();
+    }
 
-    private void UpdateTitle() => WindowName = $"Replay recording: {(_recorder != null ? "in progress..." : "idle")}{_windowID}";
-
-    public bool ShouldAutoRecord => _config.AutoRecord && (_config.AutoARR || !Service.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.DutyRecorderPlayback]);
+    public bool ShouldAutoRecord => _config.AutoRecord2 && (_config.AutoARR || !Service.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.DutyRecorderPlayback]);
 
     private bool OnZoneChange(uint cfcId)
     {
@@ -336,12 +350,15 @@ public sealed class ReplayManagementWindow : UIWindow
             return; // already recording
         }
 
-        if (manual)
+        try
         {
-            _recordingManual = true;
+            _logDir.Create();
         }
-
-        _logDir.Create();
+        catch (Exception ex)
+        {
+            Service.Log($"Failed to create the replay folder: {ex}");
+            return;
+        }
 
         // if there are too many replays, delete oldest
         if (_config.MaxReplays > 0)
@@ -368,13 +385,12 @@ public sealed class ReplayManagementWindow : UIWindow
         try
         {
             _recorder = new(_ws, _config.WorldLogFormat, true, _logDir, prefix + GetPrefix(), _config.Anonymize);
+            _recordingManual = manual;
         }
         catch (Exception ex)
         {
             Service.Log($"Failed to start recording: {ex}");
         }
-
-        UpdateTitle();
     }
 
     public void StopRecording()
@@ -409,7 +425,6 @@ public sealed class ReplayManagementWindow : UIWindow
         _recordingActiveModules = 0;
         _recorder?.Dispose();
         _recorder = null;
-        UpdateTitle();
     }
 
     public void UpdateLogDirectory()

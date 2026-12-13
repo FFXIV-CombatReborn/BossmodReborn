@@ -78,7 +78,9 @@ class D130BlizzardDragonStates : StateMachineBuilder
                 {
                     var enemy = enemies[i];
                     if (!enemy.IsDead)
+                    {
                         return false;
+                    }
                 }
                 return module.PrimaryActor.IsDestroyed;
             };

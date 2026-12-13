@@ -55,7 +55,10 @@ sealed class SeductiveSonata(BossModule module) : Components.GenericAOEs(module)
         if (done)
         {
             if (Module.Raid.Player() is not Actor player)
+            {
                 return;
+            }
+
             var statuses = CollectionsMarshal.AsSpan(player.PendingStatuses);
             var len = statuses.Length;
             for (var i = 0; i < len; ++i)

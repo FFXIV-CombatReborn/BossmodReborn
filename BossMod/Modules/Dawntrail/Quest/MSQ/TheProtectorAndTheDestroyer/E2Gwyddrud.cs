@@ -64,7 +64,10 @@ sealed class VioletVoltage(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -73,11 +76,16 @@ sealed class VioletVoltage(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else if (aoes[0].Rotation.AlmostEqual(aoe.Rotation + a180, Angle.DegToRad))
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes[..max];
     }
@@ -85,13 +93,17 @@ sealed class VioletVoltage(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.VioletVoltageTelegraph)
+        {
             _aoes.Add(new(cone, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 6d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.VioletVoltage)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 

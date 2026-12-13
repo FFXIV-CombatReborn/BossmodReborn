@@ -2,11 +2,11 @@
 
 public enum OID : uint
 {
-    BoogymanPiece = 0x4CE2,
+    BoogymanPiece = 0x4CE2, // R=1.800
     BombPiece = 0x4CE4, // R0.900, x0 (spawn during fight)
     DeepeyePiece = 0x4CE3, // R1.200, x0 (spawn during fight)
     LightSprite = 0x4CE5, // R1.200, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -130,9 +130,9 @@ sealed class AddTrack(BossModule module) : Components.AddsMulti(module, [(uint)O
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        hints.PrioritizeTargetsByOIDAndForbidDOTs((uint)OID.BombPiece, 4);
-        hints.PrioritizeTargetsByOIDAndForbidDOTs((uint)OID.DeepeyePiece, 3);
-        hints.PrioritizeTargetsByOIDAndForbidDOTs((uint)OID.LightSprite, 2);
+        hints.PrioritizeTargetsByOID((uint)OID.BombPiece, 4);
+        hints.PrioritizeTargetsByOID((uint)OID.DeepeyePiece, 3);
+        hints.PrioritizeTargetsByOID((uint)OID.LightSprite, 2);
 
         var enemies = ActiveActors;
         var count = enemies.Count;

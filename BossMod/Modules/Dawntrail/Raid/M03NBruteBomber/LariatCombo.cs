@@ -38,6 +38,8 @@ sealed class LariatCombo(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.LariatCombo1 or (uint)AID.LariatCombo2 or (uint)AID.LariatCombo3 or (uint)AID.LariatCombo4)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

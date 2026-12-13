@@ -1,6 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
 
-namespace BossMod.ReplayVisualization;
+namespace BossMod.Replays.Visualization;
 
 // a set of columns containing cast events (typically by non-players)
 // by default contains a single column showing all actions from all sources, but extra columns can be added and per-column filters can be assigned

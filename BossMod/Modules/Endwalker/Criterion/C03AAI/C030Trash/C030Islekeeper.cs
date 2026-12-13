@@ -53,8 +53,8 @@ abstract class C030IslekeeperStates : StateMachineBuilder
 sealed class C030NIslekeeperStates(BossModule module) : C030IslekeeperStates(module, false);
 sealed class C030SIslekeeperStates(BossModule module) : C030IslekeeperStates(module, true);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.NIslekeeper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12561u, SortOrder = 7)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NIslekeeper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12561u, SortOrder = 7)]
 public sealed class C030NIslekeeper(WorldState ws, Actor primary) : C030Trash2(ws, primary);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SIslekeeper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12561u, SortOrder = 7)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SIslekeeper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12561u, SortOrder = 7)]
 public sealed class C030SIslekeeper(WorldState ws, Actor primary) : C030Trash2(ws, primary);

@@ -8,7 +8,7 @@ public enum OID : uint
     OrbitalLevin = 0x493A, // R1.5
     Helper3 = 0x4824, // R2.0
     Helper2 = 0x49E2, // R5.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x36, Helper type
 }
 
 public enum AID : uint

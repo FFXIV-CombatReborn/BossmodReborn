@@ -20,6 +20,11 @@ public enum AID : uint
     DropOfVenom = 39754, // Boss->player, 5.0s cast, range 6 circle
 }
 
+public enum IconID : uint
+{
+    DropOfVenom = 62, // player
+}
+
 public enum NPCYell : ushort
 {
     Chirp = 17815, // circle
@@ -46,7 +51,10 @@ sealed class DoReMisery(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -55,11 +63,16 @@ sealed class DoReMisery(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else if (aoe.Shape != cone)
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes[..max];
     }
@@ -82,7 +95,9 @@ sealed class DoReMisery(BossModule module) : Components.GenericAOEs(module)
                 sb.Append(shapeHint);
 
                 if (i < count - 1)
+                {
                     sb.Append(" -> ");
+                }
             }
             hints.Add(sb.ToString());
         }
@@ -94,7 +109,10 @@ sealed class DoReMisery(BossModule module) : Components.GenericAOEs(module)
         {
             var len = shapes.Length;
             for (var i = 0; i < len; ++i)
+            {
                 AddAOE(shapes[i], i * 3.2f);
+            }
+
             shapes = [];
             void AddAOE(AOEShape shape, float delay)
             => _aoes.Add(new(shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 1.2f + delay)));
@@ -104,7 +122,9 @@ sealed class DoReMisery(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.Croakdown or (uint)AID.ChirpOTheWisp or (uint)AID.Ribbitygibbet)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void OnActorNpcYell(Actor actor, ushort id)

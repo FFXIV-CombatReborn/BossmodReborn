@@ -17,7 +17,7 @@ public enum OID : uint
     IcyHands4 = 0x4913, // R3.575
     IcyHands5 = 0x490F, // R3.575
     IcyHands6 = 0x490E, // R3.575
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x12-18 (spawn during fight), Helper type
 }
 
 public enum AID : uint

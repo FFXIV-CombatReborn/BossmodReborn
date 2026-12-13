@@ -2,9 +2,9 @@
 
 public enum OID : uint
 {
-    Boss = 0x2C7E,
-    FlightUnit = 0x2C80,
-    Helper = 0x233C,
+    Boss = 0x2C7E, // R=9.600
+    FlightUnit = 0x2C80, // R=2.800
+    Helper = 0x233C, // R=0.500
     MediumExploder = 0x2C7F // R1.200, x0 (spawn during fight)
 }
 
@@ -50,13 +50,18 @@ sealed class EnergyRing(BossModule module) : Components.ConcentricAOEs(module, [
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.EnergyRing1)
+        {
             AddSequence(caster.Position, Module.CastFinishAt(spell));
+        }
     }
 
     public override void Update()
     {
         if (Module.PrimaryActor.IsDeadOrDestroyed)
+        {
             Sequences.Clear();
+        }
+
         base.Update();
     }
 
@@ -71,7 +76,9 @@ sealed class EnergyRing(BossModule module) : Components.ConcentricAOEs(module, [
             _ => -1
         };
         if (index >= 0)
+        {
             AdvanceSequence(index, caster.Position, WorldState.FutureTime(2d));
+        }
     }
 }
 
@@ -82,18 +89,25 @@ sealed class ConvenientSelfDestruction(BossModule module) : Components.GenericBa
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.MediumExploder && WorldState.Actors.Find(tether.Target) is Actor target)
+        {
             CurrentBaits.Add(new(source, target, _shape, WorldState.FutureTime(9.1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
+
         ++NumCasts;
         for (var i = CurrentBaits.Count - 1; i >= 0; --i)
         {
             if (CurrentBaits[i].Source == caster)
+            {
                 CurrentBaits.RemoveAt(i);
+            }
         }
     }
 }
@@ -106,22 +120,30 @@ sealed class AreaBombingBait(BossModule module) : Components.GenericBaitAway(mod
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (WorldState.Actors.Find(tether.Target) is Actor target && target.OID == (uint)OID.FlightUnit)
+        {
             CurrentBaits.Add(new(target, source, _shape, WorldState.FutureTime(5.1d)));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BallisticImpact)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var baits = ActiveBaitsOn(actor);
         if (baits.Count != 0)
+        {
             hints.AddForbiddenZone(_keepAway, baits[0].Source.Position, default, baits[0].Activation);
+        }
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -132,7 +154,9 @@ sealed class AreaBombingExa(BossModule module) : Components.Exaflare(module, new
         for (var i = 0; i < Lines.Count; ++i)
         {
             if (Lines[i].Rotation.AlmostEqual(rotation, 0.05f))
+            {
                 return i;
+            }
         }
         return -1;
     }
@@ -140,20 +164,27 @@ sealed class AreaBombingExa(BossModule module) : Components.Exaflare(module, new
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction && IndexOfLine(caster.Rotation) < 0)
+        {
             Lines.Add(new(caster.Position, caster.Rotation.ToDirection() * 4f, Module.CastFinishAt(spell), 1.05d, 7, 4, caster.Rotation));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
+
         ++NumCasts;
         var l = IndexOfLine(caster.Rotation);
         if (l >= 0)
         {
             AdvanceLine(Lines[l], caster.Position);
             if (Lines[l].ExplosionsLeft <= 0)
+            {
                 Lines.RemoveAt(l);
+            }
         }
     }
 }
@@ -173,11 +204,16 @@ sealed class A13GoliathTankStates : StateMachineBuilder
             .Raw.Update = () =>
             {
                 if (!module.PrimaryActor.IsDeadOrDestroyed)
+                {
                     return false;
+                }
+
                 foreach (var f in module.Enemies((uint)OID.FlightUnit))
                 {
                     if (!f.IsDeadOrDestroyed && f.HPMP.CurHP != 1)
+                    {
                         return false;
+                    }
                 }
                 return true;
             };

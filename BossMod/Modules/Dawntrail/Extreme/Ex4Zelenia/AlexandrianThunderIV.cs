@@ -28,7 +28,9 @@ sealed class AlexandrianThunderIV(BossModule module) : Components.GenericAOEs(mo
         {
             ++NumCasts;
             if (_aoes.Count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }

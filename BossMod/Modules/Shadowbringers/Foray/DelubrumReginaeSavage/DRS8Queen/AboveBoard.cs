@@ -20,10 +20,16 @@ sealed class AboveBoard(BossModule module) : Components.GenericAOEs(module)
         var imminentBombs = AreBigBombsDangerous(slot) ? _bigBombs : _smallBombs;
         var count = imminentBombs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -38,9 +44,14 @@ sealed class AboveBoard(BossModule module) : Components.GenericAOEs(module)
         {
             case (uint)SID.ReversalOfForces:
                 if (actor.OID is (uint)OID.AetherialBolt or (uint)OID.AetherialBurst)
+                {
                     _invertedBombs = true;
+                }
                 else
+                {
                     _invertedPlayers[Raid.FindSlot(actor.InstanceID)] = true;
+                }
+
                 break;
             case (uint)SID.AboveBoardPlayerLong:
             case (uint)SID.AboveBoardPlayerShort:
@@ -85,6 +96,8 @@ sealed class AboveBoard(BossModule module) : Components.GenericAOEs(module)
     private void AdvanceState(State dest)
     {
         if (CurState < dest)
+        {
             CurState = dest;
+        }
     }
 }

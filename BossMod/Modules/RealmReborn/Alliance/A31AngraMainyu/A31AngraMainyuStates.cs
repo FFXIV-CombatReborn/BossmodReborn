@@ -7,7 +7,15 @@ class A31AngraMainyuStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<DoubleVision>()
             .ActivateOnEnter<MortalGaze1>()
-            .ActivateOnEnter<Level100Flare1>()
-            .ActivateOnEnter<Level150Death1>();
+            .ActivateOnEnter<MortalGaze2>()
+            .ActivateOnEnter<Stare>()
+            .ActivateOnEnter<Brands>()
+            .ActivateOnEnter<Level100Flare>()
+            .ActivateOnEnter<Level150Death>()
+            .ActivateOnEnter<Roulette>()
+            .ActivateOnEnter<DoomPads>()
+            .ActivateOnEnter<EyesOnMe>()
+            .ActivateOnEnter<Paralyze>()
+            .ActivateOnEnter<Adds>();
     }
 }

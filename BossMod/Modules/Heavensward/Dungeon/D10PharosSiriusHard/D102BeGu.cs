@@ -2,38 +2,38 @@ namespace BossMod.Heavensward.Dungeon.D10PharosSiriusHard.D102BeGu;
 
 public enum OID : uint
 {
-    Boss = 0x1441,
-    CorruptedGel = 0x1445,
-    Furnaceman = 0x1444,
-    AlchemyEngine = 0x1443,
-    Helper = 0xD25,
-    Plume = 0x1E9E23
+    Boss = 0x1441, // R=1.500
+    CorruptedGel = 0x1445, // R=1.000
+    Furnaceman = 0x1444, // R=0.900
+    AlchemyEngine = 0x1443, // R=2.000
+    Helper = 0xD25, // R=0.500
+    Plume = 0x1E9E23 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss/CorruptedGel->player, no cast, single-target
 
-    StripMine = 5317,
-    Corrupture = 5318,
-    Frack = 5319,
-    Batter = 5320,
-    LooseScrewVisual = 5315,
-    LooseScrew = 5400,
-    TitansAnger = 5314,
-    ShockingCounter = 5338
+    StripMine = 5317, // Boss->location, 5.0s cast, range 50 circle
+    Corrupture = 5318, // CorruptedGel->self, 3.0s cast, range 50 circle
+    Frack = 5319, // Boss->self, no cast, range 5+R width 4 rect
+    Batter = 5320, // Boss->self, 3.0s cast, range 6+R circle
+    LooseScrewVisual = 5315, // Boss->E0F, 3.0s cast, width 6 rect charge
+    LooseScrew = 5400, // Helper->self, no cast, range 50+R width 6 rect
+    TitansAnger = 5314, // Furnaceman->location, 3.0s cast, range 3 circle
+    ShockingCounter = 5338 // Helper->player, no cast, single-target
 }
 
 public enum SID : uint
 {
-    ShockingCounter = 948,
-    DamageUp = 443
+    ShockingCounter = 948, // Countering all attacks with lightning damage.
+    DamageUp = 443 // Damage dealt is increased.
 }
 
 public enum TetherID : uint
 {
-    CorruptedGel = 17,
-    AlchemyEngine = 6
+    CorruptedGel = 17, // CorruptedGel->player
+    AlchemyEngine = 6 // AlchemyEngine->Boss
 }
 
 sealed class StripMine(BossModule module) : Components.ProximityAOEs(module, (uint)AID.StripMine, 15f);

@@ -15,9 +15,11 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var role = _config.P1ExplosionsAssignment[assignment];
+        var role = _config.ExplosionsAssignment[assignment];
         if (role < 0 || TowerDir == default)
+        {
             return;
+        }
 
         if (role < 2)
         {
@@ -44,10 +46,50 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
                 var needSoak = _lineDone || _isWideLine && actor.Role is Role.Healer or Role.Ranged;
                 ref var t = ref Towers.Ref(index);
                 if (needSoak)
+                {
                     hints.AddForbiddenZone(t.Shape.InvertedDistance(t.Position, default), t.Activation);
+                }
                 else
+                {
                     hints.AddForbiddenZone(new SDInvertedRect(new WPos(Arena.Center.X, t.Position.Z), TowerDir, 20f, default, 4f), t.Activation);
+                }
             }
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+        if (!_config.UseNAUR || TowerDir == default)
+        {
+            return;
+        }
+
+        var role = _config.ExplosionsAssignment[FRUNaur.Assignment(Module, pcSlot)];
+        if (role is 0 or 1)
+        {
+            FRUNaur.DrawSpot(Arena, _config.P1ExplosionsTankbusterCheese ? Arena.Center - 7f * TowerDir : Arena.Center - 8f * TowerDir + new WDir(default, role == 0 ? -8f : 8f));
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (!_config.UseNAUR || TowerDir == default || Towers.Count != 3)
+        {
+            return;
+        }
+
+        var role = _config.ExplosionsAssignment[FRUNaur.Assignment(Module, slot)];
+        if (role is 0 or 1)
+        {
+            hints.Add($"NAUR: tank {(role == 0 ? "N" : "S")}, away from towers", false);
+            return;
+        }
+        var index = Towers.FindIndex(t => !t.ForbiddenSoakers[slot]);
+        if (index >= 0)
+        {
+            hints.Add($"NAUR: {(role is >= 2 and <= 4 ? "fixed" : "fill")} {(index == 0 ? "N" : index == 1 ? "middle" : "S")} tower{(_isWideLine ? "" : ", get knocked into it")}", false);
         }
     }
 
@@ -114,7 +156,9 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
         Activation = Module.CastFinishAt(spell);
         Towers.Add(new(spell.LocXZ, 4f, numSoakers, numSoakers, default, Activation, caster.InstanceID));
         if (Towers.Count != 3)
+        {
             return;
+        }
 
         // init assignments
         var totalSoakers = 0;
@@ -136,10 +180,16 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
         TowerDir = new(towerDirX, TowerDir.Z);
 
         Span<int> slotByGroup = [-1, -1, -1, -1, -1, -1, -1, -1];
-        foreach (var (slot, group) in _config.P1ExplosionsAssignment.Resolve(Raid))
+        foreach (var (slot, group) in _config.ExplosionsAssignment.Resolve(Raid))
+        {
             slotByGroup[group] = slot;
+        }
+
         if (slotByGroup.Contains(-1))
+        {
             return;
+        }
+
         var nextFlex = 5;
         for (var i = 0; i < 3; ++i)
         {
@@ -147,23 +197,33 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
             tower.ForbiddenSoakers.Raw = 0xFF;
             tower.ForbiddenSoakers.Clear(slotByGroup[i + 2]); // fixed assignment
             if (tower.MinSoakers == 1)
+            {
                 continue; // this tower doesn't need anyone else
+            }
 
-            if (_config.P1ExplosionsPriorityFill)
+            if (_config.ExplosionsPriorityFill)
             {
                 // priority fill strategy - grab assigned flex soaker
                 tower.ForbiddenSoakers.Clear(slotByGroup[i + 5]);
                 // if the tower requires >2 soakers, also assign each flex soaker that has natural 1-man tower (this works, because only patterns are 2-2-2, 1-2-3 and 1-1-4)
                 if (tower.MinSoakers > 2)
+                {
                     for (var j = 0; j < 3; ++j)
+                    {
                         if (Towers[j].MinSoakers == 1)
+                        {
                             tower.ForbiddenSoakers.Clear(slotByGroup[j + 5]);
+                        }
+                    }
+                }
             }
             else
             {
                 // conga fill strategy - grab next N flex soakers in priority order
                 for (var j = 1; j < tower.MinSoakers; ++j)
+                {
                     tower.ForbiddenSoakers.Clear(slotByGroup[nextFlex++]);
+                }
             }
         }
     }

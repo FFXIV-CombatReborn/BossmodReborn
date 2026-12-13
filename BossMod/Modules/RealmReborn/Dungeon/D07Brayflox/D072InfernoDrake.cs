@@ -22,13 +22,15 @@ public enum AID : uint
 }
 
 class BurningCyclone(BossModule module) : Components.Cleave(module, (uint)AID.BurningCyclone, new AOEShapeCone(8.6f, 60.Degrees()));
+class Levinshower(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Levinshower, new AOEShapeCone(8.2f, 45f.Degrees())); // cone angle unverified (upstream uses 45 too)
 
 class D072InfernoDrakeStates : StateMachineBuilder
 {
     public D072InfernoDrakeStates(BossModule module) : base(module)
     {
         TrivialPhase()
-            .ActivateOnEnter<BurningCyclone>();
+            .ActivateOnEnter<BurningCyclone>()
+            .ActivateOnEnter<Levinshower>();
     }
 }
 

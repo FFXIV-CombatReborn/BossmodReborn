@@ -69,16 +69,16 @@ public enum AID : uint
 public enum IconID : uint
 {
     Stack = 62, // spotlight and electric slide
-    FireSpread = 96,
-    GroundZero = 139,
-    Meteor = 87,
+    FireSpread = 96, // player->self
+    GroundZero = 139, // player->self
+    Meteor = 87, // player->self
 }
 
 public enum SID : uint
 {
     PacketFilterM = 1660, // attack Omega-F
     PacketFilterF = 1661, // attack Omega-M
-    LocalResonance = 1662,
+    LocalResonance = 1662, // none->Boss/OmegaF, extra=0x0
 }
 
 sealed class Tankbusters(BossModule module) : Components.SingleTargetCasts(module, [(uint)AID.SolarRay, (uint)AID.SolarRayF, (uint)AID.OptimizedBladedanceM, (uint)AID.OptimizedBladedanceF]);
@@ -126,7 +126,9 @@ sealed class SpawnBladework(BossModule module) : Components.GenericAOEs(module, 
     public override void Update()
     {
         if (_source != null && _activation.AddSeconds(1) < WorldState.CurrentTime)
+        {
             _source = null;
+        }
     }
 }
 
@@ -157,7 +159,9 @@ sealed class Discharger(BossModule module) : Components.GenericKnockback(module,
     public override void Update()
     {
         if (_source != null && _activation.AddSeconds(1) < WorldState.CurrentTime)
+        {
             _source = null;
+        }
     }
 }
 
@@ -175,13 +179,18 @@ sealed class GroundZero(BossModule module) : Components.UniformStackSpread(modul
             AddSpread(actor, WorldState.FutureTime(5.2f));
             var activation = WorldState.FutureTime(5.2d);
             for (var i = 0; i < _pendingStacks.Count; ++i)
+            {
                 AddStack(_pendingStacks[i], activation);
+            }
+
             _pendingStacks.Clear();
         }
         else if (iconID == (uint)IconID.Stack)
         {
             if (WorldState.CurrentTime < _gooUntil)
+            {
                 AddStack(actor, WorldState.FutureTime(5.2f));
+            }
             else
             {
                 _pendingStacks.Add(actor);
@@ -193,15 +202,21 @@ sealed class GroundZero(BossModule module) : Components.UniformStackSpread(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.GroundZero)
+        {
             Spreads.Clear();
+        }
         else if (spell.Action.ID == (uint)AID.ElectricSlide)
+        {
             Stacks.Clear();
+        }
     }
 
     public override void Update()
     {
         if (_pendingStacks.Count > 0 && WorldState.CurrentTime > _pendingUntil)
+        {
             _pendingStacks.Clear();
+        }
     }
 }
 
@@ -212,10 +227,14 @@ sealed class OptimizedMeteor(BossModule module) : Components.BaitAwayCast(module
         if (ActiveBaitsOn(actor).Count != 0)
         {
             if ((actor.Position - Arena.Center).LengthSq() < 16 * 16)
+            {
                 hints.Add("Bait meteor to the edge!");
+            }
         }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -223,7 +242,9 @@ sealed class OptimizedMeteor(BossModule module) : Components.BaitAwayCast(module
         base.AddAIHints(slot, actor, assignment, hints);
         var baits = ActiveBaitsOn(actor);
         for (var i = 0; i < baits.Count; ++i)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 16f), baits[i].Activation);
+        }
     }
 }
 
@@ -235,32 +256,47 @@ sealed class PacketFilter(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor != Raid.Player())
+        {
             return;
+        }
+
         if (status.ID == (uint)SID.PacketFilterF)
+        {
             _attack = Attack.M;
+        }
         else if (status.ID == (uint)SID.PacketFilterM)
+        {
             _attack = Attack.F;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (actor == Raid.Player() && status.ID is (uint)SID.PacketFilterF or (uint)SID.PacketFilterM)
+        {
             _attack = Attack.None;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_attack == Attack.M)
+        {
             hints.Add("Attack Omega-M!");
+        }
         else if (_attack == Attack.F)
+        {
             hints.Add("Attack Omega-F!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var oid = _attack == Attack.M ? (uint)OID.Boss : _attack == Attack.F ? (uint)OID.OmegaF : 0;
         if (oid != 0 && hints.FindEnemy(O12NOmegaMF.FirstAlive(Module, oid)) is AIHints.Enemy enemy)
+        {
             enemy.ShouldBeTargeted = true;
+        }
     }
 }
 
@@ -269,19 +305,29 @@ sealed class LocalResonance(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Active)
+        {
             hints.Add("Move bosses apart!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!Active)
+        {
             return;
+        }
+
         var player = Raid.Player();
         if (player == null)
+        {
             return;
+        }
+
         var avoid = player.FindStatus((uint)SID.PacketFilterM) != null ? Alive((uint)OID.Boss) : player.FindStatus((uint)SID.PacketFilterF) != null ? Alive((uint)OID.OmegaF) : null;
         if (avoid != null)
+        {
             hints.AddForbiddenZone(new SDCircle(avoid.Position, 15f), WorldState.CurrentTime);
+        }
     }
 
     private bool Active => Alive((uint)OID.Boss)?.FindStatus((uint)SID.LocalResonance) != null || Alive((uint)OID.OmegaF)?.FindStatus((uint)SID.LocalResonance) != null;
@@ -296,12 +342,17 @@ sealed class O12NOmegaMFStates : StateMachineBuilder
             .Raw.Update = () =>
             {
                 if (!Dead(module.PrimaryActor))
+                {
                     return false;
+                }
+
                 var f = module.Enemies((uint)OID.OmegaF);
                 for (var i = 0; i < f.Count; ++i)
                 {
                     if (!Dead(f[i]))
+                    {
                         return false;
+                    }
                 }
                 return true;
             };
@@ -334,7 +385,7 @@ sealed class O12NOmegaMFStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 590, NameID = 7633)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 590, NameID = 7633)]
 public sealed class O12NOmegaMF(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f))
 {
     public static Actor? FirstAlive(BossModule module, uint oid)
@@ -343,7 +394,9 @@ public sealed class O12NOmegaMF(WorldState ws, Actor primary) : BossModule(ws, p
         for (var i = 0; i < actors.Count; ++i)
         {
             if (!actors[i].IsDead)
+            {
                 return actors[i];
+            }
         }
         return null;
     }
@@ -356,7 +409,9 @@ public sealed class O12NOmegaMF(WorldState ws, Actor primary) : BossModule(ws, p
         {
             var a = f[i];
             if (!a.IsDead && (a.IsTargetable || a.CastInfo != null))
+            {
                 Arena.Actor(a, allowDeadAndUntargetable: true);
+            }
         }
     }
 }

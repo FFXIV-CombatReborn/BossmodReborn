@@ -24,7 +24,9 @@ sealed class SandBurst(BossModule module) : Components.GenericAOEs(module)
             var len = aoes.Length;
 
             if (len == 0)
+            {
                 return;
+            }
 
             for (var i = 0; i < len; ++i)
             {

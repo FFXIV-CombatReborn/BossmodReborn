@@ -25,7 +25,7 @@ public enum OID : uint
 
     Helper3 = 0x2570, // R1.0
     Helper2 = 0x246B, // R2.1
-    Helper1 = 0x233C
+    Helper1 = 0x233C // R=0.500
 }
 
 public enum AID : uint

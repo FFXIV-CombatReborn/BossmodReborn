@@ -43,7 +43,10 @@ sealed class AbsoluteAuthorityDorito(BossModule module) : Components.GenericStac
                 var p = party[i];
 
                 if (p == player)
+                {
                     continue;
+                }
+
                 var distSq = (p.Position - pPos).LengthSq();
 
                 if (distSq < minDistSq)
@@ -69,7 +72,9 @@ sealed class AbsoluteAuthorityDorito(BossModule module) : Components.GenericStac
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.AbsoluteAuthorityDoritoStack1 or (uint)AID.AbsoluteAuthorityDoritoStack2)
+        {
             Stacks.Clear();
+        }
     }
 }
 

@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x2C1A, // R2.0
     MagickedBroom = 0x2C1B, // R3.125
     SweepVoidzone = 0x1EAEAE, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -38,7 +38,9 @@ class Tribulation(BossModule module) : Components.VoidzoneAtCastTarget(module, 6
         var enemies = module.Enemies((uint)OID.SweepVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -46,7 +48,9 @@ class Tribulation(BossModule module) : Components.VoidzoneAtCastTarget(module, 6
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -62,7 +66,9 @@ class MagickedBroom(BossModule module) : Components.Voidzone(module, 3.125f, Get
         var enemies = module.Enemies((uint)OID.MagickedBroom);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -70,7 +76,9 @@ class MagickedBroom(BossModule module) : Components.Voidzone(module, 3.125f, Get
         {
             var z = enemies[i];
             if (z.ModelState.AnimState1 == 1)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

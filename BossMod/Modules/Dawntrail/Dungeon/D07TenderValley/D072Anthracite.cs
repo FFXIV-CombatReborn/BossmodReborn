@@ -6,7 +6,7 @@ public enum OID : uint
     Bomb1 = 0x1EBA63, // R0.5
     Bomb2 = 0x1EBA62, // R0.5
     Bomb3 = 0x1EBA64, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -20,7 +20,9 @@ class WaterPuddle(BossModule module) : Components.Voidzone(module, 4f, GetVoidzo
         {
             var e = enemies[i];
             if (e.EventState != 7)
+            {
                 active.Add(e);
+            }
         }
         return active;
     }
@@ -33,19 +35,25 @@ class HydrobombBait(BossModule module) : Components.GenericBaitAway(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Icon20)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape, WorldState.FutureTime(6.2f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Hydrobomb)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void Update()
     {
         if (CurrentBaits.Count > 0 && WorldState.CurrentTime > CurrentBaits[0].Activation.AddSeconds(2d))
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -85,7 +93,9 @@ class HydrobombAOE(BossModule module) : Components.GenericAOEs(module)
                 _firstPos = caster.Position;
                 var dir = Module.PrimaryActor.Rotation.ToDirection();
                 for (var i = 1; i <= 5; ++i)
+                {
                     _aoes.Add(new(_shape, (caster.Position + i * 8f * dir).Quantized(), default, WorldState.FutureTime(i * 1.6f)));
+                }
             }
             else if (_count == 1)
             {
@@ -93,7 +103,9 @@ class HydrobombAOE(BossModule module) : Components.GenericAOEs(module)
                 var delta = caster.Position - _firstPos;
                 var dir = delta.LengthSq() > 0.01f ? delta.Normalized() : Module.PrimaryActor.Rotation.ToDirection();
                 for (var i = 1; i <= 4; ++i)
+                {
                     _aoes.Add(new(_shape, (caster.Position + i * 8f * dir).Quantized(), default, WorldState.FutureTime(i * 1.6f)));
+                }
             }
             else if (_aoes.Count > 0)
             {
@@ -117,7 +129,9 @@ class HydrosphereTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether3)
+        {
             return;
+        }
 
         var count = _tethers.Count;
         for (var i = 0; i < count; ++i)
@@ -134,12 +148,16 @@ class HydrosphereTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether3)
+        {
             return;
+        }
 
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             if (_tethers[i].source == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -148,8 +166,10 @@ class HydrosphereTether(BossModule module) : BossComponent(module)
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var (s, targetId) = _tethers[i];
-            if (s.IsDeadOrDestroyed || (WorldState.Actors.Find(targetId) is { } tid && tid.IsDeadOrDestroyed))
+            if (s.IsDeadOrDestroyed || WorldState.Actors.Find(targetId) is { } tid && tid.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -160,14 +180,18 @@ class HydrosphereTether(BossModule module) : BossComponent(module)
         {
             var (s, targetId) = _tethers[i];
             if (WorldState.Actors.Find(targetId) is { } t)
+            {
                 Arena.AddLine(s.Position, t.Position, Colors.Danger);
+            }
         }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_tethers.Count > 0)
+        {
             hints.Add("Kill tethered Hydrospheres!");
+        }
     }
 }
 

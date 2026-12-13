@@ -30,7 +30,10 @@ sealed class HauntingCrySwipes(BossModule module) : Components.GenericAOEs(modul
             case (uint)AID.SLeftSwipe:
                 ++NumCasts;
                 if (_aoes.Count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 break;
         }
     }
@@ -49,13 +52,22 @@ sealed class HauntingCryReisho(BossModule module) : Components.GenericAOEs(modul
     {
         var count = _ghosts.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
+        {
             aoes[i] = new(_shape, _ghosts[i].Position, default, _activation);
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
@@ -63,14 +75,19 @@ sealed class HauntingCryReisho(BossModule module) : Components.GenericAOEs(modul
     {
         var count = _ghosts.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var g = _ghosts[i];
             Arena.Actor(g, Colors.Object, true);
             var target = WorldState.Actors.Find(g.Tether.Target);
             if (target != null)
+            {
                 Arena.AddLine(g.Position, target.Position, Colors.Danger);
+            }
         }
     }
 

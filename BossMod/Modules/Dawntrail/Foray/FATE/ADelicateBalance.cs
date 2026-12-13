@@ -6,8 +6,8 @@ public enum OID : uint
     HandDryer = 0x46B9, // R2.0
     HotAir = 0x46BA, // R3.2
     CryOfHavoc = 0x4770, // R3.0
-    Helper2 = 0x46BB,
-    Helper = 0x46DB
+    Helper2 = 0x46BB, // R0.500, x0 (spawn during fight)
+    Helper = 0x46DB // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint

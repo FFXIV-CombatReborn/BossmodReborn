@@ -13,7 +13,9 @@ sealed class SwordShieldOfTheHeavens(BossModule module) : BossComponent(module)
             for (var i = 0; i < _adds.Count; ++i)
             {
                 if (AddActive(_adds[i].actor))
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -35,9 +37,13 @@ sealed class SwordShieldOfTheHeavens(BossModule module) : BossComponent(module)
         {
             var (add, buff) = _adds[i];
             if (buff == Buff.Sword && add.CastInfo is ActorCastInfo cast && cast.TargetID == actor.InstanceID && cast.Action.ID == (uint)AID.HolyBladedance)
+            {
                 mitigate = true;
+            }
             else if (buff == Buff.Shield && add.TargetID != actor.InstanceID && add.InstanceID == actor.TargetID)
+            {
                 swap = true;
+            }
         }
         if (mitigate)
         {
@@ -58,13 +64,23 @@ sealed class SwordShieldOfTheHeavens(BossModule module) : BossComponent(module)
         {
             var (add, buff) = _adds[i];
             if (buff == Buff.Sword && focus == null)
+            {
                 focus = add;
+            }
+
             if (!AddActive(add))
+            {
                 continue;
+            }
+
             if (first == null)
+            {
                 first = add;
+            }
             else
+            {
                 second ??= add;
+            }
         }
         if (first != null && second != null && first.Position.InCircle(second.Position, 10f)) // TODO: verify range
         {
@@ -140,7 +156,9 @@ sealed class SkywardLeap(BossModule module) : Components.GenericBaitAway(module,
         {
             ++NumCasts;
             if (CurrentBaits.Count > 0)
+            {
                 CurrentBaits.RemoveAt(0);
+            }
         }
     }
 }

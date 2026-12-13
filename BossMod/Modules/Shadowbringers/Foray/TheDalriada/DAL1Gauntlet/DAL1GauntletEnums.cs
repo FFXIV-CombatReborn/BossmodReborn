@@ -18,7 +18,7 @@ public enum OID : uint
     VorticalOrb = 0x32CC, // R0.5
     TamedAlkonostsShadow = 0x32CE, // R3.75-7.5
     Helper2 = 0x32CD, // R0.5-3.75
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x12, mixed types
 }
 
 public enum AID : uint

@@ -24,7 +24,7 @@ public enum OID : uint
     ExpansionThunder = 0x1EC00D, // R0.500, x0 (spawn during fight), EventObj type
     Actor1ec00f = 0x1EC00F, // R0.500, x0 (spawn during fight), EventObj type
 
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x15 (spawn during fight), Helper type
 }
 
 public enum AID : uint

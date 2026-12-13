@@ -83,7 +83,7 @@ sealed class BeroaldTheLastStandingStates : StateMachineBuilder
 }
 
 //TODO: gotta verify the arena shape for this one
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68096, NameID = 6683)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68096, NameID = 6683)]
 public sealed class BeroaldTheLastStanding(WorldState ws, Actor primary) : BossModule(ws, primary, new(-88f, 0.75f), new ArenaBoundsRect(16f, 9.5f))
 {
     private static readonly uint[] all = [(uint)OID.Boss, (uint)OID.LoyalGrunt1, (uint)OID.LoyalGrunt2];

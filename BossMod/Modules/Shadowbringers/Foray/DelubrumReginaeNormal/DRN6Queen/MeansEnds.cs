@@ -10,6 +10,10 @@ sealed class MeansEnds(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var aoes = CollectionsMarshal.AsSpan(_aoes);
+        if (slot is < 0 or > 23)
+        {
+            return aoes;
+        }
         var aoesSlot = _chess.AOEs[slot];
 
         if (aoesSlot != default && aoesSlot.Count != 0)
@@ -45,7 +49,9 @@ sealed class MeansEnds(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.QueensWill)
+        {
             shortActivation = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

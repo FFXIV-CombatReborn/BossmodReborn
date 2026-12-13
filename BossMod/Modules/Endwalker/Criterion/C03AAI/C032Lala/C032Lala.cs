@@ -6,8 +6,8 @@ sealed class SArcaneBlight(BossModule module) : ArcaneBlight(module, (uint)AID.S
 
 public abstract class C032Lala(WorldState ws, Actor primary) : BossModule(ws, primary, new(200f, 0f), new ArenaBoundsSquare(20f));
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12639u, SortOrder = 8, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12639u, SortOrder = 8, PlanLevel = 90)]
 public sealed class C032NLala(WorldState ws, Actor primary) : C032Lala(ws, primary);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12639u, SortOrder = 8, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12639u, SortOrder = 8, PlanLevel = 90)]
 public sealed class C032SLala(WorldState ws, Actor primary) : C032Lala(ws, primary);

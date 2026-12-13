@@ -4,7 +4,7 @@ public enum OID : uint
 {
     SecretSerpent = 0x3025, //R=5.29
     SerpentHatchling = 0x3026, //R=3.45
-    WaterVoidzone = 0x1EA7D5,
+    WaterVoidzone = 0x1EA7D5, // R=0.500
     SecretQueen = 0x3021, // R0.84, icon 5, needs to be killed in order from 1 to 5 for maximum rewards
     SecretGarlic = 0x301F, // R0.84, icon 3, needs to be killed in order from 1 to 5 for maximum rewards
     SecretTomato = 0x3020, // R0.84, icon 4, needs to be killed in order from 1 to 5 for maximum rewards
@@ -12,7 +12,7 @@ public enum OID : uint
     SecretEgg = 0x301E, // R0.84, icon 2, needs to be killed in order from 1 to 5 for maximum rewards
     KeeperOfKeys = 0x3034, // R3.23
     FuathTrickster = 0x3033, // R0.75
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -45,7 +45,9 @@ sealed class DouseVoidzone(BossModule module) : Components.Voidzone(module, 7.5f
         var enemies = module.Enemies((uint)OID.WaterVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -53,7 +55,9 @@ sealed class DouseVoidzone(BossModule module) : Components.Voidzone(module, 7.5f
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

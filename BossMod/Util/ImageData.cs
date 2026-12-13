@@ -1,7 +1,6 @@
 ﻿using Dalamud.Interface.Textures;
 using Dalamud.Utility;
 using Lumina.Data.Files;
-using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
 
 namespace BossMod;
@@ -27,8 +26,10 @@ public readonly record struct ImageData(int Width, int Height, byte[] Data)
         addendVec = Vector128.Max(addendVec, biasVec) - biasVec;
 
         for (var i = 0; i < outputSpan.Length; ++i)
+        {
             outputSpan[i] = Vector128.Max(addendVec + Vector128.Min(inputSpan[i], ~addendVec), subtrahendVec) -
                             subtrahendVec;
+        }
 
         return new(Width, Height, output);
     }

@@ -52,7 +52,9 @@ class PlagueDance(BossModule module) : BossComponent(module)
         if (actor == _target)
         {
             foreach (var p in ((D163Anantaboga)Module).ActivePillars())
+            {
                 hints.AddForbiddenZone(_shape, p.Position, default, _activation);
+            }
         }
         else if (_target != null)
         {
@@ -82,7 +84,9 @@ class PlagueDance(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.PlagueDance)
+        {
             _target = null;
+        }
     }
 }
 
@@ -106,7 +110,7 @@ class D163AnantabogaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 14, NameID = 1696)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 14, NameID = 1696)]
 public class D163Anantaboga(WorldState ws, Actor primary) : BossModule(ws, primary, new(10f, default), new ArenaBoundsSquare(25))
 {
     private static readonly uint[] _pillars = [(uint)OID.Pillar1, (uint)OID.Pillar2, (uint)OID.Pillar3, (uint)OID.Pillar4];
@@ -143,7 +147,9 @@ public class D163Anantaboga(WorldState ws, Actor primary) : BossModule(ws, prima
         {
             var p = pillars[i];
             if (p.EventState == 0)
+            {
                 activepillars.Add(p);
+            }
         }
         return activepillars;
     }

@@ -56,7 +56,9 @@ sealed class NecrobaneVoidzone(BossModule module) : Components.PersistentInverti
         var enemies = module.Enemies((uint)OID.NecrobaneVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

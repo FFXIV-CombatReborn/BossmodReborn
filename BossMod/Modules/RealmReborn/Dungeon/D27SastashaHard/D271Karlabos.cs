@@ -2,8 +2,8 @@ namespace BossMod.RealmReborn.Dungeon.D27SastashaHard.D271Karlabos;
 
 public enum OID : uint
 {
-    Boss = 0xCBA,
-    Tail = 0xD08
+    Boss = 0xCBA, // R=4.000
+    Tail = 0xD08 // R=0.500
 }
 
 public enum AID : uint

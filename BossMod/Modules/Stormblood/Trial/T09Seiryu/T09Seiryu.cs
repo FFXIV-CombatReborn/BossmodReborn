@@ -118,7 +118,7 @@ public abstract class SeiryuTrial : BossModule
     public static ArenaBoundsCustom GetPhase2Arena()
     {
         var center = new WPos(100f, 100f);
-        Polygon phase2withwater = new Polygon(center, 44.5f, 48);
+        var phase2withwater = new Polygon(center, 44.5f, 48);
         var phase2nowater = new Polygon(center, 20f, 48);
         var polywithwater = new RelSimplifiedComplexPolygon(phase2withwater.Contour(center));
         var polynowater = new RelSimplifiedComplexPolygon(phase2nowater.Contour(center));

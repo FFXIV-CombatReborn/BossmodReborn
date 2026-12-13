@@ -86,7 +86,10 @@ sealed class DeadlyDischargeKnockback(BossModule module) : Components.SimpleKnoc
 
         var knockbackLen = 1;
         if (_knockbackBuffer.Length < knockbackLen)
+        {
             _knockbackBuffer = new Knockback[knockbackLen];
+        }
+
         var knockback = _knockbackBuffer;
         var left = actor.Position.X < 100f;
         ref var kb = ref Casters.Ref(0);
@@ -104,7 +107,9 @@ sealed class Stormcloud(BossModule module) : Components.Voidzone(module, 8f, Get
         var enemies = module.Enemies((uint)OID.Stormcloud);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -112,7 +117,9 @@ sealed class Stormcloud(BossModule module) : Components.Voidzone(module, 8f, Get
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

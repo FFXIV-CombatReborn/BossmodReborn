@@ -11,7 +11,7 @@ public enum OID : uint
     GymnasticTomato = 0x3D52, // R0.84, icon 4, needs to be killed in order from 1 to 5 for maximum rewards
     GymnasiouLampas = 0x3D4D, //R=2.001
     GymnasiouLyssa = 0x3D4E, //R=3.75
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -89,6 +89,7 @@ class DibridTetrabridBlaster(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.DibridBlaster1:
@@ -100,13 +101,17 @@ class DibridTetrabridBlaster(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
         if (count > 1)
         {

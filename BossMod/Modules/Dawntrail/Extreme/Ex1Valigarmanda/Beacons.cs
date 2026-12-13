@@ -20,7 +20,9 @@ sealed class Beacons(BossModule module) : BossComponent(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID is (uint)OID.ThunderousBeacon or (uint)OID.FlameKissedBeacon or (uint)OID.GlacialBeacon)
+        {
             Actors.Add(actor);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -45,7 +47,10 @@ sealed class CalamitousCry : Components.GenericWildCharge
                 Source = Module.PrimaryActor;
                 var slot = Raid.FindSlot(spell.MainTargetID);
                 if (slot >= 0)
+                {
                     PlayerRoles[slot] = PlayerRole.Target;
+                }
+
                 break;
             case (uint)AID.CalamitousCryAOE:
                 ++NumCasts;
@@ -58,7 +63,9 @@ sealed class CalamitousCry : Components.GenericWildCharge
     {
         Source = null;
         foreach (var (i, p) in Module.Raid.WithSlot(true, true, true))
+        {
             PlayerRoles[i] = p.Role == Role.Tank ? PlayerRole.Share : PlayerRole.ShareNotFirst;
+        }
     }
 }
 

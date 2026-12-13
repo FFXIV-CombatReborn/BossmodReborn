@@ -2,10 +2,10 @@
 
 public enum OID : uint
 {
-    MedusaPiece = 0x4CF9,
+    MedusaPiece = 0x4CF9, // R=1.800
     LamiaPiece = 0x4CFA, // R1.400, x0 (spawn during fight)
     CyclopsPiece = 0x4CFB, // R2.800, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

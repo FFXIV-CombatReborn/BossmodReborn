@@ -25,7 +25,9 @@ sealed class BioIV(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (poisoned)
+        {
             hints.Add($"Cleanse yourself fast (poison).");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -34,11 +36,18 @@ sealed class BioIV(BossModule module) : BossComponent(module)
         {
             ActionID action = default;
             if (actor.Role == Role.Healer)
+            {
                 action = esuna;
+            }
             else if (actor.Class == Class.BRD)
+            {
                 action = wardensPaean;
+            }
+
             if (action != default)
+            {
                 hints.ActionsToExecute.Push(action, actor, ActionQueue.Priority.High, castTime: action == esuna ? 1f : default);
+            }
         }
     }
 }

@@ -20,13 +20,17 @@ class HeadsmansDelight(BossModule module) : Components.GenericStackSpread(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HeadsmansDelight && WorldState.Actors.Find(spell.TargetID) is Actor tar)
+        {
             Stacks.Add(new(tar, 5, activation: Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.HeadmansDelight)
+        {
             Stacks.Clear();
+        }
     }
 }
 class ShadowOfDeath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ShadowOfDeath1, 5);
@@ -50,7 +54,7 @@ class OmpagneDeepblackStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68453, NameID = 6300)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68453, NameID = 6300)]
 public class OmpagneDeepblack(WorldState ws, Actor primary) : BossModule(ws, primary, new(-166.8f, 290), new ArenaBoundsCircle(20))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -58,7 +62,9 @@ public class OmpagneDeepblack(WorldState ws, Actor primary) : BossModule(ws, pri
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

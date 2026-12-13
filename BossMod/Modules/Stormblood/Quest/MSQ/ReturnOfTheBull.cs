@@ -7,7 +7,7 @@ public enum OID : uint
     DreamingFighter = 0x1FDB, // R0.5
     Aether = 0x1FD3, // R1.0
     FordolaShield = 0x1EA080,
-    Helper2 = 0x18D6,
+    Helper2 = 0x18D6, // R0.500, x12, Helper type
     Helper = 0x233C
 }
 
@@ -30,19 +30,25 @@ class FordolaShield(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Shield != null)
+        {
             Arena.ZoneCircle(Shield.Position, 4f, Colors.SafeFromAOE);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Shield != null)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Shield.Position, 4f), WorldState.FutureTime(5d));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Shield != null && !actor.Position.InCircle(Shield.Position, 4f))
+        {
             hints.Add("Go to safe zone!");
+        }
     }
 }
 
@@ -57,7 +63,9 @@ class Deflect(BossModule module) : BossComponent(module)
             for (var i = 0; i < enemies.Count; ++i)
             {
                 if (!enemies[i].IsDeadOrDestroyed)
+                {
                     result.Add(enemies[i]);
+                }
             }
             return result;
         }
@@ -77,7 +85,9 @@ class Deflect(BossModule module) : BossComponent(module)
         foreach (var s in Spheres)
         {
             if (closestSphere == null || s.PosRot.Z > closestSphere.PosRot.Z)
+            {
                 closestSphere = s;
+            }
         }
         if (closestSphere != null)
         {
@@ -87,7 +97,9 @@ class Deflect(BossModule module) : BossComponent(module)
             hints.GoalZones.Add(AIHints.GoalSingleTarget(optimalDeflectPosition, deflectRadius - 2, 10));
 
             if (actor.DistanceToHitbox(closestSphere) < deflectRadius - 1)
+            {
                 hints.ActionsToExecute.Push(deflectAction, actor, ActionQueue.Priority.VeryHigh);
+            }
         }
     }
 }
@@ -106,7 +118,7 @@ class LakshmiStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68508, NameID = 6385)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68508, NameID = 6385)]
 public class Lakshmi(WorldState ws, Actor primary) : BossModule(ws, primary, new(250, -353), new ArenaBoundsSquare(23))
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

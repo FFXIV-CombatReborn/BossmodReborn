@@ -4,9 +4,9 @@ public enum OID : uint
 {
     Boss = 0x2539, //R=5.92
     AltarAhriman = 0x256A, //R=2.07
-    IceVoidzone = 0x1E8D9C,
+    IceVoidzone = 0x1E8D9C, // R=0.500
     AltarMatanga = 0x2545, // R3.42
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -48,7 +48,9 @@ class TheRamsKeeper(BossModule module) : Components.VoidzoneAtCastTarget(module,
         var enemies = module.Enemies((uint)OID.IceVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -56,7 +58,9 @@ class TheRamsKeeper(BossModule module) : Components.VoidzoneAtCastTarget(module,
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -69,30 +73,43 @@ class TheRamsKeeperBait(BossModule module) : Components.GenericBaitAway(module, 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Baitaway)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, circle));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TheRamsKeeper)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (CurrentBaits.Count != 0 && CurrentBaits[0].Target == actor)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 17.5f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
+
         if (CurrentBaits[0].Target != actor)
+        {
             base.AddHints(slot, actor, hints);
+        }
         else
+        {
             hints.Add("Bait away!");
+        }
     }
 }
 

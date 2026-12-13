@@ -11,9 +11,14 @@ sealed class FireScourgeOfFire(BossModule module) : Components.UniformStackSprea
         for (var i = 0; i < Stacks.Count; ++i)
         {
             if (Stacks[i].Target.IsDead)
+            {
                 continue;
+            }
+
             if (_remainingCasts[i] > max)
+            {
                 max = _remainingCasts[i];
+            }
         }
         return max;
     }
@@ -77,13 +82,17 @@ sealed class FireScourgeOfIce(BossModule module) : Components.StayMove(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.FreezingUp)
+        {
             ++NumActiveFreezes;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.FreezingUp)
+        {
             --NumActiveFreezes;
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)

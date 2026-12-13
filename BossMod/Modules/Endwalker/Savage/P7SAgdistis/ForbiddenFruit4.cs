@@ -17,7 +17,10 @@ sealed class ForbiddenFruit4(BossModule module) : ForbiddenFruitCommon(module, (
     {
         var slot = TryAssignTether(source, tether);
         if (slot < 0)
+        {
             return;
+        }
+
         switch (tether.ID)
         {
             case (uint)TetherID.Bull:
@@ -36,7 +39,10 @@ sealed class ForbiddenFruit4(BossModule module) : ForbiddenFruitCommon(module, (
     protected override DateTime? PredictUntetheredCastStart(Actor fruit)
     {
         if (fruit.OID == (uint)OID.ForbiddenFruitBull)
+        {
             _bullPlatform = PlatformIDFromOffset(fruit.Position - Arena.Center);
+        }
+
         return null;
     }
 }

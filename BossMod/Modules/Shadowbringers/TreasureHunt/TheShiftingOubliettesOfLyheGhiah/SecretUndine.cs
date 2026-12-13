@@ -12,7 +12,7 @@ public enum OID : uint
     SecretEgg = 0x301E, // R0.84, icon 2, needs to be killed in order from 1 to 5 for maximum rewards 
     KeeperOfKeys = 0x3034, // R3.23
     FuathTrickster = 0x3033, // R0.75
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

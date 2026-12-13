@@ -2,36 +2,36 @@ namespace BossMod.Stormblood.Dungeon.D11FractalContinuumHard.D111Motherbit;
 
 public enum OID : uint
 {
-    Boss = 0x20C6,
-    PrototypeBit = 0x20C7,
-    Helper = 0x18D6,
-    GravityVoidzone = 0x1E91C1
+    Boss = 0x20C6, // R=2.700
+    PrototypeBit = 0x20C7, // R=1.200
+    Helper = 0x18D6, // R=0.500
+    GravityVoidzone = 0x1E91C1 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 10147,
-    ElectrochemicalTransfer = 10148,
-    CitadelBuster = 10149,
-    AllaganGravity = 10150,
-    FalseGravity = 10151,
-    DiffractiveLaser1 = 10152,
-    DiffractiveLaser2 = 10153,
-    AetherochemicalLaser = 10154,
+    AutoAttack = 10147, // Boss->player, no cast, single-target
+    ElectrochemicalTransfer = 10148, // Boss->self, 3.0s cast, range 30 circle
+    CitadelBuster = 10149, // Boss->self, 8.0s cast, range 20+R width 8 rect
+    AllaganGravity = 10150, // Boss->location, 3.0s cast, range 6 circle
+    FalseGravity = 10151, // Helper->location, no cast, range 5 circle
+    DiffractiveLaser1 = 10152, // PrototypeBit->self, 2.5s cast, range 45+R width 4 rect
+    DiffractiveLaser2 = 10153, // PrototypeBit->self, 8.0s cast, range 45+R width 4 rect
+    AetherochemicalLaser = 10154, // PrototypeBit->player, no cast, single-target
     Reposition = 10155,
-    Hypercurrent = 10156
+    Hypercurrent = 10156 // Helper->player, no cast, single-target
 }
 
 public enum SID : uint
 {
-    Heavy = 14,
-    DamageDown = 696
+    Heavy = 14, // Helper->player, extra=0x32
+    DamageDown = 696 // PrototypeBit->player, extra=0x0
 }
 
 public enum TetherID : uint
 {
-    CitadelBuster = 73,
-    BitLink = 60
+    CitadelBuster = 73, // PrototypeBit->Boss
+    BitLink = 60 // PrototypeBit->PrototypeBit
 }
 
 sealed class AllaganGravity(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AllaganGravity, 6f);
@@ -57,9 +57,15 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.BitLink)
+        {
             return;
+        }
+
         if (WorldState.Actors.Find(tether.Target) is not Actor target)
+        {
             return;
+        }
+
         _wallActor = source;
         _wallHoriz = Math.Abs(source.Position.Z - target.Position.Z) < 1f;
         _castStarted = false;
@@ -74,7 +80,9 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
         {
             var b = bits[i];
             if (b != source && b != target)
+            {
                 _watched.Add((b, b.Rotation));
+            }
         }
         RebuildAOEs();
     }
@@ -82,7 +90,10 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
     public override void Update()
     {
         if (_wallActor == null || _castStarted || _dir != null)
+        {
             return;
+        }
+
         var candA = _wallHoriz ? 0f.Degrees() : 90f.Degrees();
         var candB = _wallHoriz ? 180f.Degrees() : -90f.Degrees();
         var votesA = 0;
@@ -92,13 +103,20 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
         {
             var (actor, initRot) = _watched[i];
             if (MathF.Abs((actor.Rotation - initRot).Normalized().Rad) < 0.005f)
+            {
                 continue;
+            }
+
             var distBefore = MathF.Abs((candA - initRot).Normalized().Rad);
             var distAfter = MathF.Abs((candA - actor.Rotation).Normalized().Rad);
             if (distAfter < distBefore - 0.003f)
+            {
                 ++votesA;
+            }
             else if (distAfter > distBefore + 0.003f)
+            {
                 ++votesB;
+            }
         }
         if (Math.Max(votesA, votesB) >= 3 && votesA != votesB)
         {
@@ -122,7 +140,10 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (actor != _wallActor)
+        {
             return;
+        }
+
         if (animState1 == 1)
         {
             _wallActive = true;
@@ -141,7 +162,10 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
         {
             _castStarted = false;
             if (!_wallActive)
+            {
                 _dir = null;
+            }
+
             RebuildAOEs();
         }
     }
@@ -154,7 +178,10 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
             _wallActor = null;
             _watched.Clear();
             if (!_castStarted)
+            {
                 _dir = null;
+            }
+
             RebuildAOEs();
         }
     }
@@ -167,7 +194,10 @@ sealed class CitadelBusterCombo(BossModule module) : Components.GenericAOEs(modu
             if (_wallActive)
             {
                 if (_castStarted)
+                {
                     _aoes.Add(new(_halfArenaPostWall, Arena.Center, d, _castFinish));
+                }
+
                 _aoes.Add(new(_wallRect, Arena.Center, d + 90f.Degrees(), default));
             }
             else
@@ -186,8 +216,13 @@ sealed class GravityVoidzone(BossModule module) : Components.Voidzone(module, 6f
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }

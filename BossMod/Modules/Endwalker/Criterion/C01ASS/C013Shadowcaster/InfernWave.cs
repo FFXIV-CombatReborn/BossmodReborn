@@ -22,7 +22,10 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
         foreach (var s in Module.Enemies(_savage ? (uint)OID.SBeacon : (uint)OID.NBeacon))
         {
             if (s.ModelState.AnimState1 != 1)
+            {
                 continue;
+            }
+
             var known = false;
             for (var i = 0; i < _beacons.Count; ++i)
             {
@@ -33,7 +36,10 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
                 }
             }
             if (known)
+            {
                 continue;
+            }
+
             _beacons.Add(new(s, WorldState.FutureTime(17.1d)));
         }
 
@@ -56,7 +62,9 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!ShowHints)
+        {
             return;
+        }
 
         bool clipping = false, clipped = false;
         var numBaits = 0;
@@ -77,27 +85,43 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
         }
 
         if (numBaits > 1)
+        {
             hints.Add("Baiting mulitple cones!");
+        }
+
         if (clipping)
+        {
             hints.Add("GTFO from raid!");
+        }
+
         if (clipped)
+        {
             hints.Add("GTFO from other bait!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (!ShowHints)
+        {
             return;
+        }
 
         foreach (var b in ActiveBeacons())
+        {
             foreach (var t in b.Targets)
+            {
                 _shape.Draw(Arena, b.Source.Position, t.dir);
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var b in ActiveBeacons())
+        {
             Arena.Actor(b.Source, Colors.Object, true);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -119,7 +143,9 @@ abstract class InfernWave(BossModule module, bool savage, bool showHints, int ma
         for (var i = 0; i < _beacons.Count && _active.Count < _maxActive; ++i)
         {
             if (_beacons[i].Activation != default)
+            {
                 _active.Add(_beacons[i]);
+            }
         }
         return _active;
     }

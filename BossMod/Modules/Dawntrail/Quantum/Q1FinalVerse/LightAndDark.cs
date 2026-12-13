@@ -175,9 +175,11 @@ sealed class LightAndDark(Q1FinalVerse module) : DeepDungeon.PilgrimsTraverse.Li
             {
                 case 0x00020001u:
                     boundsOfSinTowers = true;
+                    forceLightBy = WorldState.FutureTime(11d);
                     break;
                 case 0x00080004u:
                     boundsOfSinTowers = false;
+                    forceLightBy = default;
                     break;
             }
         }
@@ -221,7 +223,7 @@ sealed class BoundsOfSinTowers(BossModule module) : Components.GenericTowers(mod
                     for (var i = 0; i < len; ++i)
                     {
                         ref var p = ref party[i];
-                        if (p.Item2.FindStatus((uint)SID.LightVengeance) == null)
+                        if (p.Item2.FindStatus((uint)SID.LightVengeance) != null)
                         {
                             forbidden.Clear(p.Item1);
                         }

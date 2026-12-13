@@ -33,7 +33,9 @@ sealed class WideningNarrowingWitchHunt(BossModule module) : Components.GenericA
         {
             ++NumCasts;
             if (AOEs.Count != 0)
+            {
                 AOEs.RemoveAt(0);
+            }
         }
     }
 }
@@ -52,7 +54,9 @@ sealed class WideningNarrowingWitchHuntBait(BossModule module) : Components.Gene
     public override void Update()
     {
         if (CurMechanic == Mechanic.None)
+        {
             return;
+        }
 
         CurrentBaits.Clear();
 
@@ -60,7 +64,10 @@ sealed class WideningNarrowingWitchHuntBait(BossModule module) : Components.Gene
         var len = party.Length;
 
         if (_distances.Length < len)
+        {
             _distances = new (Actor, float)[len];
+        }
+
         var distances = _distances;
         var center = Arena.Center;
 
@@ -83,7 +90,9 @@ sealed class WideningNarrowingWitchHuntBait(BossModule module) : Components.Gene
                 var distSelIdx = distances[selIdx].distSq;
                 var isBetter = isNear ? distJSq < distSelIdx : distJSq > distSelIdx;
                 if (isBetter)
+                {
                     selIdx = j;
+                }
             }
 
             if (selIdx != i)
@@ -98,7 +107,9 @@ sealed class WideningNarrowingWitchHuntBait(BossModule module) : Components.Gene
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (CurMechanic != Mechanic.None)
+        {
             hints.Add($"Next bait: {CurMechanic}");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -123,7 +134,9 @@ sealed class WideningNarrowingWitchHuntBait(BossModule module) : Components.Gene
             ForbiddenPlayers[Raid.FindSlot(spell.MainTargetID)] = true;
             _activation = WorldState.FutureTime(3.5d);
             if ((NumCasts & 1) == 0)
+            {
                 CurMechanic = CurMechanic == Mechanic.Near ? Mechanic.Far : Mechanic.Near;
+            }
         }
     }
 }

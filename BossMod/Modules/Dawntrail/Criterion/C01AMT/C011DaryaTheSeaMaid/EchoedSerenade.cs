@@ -40,8 +40,10 @@ static class Familiars
     public static bool IsWatersong(uint aid) => aid is (uint)AID.Watersong or (uint)AID.Watersong1 or (uint)AID.Watersong2 or (uint)AID.Watersong3 or (uint)AID.Watersong4;
 }
 
-class FamiliarCall(BossModule module, int numShown = 2, bool highlightImminent = true) : Components.GenericAOEs(module)
+class FamiliarCall(BossModule module, int numShown, bool highlightImminent) : Components.GenericAOEs(module)
 {
+    public FamiliarCall(BossModule module) : this(module, 2, true) { }
+
     private readonly List<AOEInstance> _aoes = [];
     private readonly List<int> _groupSizes = [];
     private readonly List<string> _names = [];

@@ -3,7 +3,7 @@ namespace BossMod.Dawntrail.DeepDungeon.PilgrimsTraverse.DD50Ogbunabali;
 public enum OID : uint
 {
     Ogbunabali = 0x4872, // R5.67
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x8, Helper type
 }
 
 public enum AID : uint

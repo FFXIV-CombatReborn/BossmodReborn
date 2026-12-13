@@ -2,9 +2,58 @@
 
 sealed class P5ParadiseRegainedTowers(BossModule module) : Components.GenericTowers(module, (uint)AID.WingsDarkAndLightExplosion)
 {
+    private Angle? _firstTower;
+
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        // TODO: implement hints for non-tanks here...
+        if (NAURSpot(slot, actor, assignment) is { } spot)
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(spot, 1f));
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (!Service.Config.Get<FRUConfig>().UseNAUR || Towers.Count == 0)
+        {
+            return;
+        }
+
+        var assignment = FRUNaur.Assignment(Module, slot);
+        if (assignment is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2)
+        {
+            hints.Add("NAUR: soak the first tower (relative S), then move in relative N", false);
+        }
+        else if (assignment is PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2 or PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2)
+        {
+            hints.Add($"NAUR: hug the sides of the first tower, then soak the {(FRUNaur.IsGroup1(assignment) ? "left" : "right")} tower", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+        if (!Service.Config.Get<FRUConfig>().UseNAUR)
+        {
+            return;
+        }
+
+        if (NAURSpot(pcSlot, pc, FRUNaur.Assignment(Module, pcSlot)) is { } spot)
+        {
+            FRUNaur.DrawSpot(Arena, spot);
+            return;
+        }
+        var count = Towers.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            ref var t = ref Towers.Ref(i);
+            if (!t.ForbiddenSoakers[pcSlot] && pc.Role != Role.Tank)
+            {
+                FRUNaur.DrawSpot(Arena, t.Position);
+                break;
+            }
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
@@ -18,8 +67,62 @@ sealed class P5ParadiseRegainedTowers(BossModule module) : Components.GenericTow
                 _ => default
             };
             var forbidden = Raid.WithSlot(true, true, true).WhereActor(p => p.Role == Role.Tank).Mask(); // TODO: assignments
+            if (Service.Config.Get<FRUConfig>().UseNAUR && NAURSoakers(dir) is var soakers && soakers.Any())
+            {
+                forbidden = new BitMask(0xFF) ^ soakers;
+            }
+
+            _firstTower ??= dir;
             Towers.Add(new(Arena.Center + 7f * dir.ToDirection(), 3f, 2, 2, forbidden, WorldState.FutureTime(9.5d)));
         }
+    }
+
+    private WPos? NAURSpot(int slot, Actor actor, PartyRolesConfig.Assignment assignment)
+    {
+        if (!Service.Config.Get<FRUConfig>().UseNAUR || _firstTower is not { } first || actor.Role == Role.Tank || Towers.Count == 0
+            || assignment is not (PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2 or PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2 or PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2))
+        {
+            return null;
+        }
+
+        var healer = assignment is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2;
+        var north = (first + 180f.Degrees()).ToDirection();
+        if (NumCasts == 0)
+        {
+            return healer ? Arena.Center + 7f * first.ToDirection() : Arena.Center + 8f * (first + (FRUNaur.IsGroup1(assignment) ? -28f : 28f).Degrees()).ToDirection();
+        }
+
+        if (healer)
+        {
+            return Arena.Center + 6f * north;
+        }
+
+        var count = Towers.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            ref var t = ref Towers.Ref(i);
+            if (!t.ForbiddenSoakers[slot])
+            {
+                return t.Position + 1.5f * north;
+            }
+        }
+        return null;
+    }
+
+    private BitMask NAURSoakers(Angle dir)
+    {
+        var first = Towers.Count == 0 ? (Angle?)null : Angle.FromDirection(Towers[0].Position - Arena.Center);
+        var left = first != null && (dir - first.Value).Normalized().Rad < 0f;
+        BitMask soakers = default;
+        for (var slot = 0; slot < PartyState.MaxPartySize; ++slot)
+        {
+            var assignment = FRUNaur.Assignment(Module, slot);
+            var soak = first == null
+                ? assignment is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2
+                : left ? assignment is PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.R1 : assignment is PartyRolesConfig.Assignment.M2 or PartyRolesConfig.Assignment.R2;
+            soakers[slot] = soak;
+        }
+        return soakers;
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -34,7 +137,10 @@ sealed class P5ParadiseRegainedTowers(BossModule module) : Components.GenericTow
             else
             {
                 if (!Towers[0].Position.AlmostEqual(caster.Position, 1))
+                {
                     ReportError($"Unexpected position: {caster.Position} instead of {Towers[0].Position}");
+                }
+
                 Towers.RemoveAt(0);
             }
         }
@@ -61,10 +167,15 @@ sealed class P5ParadiseRegainedBaits(BossModule module) : Components.GenericBait
         {
             var cleaveTarget = NumCasts == 0 ? _firstTarget : WorldState.Actors.Find(_source.TargetID);
             if (cleaveTarget != null)
+            {
                 CurrentBaits.Add(new(_source, cleaveTarget, _curCleave, _activation));
+            }
+
             var tetherTarget = _tetherClosest ? Raid.WithoutSlot(false, true, true).Closest(_source.Position) : Raid.WithoutSlot(false, true, true).Farthest(_source.Position);
             if (tetherTarget != null)
+            {
                 CurrentBaits.Add(new(tetherTarget, tetherTarget, _shapeTether, _activation)); // +0.7s?
+            }
         }
     }
 
@@ -74,12 +185,16 @@ sealed class P5ParadiseRegainedBaits(BossModule module) : Components.GenericBait
         {
             var isFirstTank = actor == _firstTarget;
             if (_source.TargetID == _firstTarget.InstanceID)
+            {
                 hints.Add(isFirstTank ? "Pass aggro!" : "Taunt!"); // TODO: can a tank bait both cleaves with invuln?
+            }
 
             var firstTankShouldBaitTether = NumCasts > 0; // TODO: can a tank bait cleave+tether with invuln?
             var shouldBaitTether = isFirstTank == firstTankShouldBaitTether;
             if (shouldBaitTether && CurrentBaits[1].Target != actor)
+            {
                 hints.Add(_tetherClosest ? "Go closer!" : "Go farther!");
+            }
         }
 
         base.AddHints(slot, actor, hints);
@@ -91,6 +206,10 @@ sealed class P5ParadiseRegainedBaits(BossModule module) : Components.GenericBait
         {
             // just go to the next safespot
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center + SafeOffset(slot, actor), 1f));
+        }
+        else
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
         }
     }
 
@@ -144,7 +263,9 @@ sealed class P5ParadiseRegainedBaits(BossModule module) : Components.GenericBait
     private WDir SafeOffset(int slot, Actor player)
     {
         if (_relSouth == default || _curCleave == null)
+        {
             return default; // not initialized properly
+        }
 
         var southDir = Angle.FromDirection(_relSouth);
         if (ForbiddenPlayers[slot])

@@ -222,11 +222,15 @@ sealed class FTB2DeadStarsStates : StateMachineBuilder
             var casts = 8 * i;
             var cond = ComponentCondition<GeothermalRupture>(offset, (i == 1) ? 7.7f : 2f, comp => comp.NumCasts == casts, $"Baited circles {i}");
             if (i == 1)
+            {
                 cond
                     .ActivateOnEnter<FlameThrower>()
                     .ActivateOnEnter<GeothermalRupture>();
+            }
             else if (i == 3)
+            {
                 cond.DeactivateOnExit<GeothermalRupture>();
+            }
         }
         ComponentCondition<FlameThrower>(id + 0xA0u, 0.1f, static comp => comp.NumCasts != 0, "Line stacks")
             .SetHint(StateMachine.StateHint.Raidwide)

@@ -13,22 +13,32 @@ class AllaganRot(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_rotHolderSlot >= 0)
+        {
             hints.Add($"Rot: {(_rotExpiration[_rotHolderSlot] - WorldState.CurrentTime).TotalSeconds:f1}s");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_rotHolderSlot == -1 || _rotHolderSlot == slot)
+        {
             return; // nothing special if there is no rot yet or if we're rot holder (we let other come to us to get it)
+        }
 
         var rotHolder = Raid[_rotHolderSlot];
         if (rotHolder == null)
+        {
             return;
+        }
 
         if (WantToPickUpRot(assignment))
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(rotHolder.Position, _rotPassRadius - 1), _rotExpiration[_rotHolderSlot]);
+        }
         else
+        {
             hints.AddForbiddenZone(new SDCircle(rotHolder.Position, _rotPassRadius + 4), _immunityExpiration[slot]);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -41,7 +51,9 @@ class AllaganRot(BossModule module) : BossComponent(module)
             // predict rot target
             _rotHolderSlot = Raid.FindSlot(spell.TargetID);
             if (_rotHolderSlot >= 0)
+            {
                 _rotExpiration[_rotHolderSlot] = Module.CastFinishAt(spell, 15);
+            }
         }
     }
 
@@ -52,12 +64,18 @@ class AllaganRot(BossModule module) : BossComponent(module)
             case SID.AllaganRot:
                 _rotHolderSlot = Raid.FindSlot(actor.InstanceID);
                 if (_rotHolderSlot >= 0)
+                {
                     _rotExpiration[_rotHolderSlot] = status.ExpireAt;
+                }
+
                 break;
             case SID.AllaganImmunity:
                 var slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     _immunityExpiration[slot] = status.ExpireAt;
+                }
+
                 break;
         }
     }
@@ -66,18 +84,24 @@ class AllaganRot(BossModule module) : BossComponent(module)
     {
         var deadline = _rotExpiration[_rotHolderSlot];
         if ((deadline - WorldState.CurrentTime).TotalSeconds > 7)
+        {
             return false; // let rot tick for a while; note that we start moving a bit early, since getting into position takes some time, sometimes up to ~5s
+        }
 
         // note: rot timer is 15s, immunity is 40s - so if we pass at <= 5s left, we need 5 people in rotation; currently we hardcode priority to R1 (assumed phys) -> M1 -> M2 -> H1 -> H2 -> R2 (spare, assumed caster)
         var assignments = Service.Config.Get<PartyRolesConfig>().SlotsPerAssignment(Raid);
         if (assignments.Length == 0)
+        {
             return false; // if assignments are unset, we can't define pass priority
+        }
 
         foreach (var next in _rotPriority)
         {
             var nextSlot = assignments[(int)next];
             if (nextSlot != _rotHolderSlot && _immunityExpiration[nextSlot] < deadline && !(Raid[nextSlot]?.IsDead ?? true))
+            {
                 return next == assignment;
+            }
         }
 
         // we're fucked, probably too many people are dead

@@ -49,7 +49,10 @@ class TornadoIIAerogaIVDualCast(BossModule module) : Components.GenericAOEs(modu
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < count; ++i)
         {
@@ -57,11 +60,16 @@ class TornadoIIAerogaIVDualCast(BossModule module) : Components.GenericAOEs(modu
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes;
     }
@@ -82,15 +90,25 @@ class TornadoIIAerogaIVDualCast(BossModule module) : Components.GenericAOEs(modu
                 break;
             case (uint)AID.TornadoII1:
                 if (!dualCast)
+                {
                     AddAOE(donut);
+                }
                 else
+                {
                     AddAOEs(donut, circle);
+                }
+
                 break;
             case (uint)AID.AerogaIV1:
                 if (!dualCast)
+                {
                     AddAOE(circle);
+                }
                 else
+                {
                     AddAOEs(circle, donut);
+                }
+
                 break;
         }
     }
@@ -98,6 +116,7 @@ class TornadoIIAerogaIVDualCast(BossModule module) : Components.GenericAOEs(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.TornadoII1:
@@ -107,6 +126,7 @@ class TornadoIIAerogaIVDualCast(BossModule module) : Components.GenericAOEs(modu
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 
@@ -124,7 +144,9 @@ class PhuaboStates : StateMachineBuilder
                 for (var i = 0; i < countadds; ++i)
                 {
                     if (!adds[i].IsDestroyed)
+                    {
                         areAddsDestroyed = false;
+                    }
                 }
                 var boss = module.Enemies((uint)OID.Tristitia);
                 var countBoss = boss.Count;
@@ -132,7 +154,9 @@ class PhuaboStates : StateMachineBuilder
                 for (var i = 0; i < countBoss; ++i)
                 {
                     if (boss[i].IsTargetable)
+                    {
                         isBossTargetable = true;
+                    }
                 }
                 return areAddsDestroyed || isBossTargetable;
             };

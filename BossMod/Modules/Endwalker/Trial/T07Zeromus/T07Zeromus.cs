@@ -146,13 +146,17 @@ sealed class AbyssalNoxDoom(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_doomed.Any())
+        {
             hints.Add("Heal doomed players to full!");
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_doomed[slot] && actor.HPMP.CurHP < actor.HPMP.MaxHP)
+        {
             hints.Add("Get healed to full!");
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -161,13 +165,17 @@ sealed class AbyssalNoxDoom(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom)
+        {
             _doomed.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom)
+        {
             _doomed.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }
 
@@ -207,7 +215,9 @@ sealed class DarkMatter(BossModule module) : Components.GenericBaitAway(module, 
         {
             var t = CurrentBaits[i].Target;
             if (t.IsDestroyed || t.IsDead)
+            {
                 CurrentBaits.RemoveAt(i);
+            }
         }
     }
 
@@ -226,7 +236,9 @@ sealed class DarkMatter(BossModule module) : Components.GenericBaitAway(module, 
         {
             ++NumCasts;
             if (--_remaining <= 0)
+            {
                 CurrentBaits.Clear();
+            }
         }
     }
 }
@@ -263,7 +275,9 @@ sealed class VisceralWhirl(BossModule module) : Components.GenericAOEs(module)
             for (var i = _aoes.Count - 1; i >= 0; --i)
             {
                 if (_aoes[i].Rotation.AlmostEqual(spell.Rotation, 0.05f))
+                {
                     _aoes.RemoveAt(i);
+                }
             }
         }
     }
@@ -276,13 +290,18 @@ sealed class VoidBio(BossModule module) : Components.Voidzone(module, 2.2f, GetB
         var enemies = module.Enemies((uint)OID.ToxicBubble);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var bubbles = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             if (!enemies[i].IsDead)
+            {
                 bubbles[index++] = enemies[i];
+            }
         }
         return bubbles[..index];
     }
@@ -323,13 +342,17 @@ sealed class NoxBait(BossModule module) : Components.UniformStackSpread(module, 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Nox)
+        {
             AddSpread(actor, WorldState.FutureTime(10d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.NoxAOEFirst)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -347,7 +370,9 @@ sealed class AccelerationBomb(BossModule module) : Components.StayMove(module, 3
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.AccelerationBomb)
+        {
             ClearState(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }
 
@@ -356,13 +381,17 @@ sealed class DarkBeckons(BossModule module) : Components.UniformStackSpread(modu
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.BeckoningDark)
+        {
             AddStack(actor, status.ExpireAt);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DarkBeckons)
+        {
             Stacks.Clear();
+        }
     }
 }
 
@@ -371,13 +400,17 @@ sealed class DarkDivides(BossModule module) : Components.UniformStackSpread(modu
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DivisiveDark)
+        {
             AddSpread(actor, status.ExpireAt);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DarkDivides)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -409,18 +442,28 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
         if (state.TetherSource != null)
         {
             if (!state.NonClipping)
+            {
                 hints.Add("Avoid placed meteors!");
+            }
+
             if (!state.Stretched)
+            {
                 hints.Add("Stretch the tether!");
+            }
         }
         if (IsClippedByOthers(actor))
+        {
             hints.Add("GTFO from charges!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_playerStates[slot].TetherSource is not Actor source)
+        {
             return;
+        }
+
         hints.AddForbiddenZone(new SDCircle(source.Position, _minStretch + 0.5f), _chargeDeadline);
         for (var i = 0; i < _meteors.Count; ++i)
         {
@@ -439,7 +482,10 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
             var center = Arena.Center;
             _polygons.Clear();
             for (var i = 0; i < _meteors.Count; ++i)
+            {
                 _polygons.Add(new PolygonCustom(BuildShadowPolygon(source.Position - center, _meteors[i] - center, center)));
+            }
+
             var shape = new AOEShapeCustom(center, [.. _polygons]);
             _aoe = [new(shape, center, shapeDistance: shape.Distance(center, default))];
         }
@@ -449,7 +495,9 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         for (var i = 0; i < _meteors.Count; ++i)
+        {
             Arena.ZoneCircleOutline(_meteors[i], _radius, Colors.Object);
+        }
 
         var party = Raid.WithSlot(true, true, true);
         for (var i = 0; i < party.Length; ++i)
@@ -457,14 +505,19 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
             var (slot, target) = party[i];
             ref var state = ref _playerStates[slot];
             if (state.TetherSource is not Actor source)
+            {
                 continue;
+            }
+
             var thickness = slot == pcSlot ? 2f : 1f;
             Arena.AddLine(source.Position, target.Position, state.Stretched ? Colors.Safe : Colors.Danger, thickness);
             Arena.ZoneCircleOutline(target.Position, _radius, state.NonClipping ? Colors.Safe : Colors.Danger, thickness);
         }
 
         if (_playerStates[pcSlot].TetherSource is Actor pcSource)
+        {
             Arena.ZoneCircleOutline(pcSource.Position, _minStretch, Colors.Danger);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -507,7 +560,10 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
                     }
                 }
                 if (closest >= 0)
+                {
                     _playerStates[closest].TetherSource = null;
+                }
+
                 break;
             case (uint)AID.MeteorImpactExplosion:
                 _meteors.Clear();
@@ -526,7 +582,9 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
             state.Stretched = tether.ID is (uint)TetherID.VoidMeteorStretchedClipping or (uint)TetherID.VoidMeteorStretchedGood;
             state.NonClipping = tether.ID is (uint)TetherID.VoidMeteorCloseGood or (uint)TetherID.VoidMeteorStretchedGood;
             if (_chargeDeadline == default)
+            {
                 _chargeDeadline = WorldState.FutureTime(12d);
+            }
         }
     }
 
@@ -541,7 +599,10 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
         var count = arc.Length;
         var vertices = new WPos[count + 2];
         for (var i = 0; i < count; ++i)
+        {
             vertices[i] = meteorOffset + arc[i] + center;
+        }
+
         vertices[count] = sourceOffset + 100f * (dirToMeteor + halfAngle).ToDirection() + center;
         vertices[count + 1] = sourceOffset + 100f * (dirToMeteor - halfAngle).ToDirection() + center;
         return vertices;
@@ -556,7 +617,9 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
         {
             var (i, p) = party[j];
             if (p != player && _playerStates[i].TetherSource is Actor src && IsClipped(src.Position, p.Position, player.Position))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -585,29 +648,43 @@ sealed class BlackHole(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Voidzone != null && actor.Position.InCircle(Voidzone.Position, CurrentRadius))
+        {
             hints.Add("GTFO from black hole!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Voidzone != null)
+        {
             hints.AddForbiddenZone(new SDCircle(Voidzone.Position, CurrentRadius + 1f));
+        }
+
         if (SafeSpot is WPos spot)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(spot, _cornerRadius, 5f));
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (SafeSpot is WPos spot)
+        {
             Arena.ZoneCircle(spot, _cornerRadius, Colors.SafeFromAOE);
+        }
+
         if (Voidzone != null)
+        {
             Arena.ZoneCircle(Voidzone.Position, CurrentRadius, Colors.AOE);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (SafeSpot is WPos spot)
+        {
             Arena.ZoneCircleOutline(spot, _cornerRadius, Colors.Safe, 2f);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -626,13 +703,18 @@ sealed class BlackHole(BossModule module) : BossComponent(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.BlackHole)
+        {
             Voidzone = actor;
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor != Voidzone)
+        {
             return;
+        }
+
         switch (state)
         {
             case 0x00100008u:
@@ -671,10 +753,16 @@ sealed class FracturedEventide(BossModule module) : Components.GenericAOEs(modul
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!Active)
+        {
             return [];
+        }
+
         _aoes.Clear();
         for (var i = NumCasts; i < _maxCasts; ++i)
+        {
             _aoes.Add(new(_shape, _source!.Position, _startingRotation + i * _increment, _startingActivation.AddSeconds(_stepDuration * i)));
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
@@ -682,7 +770,10 @@ sealed class FracturedEventide(BossModule module) : Components.GenericAOEs(modul
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (!Active)
+        {
             return;
+        }
+
         if (Elapsed < 0f)
         {
             var start = _source!.Position + new WDir(_increment.Rad > 0f ? _startOffset.X : -_startOffset.X, _startOffset.Z);
@@ -697,7 +788,9 @@ sealed class FracturedEventide(BossModule module) : Components.GenericAOEs(modul
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Active)
+        {
             _shapeVisual.Draw(Arena, _source!.Position, CurrentRotation, Colors.Danger);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -715,7 +808,9 @@ sealed class FracturedEventide(BossModule module) : Components.GenericAOEs(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FracturedEventideAOEFirstWE or (uint)AID.FracturedEventideAOEFirstEW or (uint)AID.FracturedEventideAOERest)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -729,13 +824,17 @@ sealed class FlowOfTheAbyssSpread(BossModule module) : Components.UniformStackSp
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.AkhRhai)
+        {
             AddSpread(actor, WorldState.FutureTime(5d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.AkhRhaiFirst)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -751,7 +850,10 @@ sealed class FlowOfTheAbyssAkhRhai(BossModule module) : Components.GenericAOEs(m
         if (spell.Action.ID == (uint)AID.AkhRhaiFirst)
         {
             if (_aoes.Count == 0)
+            {
                 NumCasts = 0;
+            }
+
             _aoes.Add(new(_shape, spell.LocXZ, default, Module.CastFinishAt(spell)));
         }
     }
@@ -759,7 +861,9 @@ sealed class FlowOfTheAbyssAkhRhai(BossModule module) : Components.GenericAOEs(m
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.AkhRhaiRest && ++NumCasts >= _aoes.Count * 10)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -773,12 +877,18 @@ sealed class ChasmicNails(BossModule module) : Components.GenericAOEs(module)
     {
         var count = Math.Min(3, _all.Count);
         if (count == 0)
+        {
             return [];
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var aoe = _all[i];
             if (i == 0 && _all.Count > 1)
+            {
                 aoe.Color = Colors.Danger;
+            }
+
             _aoes[i] = aoe;
         }
         return _aoes.AsSpan(0, count);
@@ -799,7 +909,9 @@ sealed class ChasmicNails(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (_all.Count != 0)
+            {
                 _all.RemoveAt(0);
+            }
         }
     }
 }
@@ -842,5 +954,5 @@ sealed class T07ZeromusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream with modifications by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 964, NameID = 12586)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 964, NameID = 12586)]
 public sealed class T07Zeromus(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f));

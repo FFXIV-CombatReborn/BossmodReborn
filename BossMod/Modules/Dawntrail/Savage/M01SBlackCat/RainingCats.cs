@@ -8,7 +8,9 @@ sealed class RainingCatsTether(BossModule module) : Components.BaitAwayTethers(m
         {
             ++NumCasts;
             foreach (var t in spell.Targets)
+            {
                 ForbiddenPlayers.Set(Module.Raid.FindSlot(t.ID));
+            }
         }
     }
 }
@@ -25,8 +27,12 @@ sealed class RainingCatsStack(BossModule module) : Components.UniformStackSpread
         {
             var tetherTargets = new BitMask();
             if (_tether != null)
+            {
                 foreach (var t in _tether.CurrentBaits)
+                {
                     tetherTargets.Set(Module.Raid.FindSlot(t.Target.InstanceID));
+                }
+            }
 
             Actor? closest = null, farthest = null;
             float minDistSq = float.MaxValue, maxDistSq = float.MinValue;
@@ -48,9 +54,14 @@ sealed class RainingCatsStack(BossModule module) : Components.UniformStackSpread
                 }
             }
             if (closest != null)
+            {
                 AddStack(closest, _activation, tetherTargets);
+            }
+
             if (farthest != null)
+            {
                 AddStack(farthest, _activation, tetherTargets);
+            }
         }
         base.Update();
     }
@@ -58,12 +69,16 @@ sealed class RainingCatsStack(BossModule module) : Components.UniformStackSpread
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.RainingCatsFirst or (uint)AID.RainingCatsMid or (uint)AID.RainingCatsLast)
+        {
             _activation = Module.CastFinishAt(spell, 0.8f);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.RainingCatsStack)
+        {
             _activation = default;
+        }
     }
 }

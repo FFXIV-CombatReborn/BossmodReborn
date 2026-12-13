@@ -3,7 +3,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace BossMod;
 
-sealed class DebugAutorotation(RotationModuleManager autorot)
+sealed class DebugAutorotation(PlanManager autorot)
 {
     private readonly UITree _tree = new();
 

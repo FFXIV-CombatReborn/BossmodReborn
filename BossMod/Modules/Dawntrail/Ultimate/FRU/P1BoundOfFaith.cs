@@ -17,11 +17,23 @@ sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(m
     public DateTime Activation;
     public readonly int[] AssignedGroups = new int[PartyState.MaxPartySize];
     private readonly FRUConfig _config = Service.Config.Get<FRUConfig>();
+    private readonly float[] _tetherSourceX = new float[PartyState.MaxPartySize];
     private uint _safeHalo;
 
     public WDir AssignedLane(int slot) => new(0, AssignedGroups[slot] * 5.4f);
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // we have dedicated components for this
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (_config.UseNAUR && AssignedGroups[slot] != 0)
+        {
+            var tethered = IsStackTarget(actor);
+            var side = AssignedGroups[slot] < 0 ? "north" : "south";
+            hints.Add(tethered ? $"NAUR: tethered, take the {side} stack" : $"NAUR: {side} stack", false);
+        }
+    }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -48,15 +60,25 @@ sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(m
         {
             Activation = WorldState.FutureTime(10.6d);
             AddStack(target, Activation);
+            var slot = Raid.FindSlot(target.InstanceID);
+            if (slot is >= 0 and < PartyState.MaxPartySize)
+            {
+                _tetherSourceX[slot] = source.Position.X - Arena.Center.X;
+            }
+
             if (Stacks.Count == 2)
+            {
                 InitAssignments();
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.BoundOfFaithSinsmoke)
+        {
             Stacks.Clear();
+        }
     }
 
     private void InitAssignments()
@@ -65,9 +87,18 @@ sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(m
         {
             WDir averageOffset = default;
             foreach (var aoe in Module.Enemies(_safeHalo))
+            {
                 averageOffset += aoe.Position - Arena.Center;
+            }
+
             var safeSideX = averageOffset.X > 0 ? 1 : -1;
             SafeSide = new(safeSideX, SafeSide.Z);
+        }
+
+        if (_config.UseNAUR)
+        {
+            InitAssignmentsNAUR();
+            return;
         }
 
         // initial assignments
@@ -78,7 +109,9 @@ sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(m
             AssignedGroups[slot] = group < 4 ? -1 : 1;
             prio[slot] = group & 3;
             if (IsStackTarget(Raid[slot]))
+            {
                 tetherSlots[tetherSlots[0] < 0 ? 0 : 1] = slot;
+            }
         }
 
         // swaps
@@ -99,6 +132,68 @@ sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(m
             }
         }
     }
+
+    private void InitAssignmentsNAUR()
+    {
+        var roleSlots = Service.Config.Get<PartyRolesConfig>().SlotsPerAssignment(Raid);
+        if (roleSlots.Length != (int)PartyRolesConfig.Assignment.Unassigned)
+        {
+            return;
+        }
+
+        Span<int> slotRoles = [-1, -1, -1, -1, -1, -1, -1, -1];
+        Span<int> tethered = [-1, -1];
+        for (var role = 0; role < roleSlots.Length; ++role)
+        {
+            var slot = roleSlots[role];
+            slotRoles[slot] = role;
+            AssignedGroups[slot] = role < 4 ? -1 : 1;
+            if (IsStackTarget(Raid[slot]))
+            {
+                tethered[tethered[0] < 0 ? 0 : 1] = slot;
+            }
+        }
+        if (tethered[1] < 0)
+        {
+            return;
+        }
+
+        var supports = (slotRoles[tethered[0]] < 4 ? 1 : 0) + (slotRoles[tethered[1]] < 4 ? 1 : 0);
+        if (_config.NAURUtopianSkyTetherStrategy == FRUConfig.NAURUtopianSkyTethers.RoleFixedTethers && SafeSide.X != 0)
+        {
+            for (var i = 0; i < 2; ++i)
+            {
+                var slot = tethered[i];
+                var isShort = _tetherSourceX[slot] * SafeSide.X > 0;
+                AssignedGroups[slot] = isShort ? 1 : -1;
+            }
+            if (supports == 0)
+            {
+                AssignedGroups[roleSlots[(int)PartyRolesConfig.Assignment.MT]] = 1;
+            }
+            else if (supports == 2)
+            {
+                AssignedGroups[roleSlots[(int)PartyRolesConfig.Assignment.M1]] = -1;
+            }
+        }
+        else if (supports != 1)
+        {
+            ReadOnlySpan<PartyRolesConfig.Assignment> prio = supports == 2
+                ? [PartyRolesConfig.Assignment.H1, PartyRolesConfig.Assignment.H2, PartyRolesConfig.Assignment.MT, PartyRolesConfig.Assignment.OT]
+                : [PartyRolesConfig.Assignment.M1, PartyRolesConfig.Assignment.M2, PartyRolesConfig.Assignment.R1, PartyRolesConfig.Assignment.R2];
+            for (var i = 0; i < prio.Length; ++i)
+            {
+                var slot = roleSlots[(int)prio[i]];
+                if (slot == tethered[0] || slot == tethered[1])
+                {
+                    AssignedGroups[slot] = -AssignedGroups[slot];
+                    break;
+                }
+            }
+            var flex = roleSlots[(int)(supports == 2 ? PartyRolesConfig.Assignment.M1 : PartyRolesConfig.Assignment.MT)];
+            AssignedGroups[flex] = -AssignedGroups[flex];
+        }
+    }
 }
 
 sealed class P1BoundOfFaithAIKnockback(BossModule module) : BossComponent(module)
@@ -109,7 +204,9 @@ sealed class P1BoundOfFaithAIKnockback(BossModule module) : BossComponent(module
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_comp == null || _comp.SafeSide == default)
+        {
             return;
+        }
 
         var sideOffset = _horizDone ? 0f : 7f; // before horizonal aoes are done, we don't show knockback, so adjust the unsafe zone
         hints.AddForbiddenZone(new SDHalfPlane(Arena.Center + sideOffset * _comp.SafeSide, _comp.SafeSide), _comp.Activation);
@@ -124,7 +221,9 @@ sealed class P1BoundOfFaithAIKnockback(BossModule module) : BossComponent(module
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.TurnOfHeavensBurnout)
+        {
             _horizDone = true;
+        }
     }
 }
 
@@ -136,7 +235,9 @@ sealed class P1BoundOfFaithAIStack(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_comp == null)
+        {
             return;
+        }
 
         if (_haveFetters)
         {
@@ -174,6 +275,8 @@ sealed class P1BoundOfFaithAIStack(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.FloatingFetters)
+        {
             _haveFetters = true;
+        }
     }
 }

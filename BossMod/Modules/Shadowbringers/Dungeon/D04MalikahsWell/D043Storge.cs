@@ -71,7 +71,10 @@ sealed class HereticsForkBreakingWheelStreak(BossModule module) : Components.Gen
             case (uint)AID.HereticsFork3:
             case (uint)AID.BreakingWheel3:
                 if (_aoes.Count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 break;
         }
     }

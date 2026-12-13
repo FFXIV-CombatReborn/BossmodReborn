@@ -41,6 +41,11 @@ public enum SID : uint
     DeepFreeze = 3519 // none->player, extra=0x0
 }
 
+public enum IconID : uint
+{
+    Obliterate = 62, // player
+}
+
 sealed class Heatstroke(BossModule module) : Components.StayMove(module, 3f)
 {
     private BitMask _heatstroke;
@@ -59,9 +64,13 @@ sealed class Heatstroke(BossModule module) : Components.StayMove(module, 3f)
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
             if (status.ID == (uint)SID.Heatstroke)
+            {
                 _heatstroke[slot] = false;
+            }
             else if (status.ID == (uint)SID.Pyretic)
+            {
                 PlayerStates[slot] = default;
+            }
         }
     }
 
@@ -94,9 +103,13 @@ sealed class ColdSweats(BossModule module) : Components.StayMove(module, 3)
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
             if (status.ID == (uint)SID.ColdSweats)
+            {
                 _coldsweats[slot] = false;
+            }
             else if (status.ID == (uint)SID.FreezingUp)
+            {
                 PlayerStates[slot] = default;
+            }
         }
     }
 
@@ -130,10 +143,16 @@ sealed class SoullessStreamFireBlizzardCombo(BossModule module) : Components.Gen
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
@@ -162,6 +181,7 @@ sealed class SoullessStreamFireBlizzardCombo(BossModule module) : Components.Gen
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.SoullessStream1:
@@ -177,6 +197,7 @@ sealed class SoullessStreamFireBlizzardCombo(BossModule module) : Components.Gen
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 

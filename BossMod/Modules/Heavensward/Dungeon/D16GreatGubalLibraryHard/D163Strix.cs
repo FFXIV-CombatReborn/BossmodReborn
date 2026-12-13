@@ -2,46 +2,46 @@ namespace BossMod.Heavensward.Dungeon.D16GreatGubalLibraryHard.D163Strix;
 
 public enum OID : uint
 {
-    Boss = 0x176E,
-    BehemothWard = 0x176F,
-    Meteor = 0x1770,
-    Helper = 0x1B2,
-    LevitationCircle = 0x1E9582,
-    WaterCircle = 0x1EA1D4,
-    GravityCircle = 0x1EA1E2
+    Boss = 0x176E, // R=2.340
+    BehemothWard = 0x176F, // R=8.700
+    Meteor = 0x1770, // R=2.400
+    Helper = 0x1B2, // R=0.500
+    LevitationCircle = 0x1E9582, // R=0.500
+    WaterCircle = 0x1EA1D4, // R=0.500
+    GravityCircle = 0x1EA1E2 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
-    CheckOut = 6478,
-    Levitation = 6479,
-    Gravity = 6480,
-    Darkness = 6484,
-    DarknessII = 6485,
-    Quakes = 6486,
-    TornadosVisual = 6487,
-    Tornados = 6488,
-    Imps = 6489,
-    ThunderIIIVisual = 6490,
-    ThunderIII = 6491,
-    EclipticMeteor = 6492,
-    EclipticMeteorVisual = 6493,
-    MeteorImpact = 6494,
-    Comet = 6505
+    AutoAttack = 872, // Boss->player, no cast, single-target
+    CheckOut = 6478, // Check Out, 3.0s base cast
+    Levitation = 6479, // Helper->self, 3.0s cast, range 6 circle
+    Gravity = 6480, // Helper->self, 3.0s cast, range 5 circle
+    Darkness = 6484, // Boss->player, no cast, single-target
+    DarknessII = 6485, // Boss->self, 3.0s cast, range 100 circle
+    Quakes = 6486, // Boss->self, 7.0s cast, range 100 circle
+    TornadosVisual = 6487, // On the Properties of Tornados, 7.0s base cast
+    Tornados = 6488, // On the Properties of Tornados, 4y circle
+    Imps = 6489, // Boss->self, 3.0s cast, range 100 circle
+    ThunderIIIVisual = 6490, // On the Properties of Thunder III, 6.0s base cast
+    ThunderIII = 6491, // Helper->player, no cast, range 3 circle
+    EclipticMeteor = 6492, // Helper->self, no cast, range 100 circle
+    EclipticMeteorVisual = 6493, // BehemothWard->self, 24.0s cast, range 100 circle
+    MeteorImpact = 6494, // Helper->location, 5.0s cast, range 52 circle
+    Comet = 6505 // Helper->location, 3.0s cast, range 4 circle
 }
 
 public enum SID : uint
 {
-    Levitation = 12,
-    Leaden = 67,
-    LightningResistanceDownII = 1026,
-    Imp = 1134
+    Levitation = 12, // none->player, extra=0x0
+    Leaden = 67, // none->player, extra=0x1E
+    LightningResistanceDownII = 1026, // Boss->player, extra=0x0
+    Imp = 1134 // Boss->player, extra=0x30
 }
 
 public enum IconID : uint
 {
-    ThunderIII = 24
+    ThunderIII = 24 // player->self
 }
 
 sealed class DarknessII(BossModule module) : Components.RaidwideCast(module, (uint)AID.DarknessII);
@@ -227,18 +227,25 @@ sealed class TornadosSpread(BossModule module) : Components.GenericStackSpread(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.TornadosVisual)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot();
         var len = party.Length;
         var activation = Module.CastFinishAt(spell, 0.9d);
         for (var i = 0; i < len; ++i)
+        {
             Spreads.Add(new(party[i], 4f, activation));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Tornados)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -250,7 +257,10 @@ sealed class EclipticMeteor(BossModule module) : Components.GenericLineOfSightAO
     private void Refresh()
     {
         if (_caster?.CastInfo == null)
+        {
             return;
+        }
+
         var meteors = Module.Enemies((uint)OID.Meteor);
         List<(WPos, float)> blockers = [];
         var count = meteors.Count;
@@ -258,10 +268,15 @@ sealed class EclipticMeteor(BossModule module) : Components.GenericLineOfSightAO
         {
             var m = meteors[i];
             if (!m.IsDeadOrDestroyed)
+            {
                 blockers.Add((m.Position, m.HitboxRadius));
+            }
         }
         if (blockers.Count == 0)
+        {
             return;
+        }
+
         var activation = Module.CastFinishAt(_caster.CastInfo, 1d);
         Modify(MeteorOrigin, blockers, activation);
         Safezones.Clear();
@@ -280,7 +295,9 @@ sealed class EclipticMeteor(BossModule module) : Components.GenericLineOfSightAO
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Meteor)
+        {
             Refresh();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

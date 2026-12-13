@@ -9,7 +9,9 @@ sealed class PredaceousPounce(BossModule module) : Components.GenericAOEs(module
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         if (count >= 3)
@@ -33,7 +35,9 @@ sealed class PredaceousPounce(BossModule module) : Components.GenericAOEs(module
                 SortHelpers.SortAOEByActivation(AOEs);
                 var aoes = CollectionsMarshal.AsSpan(AOEs);
                 for (var i = 0; i < count; ++i)
+                {
                     aoes[i].Activation = WorldState.FutureTime(13.5d + i * 0.5d);
+                }
             }
         }
         switch (spell.Action.ID)
@@ -68,7 +72,10 @@ sealed class PredaceousPounce(BossModule module) : Components.GenericAOEs(module
             case (uint)AID.PredaceousPounceCircle2:
                 ++NumCasts;
                 if (AOEs.Count != 0)
+                {
                     AOEs.RemoveAt(0);
+                }
+
                 break;
         }
     }

@@ -48,7 +48,9 @@ sealed class ForeseenFlurry(BossModule module) : Components.Exaflare(module, 4f)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ForeseenFlurryFirst)
+        {
             Lines.Add(new(caster.Position, 5f * spell.Rotation.ToDirection(), Module.CastFinishAt(spell), 1.1d, 8, 3));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -64,7 +66,10 @@ sealed class ForeseenFlurry(BossModule module) : Components.Exaflare(module, 4f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     break;
                 }
             }

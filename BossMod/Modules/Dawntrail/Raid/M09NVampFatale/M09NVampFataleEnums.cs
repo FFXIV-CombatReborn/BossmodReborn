@@ -2,13 +2,13 @@
 
 public enum OID : uint
 {
-    VampFatale = 0x4ADC,
+    VampFatale = 0x4ADC, // R4.000, x?
     VampetteFatale = 0x4C2E, // R1.200, x0 (spawn during fight)
     Coffinmaker = 0x4ADD, // R10.000, x0 (spawn during fight)
     FatalFlail = 0x4ADE, // R3.000, x0 (spawn during fight)
     Neckbiter = 0x4AE5, // R3.000, x0 (spawn during fight)
     Coffinmaker1 = 0x4AE6, // R1.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, Helper type
 }
 public enum AID : uint
 {

@@ -26,7 +26,7 @@ public enum AID : uint
     SuperCyclone = 5928, // Boss->self, 3.0s cast, range 80+R circle
     CrashingWave = 5924, // Helper->self, no cast, range 8 circle
     IceMissile = 5927, // Helper->player, no cast, range 6 circle
-    UltraFlash = 5922,
+    UltraFlash = 5922, // Boss->self, 8.0s cast, range 80+R circle
 }
 
 public enum SID : uint
@@ -52,7 +52,9 @@ sealed class CrashingWave(BossModule module) : Components.StackWithIcon(module, 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Stacks.Count != 0 && Stacks.Ref(0).Activation < WorldState.FutureTime(6d))
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -62,7 +64,9 @@ sealed class IceMissile(BossModule module) : Components.SpreadFromIcon(module, (
     {
         base.AddHints(slot, actor, hints);
         if (IsSpreadTarget(actor) && Module.Enemies((uint)OID.Waterspout).Count != 0)
+        {
             hints.Add("Freeze the waterspout!", false);
+        }
     }
 }
 
@@ -79,8 +83,13 @@ sealed class Sludge(BossModule module) : Components.Voidzone(module, 5f, GetVoid
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -93,8 +102,13 @@ sealed class IcePatch(BossModule module) : Components.Voidzone(module, 6f, GetVo
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }

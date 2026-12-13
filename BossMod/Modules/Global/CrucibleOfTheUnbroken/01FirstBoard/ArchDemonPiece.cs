@@ -4,7 +4,7 @@ public enum OID : uint
 {
     ArchDemonPiece = 0x4B88, // R3.000, x?
     AbyssalLance = 0x4B89, // R1.500, x?
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

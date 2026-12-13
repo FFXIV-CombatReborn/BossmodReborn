@@ -32,6 +32,13 @@ public enum IconID : uint
     Baitaway = 2 // player
 }
 
+public enum SID : uint
+{
+    Burns = 284, // none->player, extra=0x0
+    Sludge = 287, // none->player, extra=0x0
+    Leaden = 67, // none->player, extra=0x4B
+}
+
 class Throttle(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly List<AOEInstance> _aoes = [with(5)];
@@ -81,7 +88,9 @@ class SludgeVoidzone(BossModule module) : Components.Voidzone(module, 2.5f, GetV
         var enemies = module.Enemies((uint)OID.SludgeVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -89,7 +98,9 @@ class SludgeVoidzone(BossModule module) : Components.Voidzone(module, 2.5f, GetV
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

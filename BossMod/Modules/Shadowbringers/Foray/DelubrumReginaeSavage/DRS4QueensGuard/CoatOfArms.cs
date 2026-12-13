@@ -11,6 +11,8 @@ sealed class CoatOfArms(BossModule module) : Components.DirectionalParry(module,
             _ => Side.None
         };
         if (sides != Side.None)
+        {
             PredictParrySide(caster.InstanceID, sides);
+        }
     }
 }

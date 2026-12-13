@@ -6,7 +6,7 @@ public enum OID : uint
     ElectricCharge = 0x18D6, // R0.5
     InterferonC = 0x4175, // R1.0
     InterferonR = 0x4174, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x20, Helper type
 }
 
 public enum AID : uint

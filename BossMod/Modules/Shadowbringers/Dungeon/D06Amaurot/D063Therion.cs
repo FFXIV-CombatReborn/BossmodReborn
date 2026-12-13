@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x27C1, // R=25.84
     TheFaceOfTheBeast = 0x27C3, // R=2.1
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -100,9 +100,14 @@ sealed class Border(BossModule module) : Components.GenericAOEs(module, warningT
                     if (UnionRefresh.Remove(alcoves[i]))
                     {
                         if (UnionRefresh.Count == 7)
+                        {
                             difference.Add(differences[0]);
+                        }
                         else if (UnionRefresh.Count == 5)
+                        {
                             difference.Add(differences[1]);
+                        }
+
                         ArenaBoundsCustom arena = new([.. UnionRefresh], [.. difference], Offset: -1f);
                         Arena.Bounds = arena;
                         Arena.Center = arena.Center;
@@ -116,7 +121,9 @@ sealed class Border(BossModule module) : Components.GenericAOEs(module, warningT
             for (var i = 0; i < 8; ++i)
             {
                 if (actor.Position.AlmostEqual(positions[i], MaxError))
+                {
                     BreakingPlatforms.Add(new(_square, positions[i], color: Colors.FutureVulnerable));
+                }
             }
         }
     }
@@ -188,7 +195,10 @@ sealed class DeathlyRayFaces(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         ref var aoe0 = ref aoes[0];
         if (!aoe0.Risky)

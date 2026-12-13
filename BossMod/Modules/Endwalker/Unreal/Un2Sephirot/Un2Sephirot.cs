@@ -12,7 +12,7 @@ sealed class P3Malkuth(BossModule module) : Components.SimpleKnockbacks(module, 
 sealed class P3Ascension(BossModule module) : Components.CastCounter(module, (uint)AID.Ascension); // TODO: show safe spot?..
 sealed class P3PillarOfSeverity(BossModule module) : Components.CastCounter(module, (uint)AID.PillarOfSeverityAOE);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.BossP1, GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 875u, NameID = 4776u)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.BossP1, GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 875u, NameID = 4776u)]
 public sealed class Un2Sephirot(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsCircle(20f))
 {
     public Actor? BossP1() => PrimaryActor.IsDestroyed ? null : PrimaryActor;
@@ -28,8 +28,12 @@ public sealed class Un2Sephirot(WorldState ws, Actor primary) : BossModule(ws, p
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (StateMachine.ActivePhaseIndex <= 0)
+        {
             Arena.Actor(PrimaryActor);
+        }
         else if (StateMachine.ActivePhaseIndex == 2)
+        {
             Arena.Actor(_bossP3);
+        }
     }
 }

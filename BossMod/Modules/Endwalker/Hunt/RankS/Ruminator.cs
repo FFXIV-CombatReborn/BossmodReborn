@@ -39,7 +39,9 @@ class ChitinousTrace(BossModule module) : Components.GenericAOEs(module)
             return _oneAOEInstance;
         }
         else
+        {
             return [];
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -67,6 +69,7 @@ class ChitinousTrace(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_pendingShapes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.ChitinousAdvanceCircleFirst:
@@ -81,6 +84,7 @@ class ChitinousTrace(BossModule module) : Components.GenericAOEs(module)
                     _active = _pendingShapes.Count > 0;
                     break;
             }
+        }
     }
 }
 
@@ -96,5 +100,5 @@ class RuminatorStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10620)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10620)]
 public class Ruminator(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

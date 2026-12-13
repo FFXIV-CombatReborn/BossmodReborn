@@ -4,7 +4,7 @@ public enum OID : uint
 {
     StonePuppet = 0x4ABC, // R24.000, x?
     Rock = 0x4ACD,
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, Helper type
 }
 
 public enum AID : uint

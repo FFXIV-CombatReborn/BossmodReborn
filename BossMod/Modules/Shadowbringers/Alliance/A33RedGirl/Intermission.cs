@@ -134,7 +134,7 @@ sealed class IntermissionAIRotation(WorldState ws) : QuestBattle.UnmanagedRotati
     }
 }
 
-sealed class IntermissionAIModule(BossModule module) : QuestBattle.RotationModule<IntermissionAIRotation>(module)
+sealed class IntermissionAIModule(BossModule module) : QuestBattle.UnmanagedRotationComponent<IntermissionAIRotation>(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {

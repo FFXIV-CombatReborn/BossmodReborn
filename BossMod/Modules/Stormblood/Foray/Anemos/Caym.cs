@@ -7,12 +7,12 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10849,
+    AutoAttack = 10849, // attack, single-target
 
     Prey = 10851,
-    DoubleHexEye = 10852,
-    KnowingGleam = 10853,
-    SanguineSlash = 10854
+    DoubleHexEye = 10852, // Double Hex Eye, 5.0s base cast, 40y circle
+    KnowingGleam = 10853, // Knowing Gleam, 6y circle
+    SanguineSlash = 10854 // Sanguine Slash, single-target
 }
 
 sealed class DoubleHexEye(BossModule module) : Components.CastGaze(module, (uint)AID.DoubleHexEye, range: 40f);

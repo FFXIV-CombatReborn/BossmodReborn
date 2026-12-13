@@ -10,7 +10,9 @@ sealed class BrightDarkAuroraExplosion(BossModule module) : Components.GenericAO
     {
         var count = tetherByActor.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var isActorTarget = false;
 
@@ -26,14 +28,19 @@ sealed class BrightDarkAuroraExplosion(BossModule module) : Components.GenericAO
         var countAdj = isActorTarget ? count - 1 : count;
         var aoesLen = countAdj;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var tether = tetherByActor[i];
             if (tether.target != actor.InstanceID)
+            {
                 aoes[index++] = new(circle, tetherByActor[i].source.Position.Quantized(), risky: !isActorTarget);
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -100,7 +107,9 @@ abstract class Towers(BossModule module, uint oid, uint tid) : Components.Generi
     {
         var count = tetherByActor.Count;
         if (count == 0)
+        {
             return;
+        }
 
         var isActorTarget = false;
 
@@ -175,7 +184,10 @@ abstract class Towers(BossModule module, uint oid, uint tid) : Components.Generi
     {
         var count = Towers.Count;
         if (count == 0)
+        {
             return;
+        }
+
         HashSet<Actor> allowed = [with(4)];
         for (var i = 0; i < tetherByActor.Count; ++i)
         {

@@ -19,7 +19,9 @@ sealed class TaintedFlood : Components.CastCounter
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (NumCasts > 0)
+        {
             return;
+        }
 
         if (_ignoredTargets[slot])
         {
@@ -37,14 +39,18 @@ sealed class TaintedFlood : Components.CastCounter
         {
             // player is target of flood => make sure no one is in range
             if (Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, _radius))
+            {
                 hints.Add("Spread!");
+            }
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (NumCasts > 0)
+        {
             return;
+        }
 
         if (_ignoredTargets[pcSlot])
         {

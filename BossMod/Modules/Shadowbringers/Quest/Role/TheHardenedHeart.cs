@@ -20,7 +20,9 @@ class SanctifiedFireIII(BossModule module) : Components.StackWithCastTargets(mod
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == StackAction && WorldState.Actors.Find(spell.TargetID) is Actor stackTarget && stackTarget.OID == 0x2915)
+        {
             AddStack(stackTarget, Module.CastFinishAt(spell));
+        }
     }
 }
 
@@ -32,20 +34,26 @@ class AutoBranden(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
     protected override void Exec(Actor? primaryTarget)
     {
         if (primaryTarget == null)
+        {
             return;
+        }
 
         var numAOETargets = Hints.CountPotentialTargets(x => x.Actor.Position.InCircle(Player.Position, 5));
 
         if (numAOETargets > 1)
         {
             if (ComboAction == Roleplay.AID.Sunshadow)
+            {
                 UseAction(Roleplay.AID.GreatestEclipse, Player);
+            }
 
             UseAction(Roleplay.AID.Sunshadow, Player);
         }
 
         if (Player.HPMP.CurHP * 3 < Player.HPMP.MaxHP)
+        {
             UseAction(Roleplay.AID.ChivalrousSpirit, Player);
+        }
 
         var gcd = ComboAction switch
         {
@@ -56,10 +64,14 @@ class AutoBranden(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
 
         UseAction(gcd, primaryTarget);
         if (Player.DistanceToHitbox(primaryTarget) <= 3f)
+        {
             UseAction(Roleplay.AID.FightOrFlight, Player, -10f);
+        }
 
         if (primaryTarget.CastInfo?.Interruptible ?? false)
+        {
             UseAction(Roleplay.AID.Interject, primaryTarget, -10f);
+        }
     }
 }
 
@@ -73,35 +85,45 @@ class TankbusterTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == 84 && WorldState.Actors.Find(tether.Target) is Actor target)
+        {
             DwarfTether = new(source, target, DwarfTether?.Activation ?? WorldState.FutureTime(10));
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (DwarfTether?.Target.OID == 0x2917)
+        {
             hints.AddForbiddenZone(new SDInvertedRect(DwarfTether.Source.Position, DwarfTether.Target.Position, 1), DwarfTether.Activation);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Danger)
+        {
             hints.Add("Take tether!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (DwarfTether is Tether t)
+        {
             Arena.AddLine(t.Source.Position, t.Target.Position, Colors.Danger);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DeadlyBite)
+        {
             DwarfTether = null;
+        }
     }
 }
 
-class BrandenAI(BossModule module) : QuestBattle.RotationModule<AutoBranden>(module)
+class BrandenAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<AutoBranden>(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -114,7 +136,9 @@ class BrandenAI(BossModule module) : QuestBattle.RotationModule<AutoBranden>(mod
             {
                 h.DesiredPosition = Arena.Center;
                 if (h.Actor.TargetID == actor.InstanceID && !h.Actor.Position.InCircle(Arena.Center, 5))
+                {
                     hints.ForcedTarget = h.Actor;
+                }
             }
         }
         base.AddAIHints(slot, actor, assignment, hints);
@@ -137,7 +161,7 @@ class TadricTheVaingloriousStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68783, NameID = 8339)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68783, NameID = 8339)]
 public class TadricTheVainglorious(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -145,7 +169,9 @@ public class TadricTheVainglorious(WorldState ws, Actor primary) : BossModule(ws
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

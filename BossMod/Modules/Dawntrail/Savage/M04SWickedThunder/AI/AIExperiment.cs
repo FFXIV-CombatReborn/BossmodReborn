@@ -4,7 +4,7 @@ using BossMod.Autorotation;
 
 namespace BossMod.Dawntrail.Savage.M04SWickedThunder.AI;
 
-sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotationModule(manager, player)
+sealed class AIExperiment(IRotationModuleHost manager, Actor player) : AIRotationModule(manager, player)
 {
     public enum Track { ElectrifyingWitchHunt, WNWitchHunt, IonClusterPlatform }
     public enum ElectrifyingWitchHuntStrategy { None, NWNear }
@@ -30,12 +30,14 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
     public override void Execute(StrategyValues strategy, Actor? primaryTarget, float estimatedAnimLockDelay, bool isMoving)
     {
         if (Bossmods.ActiveModule is not M04SWickedThunder module)
+        {
             return;
+        }
 
         var ewh = strategy.Option(Track.ElectrifyingWitchHunt).As<ElectrifyingWitchHuntStrategy>();
         if (ewh != ElectrifyingWitchHuntStrategy.None)
         {
-            SetForcedMovement((module.StateMachine.ActiveState?.ID ?? 0) switch
+            SetDestination((module.StateMachine.ActiveState?.ID ?? 0) switch
             {
                 0x00020000 => ElectrifyingWitchHuntPreTeleport(module, ewh),
                 0x00020011 => ElectrifyingWitchHuntFirstDodge(module, ewh),
@@ -47,7 +49,7 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         var wnwh = strategy.Option(Track.WNWitchHunt).As<WNWitchHuntStrategy>();
         if (wnwh != WNWitchHuntStrategy.None)
         {
-            SetForcedMovement((module.StateMachine.ActiveState?.ID ?? 0) switch
+            SetDestination((module.StateMachine.ActiveState?.ID ?? 0) switch
             {
                 0x00030001 => WNWitchHuntDodge(module, wnwh, 0),
                 0x00030010 => WNWitchHuntDodge(module, wnwh, 1),
@@ -61,7 +63,7 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         var ionPlatform = strategy.Option(Track.IonClusterPlatform).As<IonClusterPlatformStrategy>();
         if (ionPlatform != IonClusterPlatformStrategy.None)
         {
-            SetForcedMovement((module.StateMachine.ActiveState?.ID ?? 0) switch
+            SetDestination((module.StateMachine.ActiveState?.ID ?? 0) switch
             {
                 < 0x00090020 => IonPlatformAOEs(module, ionPlatform, false),
                 0x00090020 => IonPlatformAOEs(module, ionPlatform, true),
@@ -84,15 +86,28 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
     {
         var burst = module.FindComponent<ElectrifyingWitchHuntBurst>();
         var electray = module.FindComponent<Electray>();
-        var electrayH = electray?.AOEs.FirstOrDefault(aoe => aoe.Origin.Z is > 95f and < 105f) ?? default;
+        Components.GenericAOEs.AOEInstance electrayH = default;
+        if (electray != null)
+        {
+            foreach (var aoe in electray.AOEs)
+            {
+                if (aoe.Origin.Z is > 95f and < 105f)
+                {
+                    electrayH = aoe;
+                    break;
+                }
+            }
+        }
         if (burst?.Casters.Count > 0 && electrayH.Shape != null)
         {
             var horizNSafe = electrayH.Origin.Z < 100;
             var uptimePos = ElectrifyingWitchHuntInitialPosition(module, strategy) + new WDir(0, horizNSafe ? -0.2f : +0.2f);
-            var centerUnsafe = burst.Casters.Any(c => c.Origin.X is > 98f and < 102f);
+            var (centerUnsafe, vertShiftW) = AnalyzeBurst(module, burst);
             if (!centerUnsafe)
+            {
                 return uptimePos;
-            var vertShiftW = burst.Casters.Sum(c => c.Origin.X - module.Center.X) < 0;
+            }
+
             var downtimePos = new WPos(module.Center.X - 16.2f + (vertShiftW ? -1.5f : +1.5f), uptimePos.Z);
             var timeToSafety = (uptimePos - downtimePos).Length() / Speed();
             return module.StateMachine.TimeSinceTransition + GCD + timeToSafety < (module.StateMachine.ActiveState?.Duration ?? 0) ? uptimePos : downtimePos;
@@ -100,25 +115,45 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         return ElectrifyingWitchHuntInitialPosition(module, strategy);
     }
 
+    private static (bool CenterUnsafe, bool VertShiftW) AnalyzeBurst(M04SWickedThunder module, ElectrifyingWitchHuntBurst burst)
+    {
+        var centerUnsafe = false;
+        var sum = 0f;
+        foreach (var c in burst.Casters)
+        {
+            if (c.Origin.X is > 98f and < 102f)
+            {
+                centerUnsafe = true;
+            }
+
+            sum += c.Origin.X - module.Center.X;
+        }
+        return (centerUnsafe, sum < 0f);
+    }
+
     private WPos ElectrifyingWitchHuntSecondDodge(M04SWickedThunder module, ElectrifyingWitchHuntStrategy strategy)
     {
         var burst = module.FindComponent<ElectrifyingWitchHuntBurst>();
         var resolve = module.FindComponent<ElectrifyingWitchHuntResolve>();
         var defaultPos = ElectrifyingWitchHuntInitialPosition(module, strategy);
-        if (burst?.Casters.Count() > 0 && resolve?.CurMechanic > ElectrifyingWitchHuntResolve.Mechanic.None)
+        if (burst?.Casters.Count > 0 && resolve?.CurMechanic > ElectrifyingWitchHuntResolve.Mechanic.None)
         {
             var wantBait = !resolve.ForbidBait[Manager.PlayerSlot];
             var baitFar = resolve.CurMechanic == ElectrifyingWitchHuntResolve.Mechanic.Far;
             var goFar = wantBait == baitFar;
-            var centerUnsafe = burst.Casters.Any(c => c.Origin.X is > 98f and < 102f);
+            var (centerUnsafe, vertShiftW) = AnalyzeBurst(module, burst);
             if (!centerUnsafe && !goFar)
+            {
                 return defaultPos; // default is good enough for uptime...
-            var vertShiftW = burst.Casters.Sum(c => c.Origin.X - module.Center.X) < 0f;
+            }
+
             var safeX = !centerUnsafe ? -5 : -16.2f + (vertShiftW ? -1.5f : +1.5f);
             var safeSpot = new WPos(module.Center.X + safeX, module.Center.Z - (goFar ? 12 : 3));
             var timeToSafety = (defaultPos - safeSpot).Length() / Speed();
             if (module.StateMachine.TimeSinceTransition + GCD + timeToSafety >= (module.StateMachine.ActiveState?.Duration ?? 0))
+            {
                 return safeSpot;
+            }
         }
         return defaultPos;
     }
@@ -131,7 +166,9 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         var aoe = module.FindComponent<WideningNarrowingWitchHunt>();
         var defaultPos = WNWitchHuntInitialPosition(module);
         if (bait == default || aoe == null || aoe.NumCasts >= aoe.AOEs.Count)
+        {
             return defaultPos;
+        }
 
         var timeToDodge = (module.StateMachine.ActiveState?.Duration ?? 0) - module.StateMachine.TimeSinceTransition;
         if (nextBait == 0)
@@ -159,7 +196,10 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         } : 180.Degrees();
         var safePos = module.Center + safeDist * angle.ToDirection();
         if (wantIn)
+        {
             return safePos;
+        }
+
         var timeToSafety = (defaultPos - safePos).Length() / Speed();
         return GCD + timeToSafety >= timeToDodge ? safePos : defaultPos;
     }
@@ -168,7 +208,9 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
     {
         var thunder = module.FindComponent<StampedingThunder>();
         if (thunder == null || thunder?.AOE.Length == 0)
+        {
             return new(module.Center.X, module.Center.Z - 15);
+        }
 
         var offset = thunder!.AOE[0].Origin.X > module.Center.X ? -1 : 1;
         var uptimePos = module.PrimaryActor.Position + new WDir(offset * 7.8f, 0.1f);
@@ -184,7 +226,9 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
     {
         var thunder = module.FindComponent<StampedingThunder>();
         if (thunder?.SmallArena != true)
+        {
             return Player.Position;
+        }
 
         var offset = module.Arena.Center == new WPos(115f, 100f) ? 1f : -1f;
         return module.Center + new WDir(offset * 10.4f, -6.2f);

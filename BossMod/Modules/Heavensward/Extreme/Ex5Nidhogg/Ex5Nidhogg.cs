@@ -40,7 +40,10 @@ sealed class Cauterize(BossModule module) : Components.GenericAOEs(module, (uint
     {
         var boss = Module.PrimaryActor;
         if (_aoe.Length != 0 || boss.IsTargetable)
+        {
             return;
+        }
+
         var pos = boss.Position;
         var offset = pos - Arena.Center;
         var dist = Math.Max(Math.Abs(offset.X), Math.Abs(offset.Z));
@@ -75,10 +78,16 @@ abstract class LocationSpread(BossModule module, uint icon, uint aid, float radi
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != SpreadAction)
+        {
             return;
+        }
+
         var count = Spreads.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var bestIdx = 0;
         var bestDistSq = (Spreads[0].Target.Position - spell.TargetXZ).LengthSq();
         for (var i = 1; i < count; ++i)
@@ -101,7 +110,9 @@ abstract class LocationSpread(BossModule module, uint icon, uint aid, float radi
         for (var i = Spreads.Count - 1; i >= 0; --i)
         {
             if (Spreads[i].Activation < cutoff)
+            {
                 Spreads.RemoveAt(i);
+            }
         }
     }
 }
@@ -114,7 +125,9 @@ sealed class HighJump(BossModule module) : LocationSpread(module, (uint)IconID.H
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (Spreads.Count != 0 && IsSpreadTarget(actor))
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 13f), Spreads[0].Activation);
+        }
     }
 }
 
@@ -124,15 +137,22 @@ sealed class SoulTether(BossModule module) : Components.BaitAwayTethers(module, 
     {
         base.AddHints(slot, actor, hints);
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
+
         var tethered = IsBaitTarget(actor);
         if (actor.Role == Role.Tank)
         {
             if (!tethered)
+            {
                 hints.Add("Take a soul tether from a healer!");
+            }
         }
         else if (tethered)
+        {
             hints.Add("Pass the soul tether to a tank!");
+        }
     }
 }
 
@@ -143,19 +163,25 @@ sealed class Fangbound(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Fangbound && Raid.FindSlot(source.InstanceID) is var slot && slot >= 0)
+        {
             Players.Set(slot);
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Fangbound && Raid.FindSlot(source.InstanceID) is var slot && slot >= 0)
+        {
             Players.Clear(slot);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Players[slot])
+        {
             hints.Add("Fangbound: avoid taking damage!", false);
+        }
     }
 }
 
@@ -169,7 +195,10 @@ sealed class EyeOfTheTyrant(BossModule module) : Components.StackWithCastTargets
             var forbidden = fang.Players;
             var target = Raid.FindSlot(spell.TargetID);
             if (target >= 0)
+            {
                 forbidden.Clear(target);
+            }
+
             Stacks.Ref(Stacks.Count - 1).ForbiddenPlayers = forbidden;
         }
     }
@@ -189,7 +218,9 @@ sealed class DarkdragonDive(BossModule module) : Components.CastTowers(module, (
             {
                 var slot = Raid.FindSlot(spreads[i].Target.InstanceID);
                 if (slot >= 0)
+                {
                     forbidden.Set(slot);
+                }
             }
             Towers.Ref(Towers.Count - 1).ForbiddenSoakers = forbidden;
         }
@@ -220,7 +251,9 @@ sealed class AkhMorn(BossModule module) : Components.StackWithCastTargets(module
                         break;
                     }
                     if (!_inProgress.Contains(s.Target.InstanceID) && (idx < 0 || s.Activation < stacks[idx].Activation))
+                    {
                         idx = i;
+                    }
                 }
                 if (idx >= 0)
                 {
@@ -234,7 +267,9 @@ sealed class AkhMorn(BossModule module) : Components.StackWithCastTargets(module
                 for (var i = 0; i < len; ++i)
                 {
                     if (_inProgress.Contains(stacks[i].Target.InstanceID))
+                    {
                         stacks[i].Activation = next;
+                    }
                 }
                 break;
         }
@@ -264,19 +299,26 @@ sealed class BitterHate(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.BitterHate && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             _stacks[slot] = status.Extra;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.BitterHate && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             _stacks[slot] = 0;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.Role != Role.Tank)
+        {
             return;
+        }
+
         var own = _stacks[slot];
         if (own >= 5)
         {
@@ -308,7 +350,10 @@ sealed class FlameBlast(BossModule module) : Components.GenericAOEs(module, (uin
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var deadline = aoes[0].Activation.AddSeconds(1d);
         for (var i = 0; i < count; ++i)
@@ -326,7 +371,10 @@ sealed class FlameBlast(BossModule module) : Components.GenericAOEs(module, (uin
             var activation = Module.CastFinishAt(spell, 0.2d);
             var index = _aoes.Count;
             while (index > 0 && _aoes[index - 1].Activation > activation)
+            {
                 --index;
+            }
+
             _aoes.Insert(index, new(_shape, spell.LocXZ, spell.Rotation, activation, actorID: caster.InstanceID));
         }
     }
@@ -347,7 +395,9 @@ sealed class FlameBlast(BossModule module) : Components.GenericAOEs(module, (uin
                 }
             }
             if (count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }

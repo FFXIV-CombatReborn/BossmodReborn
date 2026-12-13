@@ -8,9 +8,13 @@ abstract class Geocrush(BossModule module, float radius) : Components.CastCounte
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!actor.Position.InCircle(Arena.Center, _radius))
+        {
             hints.Add("Move closer to center!");
+        }
         else if (actor.Position.InCircle(Arena.Center, _radius - _ringWidth))
+        {
             hints.Add("Move closer to the edge!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

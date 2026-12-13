@@ -19,14 +19,18 @@ abstract class RubyGlowCommon(BossModule module, uint watchedAction = default) :
     {
         var count = Stones.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var stones = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = Stones[i];
             if (!z.IsDead)
+            {
                 stones.Add(z);
+            }
         }
         return stones;
     }
@@ -104,7 +108,9 @@ abstract class RubyGlowCommon(BossModule module, uint watchedAction = default) :
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.TopazStoneAny)
+        {
             return;
+        }
 
         switch (state)
         {
@@ -137,19 +143,27 @@ abstract class RubyGlowCommon(BossModule module, uint watchedAction = default) :
             _ => ArenaState.Normal
         };
         if (astate == ArenaState.Normal)
+        {
             return;
+        }
 
         switch (state)
         {
             // 0x00100020 - happens ~1s after activation
             case 0x00020001u:
                 if (State != ArenaState.Normal)
+                {
                     ReportError($"Active state {State} while state {astate} is activated");
+                }
+
                 State = astate;
                 break;
             case 0x00080004u:
                 if (State != astate)
+                {
                     ReportError($"Active state {State} while state {astate} is deactivated");
+                }
+
                 State = ArenaState.Normal;
                 break;
         }
@@ -173,7 +187,9 @@ abstract class RubyGlowRecolor(BossModule module, int expectedMagicStones) : Rub
     {
         base.AddHints(slot, actor, hints);
         if (VenomPoolActive && Raid.WithoutSlot(false, true, true).CountInRadius(actor.Position, _recolorRadius, Role.Healer) != 1)
+        {
             hints.Add("Stack with healer!");
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor) => VenomPoolActive && player.Role == Role.Healer ? PlayerPriority.Interesting : PlayerPriority.Irrelevant;
@@ -183,14 +199,26 @@ abstract class RubyGlowRecolor(BossModule module, int expectedMagicStones) : Rub
         base.DrawArenaForeground(pcSlot, pc);
 
         if (CurRecolorState == RecolorState.BeforeRecolor)
+        {
             foreach (var o in MagicStones)
+            {
                 if (QuadrantForPosition(o.Position) != AOEQuadrant)
+                {
                     Arena.Actor(o, Colors.Vulnerable, true);
+                }
+            }
+        }
 
         if (VenomPoolActive)
+        {
             foreach (var a in Raid.WithoutSlot(false, true, true))
+            {
                 if (a.Role == Role.Healer)
+                {
                     Arena.ZoneCircleOutline(a.Position, _recolorRadius, Colors.Safe);
+                }
+            }
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
@@ -203,7 +231,10 @@ abstract class RubyGlowRecolor(BossModule module, int expectedMagicStones) : Rub
                 {
                     var counts = new int[4];
                     foreach (var o in MagicStones)
+                    {
                         ++counts[QuadrantForPosition(o.Position)];
+                    }
+
                     AOEQuadrant = Array.IndexOf(counts, 3);
                     CurRecolorState = RecolorState.BeforeRecolor;
                 }

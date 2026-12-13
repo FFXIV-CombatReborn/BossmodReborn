@@ -14,7 +14,9 @@ sealed class TyrantsUnholyDarkness(BossModule module) : Components.CastCounter(m
         {
             var p = party[i];
             if (p != actor && IsTarget(p) && p.Position.InCircle(actor.Position, _radius))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -36,7 +38,11 @@ sealed class TyrantsUnholyDarkness(BossModule module) : Components.CastCounter(m
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var target in Raid.WithoutSlot(false, true, true))
+        {
             if (IsTarget(target))
+            {
                 Arena.ZoneCircleOutline(target.Position, _radius, Colors.Danger);
+            }
+        }
     }
 }

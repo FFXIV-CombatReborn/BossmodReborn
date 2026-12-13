@@ -11,7 +11,9 @@ sealed class PalladianGrasp(BossModule module) : Components.CastCounter(module, 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Module.PrimaryActor.TargetID == _firstPrimaryTarget && actor.Role == Role.Tank)
+        {
             hints.Add(actor.InstanceID != _firstPrimaryTarget ? "Taunt!" : "Pass aggro!");
+        }
 
         var target = Target();
         if (target != null)
@@ -19,12 +21,16 @@ sealed class PalladianGrasp(BossModule module) : Components.CastCounter(module, 
             if (actor.InstanceID == target.InstanceID)
             {
                 if (Raid.WithoutSlot(false, true, true).AnyInShape(_shape, Origin(target), default, actor))
+                {
                     hints.Add("Bait away from raid!");
+                }
             }
             else
             {
                 if (_shape.Check(actor.Position, Origin(target), default))
+                {
                     hints.Add("GTFO from cleaved side!");
+                }
             }
         }
     }
@@ -34,19 +40,25 @@ sealed class PalladianGrasp(BossModule module) : Components.CastCounter(module, 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Target() is var target && target != default)
+        {
             _shape.Draw(Arena, Origin(target), default, pc.InstanceID == target.InstanceID ? Colors.SafeFromAOE : default);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PalladianGrasp1)
+        {
             _firstPrimaryTarget = caster.TargetID;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.PalladianGraspL or (uint)AID.PalladianGraspR)
+        {
             ++NumCasts;
+        }
     }
 
     private Actor? Target() => WorldState.Actors.Find(NumCasts == 0 ? _firstPrimaryTarget : Module.PrimaryActor.TargetID);

@@ -32,19 +32,25 @@ class Meteor(BossModule module) : Components.UniformStackSpread(module, default,
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Icon57)
+        {
             AddSpread(actor, WorldState.FutureTime(9.5d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MeteorImpact)
+        {
             Spreads.Clear();
+        }
     }
 
     public override void Update()
     {
         if (Spreads.Count > 0 && WorldState.CurrentTime > Spreads[0].Activation)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -53,11 +59,17 @@ class MeteorStack(BossModule module) : Components.StackWithIcon(module, (uint)Ic
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.Meteor)
+        {
             return;
+        }
+
         ++NumFinishedStacks;
         var count = Stacks.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var bestIdx = 0;
         var bestDistSq = (Stacks[0].Target.Position - spell.TargetXZ).LengthSq();
         for (var i = 1; i < count; ++i)
@@ -79,7 +91,9 @@ class MeteorStack(BossModule module) : Components.StackWithIcon(module, (uint)Ic
         for (var i = Stacks.Count - 1; i >= 0; --i)
         {
             if (Stacks[i].Activation < cutoff)
+            {
                 Stacks.RemoveAt(i);
+            }
         }
     }
 }
@@ -97,7 +111,9 @@ class FlareStar(BossModule module) : Components.GenericAOEs(module)
     public override void Update()
     {
         if (_aoes.Count > 0 && WorldState.CurrentTime > _aoes[0].Activation.AddSeconds(2d))
+        {
             _aoes.Clear();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -110,7 +126,9 @@ class FlareStar(BossModule module) : Components.GenericAOEs(module)
         else if (spell.Action.ID == (uint)AID.FlareStar1)
         {
             if (_aoes.Count == 0)
+            {
                 _aoes.Add(new(_shape, _center, default, WorldState.FutureTime(1.6d)));
+            }
         }
         else if (spell.Action.ID is (uint)AID.FlareStar2 or (uint)AID.Transfiguration2)
         {
@@ -131,7 +149,9 @@ class Execration(BossModule module) : Components.GenericAOEs(module)
     public override void Update()
     {
         if (_aoes.Count > 0 && WorldState.CurrentTime > _aoes[0].Activation.AddSeconds(2d))
+        {
             _aoes.Clear();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -141,7 +161,9 @@ class Execration(BossModule module) : Components.GenericAOEs(module)
             _aoes.Clear();
             var act = WorldState.FutureTime(8.8d);
             for (var i = 0; i < _angles.Length; ++i)
+            {
                 _aoes.Add(new(_shape, _center, _angles[i], act));
+            }
         }
         else if (spell.Action.ID == (uint)AID.Execration1)
         {
@@ -149,7 +171,9 @@ class Execration(BossModule module) : Components.GenericAOEs(module)
             {
                 var act = WorldState.FutureTime(1.9d);
                 for (var i = 0; i < _angles.Length; ++i)
+                {
                     _aoes.Add(new(_shape, _center, _angles[i], act));
+                }
             }
         }
         else if (spell.Action.ID is (uint)AID.ExecrationAOE or (uint)AID.Transfiguration3)
@@ -196,9 +220,13 @@ class OzmasphereOrbs(BossModule module) : BossComponent(module)
             }
         }
         if (any && actor.Role == Role.Tank)
+        {
             hints.Add("Soak Ozmasphere orbs!", false);
+        }
         else if (near && actor.Role != Role.Tank)
+        {
             hints.Add("Move away from Ozmasphere orb!", true);
+        }
     }
 }
 

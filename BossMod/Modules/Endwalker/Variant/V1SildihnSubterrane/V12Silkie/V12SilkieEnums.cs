@@ -7,7 +7,7 @@ public enum OID : uint
     SilkenPuff = 0x39F0, // R1.0
     WaterVoidzone = 0x1E9230, // R0.5
     Cotton = 0x1EB76E, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 
 public enum AID : uint

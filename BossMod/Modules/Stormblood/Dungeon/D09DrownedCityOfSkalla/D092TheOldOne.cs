@@ -4,7 +4,7 @@ public enum OID : uint
 {
     TheOldOne = 0x1FAC, // R4.600, x?
     Subservient = 0x1FAD, // R1.725, x?
-    Helper = 0x18D6
+    Helper = 0x18D6 // R0.500, x12, Helper type
 }
 
 public enum AID : uint
@@ -23,6 +23,11 @@ public enum SID : uint
 {
     Invincibility = 325, // none->Helper/TheOldOne/_Gen_, extra=0x0 : Boss goes invincible while subservient are out.
     Transfiguration = 1448 // none->player/3F7F/40C0/3F75, extra=0x4A : players transformed.
+}
+
+public enum TetherID : uint
+{
+    AddsTether = 63, // Subservient->Boss
 }
 
 sealed class MysticLight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MysticLight, new AOEShapeCone(40f, 30f.Degrees()));
@@ -52,7 +57,9 @@ sealed class Shatterstone(BossModule module) : BossComponent(module)
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
             if (status.ID == (uint)SID.Transfiguration)
+            {
                 _transfigurationStatus[slot] = false;
+            }
         }
     }
 
@@ -62,7 +69,9 @@ sealed class Shatterstone(BossModule module) : BossComponent(module)
         for (var i = 0; i < subs.Count; ++i)
         {
             if (!subs[i].IsDeadOrDestroyed)
+            {
                 Arena.Actor(subs[i]);
+            }
         }
     }
 
@@ -79,7 +88,9 @@ sealed class Shatterstone(BossModule module) : BossComponent(module)
         {
             var s = subs[i];
             if (!s.IsDeadOrDestroyed && (closestSub == null || s.PosRot.Z > closestSub.PosRot.Z))
+            {
                 closestSub = s;
+            }
         }
         if (closestSub != null)
         {
@@ -89,7 +100,9 @@ sealed class Shatterstone(BossModule module) : BossComponent(module)
             hints.GoalZones.Add(AIHints.GoalSingleTarget(optimalAttackPosition, attackRadius - 2, 10));
             // use duty action if you are transformed.
             if (actor.DistanceToHitbox(closestSub) < attackRadius - 1 && _transfigurationStatus[slot])
+            {
                 hints.ActionsToExecute.Push(ActionID.MakeSpell(ClassShared.AID.Shatterstone), null, ActionQueue.Priority.High, targetPos: closestSub.PosRot.XYZ());
+            }
         }
     }
 }

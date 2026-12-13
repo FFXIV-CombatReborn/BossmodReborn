@@ -11,7 +11,9 @@ sealed class ThunderPlatform(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!RequireHint[slot])
+        {
             return [];
+        }
 
         var highlightLevitate = RequireLevitating[slot];
         var aoes = new AOEInstance[12];
@@ -36,18 +38,24 @@ sealed class ThunderPlatform(BossModule module) : Components.GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (RequireHint[slot])
+        {
             hints.Add(RequireLevitating[slot] ? "Levitate" : "Stay on ground", RequireLevitating[slot] != _levitating[slot]);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Levitate)
+        {
             _levitating[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Levitate)
+        {
             _levitating[Raid.FindSlot(actor.InstanceID)] = false;
+        }
     }
 }

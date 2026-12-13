@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    AtomosPiece = 0x4CE6,
+    AtomosPiece = 0x4CE6, // R=3.400
     RedGremlinPiece = 0x4CE7, // R1.500, x0 (spawn during fight)
     GremlinPiece = 0x4CE8, // R1.000, x0 (spawn during fight)
     VodorigaPiece = 0x4CEC, // R1.440, x0 (spawn during fight)
@@ -13,7 +13,7 @@ public enum OID : uint
     WaterPuddle = 0x1EAC2A, // R0.500, x0 (spawn during fight), EventObj type
     AethericChargeBig = 0x4CEF, // R2.000, x0 (spawn during fight)
     AethericChargeSmall = 0x4CEE, // R1.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -166,7 +166,9 @@ sealed class WaterPuddles(BossModule module) : Components.PersistentInvertibleVo
         var enemies = module.Enemies((uint)OID.WaterPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -174,7 +176,9 @@ sealed class WaterPuddles(BossModule module) : Components.PersistentInvertibleVo
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -187,7 +191,9 @@ sealed class AethericChargeBig(BossModule module) : Components.Voidzone(module, 
         var enemies = module.Enemies((uint)OID.AethericChargeBig);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -195,7 +201,9 @@ sealed class AethericChargeBig(BossModule module) : Components.Voidzone(module, 
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -208,7 +216,9 @@ sealed class AethericChargeSmall(BossModule module) : Components.Voidzone(module
         var enemies = module.Enemies((uint)OID.AethericChargeSmall);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -216,7 +226,9 @@ sealed class AethericChargeSmall(BossModule module) : Components.Voidzone(module
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

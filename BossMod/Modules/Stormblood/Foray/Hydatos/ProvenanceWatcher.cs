@@ -42,7 +42,9 @@ class Touchdown(BossModule module) : Components.RaidwideInstant(module, (uint)AI
         base.OnEventCast(caster, spell);
 
         if (Activation == default && spell.Action.ID == (uint)AID.EuhedralSwat)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 class PillarImpact(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PillarImpact, 6.5f);
@@ -83,10 +85,16 @@ class Charybdis(BossModule module) : Components.GenericAOEs(module)
     {
         var count = casters.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -99,7 +107,9 @@ class Charybdis(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Charybdis)
+        {
             casters.Add((actor.InstanceID, actor.Position.Quantized(), WorldState.FutureTime(4d), 19));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -115,7 +125,10 @@ class Charybdis(BossModule module) : Components.GenericAOEs(module)
                 if (c.Item1 == id)
                 {
                     if (--c.Item4 == 0)
+                    {
                         casters.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -161,7 +174,9 @@ class AkhMorn(BossModule module) : Components.GenericStackSpread(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.AkhMornRest && --castsLeft == 0)
+        {
             Stacks.Clear();
+        }
     }
 }
 
@@ -185,5 +200,5 @@ class ProvenanceWatcherStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.EurekaNM, GroupID = 639, NameID = 1423, Contributors = "xan", SortOrder = 10)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.EurekaNM, GroupID = 639, NameID = 1423, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", SortOrder = 10)]
 public class ProvenanceWatcher(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

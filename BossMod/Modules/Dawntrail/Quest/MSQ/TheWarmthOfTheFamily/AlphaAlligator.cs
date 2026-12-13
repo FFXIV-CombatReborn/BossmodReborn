@@ -28,7 +28,9 @@ sealed class FeedingTime(BossModule module) : Components.InterceptTether(module,
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == (uint)AID.ToxicSpitVisual)
+        {
             _activation = Module.CastFinishAt(spell, 1.2f);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -49,10 +51,15 @@ sealed class FeedingTime(BossModule module) : Components.InterceptTether(module,
                 }
             }
             if (source == null)
+            {
                 return;
+            }
+
             var target = WorldState.Actors.Find(source.Tether.Target);
             if (target != null)
+            {
                 hints.AddForbiddenZone(new SDInvertedRect(target.Position + (target.HitboxRadius + 0.1f) * target.DirectionTo(source), source.Position, 0.5f), _activation);
+            }
         }
     }
 }

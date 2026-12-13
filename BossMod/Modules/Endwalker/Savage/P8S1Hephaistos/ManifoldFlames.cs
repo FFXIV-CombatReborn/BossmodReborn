@@ -29,8 +29,12 @@ abstract class NestOfFlamevipersCommon(BossModule module) : Components.CastCount
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var (s_, player) in Raid.WithSlot(false, true, true))
+        {
             if (BaitingPlayers[s_])
+            {
                 _shape.Outline(Arena, Module.PrimaryActor.Position, Angle.FromDirection(player.Position - Module.PrimaryActor.Position));
+            }
+        }
     }
 }
 
@@ -49,7 +53,9 @@ sealed class NestOfFlamevipersBaited(BossModule module) : NestOfFlamevipersCommo
         {
             Raid.WithSlot(false, true, true).SortedByRange(Module.PrimaryActor.Position, _sorted);
             for (var i = 0; i < _sorted.Count && i < 4; ++i)
+            {
                 BaitingPlayers.Set(_sorted[i].Item1);
+            }
         }
     }
 
@@ -67,7 +73,9 @@ sealed class NestOfFlamevipersBaited(BossModule module) : NestOfFlamevipersCommo
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.HemitheosFlare)
+        {
             _forbiddenPlayers.Set(Raid.FindSlot(spell.MainTargetID));
+        }
     }
 }
 
@@ -79,6 +87,8 @@ sealed class NestOfFlamevipersEveryone(BossModule module) : NestOfFlamevipersCom
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.NestOfFlamevipers)
+        {
             BaitingPlayers = Raid.WithSlot(false, true, true).Mask();
+        }
     }
 }

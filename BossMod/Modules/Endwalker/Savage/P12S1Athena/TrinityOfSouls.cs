@@ -53,7 +53,10 @@ sealed class TrinityOfSouls(BossModule module) : Components.GenericAOEs(module)
                 (uint)AID.TrinityOfSoulsInvertMR or (uint)AID.TrinityOfSoulsInvertML or
                 (uint)AID.TrinityOfSoulsInvertTR or (uint)AID.TrinityOfSoulsInvertTL:
                 if (_aoes.Count > 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 ++NumCasts;
                 break;
         }
@@ -104,24 +107,39 @@ sealed class TrinityOfSouls(BossModule module) : Components.GenericAOEs(module)
             return;
         }
         if (!Module.PrimaryActor.Position.AlmostEqual(_aoes[0].Origin, 1))
+        {
             ReportError($"Unexpected boss position: expected {_aoes[0].Origin}, have {Module.PrimaryActor.Position}");
+        }
+
         if (!_aoes[0].Rotation.AlmostEqual(Module.PrimaryActor.Rotation + offset, 0.05f))
+        {
             ReportError($"Unexpected first aoe angle: expected {Module.PrimaryActor.Rotation}+{offset}, have {_aoes[0].Rotation}");
+        }
+
         if (_invertMiddle != inverted)
+        {
             ReportError($"Unexpected invert: expected {inverted}, have {_invertMiddle}");
+        }
     }
 
     private void AddSubsequentAOE(Angle offset, bool last)
     {
         var expectedCount = last ? 2 : 1;
         if (_aoes.Count != expectedCount)
+        {
             ReportError($"Unexpected AOE count: expected {expectedCount}, got {_aoes.Count}");
+        }
+
         if (_aoes.Count > 0 && !Module.PrimaryActor.Position.AlmostEqual(_aoes[0].Origin, 1))
+        {
             ReportError($"Unexpected boss position: expected {_aoes[0].Origin}, have {Module.PrimaryActor.Position}");
+        }
 
         var rotation = (!last && _invertMiddle) ? Module.PrimaryActor.Rotation - offset : Module.PrimaryActor.Rotation + offset;
         _aoes.Add(new(_shape, Module.PrimaryActor.Position, rotation, (_aoes.Count != 0 ? _aoes[^1].Activation : default).AddSeconds(2.6f)));
         if (_aoes.Count > 1 && !_aoes[^1].Rotation.AlmostEqual(_aoes[^2].Rotation, 0.05f))
+        {
             _moves |= last ? 2u : 1u;
+        }
     }
 }

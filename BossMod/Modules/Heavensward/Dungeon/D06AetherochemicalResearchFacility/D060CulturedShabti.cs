@@ -30,7 +30,9 @@ class D060CulturedShabtiStates : StateMachineBuilder
                 for (var i = 0; i < count; ++i)
                 {
                     if (!enemies[i].IsDeadOrDestroyed)
+                    {
                         return false;
+                    }
                 }
                 return true;
             };

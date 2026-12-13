@@ -328,5 +328,5 @@ sealed class GuardianResonanceTowerLarge(BossModule module) : Components.CastTow
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.GuardianArkveld, Contributors = "croizat, ported from upstream by LTS", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1043u, NameID = 14237u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.GuardianArkveld, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS, JoeSparkx, Adzcriz)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1043u, NameID = 14237u)]
 public sealed class GuardianArkveld(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f));

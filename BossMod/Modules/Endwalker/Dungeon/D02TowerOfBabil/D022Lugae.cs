@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x33FA, // R=3.9
     MagitekChakram = 0x33FB, // R=3.0
     MagitekExplosive = 0x33FC, // R=2.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -43,11 +43,16 @@ sealed class DownpourMagitekChakram(BossModule module) : Components.GenericAOEs(
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (CurrentMechanic == Mechanic.None)
+        {
             return [];
+        }
 
         var aoesLen = 2;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         if (CurrentMechanic == Mechanic.Downpour)
         {

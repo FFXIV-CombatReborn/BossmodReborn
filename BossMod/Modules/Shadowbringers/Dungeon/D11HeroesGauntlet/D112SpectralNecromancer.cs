@@ -72,7 +72,9 @@ class PainMire(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Pain
     {
         // the bleed voidzone already covers this area once it spawns
         if (BleedVoidzone.GetVoidzones(Module).Length == 0)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -83,14 +85,19 @@ class BleedVoidzone(BossModule module) : Components.Voidzone(module, 8f, GetVoid
         var enemies = module.Enemies((uint)OID.BleedVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var voidzones = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -109,7 +116,9 @@ class Necrobombs(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_ba.ActiveBaits.Count != 0)
+        {
             return;
+        }
         // crawling necrobombs chase their tether target; check the necrobomb OIDs instead of every actor in the world
         _forbidden.Clear();
         for (var oid = (uint)OID.Necrobomb1; oid <= (uint)OID.Necrobomb8; ++oid)
@@ -119,11 +128,15 @@ class Necrobombs(BossModule module) : BossComponent(module)
             {
                 var e = bombs[i];
                 if (e.Tether.ID == (uint)TetherID.CrawlingNecrobombs)
+                {
                     _forbidden.Add(circle.Distance(e.Position, default));
+                }
             }
         }
         if (_forbidden.Count != 0)
+        {
             hints.AddForbiddenZone(new SDUnion([.. _forbidden]));
+        }
     }
 }
 
@@ -184,7 +197,7 @@ class D112SpectralNecromancerStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 737, NameID = 9508)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 737, NameID = 9508)]
 public class D112SpectralNecromancer(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Circle(new(-450f, -531f), 19.5f)], [new Rectangle(new(-470f, -531f), 1.25f, 20f)]);

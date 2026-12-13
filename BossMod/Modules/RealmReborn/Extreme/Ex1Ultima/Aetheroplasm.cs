@@ -14,18 +14,28 @@ sealed class Aetheroplasm(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_kiters[slot])
+        {
             hints.Add("Kite the orb!", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        foreach (var orb in Module.Enemies((uint)OID.Aetheroplasm).Where(a => !_explodedOrbs.Contains(a.InstanceID)))
+        var orbs = Module.Enemies((uint)OID.Aetheroplasm);
+        for (var i = 0; i < orbs.Count; ++i)
         {
+            var orb = orbs[i];
+            if (_explodedOrbs.Contains(orb.InstanceID))
+            {
+                continue;
+            }
             // TODO: + line to kiter
             hints.AddForbiddenZone(new SDCircle(orb.Position, _explosionRadius + 1));
             var kiter = MostLikelyKiter(orb);
             if (kiter != null && kiter != actor)
+            {
                 hints.AddForbiddenZone(new SDRect(orb.Position, kiter.Position, 2));
+            }
         }
     }
 
@@ -34,13 +44,22 @@ sealed class Aetheroplasm(BossModule module) : BossComponent(module)
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        foreach (var orb in Module.Enemies((uint)OID.Aetheroplasm).Where(a => !_explodedOrbs.Contains(a.InstanceID)))
+        var orbs = Module.Enemies((uint)OID.Aetheroplasm);
+        for (var i = 0; i < orbs.Count; ++i)
         {
+            var orb = orbs[i];
+            if (_explodedOrbs.Contains(orb.InstanceID))
+            {
+                continue;
+            }
+
             Arena.Actor(orb, Colors.Object, true);
             Arena.ZoneCircleOutline(orb.Position, _explosionRadius, Colors.Danger);
             var kiter = MostLikelyKiter(orb);
             if (kiter != null)
+            {
                 Arena.AddLine(orb.Position, kiter.Position, Colors.Danger);
+            }
         }
     }
 
@@ -65,8 +84,29 @@ sealed class Aetheroplasm(BossModule module) : BossComponent(module)
     private Actor? MostLikelyKiter(Actor orb)
     {
         if (_kiters.None())
+        {
             return null;
+        }
+        // the kiter is whoever lies closest to the orb's facing direction
         var orbDir = orb.Rotation.ToDirection();
-        return Raid.WithSlot(false, true, true).IncludedInMask(_kiters).MaxBy(a => (a.Item2.Position - orb.Position).Normalized().Dot(orbDir)).Item2;
+        var party = Raid.WithSlot(false, true, true);
+        Actor? best = null;
+        var bestDot = float.MinValue;
+        for (var i = 0; i < party.Length; ++i)
+        {
+            var (slot, p) = party[i];
+            if (!_kiters[slot])
+            {
+                continue;
+            }
+
+            var dot = (p.Position - orb.Position).Normalized().Dot(orbDir);
+            if (dot > bestDot)
+            {
+                bestDot = dot;
+                best = p;
+            }
+        }
+        return best;
     }
 }

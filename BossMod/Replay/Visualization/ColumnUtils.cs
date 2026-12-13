@@ -1,4 +1,4 @@
-﻿namespace BossMod.ReplayVisualization;
+﻿namespace BossMod.Replays.Visualization;
 
 public static class ColumnUtils
 {

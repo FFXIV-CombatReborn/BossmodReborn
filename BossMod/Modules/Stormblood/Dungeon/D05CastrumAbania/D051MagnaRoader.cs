@@ -77,7 +77,10 @@ sealed class MagitekPulsePlayer(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_aoe.AOEs.Count == 0)
+        {
             return;
+        }
+
         var turrets = Module.Enemies((uint)OID.MarkXLIIIMiniCannon);
         var count = turrets.Count;
         for (var i = 0; i < count; ++i)
@@ -93,14 +96,19 @@ sealed class MagitekPulsePlayer(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_aoe.AOEs.Count == 0)
+        {
             return;
+        }
+
         var turrets = Module.Enemies((uint)OID.MarkXLIIIMiniCannon);
         var count = turrets.Count;
         for (var i = 0; i < count; ++i)
         {
             var turret = turrets[i];
             if (turret.IsTargetable)
+            {
                 Arena.ZoneCircleOutline(turret.Position, 3f, Colors.Safe);
+            }
         }
     }
 }
@@ -114,11 +122,16 @@ sealed class WildSpeedHaywire(BossModule module) : Components.GenericAOEs(module
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
@@ -194,7 +207,9 @@ public sealed class D051MagnaRoader : BossModule
             {
                 var turret = turrets[i];
                 if (turret.IsTargetable)
+                {
                     return;
+                }
             }
             var count = hints.PotentialTargets.Count;
             for (var i = 0; i < count; ++i)

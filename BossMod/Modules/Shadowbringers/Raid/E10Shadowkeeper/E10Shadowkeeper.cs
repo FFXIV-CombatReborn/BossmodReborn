@@ -76,7 +76,21 @@ public enum TetherID : uint
 
 sealed class DeepshadowNova(BossModule module) : Components.RaidwideCast(module, (uint)AID.DeepshadowNovaAOE);
 sealed class VoidPulse(BossModule module) : Components.RaidwideCast(module, (uint)AID.VoidPulse);
-sealed class DistantScream(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.DistantScream, 12);
+sealed class DistantScream(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.DistantScream, 12f)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count == 0)
+        {
+            return;
+        }
+        ref readonly var c = ref Casters.Ref(0);
+        if (!IsImmune(slot, c.Activation))
+        {
+            hints.AddForbiddenZone(new SDKnockbackInAABBSquareAwayFromOrigin(Arena.Center, c.Origin, c.Distance, 18.5f), c.Activation);
+        }
+    }
+}
 sealed class ThroneOfShadow(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThroneOfShadow, 16);
 sealed class CloakOfShadows(BossModule module) : Components.SimpleAOEs(module, (uint)AID.CloakOfShadowsAOE, 20);
 sealed class ShadowyEruption(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ShadowyEruptionAOE, 6);
@@ -93,23 +107,31 @@ sealed class ShadowsEdge(BossModule module) : Components.GenericBaitAway(module,
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction && WorldState.Actors.Find(Module.PrimaryActor.TargetID) is { } target)
+        {
             CurrentBaits.Add(new(caster, target, _shape, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             for (var i = CurrentBaits.Count - 1; i >= 0; --i)
             {
                 if (CurrentBaits[i].Source == caster)
+                {
                     CurrentBaits.RemoveAt(i);
+                }
             }
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ShadowsEdge)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -124,7 +146,10 @@ sealed class Voidgate(BossModule module) : Components.GenericTowers(module, (uin
     public override void OnMapEffect(byte index, uint state)
     {
         if (index >= gatePositions.Length)
+        {
             return;
+        }
+
         var pos = gatePositions[index];
         if (state == 0x00020001u)
         {
@@ -136,7 +161,9 @@ sealed class Voidgate(BossModule module) : Components.GenericTowers(module, (uin
             for (var i = count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position.AlmostEqual(pos, 1f))
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -149,7 +176,9 @@ sealed class Voidgate(BossModule module) : Components.GenericTowers(module, (uin
             var towers = CollectionsMarshal.AsSpan(Towers);
             var len = towers.Length;
             for (var i = 0; i < len; ++i)
+            {
                 towers[i].Activation = activation;
+            }
         }
     }
 
@@ -183,7 +212,7 @@ sealed class E10ShadowkeeperStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 747, NameID = 9769)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 747, NameID = 9769)]
 public sealed class E10Shadowkeeper(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

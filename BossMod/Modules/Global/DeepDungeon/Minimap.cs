@@ -79,7 +79,9 @@ public sealed class Minimap(DeepDungeonState state, Angle playerRotation, int cu
         {
             ref readonly var c = ref State.Chests[i];
             if (c.Room is > 0)
+            {
                 chests[c.Room] |= (RoomChest)(1 << (c.Type - 1));
+            }
         }
 
         var lenP = State.Party.Length;

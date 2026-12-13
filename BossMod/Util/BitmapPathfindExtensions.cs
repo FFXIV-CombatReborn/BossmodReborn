@@ -26,7 +26,9 @@ public static class BitmapPathfindExtensions
     public static bool HasObstacleMapLineOfSight(this Bitmap map, Bitmap.Rect rect, WPos mapCenter, WPos from, WPos to)
     {
         if (!map.TryWorldToBitmapCell(rect, mapCenter, from, out var x0, out var y0) || !map.TryWorldToBitmapCell(rect, mapCenter, to, out var x1, out var y1))
+        {
             return true;
+        }
 
         var dx = Math.Abs(x1 - x0);
         var sx = x0 < x1 ? 1 : -1;
@@ -39,9 +41,15 @@ public static class BitmapPathfindExtensions
         while (true)
         {
             if ((uint)x < map.Width && (uint)y < map.Height && map[x, y])
+            {
                 return false;
+            }
+
             if (x == x1 && y == y1)
+            {
                 return true;
+            }
+
             var e2 = 2 * err;
             if (e2 >= dy)
             {

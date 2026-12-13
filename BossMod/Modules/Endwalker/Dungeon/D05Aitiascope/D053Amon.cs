@@ -6,7 +6,7 @@ public enum OID : uint
     YsaylesSpirit = 0x346F, // R2.0
     Antistrophe = 0x1EB26D, // R0.5
     Ice = 0x3470, // R6.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -37,6 +37,11 @@ public enum AID : uint
     Visual = 25703 // YsaylesSpirit->self, no cast, single-target
 }
 
+public enum IconID : uint
+{
+    Tankbuster = 218, // player->self
+}
+
 class CurtainCallArenaChange(BossModule module) : BossComponent(module)
 {
     private static readonly Polygon[] circle = [new Polygon(new(11f, -490f), 6.5f, 20, 8.5f.Degrees())];
@@ -47,9 +52,13 @@ class CurtainCallArenaChange(BossModule module) : BossComponent(module)
         if (index == 0x05)
         {
             if (state == 0x00020001u)
+            {
                 Arena.Bounds = CurtaincallArena;
+            }
             else if (state == 0x00080004u)
+            {
                 Arena.Bounds = D053Amon.arena;
+            }
         }
     }
 }

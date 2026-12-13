@@ -56,7 +56,10 @@ sealed class DecorateCake(BossModule module) : BossComponent(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is < 0x56 or > 0x6A)
+        {
             return;
+        }
+
         var oid = (uint)OID.WhippedCreamFrosting + (uint)(index - 0x57);
         switch (state)
         {
@@ -64,7 +67,9 @@ sealed class DecorateCake(BossModule module) : BossComponent(module)
                 for (var i = _ingredients.Count - 1; i >= 0; --i)
                 {
                     if (_ingredients[i].OID == oid)
+                    {
                         _ingredients.RemoveAt(i);
+                    }
                 }
                 break;
             case 0x00080004u: // ingredient activated
@@ -84,7 +89,9 @@ sealed class DecorateCake(BossModule module) : BossComponent(module)
     {
         var count = hints.PotentialTargets.Count;
         for (var i = 0; i < count; ++i)
+        {
             hints.PotentialTargets[i].Priority = AIHints.Enemy.PriorityForbidden;
+        }
 
         if (actor.FindStatus((uint)SID.Transporting) == null)
         {
@@ -126,7 +133,7 @@ sealed class TheIcingOnTheCakeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat, ported from upstream", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1045u, NameID = 14234u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1045u, NameID = 14234u)]
 public sealed class TheIcingOnTheCake(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsCircle(45f))
 {
     protected override bool CheckPull() => !PrimaryActor.IsDead;

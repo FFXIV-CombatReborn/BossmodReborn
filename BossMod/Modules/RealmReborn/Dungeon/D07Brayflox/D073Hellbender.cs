@@ -23,7 +23,8 @@ public enum AID : uint
 
     // Aiater
     AutoAttackAiatar = 870, // Boss-player, no cast, single target
-    Touchdown = 564 // Boss->self, no cast, range 10 circle aoe
+    Touchdown = 564, // Aiatar->self, no cast, range 10 circle aoe
+    DragonBreath = 29618 // Aiatar->self, 3.0s cast, range 30 width 8 rect
 }
 
 public enum SID : uint
@@ -31,7 +32,8 @@ public enum SID : uint
     Bind = 280 // none->player, extra = 0x0
 }
 
-class BogBubble(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BogBubble, 6);
+// instant 6y circle on the boss's target, so treat it as an ongoing cleave around whoever is being attacked
+class BogBubble(BossModule module) : Components.Cleave(module, (uint)AID.BogBubble, new AOEShapeCircle(6f), originAtTarget: true);
 
 class PeculiarLight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PeculiarLight, 8);
 
@@ -51,7 +53,9 @@ class PlayerBound(BossModule module) : BossComponent(module)
             // assign actor and add circle around them.
             var actor = Raid[slot];
             if (actor != null)
+            {
                 Arena.ZoneCircleOutline(actor.Position, 1.5f, Colors.PlayerInteresting, 1.5f);
+            }
         }
     }
 
@@ -59,23 +63,57 @@ class PlayerBound(BossModule module) : BossComponent(module)
     {
         // Add global hint text
         if (!_bound.None())
+        {
             hints.Add("Kill Queer Bubble to free bound player!");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         // True if player has bind status
         if (status.ID == (uint)SID.Bind)
+        {
             _bound[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         // False if player no longer has bind status
         if (status.ID == (uint)SID.Bind)
+        {
             _bound[Raid.FindSlot(actor.InstanceID)] = false;
+        }
     }
 }
+
+// Aiatar lands with an instant 10y circle shortly after spawning
+class Touchdown(BossModule module) : Components.GenericAOEs(module, (uint)AID.Touchdown)
+{
+    private static readonly AOEShapeCircle circle = new(10f);
+    private AOEInstance[] _aoe = [];
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
+
+    public override void OnActorCreated(Actor actor)
+    {
+        if (actor.OID == (uint)OID.Aiatar)
+        {
+            _aoe = [new(circle, actor.Position, default, WorldState.FutureTime(0.9d))];
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            _aoe = [];
+        }
+    }
+}
+
+class DragonBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DragonBreath, new AOEShapeRect(30f, 4f));
 
 class D120HellbenderStates : StateMachineBuilder
 {
@@ -85,7 +123,9 @@ class D120HellbenderStates : StateMachineBuilder
             .ActivateOnEnter<BogBubble>()
             .ActivateOnEnter<PeculiarLight>()
             .ActivateOnEnter<StagnantSpray>()
-            .ActivateOnEnter<PlayerBound>();
+            .ActivateOnEnter<PlayerBound>()
+            .ActivateOnEnter<Touchdown>()
+            .ActivateOnEnter<DragonBreath>();
     }
 }
 

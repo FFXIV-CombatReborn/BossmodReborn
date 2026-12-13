@@ -41,7 +41,9 @@ sealed class AetherstockAbyssalSmog(BossModule module) : Components.GenericAOEs(
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < count; ++i)
@@ -50,11 +52,16 @@ sealed class AetherstockAbyssalSmog(BossModule module) : Components.GenericAOEs(
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes;
     }
@@ -85,7 +92,10 @@ sealed class AetherstockAbyssalSmog(BossModule module) : Components.GenericAOEs(
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count == 0)
+        {
             return;
+        }
+
         switch (spell.Action.ID)
         {
             case (uint)AID.AbyssalSmog1:

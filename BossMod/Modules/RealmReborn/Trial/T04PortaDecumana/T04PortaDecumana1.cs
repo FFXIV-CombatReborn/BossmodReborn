@@ -7,7 +7,7 @@ public enum OID : uint
     UltimaTitan = 0x38FD, // /R=5.25
     UltimaIfrit = 0x38FF, // R=5.0
     GraniteGaol = 0x38FE, // R=1.8
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -97,7 +97,7 @@ sealed class T04PortaDecumana1States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 830u, NameID = 2137u, SortOrder = 1)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 830u, NameID = 2137u, SortOrder = 1)]
 public sealed class T04PortaDecumana1 : BossModule
 {
     public T04PortaDecumana1(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

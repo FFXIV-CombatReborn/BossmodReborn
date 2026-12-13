@@ -40,13 +40,17 @@ class PerfectContrition(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Brightsphere)
+        {
             _aoes.Add(new(donut, actor.Position.Quantized(), default, WorldState.FutureTime(10.6d)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PerfectContrition)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -58,13 +62,17 @@ class JudgmentDay(BossModule module) : Components.GenericTowers(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Towers)
+        {
             Towers.Add(new(actor.Position.Quantized(), 5f, activation: WorldState.FutureTime(7.6d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (Towers.Count != 0 && spell.Action.ID is (uint)AID.Judged or (uint)AID.FoundWanting)
+        {
             Towers.RemoveAt(0);
+        }
     }
 }
 
@@ -82,7 +90,10 @@ class Exegesis(BossModule module) : Components.GenericAOEs(module)
         {
             case (uint)AID.ExegesisA: // diagonal
                 for (var i = 0; i < 5; ++i)
+                {
                     AddAOE(rect, diagonalPositions[i]);
+                }
+
                 break;
             case (uint)AID.ExegesisB: // east+west
                 AddAOE(rect, new(-250f, -50f));
@@ -102,7 +113,9 @@ class Exegesis(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Exegesis)
+        {
             _aoes.Clear();
+        }
     }
 }
 

@@ -1,5 +1,3 @@
-using BossMod.Network.ServerIPC;
-
 namespace BossMod.Endwalker.DeepDungeon.EurekaOrthos.DD40TwintaniasClone;
 
 public enum OID : uint
@@ -32,7 +30,9 @@ class BitingWind(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f
         var enemies = module.Enemies((uint)OID.BitingWind);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -40,7 +40,9 @@ class BitingWind(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -140,5 +142,5 @@ class DD40TwintaniasCloneStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 900, NameID = 12263)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 900, NameID = 12263)]
 public class DD40TwintaniasClone(WorldState ws, Actor primary) : BossModule(ws, primary, new(-600f, -300f), new ArenaBoundsCircle(20f));

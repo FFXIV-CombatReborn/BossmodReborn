@@ -17,7 +17,9 @@ sealed class HolyBladedance(BossModule module) : Components.GenericBaitAway(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.HolyShieldBash && WorldState.Actors.Find(spell.MainTargetID) is var target && target != null)
+        {
             CurrentBaits.Add(new(caster, target, new AOEShapeCone(16f, 45f.Degrees())));
+        }
     }
 }
 
@@ -27,7 +29,11 @@ sealed class Heavensblaze(BossModule module) : Components.StackWithCastTargets(m
     {
         // bladedance target shouldn't stack
         if (spell.Action.ID == (uint)AID.HolyShieldBash)
+        {
             foreach (ref var s in Stacks.AsSpan())
+            {
                 s.ForbiddenPlayers.Set(Raid.FindSlot(spell.MainTargetID));
+            }
+        }
     }
 }

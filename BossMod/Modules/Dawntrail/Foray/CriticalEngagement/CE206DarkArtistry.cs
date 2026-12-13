@@ -2,11 +2,11 @@
 
 public enum OID : uint
 {
-    PhantomNecromancer = 0x4BC1,
+    PhantomNecromancer = 0x4BC1, // R4.000, x1
     LongDeadExplorer = 0x4BC2, // R1.000, x0 (spawn during fight)
     LongDeadPirate = 0x4BC3, // R2.600, x0 (spawn during fight)
     PhantomNecromancer1 = 0x4C75, // R1.000, x1
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x3, Helper type
 }
 
 public enum AID : uint

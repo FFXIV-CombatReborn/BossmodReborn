@@ -84,9 +84,15 @@ sealed class LightningCage(BossModule module) : Components.GenericAOEs(module, (
         var count = safeCells.Count;
         _cells.Clear();
         for (var i = 0; i < len; ++i)
+        {
             _cells.Add(new(_cell, CellCenter(patternAOE[i]), default, _activation));
+        }
+
         for (var i = 0; i < count; ++i)
+        {
             _cells.Add(new(_cell, CellCenter(safeCells[i]), default, _activation, Colors.SafeFromAOE, false));
+        }
+
         return CollectionsMarshal.AsSpan(_cells);
     }
 
@@ -119,7 +125,9 @@ sealed class LightningCage(BossModule module) : Components.GenericAOEs(module, (
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ElectricalCondenser && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             Order[slot] = (status.ExpireAt - WorldState.CurrentTime).TotalSeconds < 30d ? 1 : 2;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -168,7 +176,10 @@ sealed class LightningCage(BossModule module) : Components.GenericAOEs(module, (
     {
         var pattern = Array.FindIndex(_patterns, p => p.pattern == _aoePattern);
         if (pattern < 0)
+        {
             return [];
+        }
+
         var nextOrder = NumSparks switch
         {
             < 4 => 1,
@@ -217,7 +228,9 @@ sealed class LightningCageWitchgleam(BossModule module) : Components.GenericBait
             var party = Raid.WithoutSlot(true, true, true);
             var len = party.Length;
             for (var i = 0; i < len; ++i)
+            {
                 CurrentBaits.Add(new(caster, party[i], _shape, Module.CastFinishAt(spell, 1.2d)));
+            }
         }
     }
 }

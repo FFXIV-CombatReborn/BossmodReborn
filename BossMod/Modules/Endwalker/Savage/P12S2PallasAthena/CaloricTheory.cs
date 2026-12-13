@@ -12,8 +12,12 @@ sealed class CaloricTheory1Part1(BossModule module) : Components.UniformStackSpr
         {
             AddStack(target, Module.CastFinishAt(spell));
             foreach (var (s_, p) in Raid.WithSlot(true, true, true))
+            {
                 if (!_initialMarkers[s_])
+                {
                     AddSpread(p, Module.CastFinishAt(spell));
+                }
+            }
         }
     }
 
@@ -29,7 +33,9 @@ sealed class CaloricTheory1Part1(BossModule module) : Components.UniformStackSpr
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.CaloricTheory1InitialFire)
+        {
             _initialMarkers.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }
 
@@ -52,13 +58,17 @@ sealed class CaloricTheory1Part2(BossModule module) : Components.UniformStackSpr
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Pyrefaction)
+        {
             AddStack(actor, status.ExpireAt);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.PyrePulseAOE)
+        {
             Stacks.Clear();
+        }
     }
 }
 
@@ -99,7 +109,10 @@ sealed class CaloricTheory1Part3(BossModule module) : Components.UniformStackSpr
         {
             case (uint)SID.Pyrefaction:
                 if (status.ExpireAt > WorldState.FutureTime(1)) // don't pick up debuffs from previous part
+                {
                     AddStack(actor, status.ExpireAt, _spreads);
+                }
+
                 break;
             case (uint)SID.Atmosfaction:
                 AddSpread(actor, status.ExpireAt);
@@ -117,11 +130,17 @@ sealed class CaloricTheory2Part1(BossModule module) : Components.UniformStackSpr
         {
             case (uint)AID.CaloricTheory2InitialFire:
                 if (WorldState.Actors.Find(spell.TargetID) is var fireTarget && fireTarget != null)
+                {
                     AddStack(fireTarget, Module.CastFinishAt(spell)); // fake stack
+                }
+
                 break;
             case (uint)AID.CaloricTheory2InitialWind:
                 if (WorldState.Actors.Find(spell.TargetID) is var windTarget && windTarget != null)
+                {
                     AddSpread(windTarget, Module.CastFinishAt(spell));
+                }
+
                 break;
         }
     }
@@ -145,9 +164,13 @@ sealed class CaloricTheory2Part2(BossModule module) : Components.UniformStackSpr
         if (status.ID == (uint)SID.Entropifaction)
         {
             if (status.Extra > 1)
+            {
                 AddStack(actor);
+            }
             else
+            {
                 AddSpread(actor);
+            }
         }
     }
 
@@ -163,7 +186,9 @@ sealed class CaloricTheory2Part2(BossModule module) : Components.UniformStackSpr
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DynamicAtmosphere)
+        {
             Done = true;
+        }
     }
 }
 

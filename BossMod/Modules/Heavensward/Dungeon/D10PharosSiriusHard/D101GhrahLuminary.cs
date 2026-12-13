@@ -2,40 +2,40 @@ namespace BossMod.Heavensward.Dungeon.D10PharosSiriusHard.D101GhrahLuminary;
 
 public enum OID : uint
 {
-    Boss = 0x143C,
-    CorruptionTargeting = 0x143A,
-    CorruptionTransformed = 0x143B,
-    CorruptionSpider = 0x143D,
-    CorruptionRaptor = 0x143E,
-    SiriusScreamer = 0x1440,
-    Spider = 0x143F,
-    Helper = 0xD25,
-    PoisonPuddle = 0x1E9E17
+    Boss = 0x143C, // R=2.300
+    CorruptionTargeting = 0x143A, // R=1.000
+    CorruptionTransformed = 0x143B, // R=1.000
+    CorruptionSpider = 0x143D, // R=1.000
+    CorruptionRaptor = 0x143E, // R=1.000
+    SiriusScreamer = 0x1440, // R=0.600
+    Spider = 0x143F, // R=1.500
+    Helper = 0xD25, // R=0.500
+    PoisonPuddle = 0x1E9E17 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss/CorruptionTransformed->player, no cast, single-target
 
-    VorpalBlade = 5307,
-    VorpalBladeAdd = 5312,
-    LuminousLancetVisual = 5308,
-    LuminousLancet = 5309,
-    DamnationDive = 5310,
-    Targeting = 5305,
-    AethericMimicry = 5306,
-    LuminousLaceration = 5311
+    VorpalBlade = 5307, // Boss->self, no cast, range 6+R ?-degree cone
+    VorpalBladeAdd = 5312, // CorruptionTransformed->self, 3.0s cast, range 6+R 120.000-degree cone
+    LuminousLancetVisual = 5308, // Boss->self, 3.0s cast, single-target
+    LuminousLancet = 5309, // Helper->location, 3.0s cast, range 6 circle
+    DamnationDive = 5310, // CorruptionRaptor->self, 3.0s cast, range 6+R width 4 rect
+    Targeting = 5305, // CorruptionTargeting->self, 10.0s cast, single-target
+    AethericMimicry = 5306, // Aetheric Mimicry, single-target
+    LuminousLaceration = 5311 // CorruptionTransformed->player, no cast, single-target
 }
 
 public enum SID : uint
 {
-    Prey = 958,
-    VulnerabilityUp = 714
+    Prey = 958, // Marked as prey. Any enemy you wander near will become marked in your stead.
+    VulnerabilityUp = 714 // Gobwalker->player, extra=0x1/0x2
 }
 
 public enum TetherID : uint
 {
-    Corruption = 16,
+    Corruption = 16, // CorruptionTransformed->Boss
     Targeting = 45
 }
 

@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x2E66, // R7.020, x1
     Hellsfire = 0x2E67, // R1.000-2.500, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x14
 }
 
 public enum AID : uint
@@ -127,7 +127,7 @@ sealed class CE12BayingOfHoundsStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 2)] // bnpcname=9394
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 2)] // bnpcname=9394
 public sealed class CE12BayingOfHounds(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly WPos ArenaCenter = new(154f, 785f);

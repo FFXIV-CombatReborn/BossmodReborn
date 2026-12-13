@@ -88,9 +88,13 @@ sealed class TrueAeroFirst(BossModule module) : Components.GenericBaitAway(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.TrueAeroTarget)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, WorldState.Actors.Find(spell.MainTargetID)!, rect, WorldState.FutureTime(5.7d)));
+        }
         else if (spell.Action.ID == (uint)AID.TrueAeroFirst)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -136,7 +140,10 @@ sealed class TrueAeroIVLOS(BossModule module) : Components.CastLineOfSightAOE(mo
         var meteors = Module.Enemies((uint)OID.Meteor);
         var count = meteors.Count;
         if (count == 0)
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
 
         Actor? meteor = null;
@@ -145,9 +152,13 @@ sealed class TrueAeroIVLOS(BossModule module) : Components.CastLineOfSightAOE(mo
         {
             var m = meteors[i];
             if (m.ModelState.AnimState2 != 1)
+            {
                 meteor = m;
+            }
             else
+            {
                 ++countBroken;
+            }
         }
 
         if (countBroken == 3 && meteor is Actor met && _aoe.Casters.Count == 0) // force AI to move closer to the meteor as soon as they become visible

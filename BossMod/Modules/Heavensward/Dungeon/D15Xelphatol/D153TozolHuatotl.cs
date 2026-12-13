@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x17A2, // R3.0
     AbalathianHornbill = 0x17A3, // R1.08
     Garuda = 0x17A4, // R2.89
-    Helper = 0xD25
+    Helper = 0xD25 // R0.500, x2
 }
 
 public enum AID : uint
@@ -58,7 +58,7 @@ sealed class D153TozolHuatotlStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 182u, NameID = 5272u, SortOrder = 7)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 182u, NameID = 5272u, SortOrder = 7)]
 public sealed class D153TozolHuatotl : BossModule
 {
     public D153TozolHuatotl(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

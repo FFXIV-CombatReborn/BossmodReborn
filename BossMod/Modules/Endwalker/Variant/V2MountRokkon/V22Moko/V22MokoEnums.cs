@@ -12,7 +12,7 @@ public enum OID : uint
     OnisClaw = 0x3F85, // R13.2
     IllComeTengu = 0x3F86, // R2.0
     Spiritflame = 0x3F87, // R2.4
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

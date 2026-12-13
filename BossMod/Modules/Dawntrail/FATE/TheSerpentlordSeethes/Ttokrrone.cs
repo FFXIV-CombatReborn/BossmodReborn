@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x41DF, // R=13.0
     SandSphere = 0x425E, //R=2.0
-    Helper = 0x4225
+    Helper = 0x4225 // R0.500, x18 (spawn during fight)
 }
 
 public enum AID : uint
@@ -74,6 +74,12 @@ public enum AID : uint
     DeadlyDustcloakdFangwardDDRest = 39847, // Helper->location, 0.9s cast, range 13 circle
     RightwardSandspoutDDRest = 39819, // Helper->location, 0.9s cast, range 60 90-degree cone
     RightwardSandspoutDDVisual = 37325 // Boss->self, no cast, single-target
+}
+
+public enum IconID : uint
+{
+    RotateCW = 540, // Boss
+    RotateCCW = 541, // Boss
 }
 
 sealed class Devour(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Devour, 8f);

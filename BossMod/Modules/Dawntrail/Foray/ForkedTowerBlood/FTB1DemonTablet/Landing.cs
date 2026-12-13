@@ -29,9 +29,15 @@ sealed class LandingKnockback(BossModule module) : Components.SimpleKnockbacks(m
             {
                 ref readonly var kb = ref activeKnockbacks[i];
                 if (IsImmune(slot, act))
+                {
                     return; // this won't affect player due to immunity
+                }
+
                 if (!kb.Shape!.Check(actor.Position, kb.Origin, kb.Direction))
+                {
                     continue; // this won't affect player due to being out of aoe
+                }
+
                 var dir = kb.Direction.ToDirection();
                 hints.AddForbiddenZone(new SDInvertedRect(Arena.Center + 3f * dir, dir, 5f, default, 15f), act);
                 return;

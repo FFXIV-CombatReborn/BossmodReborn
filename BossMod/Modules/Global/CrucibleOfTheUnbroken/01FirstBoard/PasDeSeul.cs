@@ -7,7 +7,7 @@ public enum OID : uint
     SuccubusKnight = 0x4B92, // R1.500, x?
     Pheromone = 0x4B93, // R1.000, x? Summoned with Beguiling Mist. Hearts tethered together, cast Heart Shatter?
     _Gen_ = 0x4DA2, // R1.000, x?
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -33,6 +33,11 @@ public enum AID : uint
     HeartShatter = 46937, // 4B93->self, 1.0s cast, single-target
     HeartShatter1 = 46938, // 233C->self, 1.0s cast, range 24 circle
     SweetSteel = 46930, // SuccubusKnight->self, 6.0s cast, range 10 120.000-degree cone
+}
+
+public enum TetherID : uint
+{
+    Pheromone = 162, // Pheromone->Pheromone
 }
 
 sealed class BloodRainCircle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BloodRainCircle, 8f);

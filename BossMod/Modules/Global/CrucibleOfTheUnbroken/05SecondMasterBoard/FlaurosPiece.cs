@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    FlaurosPiece = 0x4CDB,
-    Helper = 0x233C,
+    FlaurosPiece = 0x4CDB, // R=5.040
+    Helper = 0x233C, // R=0.500
     LightningSprite = 0x4CDC, // R0.800-1.488, x0 (spawn during fight)
 }
 

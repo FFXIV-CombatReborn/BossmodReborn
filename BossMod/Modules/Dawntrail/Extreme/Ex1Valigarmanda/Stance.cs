@@ -60,7 +60,9 @@ sealed class CharringCataclysm(BossModule module) : Components.UniformStackSprea
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.CharringCataclysm)
+        {
             Stacks.Clear();
+        }
     }
 }
 

@@ -103,7 +103,9 @@ sealed class OffalBreathVoidzone(BossModule module) : Components.VoidzoneAtCastT
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

@@ -54,13 +54,17 @@ sealed class Planets(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DiairesisElegeia)
+        {
             _head = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_head == caster)
+        {
             _head = null;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -84,16 +88,26 @@ sealed class Planets(BossModule module) : BossComponent(module)
             case (uint)AID.RubistellarCollision:
             case (uint)AID.FatalismRubistallarCollisionAOE:
                 if (_planetsFiery.Count > 0)
+                {
                     _planetsFiery.RemoveAt(0);
+                }
                 else
+                {
                     ReportError("Unexpected fiery cast, no casters available");
+                }
+
                 break;
             case (uint)AID.CaerustellarCollision:
             case (uint)AID.FatalismCaerustallarCollisionAOE:
                 if (_planetsAzure.Count > 0)
+                {
                     _planetsAzure.RemoveAt(0);
+                }
                 else
+                {
                     ReportError("Unexpected azure cast, no casters available");
+                }
+
                 break;
         }
     }

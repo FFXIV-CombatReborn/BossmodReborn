@@ -11,6 +11,7 @@ public enum AID : uint
     AutoAttack = 872, // Taulurd->player, no cast, single-target
 
     DoubleSmash = 45571, // Taulurd->self, 3.0s cast, range 8 120-degree cone
+    ElbowDrop = 45572, // Taulurd->self, 3.0s cast, range 8 120-degree cone
     CallSlaves = 45574, // Taulurd->self, no cast, single-target
     Firewater = 45575, // DeepvoidSlave->location, 4.0s cast, range 5 circle
     StraightPunch = 45573, // Taulurd->player, no cast, single-target
@@ -18,6 +19,7 @@ public enum AID : uint
 }
 
 sealed class DoubleSmash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DoubleSmash, new AOEShapeCone(8f, 60f.Degrees()));
+sealed class ElbowDrop(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ElbowDrop, new AOEShapeCone(8f, 60f.Degrees()));
 
 sealed class Firewater(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Firewater, 5f);
 
@@ -27,6 +29,7 @@ sealed class D112TaulurdStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<DoubleSmash>()
+            .ActivateOnEnter<ElbowDrop>()
             .ActivateOnEnter<Firewater>();
     }
 }

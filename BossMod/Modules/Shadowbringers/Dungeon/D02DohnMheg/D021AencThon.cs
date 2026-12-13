@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x3F2, // R=2.0
     GeyserHelper1 = 0x1EAAA1, // controls animations for 2 geysers
     GeyserHelper2 = 0x1EAAA2, // controls animations for 3 geysers
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

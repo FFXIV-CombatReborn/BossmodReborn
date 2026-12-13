@@ -3,15 +3,15 @@ namespace BossMod.Endwalker.Trial.T02Hydaelyn;
 public enum OID : uint
 {
     Boss = 0x34EA, //R=5.04
-    Helper = 0x233C,
+    Helper = 0x233C, // R=0.500
     Parhelion = 0x34F1, //R=3.0
     EchoOfHydaelyn = 0x34EB, //R=5.04
     CrystalOfLight = 0x34EC, //R=2.5
     MysticRefulgence = 0x3503, //R=1.0
     MysticRefulgence2 = 0x34C9, //R=2.0
-    RefulgenceTriangle = 0x1EB24D,
-    RefulgenceHexagon = 0x1EB24C,
-    LightwaveWaveTarget = 0x1EB24B,
+    RefulgenceTriangle = 0x1EB24D, // R=0.500
+    RefulgenceHexagon = 0x1EB24C, // R=0.500
+    LightwaveWaveTarget = 0x1EB24B, // R=0.500
 }
 
 public enum AID : uint

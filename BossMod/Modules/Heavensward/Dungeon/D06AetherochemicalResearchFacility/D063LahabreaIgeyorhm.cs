@@ -6,7 +6,7 @@ public enum OID : uint
     Igeyorhm = 0x3DA3, // R3.5
     BurningStar = 0x3DA6, // R1.5
     FrozenStar = 0x3DA5, // R1.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -131,7 +131,10 @@ sealed class Stars(BossModule module) : Components.GenericAOEs(module)
             var burningStarCount = 0;
 
             if (_tutorialIce && _tutorialFire)
+            {
                 return;
+            }
+
             var count = _stars.Count;
             for (var i = 0; i < count; ++i)
             {

@@ -14,7 +14,7 @@ sealed class MistralShriek(BossModule module) : Components.RaidwideCast(module, 
 sealed class Gigastorm(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Gigastorm, 6.5f);
 sealed class GreatWhirlwind(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GreatWhirlwind, 8f);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 65u, NameID = 1644u)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 65u, NameID = 1644u)]
 public sealed class Ex2Garuda : BossModule
 {
     public readonly List<Actor> Monoliths;
@@ -37,7 +37,15 @@ public sealed class Ex2Garuda : BossModule
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         Arena.Actor(PrimaryActor);
-        Arena.Actors(Monoliths.Where(a => !a.IsDead), Colors.Object, true);
+        var count = Monoliths.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var m = Monoliths[i];
+            if (!m.IsDead)
+            {
+                Arena.Actor(m, Colors.Object, true);
+            }
+        }
         Arena.Actors(RazorPlumes);
         Arena.Actors(SpinyPlumes);
         Arena.Actors(SatinPlumes);

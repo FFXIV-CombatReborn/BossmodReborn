@@ -28,7 +28,9 @@ sealed class P2SanctityOfTheWard1Sever(BossModule module) : Components.UniformSt
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.SacredSever && ++NumCasts >= 4)
+        {
             Stacks.Clear();
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -73,11 +75,16 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
         }
 
         if (count == 0)
+        {
             return [];
+        }
 
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
@@ -88,11 +95,16 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
             var spheres = c.Spheres;
             var countCC = charges.Count;
             for (var j = 0; j < countCC; ++j)
+            {
                 aoes[index++] = charges[j];
+            }
+
             var countS = spheres.Count;
             var max = countS > 6 ? 6 : countS;
             for (var k = 0; k < max; ++k)
+            {
                 aoes[index++] = new AOEInstance(_brightflareShape, spheres[k]);
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -122,11 +134,17 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
             case (uint)AID.ShiningBlade:
                 var charge = Charges.Find(c => c?.Source == caster);
                 if (charge?.ChargeAOEs.Count > 0)
+                {
                     charge.ChargeAOEs.RemoveAt(0);
+                }
+
                 break;
             case (uint)AID.BrightFlare:
                 foreach (var c in Charges)
+                {
                     c.Spheres.RemoveAll(s => s.AlmostEqual(caster.Position, 2f));
+                }
+
                 ++NumCasts;
                 break;
         }
@@ -136,7 +154,9 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID != (uint)IconID.SacredSever1)
+        {
             return;
+        }
 
         var a1 = BuildChargeInfo((uint)OID.SerAdelphel);
         var a2 = BuildChargeInfo((uint)OID.SerJanlenoux);
@@ -156,13 +176,20 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
         var actors = Module.Enemies(oid);
         var actor = actors.Count != 0 ? actors[0] : null;
         if (actor == null)
+        {
             return default;
+        }
 
         // so far I've only seen both enemies starting at (+-5, 0)
         if (!Utils.AlmostEqual(actor.PosRot.Z, Arena.Center.Z, 1f))
+        {
             return default;
+        }
+
         if (!Utils.AlmostEqual(Math.Abs(actor.PosRot.X - Arena.Center.X), 5f, 1f))
+        {
             return default;
+        }
 
         var right = actor.PosRot.X > Arena.Center.X;
         var facingSouth = Utils.AlmostEqual(actor.Rotation.Rad, default, 0.1f);
@@ -254,13 +281,18 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
                 }
 
                 if (_groupSwapHints.Length == 0)
+                {
                     _groupSwapHints = "none";
+                }
             }
 
             // second safe spot could be either 3rd or 5th explosion
             var severDirEast = _severStartDir;
             if (severDirEast.Rad < 0f)
+            {
                 severDirEast += 180f.Degrees();
+            }
+
             var severDiagonalSE = severDirEast.Rad < Angle.HalfPi;
             var chargeCW = _flares.ChargeAngle.Rad < 0f;
             _chargeEarly = severDiagonalSE == chargeCW;
@@ -286,11 +318,19 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (!_inited)
+        {
             return;
+        }
+
         if (_groupSwapHints.Length > 0)
+        {
             hints.Add($"Swap: {_groupSwapHints}");
+        }
+
         if (_flares != null && _flares.ChargeAngle != default)
+        {
             hints.Add($"Move: {(_flares.ChargeAngle.Rad < 0f ? "clockwise" : "counterclockwise")} {(_chargeEarly ? "early" : "late")}");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -299,7 +339,9 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
         {
             Arena.ZoneCircleOutline(Arena.Center + safespot, 1f, Colors.Safe);
             if (_groupEast.None())
+            {
                 Arena.ZoneCircleOutline(Arena.Center - safespot, 1f, Colors.Safe); // if there are no valid assignments, draw spots for both groups
+            }
         }
     }
 
@@ -307,7 +349,10 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
     {
         var slot = Raid.FindSlot(player.InstanceID);
         if (shouldGoEast == _groupEast[slot])
+        {
             return; // target is already assigned to correct position, no need to swap
+        }
+
         _groupEast.Toggle(slot);
     }
 
@@ -315,17 +360,25 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
     {
         var slot = Raid.FindSlot(player.InstanceID);
         if (shouldGoEast == _groupEast[slot])
+        {
             return; // target is already assigned to correct position, no need to swap
+        }
+
         var role = effRoles[slot];
         var (partnerSlot, partner) = Array.Find(Raid.WithSlot(true, true, true), sa => sa.Item1 != slot && effRoles[sa.Item1] == role);
         if (partner == null)
+        {
             return;
+        }
 
         _groupEast.Toggle(slot);
         _groupEast.Toggle(partnerSlot);
 
         if (_groupSwapHints.Length > 0)
+        {
             _groupSwapHints += ", ";
+        }
+
         _groupSwapHints += role.ToString();
     }
 
@@ -333,7 +386,10 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
     {
         var dir = _severStartDir + (_flares?.ChargeAngle.Rad < 0f ? -1f : 1f) * dirOffset;
         if ((dir.Rad < 0) == _groupEast[slot])
+        {
             dir += 180f.Degrees();
+        }
+
         return 20f * dir.ToDirection();
     }
 
@@ -347,9 +403,15 @@ sealed class P2SanctityOfTheWard1Hints(BossModule module) : BossComponent(module
             var count = _flares.Charges[0].Spheres.Count;
             // second safe spot could be either 3rd or 5th explosion
             if (count > (_chargeEarly ? 6 : 4))
+            {
                 hints.Add(SafeSpotOffset(slot, _chargeEarly ? 15f.Degrees() : 11.7f.Degrees()));
+            }
+
             if (count > 0)
+            {
                 hints.Add(SafeSpotOffset(slot, 33.3f.Degrees()));
+            }
+
             return hints;
         }
         return [];

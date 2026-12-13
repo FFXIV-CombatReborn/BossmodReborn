@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x3970, // R5.4
     InflammableFumes = 0x3972, // R1.2
-    Helper = 0x233C
+    Helper = 0x233C // x3
 }
 
 public enum AID : uint
@@ -59,7 +59,9 @@ class BodySlam(BossModule module) : Components.SimpleKnockbacks(module, (uint)AI
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center, 9f), Casters.Ref(0).Activation);
+        }
     }
 }
 
@@ -79,7 +81,7 @@ class D032GyascutusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 39, NameID = 3455)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala, xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 39, NameID = 3455)]
 public class D032Gyascutus(WorldState ws, Actor primary) : BossModule(ws, primary, StartingBounds.Center, StartingBounds)
 {
     public static readonly WPos ArenaCenter = new(11.978f, 67.979f);

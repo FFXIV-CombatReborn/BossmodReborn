@@ -35,7 +35,9 @@ sealed class P3TenstrikeMeteorStream : MeteorStream
         }
 
         if (Module.FindComponent<Hatch>()?.IsTarget(slot) == true)
+        {
             return;
+        }
 
         if (_numHatches >= 6)
         {

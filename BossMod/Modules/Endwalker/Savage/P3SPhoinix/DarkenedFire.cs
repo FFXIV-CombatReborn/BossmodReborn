@@ -13,11 +13,16 @@ sealed class DarkenedFire(BossModule module) : BossComponent(module)
         var numInRange = 0;
         foreach (var player in Raid.WithoutSlot(false, true, true))
         {
-            if (!(CanBothBeTargets(player, actor)))
+            if (!CanBothBeTargets(player, actor))
+            {
                 continue;
+            }
+
             haveTooClose |= player.Position.InCircle(actor.Position, _minRange);
             if (player.Position.InCircle(actor.Position, _maxRange))
+            {
                 ++numInRange;
+            }
         }
 
         if (haveTooClose)

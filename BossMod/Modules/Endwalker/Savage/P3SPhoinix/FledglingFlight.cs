@@ -15,7 +15,9 @@ sealed class FledglingFlight(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (_sources.Count == 0)
+        {
             return;
+        }
 
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))
         {
@@ -24,7 +26,9 @@ sealed class FledglingFlight(BossModule module) : BossComponent(module)
             for (var j = 0; j < _sources.Count; ++j)
             {
                 if (player.Position.InCone(_sources[j].Item1.Position, _sources[j].Item2, _coneHalfAngle))
+                {
                     ++hits;
+                }
             }
             _playerAOECount[i] = hits;
         }
@@ -33,7 +37,9 @@ sealed class FledglingFlight(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_sources.Count == 0)
+        {
             return;
+        }
 
         var eyePos = GetEyePlacementPosition(slot, actor);
         if (eyePos != null && !actor.Position.InCircle(eyePos.Value, 5))
@@ -54,7 +60,9 @@ sealed class FledglingFlight(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_sources.Count == 0)
+        {
             return;
+        }
 
         // draw all players
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))
@@ -65,7 +73,9 @@ sealed class FledglingFlight(BossModule module) : BossComponent(module)
 
         var eyePos = GetEyePlacementPosition(pcSlot, pc);
         if (eyePos != null)
+        {
             Arena.ZoneCircleOutline(eyePos.Value, 1, Colors.Safe);
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
@@ -123,11 +133,15 @@ sealed class FledglingFlight(BossModule module) : BossComponent(module)
     private WPos? GetEyePlacementPosition(int slot, Actor player)
     {
         if (PlacementDone)
+        {
             return null;
+        }
 
         (var src, var rot) = _sources.Find(srcRot => srcRot.Item1 == player);
         if (src == null)
+        {
             return null;
+        }
 
         var offset = rot.ToDirection() * _eyePlacementOffset;
         return _playerDeathTollStacks[slot] > 0 ? Arena.Center - offset : Arena.Center + offset;

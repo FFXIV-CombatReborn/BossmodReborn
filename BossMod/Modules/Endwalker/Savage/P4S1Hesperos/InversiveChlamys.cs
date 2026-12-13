@@ -34,12 +34,17 @@ sealed class InversiveChlamys(BossModule module) : BossComponent(module)
 
         _tetherTargets = _tetherInAOE = default;
         if (_tetherForbidden.None())
+        {
             return;
+        }
 
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))
         {
             if (player.Tether.ID != (uint)TetherID.Chlamys)
+            {
                 continue;
+            }
+
             _tetherTargets.Set(i);
             _tetherInAOE |= Raid.WithSlot(false, true, true).MaskInRadiusExcluding(player, _aoeRange);
         }
@@ -48,7 +53,9 @@ sealed class InversiveChlamys(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_tetherForbidden.None())
+        {
             return;
+        }
 
         if (!_tetherForbidden[slot])
         {
@@ -104,7 +111,9 @@ sealed class InversiveChlamys(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_tetherTargets.None())
+        {
             return;
+        }
 
         var failingPlayers = _tetherForbidden & _tetherTargets;
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))

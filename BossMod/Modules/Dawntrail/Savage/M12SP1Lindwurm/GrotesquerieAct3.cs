@@ -40,26 +40,38 @@ sealed class GrotesquerieAct3(BossModule module) : Components.GenericAOEs(module
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot is < 0 or >= 8)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID._Gen_Direction && status.Extra is >= DirNorth and <= DirWest)
+        {
             _direction[slot] = status.Extra;
+        }
 
         if (status.ID == (uint)SID.MitoticPhase)
+        {
             _mitoticExpire[slot] = status.ExpireAt;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot is < 0 or >= 8)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID._Gen_Direction)
+        {
             _direction[slot] = 0;
+        }
 
         if (status.ID == (uint)SID.MitoticPhase)
+        {
             _mitoticExpire[slot] = default;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -92,7 +104,9 @@ sealed class GrotesquerieAct3(BossModule module) : Components.GenericAOEs(module
     public override void OnMapEffect(byte index, uint state)
     {
         if (index != 0)
+        {
             return;
+        }
 
         switch (state)
         {
@@ -130,7 +144,9 @@ sealed class GrotesquerieAct3(BossModule module) : Components.GenericAOEs(module
     private void QueueDestructionAOEs()
     {
         if (_arenaPhase != ArenaPhase.Normal)
+        {
             return;
+        }
 
         _aoes.Clear();
         var activation = WorldState.FutureTime(10f);
@@ -214,19 +230,25 @@ sealed class GrotesquerieAct3(BossModule module) : Components.GenericAOEs(module
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_pattern != Pattern.Unknown)
+        {
             hints.Add(_pattern == Pattern.CardinalSafe ? "Cardinals Safe" : "Intercardinals Safe");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_pattern == Pattern.Unknown)
+        {
             return;
+        }
 
         //DrawAllSafeSpots();
 
         var dir = _direction[pcSlot];
         if (dir == 0)
+        {
             return;
+        }
 
         var isSupport = pc.Class.IsSupport();
         var safeSpot = GetSafeSpot(dir, isSupport);
@@ -248,11 +270,15 @@ sealed class GrotesquerieAct3(BossModule module) : Components.GenericAOEs(module
         {
             var status = actor.FindStatus((uint)SID.MitoticPhase);
             if (status == null)
+            {
                 continue;
+            }
 
             var remaining = StatusDuration(status.Value.ExpireAt);
             if (remaining is > 0 and < 3)
+            {
                 Arena.ZoneCircleOutline(actor.Position, 9f, Colors.Danger); // DramaticLysis1
+            }
         }
     }
 
@@ -301,11 +327,15 @@ sealed class GrotesquerieAct3(BossModule module) : Components.GenericAOEs(module
         base.AddHints(slot, actor, hints);
 
         if (_arenaPhase == ArenaPhase.Normal || _pattern == Pattern.Unknown)
+        {
             return;
+        }
 
         var dir = _direction[slot];
         if (dir == 0)
+        {
             return;
+        }
 
         var dirName = dir switch
         {

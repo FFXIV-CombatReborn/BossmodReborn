@@ -158,7 +158,9 @@ class HeavenlyCyclone(BossModule module) : Components.GenericRotatingAOE(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.HeavenlyCyclone or (uint)AID.HeavenlyCyclone1 or (uint)AID.HeavenlyCyclone2)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 
     private void InitIfReady(Actor source)

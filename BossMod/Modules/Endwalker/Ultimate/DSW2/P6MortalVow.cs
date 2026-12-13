@@ -18,7 +18,10 @@ sealed class P6MortalVow : Components.UniformStackSpread
     public void ShowNextPass()
     {
         if (_vow == null)
+        {
             return;
+        }
+
         _target = DetermineNextPassTarget();
         var forbidden = _target != null ? Raid.WithSlot(true, true, true).Exclude(_target).Mask() : Raid.WithSlot(true, true, true).WhereSlot(i => _atonementExpiration[i] < _vowExpiration).Mask();
         AddStack(_vow, _vowExpiration, forbidden);
@@ -27,14 +30,18 @@ sealed class P6MortalVow : Components.UniformStackSpread
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (_vow != null && _target != null && (actor == _vow || actor == _target))
+        {
             movementHints.Add(actor.Position, (actor == _vow ? _target : _vow).Position, Colors.Safe);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (_vow != null && _target != null && (pc == _vow || pc == _target))
+        {
             Arena.ZoneCircleOutline(Arena.Center, 1f, Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -48,7 +55,10 @@ sealed class P6MortalVow : Components.UniformStackSpread
             case (uint)SID.MortalAtonement:
                 var slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     _atonementExpiration[slot] = status.ExpireAt;
+                }
+
                 break;
         }
     }
@@ -59,12 +69,18 @@ sealed class P6MortalVow : Components.UniformStackSpread
         {
             case (uint)SID.MortalVow:
                 if (_vow == actor)
+                {
                     _vow = null;
+                }
+
                 break;
             case (uint)SID.MortalAtonement:
                 var slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     _atonementExpiration[slot] = default;
+                }
+
                 break;
         }
     }
@@ -83,11 +99,15 @@ sealed class P6MortalVow : Components.UniformStackSpread
     private Actor? DetermineNextPassTarget()
     {
         if (_config.P6MortalVowOrder == DSW2Config.P6MortalVow.None)
+        {
             return null;
+        }
 
         var assignments = Service.Config.Get<PartyRolesConfig>().SlotsPerAssignment(Raid);
         if (assignments.Length == 0)
+        {
             return null; // if assignments are unset, we can't define pass priority
+        }
 
         var role = Progress switch
         {

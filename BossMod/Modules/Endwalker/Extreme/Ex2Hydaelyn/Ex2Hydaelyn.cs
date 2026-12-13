@@ -11,5 +11,5 @@ sealed class PureCrystal(BossModule module) : Components.CastCounter(module, (ui
 // cast counter for post-intermission AOE
 sealed class Exodus(BossModule module) : Components.CastCounter(module, (uint)AID.Exodus);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 791u, NameID = 10453u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 791u, NameID = 10453u, PlanLevel = 90)]
 public sealed class Ex2Hydaelyn(WorldState ws, Actor primary) : Trial.T02Hydaelyn.HydaelynTrial(ws, primary);

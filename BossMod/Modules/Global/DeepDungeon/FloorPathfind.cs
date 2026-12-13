@@ -22,7 +22,9 @@ internal sealed class FloorPathfind(ReadOnlySpan<RoomFlags> Map)
     public List<int> Pathfind(int startRoom, int destRoom)
     {
         if (startRoom == destRoom)
+        {
             return [];
+        }
 
         Explored[startRoom] = true;
         Queue.Enqueue([startRoom]);

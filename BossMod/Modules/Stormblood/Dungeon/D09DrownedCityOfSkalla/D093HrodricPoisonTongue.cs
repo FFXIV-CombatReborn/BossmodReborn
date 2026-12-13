@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    HrodricPoisontongue = 0x1FAE,
+    HrodricPoisontongue = 0x1FAE, // R5.520, x1
     Helper = 0x18D6, // R0.500, x?
 }
 
@@ -22,9 +22,9 @@ public enum AID : uint
 
 public enum IconID : uint
 {
-    RingOfChaosIcon = 121,
-    SpreadCross = 122,
-    SpreadCircle = 28,
+    RingOfChaosIcon = 121, // player->self
+    SpreadCross = 122, // player->self
+    SpreadCircle = 28, // player->self
 }
 
 // Angle is an estimate. Radius might be less than 17 might be slightly more. It definitely isn't all the way off arena.
@@ -47,9 +47,9 @@ sealed class ChaosBaits(BossModule module) : Components.GenericBaitAway(module)
 {
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
-        DateTime _nextActivation = WorldState.FutureTime(4.7f);
+        var _nextActivation = WorldState.FutureTime(4.7f);
         // next target is the pc with the icon.
-        Actor? _nextTarget = WorldState.Actors.Find(targetID);
+        var _nextTarget = WorldState.Actors.Find(targetID);
 
         if ((IconID)iconID == IconID.SpreadCross && _nextTarget != null)
         {
@@ -75,7 +75,9 @@ sealed class ChaosBaits(BossModule module) : Components.GenericBaitAway(module)
             for (var i = CurrentBaits.Count - 1; i >= 0; --i)
             {
                 if (CurrentBaits[i].Shape is AOEShapeCircle or AOEShapeCross)
+                {
                     CurrentBaits.RemoveAt(i);
+                }
             }
         }
         else if (spell.Action.ID == (uint)AID.RingOfChaos)
@@ -83,7 +85,9 @@ sealed class ChaosBaits(BossModule module) : Components.GenericBaitAway(module)
             for (var i = CurrentBaits.Count - 1; i >= 0; --i)
             {
                 if (CurrentBaits[i].Shape is AOEShapeDonut)
+                {
                     CurrentBaits.RemoveAt(i);
+                }
             }
         }
         NumCasts++;
@@ -94,11 +98,15 @@ sealed class ChaosBaits(BossModule module) : Components.GenericBaitAway(module)
         foreach (var bait in CurrentBaits)
         {
             // bait the circle and cross to the edge of arena.
-            if (bait.Source == actor && (bait.Shape is AOEShapeCircle or AOEShapeCross))
+            if (bait.Source == actor && bait.Shape is AOEShapeCircle or AOEShapeCross)
+            {
                 hints.AddForbiddenZone(new AOEShapeCircle(16f), Arena.Center, default, bait.Activation);
+            }
             // bait the donut to the center.
             else if (bait.Source == actor && bait.Shape is AOEShapeDonut)
+            {
                 hints.AddForbiddenZone(new AOEShapeCircle(6f, true), Arena.Center, default, bait.Activation);
+            }
         }
         // remember to run base AIHints so it will see the other baits avoidance also.
         base.AddAIHints(slot, actor, assignment, hints);
@@ -130,7 +138,7 @@ sealed class D093HrodricPoisonTongueStates : StateMachineBuilder
     TetherIDType = null, // replace null with typeof(TetherID) if applicable
     IconIDType = typeof(IconID),
     PrimaryActorOID = (uint)OID.HrodricPoisontongue,
-    Contributors = "",
+    Contributors = "wen",
     Expansion = BossModuleInfo.Expansion.Stormblood,
     Category = BossModuleInfo.Category.Dungeon,
     GroupType = BossModuleInfo.GroupType.CFC,

@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x34D3, // R=19.6
-    Helper = 0x233C,
+    Helper = 0x233C, // R=0.500
     Bomb = 0x3585, // R0.500, x2
     ExcavationBomb1 = 0x38CF, // R0.500, x2
     ExcavationBomb2 = 0x3741, // R1.000, x0 (spawn during fight)
@@ -30,6 +30,12 @@ public enum AID : uint
     PiercingMissile = 26449, // Boss->player, 5.0s cast, single-target //Tankbuster
 
     UnknownAbility = 27700, // ExcavationBomb1->self, no cast, single-target
+}
+
+public enum IconID : uint
+{
+    PiercingMissile = 218, // player->self
+    ElectricArc = 62, // player->self
 }
 
 class Disassembler(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.RightDisassembler, (uint)AID.LeftDisassembler], new AOEShapeRect(30f, 5f));

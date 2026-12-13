@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x1B7D,
     MarkXLIIIArtilleryCannon = 0x1B7E, // R0.600, x0 (spawn during fight)
     Terminus = 0x1BCA, // R1.000, x0 (spawn during fight)
-    Helper2 = 0x18D6,
+    Helper2 = 0x18D6, // R0.500, x4, Helper type
     Helper = 0x233C
 }
 
@@ -20,7 +20,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Resonant = 780,
+    Resonant = 780, // Strength is transcending that of mere mortals.
 }
 
 class Skullbreaker(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Skullbreaker1, 12);
@@ -34,13 +34,19 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Activation == null)
+        {
             return [];
+        }
+
         var terminii = Module.Enemies((uint)OID.Terminus);
         var count = terminii.Count;
 
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var act = Activation.Value;
         for (var i = 0; i < count; ++i)
@@ -57,13 +63,17 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TheOrder)
+        {
             Activation = Module.CastFinishAt(spell).AddSeconds(0.8d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (int)AID.TerminusEst1)
+        {
             Activation = null;
+        }
     }
 }
 class MagitekRay(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MagitekRay, new AOEShapeRect(45.6f, 1f));
@@ -99,5 +109,5 @@ public class FordolaRemLupisStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68086, NameID = 6104)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68086, NameID = 6104)]
 public class FordolaRemLupis(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsSquare(19.5f));

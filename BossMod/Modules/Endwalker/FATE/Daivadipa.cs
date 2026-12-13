@@ -181,7 +181,10 @@ class DivineCall(BossModule module) : Components.StatusDrivenForcedMarch(module,
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
     {
         if (_aoe.Casters.Count != 0 && _aoe.Casters[0].Check(pos))
+        {
             return true;
+        }
+
         var count = _lit.AOEs.Count;
         var aoes = CollectionsMarshal.AsSpan(_lit.AOEs);
         for (var i = 0; i < count; ++i)

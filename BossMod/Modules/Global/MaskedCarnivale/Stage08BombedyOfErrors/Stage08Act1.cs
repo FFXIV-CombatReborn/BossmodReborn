@@ -111,7 +111,7 @@ public sealed class Stage08Act1 : BossModule
 
     private readonly string[] _prePullHints =
     [
-        "For this stage the spell Flying Sardine to interrupt the Progenitrix in act 2 is highly recommended. Hit the Cherry Bomb from a safe distance with anything but fire damage to set of a chain reaction to win this act.",
+        "For this stage the spell Flying Sardine to interrupt the Progenitrix in act 2 is highly recommended. Hit the Cherry Bomb from a safe distance with anything but fire damage to set off a chain reaction to win this act.",
         "Hit the Cherry Bomb from a safe distance to win this act."
     ];
 

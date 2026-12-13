@@ -13,7 +13,7 @@ public enum OID : uint
     Mimiclot4 = 0x41A1, // R1.2
     Mimiclot5 = 0x419A, // R1.2
     Mimiclot6 = 0x419F, // R1.75
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -45,6 +45,12 @@ public enum AID : uint
 
     FlagrantSpread1 = 36522, // Mimiclot5/Mimiclot2->player, 5.0s cast, range 6 circle
     FlagrantSpread2 = 36485 // Mimiclot3/Mimiclot6->self, 5.0s cast, range 6 circle
+}
+
+public enum IconID : uint
+{
+    Uppercut = 218, // player->self
+    FlagrantSpread = 139, // player->self
 }
 
 sealed class Uppercut(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Uppercut);

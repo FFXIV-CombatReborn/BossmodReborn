@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Awaern = 0x4DB6, // R4.500, x1 aern mob
     Awzdei = 0x4DB7, // R2.300, x4 : pot mobs
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x25, Helper type
 }
 
 public enum AID : uint
@@ -41,7 +41,7 @@ sealed class A33AwaernStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.Awaern, Contributors = "Xan, ported by wen", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1117u, NameID = 14838u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.Awaern, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - wen, HerStolenLight)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1117u, NameID = 14838u)]
 public sealed class A33Awaern(WorldState ws, Actor primary) : BossModule(ws, primary, new(-720f, 720f), new ArenaBoundsRect(30f, 24f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

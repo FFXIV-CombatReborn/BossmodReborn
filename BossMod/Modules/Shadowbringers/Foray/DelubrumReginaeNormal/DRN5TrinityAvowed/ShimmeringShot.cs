@@ -31,12 +31,17 @@ sealed class ShimmeringShot(BossModule module) : Components.GenericAOEs(module)
                 _ => []
             };
             if (remap == default)
+            {
                 return;
+            }
 
             var isEW = _pattern is Pattern.EWNormal or Pattern.EWInverted;
             var srcRow = RowIndex();
             if (!isEW)
+            {
                 srcRow = 4 - srcRow;
+            }
+
             var xOffset = isEW ? -20f : 20f;
             var destRow = remap[srcRow];
             var zOffset = 10f * (destRow - 2);
@@ -87,7 +92,10 @@ sealed class ShimmeringShot(BossModule module) : Components.GenericAOEs(module)
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         if (len == 0)
+        {
             return;
+        }
+
         ref readonly var aoe = ref aoes[0];
         hints.Add("Stand in correct tile!", !aoe.Check(actor.Position));
     }

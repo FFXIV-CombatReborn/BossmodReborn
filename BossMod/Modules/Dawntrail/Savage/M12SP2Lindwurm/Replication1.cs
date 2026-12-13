@@ -58,13 +58,19 @@ sealed class MightyMagicTopTierSlamFirstBait(BossModule module)
             if (first != null)
             {
                 if (entry.Stack)
+                {
                     AddStack(first, activation);
+                }
                 else
+                {
                     AddSpread(first, activation);
+                }
             }
 
             if (!entry.Stack && second != null)
+            {
                 AddSpread(second, activation);
+            }
         }
     }
 
@@ -88,15 +94,25 @@ sealed class MightyMagicTopTierSlamFirstBait(BossModule module)
         {
             case AID.TopTierSlamStack:
                 for (var i = _casters.Count - 1; i >= 0; --i)
+                {
                     if (_casters[i].Stack)
+                    {
                         _casters.RemoveAt(i);
+                    }
+                }
+
                 ++NumFire;
                 break;
 
             case AID.MightyMagicSpread:
                 for (var i = _casters.Count - 1; i >= 0; --i)
+                {
                     if (!_casters[i].Stack)
+                    {
                         _casters.RemoveAt(i);
+                    }
+                }
+
                 ++NumDark;
                 break;
         }
@@ -128,13 +144,17 @@ class Replication1SecondBait(BossModule module) : BossComponent(module)
     {
         var assignment = _assignments[slot];
         if (assignment != Assignment.None)
+        {
             hints.Add($"Assignment: {assignment}", false);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (_numFire >= 1 && _numDark >= 2)
+        {
             return;
+        }
 
         switch ((AID)spell.Action.ID)
         {
@@ -142,7 +162,9 @@ class Replication1SecondBait(BossModule module) : BossComponent(module)
             case AID.MightyMagicCast:
                 {
                     if (Clones.Count == 0)
+                    {
                         FinalClones.Clear();
+                    }
 
                     var element = spell.Action.ID == (uint)AID.TopTierSlamCast
                         ? Assignment.Fire
@@ -213,7 +235,9 @@ class Replication1SecondBait(BossModule module) : BossComponent(module)
                     {
                         var child = WorldState.Actors.Find(ev.InstanceID);
                         if (child != null)
+                        {
                             Clones.Add(new(child, element));
+                        }
                     }
                 }
                 return;
@@ -232,14 +256,18 @@ class Replication1SecondBait(BossModule module) : BossComponent(module)
             var element = clone.Element;
 
             if (element == Assignment.None)
+            {
                 continue;
+            }
 
             uint color = 0;
 
             if (playerAssignment != Assignment.None)
             {
                 if (element == playerAssignment)
+                {
                     color = Colors.Object;
+                }
             }
             else
             {
@@ -253,7 +281,9 @@ class Replication1SecondBait(BossModule module) : BossComponent(module)
                 Arena.ActorInsideBounds(clone.Actor.Position, clone.Actor.Rotation, color);
 
                 if (_highlightClone)
+                {
                     Arena.ZoneCircleOutline(clone.Actor.Position, 1.25f, Colors.Danger);
+                }
             }
         }
     }
@@ -261,7 +291,9 @@ class Replication1SecondBait(BossModule module) : BossComponent(module)
     void Assign()
     {
         if (_numFire != 1 || _numDark != 2)
+        {
             return;
+        }
 
         var party = Raid.WithSlot(true, true, true);
         var len = party.Length;
@@ -293,7 +325,9 @@ class WingedScourgeSecond(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_draw || _sources.Count == 0)
+        {
             return [];
+        }
 
         _aoes.Clear();
 
@@ -343,7 +377,9 @@ class WingedScourgeSecond(BossModule module) : Components.GenericAOEs(module)
                     {
                         var clone = WorldState.Actors.Find(ev.InstanceID);
                         if (clone != null)
+                        {
                             _clones.Add(clone);
+                        }
                     }
                 }
                 return;
@@ -354,7 +390,9 @@ class WingedScourgeSecond(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if ((AID)spell.Action.ID != AID.Dash)
+        {
             return;
+        }
 
         var clones = CollectionsMarshal.AsSpan(_clones);
 
@@ -428,13 +466,19 @@ class MightyMagicTopTierSlamSecondBait(BossModule module)
             if (first != null)
             {
                 if (s.Stack)
+                {
                     AddStack(first, activation, _fireVuln);
+                }
                 else
+                {
                     AddSpread(first, activation);
+                }
             }
 
             if (!s.Stack && second != null)
+            {
                 AddSpread(second, activation);
+            }
         }
     }
 
@@ -443,17 +487,23 @@ class MightyMagicTopTierSlamSecondBait(BossModule module)
         base.AddHints(slot, actor, hints);
 
         if (_fireVuln[slot] && IsStackTarget(actor))
+        {
             hints.Add("Avoid baiting fire!");
+        }
 
         if (_darkVuln[slot] && IsSpreadTarget(actor))
+        {
             hints.Add("Avoid baiting dark!");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0)
+        {
             return;
+        }
 
         switch ((SID)status.ID)
         {
@@ -491,15 +541,25 @@ class MightyMagicTopTierSlamSecondBait(BossModule module)
             case AID.TopTierSlamStack:
                 ++NumFire;
                 for (var i = _sources.Count - 1; i >= 0; --i)
+                {
                     if (_sources[i].Stack)
+                    {
                         _sources.RemoveAt(i);
+                    }
+                }
+
                 break;
 
             case AID.MightyMagicSpread:
                 ++NumDark;
                 for (var i = _sources.Count - 1; i >= 0; --i)
+                {
                     if (!_sources[i].Stack)
+                    {
                         _sources.RemoveAt(i);
+                    }
+                }
+
                 break;
         }
     }
@@ -544,7 +604,9 @@ sealed class EsotericFinisher : Components.GenericBaitAway
             if (p.Role == Role.Tank)
             {
                 if (first == null)
+                {
                     first = p;
+                }
                 else
                 {
                     second = p;
@@ -560,7 +622,9 @@ sealed class EsotericFinisher : Components.GenericBaitAway
                 var p = party[i];
 
                 if (p == first)
+                {
                     continue;
+                }
 
                 if (first == null)
                 {
@@ -577,10 +641,14 @@ sealed class EsotericFinisher : Components.GenericBaitAway
         var activation = WorldState.FutureTime(10);
 
         if (first != null)
+        {
             CurrentBaits.Add(new(module.PrimaryActor, first, _shape, activation));
+        }
 
         if (second != null)
+        {
             CurrentBaits.Add(new(module.PrimaryActor, second, _shape, activation));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -660,10 +728,14 @@ sealed class Replication1Guidance : BossComponent
     Replication1SecondBait.Assignment BaitType(Actor actor)
     {
         if (actor.FindStatus(SID.DarkResistanceDownII, DateTime.MinValue) != null)
+        {
             return Replication1SecondBait.Assignment.Fire;
+        }
 
         if (actor.FindStatus(SID.FireResistanceDownII, DateTime.MinValue) != null)
+        {
             return Replication1SecondBait.Assignment.Dark;
+        }
 
         return Replication1SecondBait.Assignment.Dark;
     }
@@ -675,7 +747,9 @@ sealed class Replication1Guidance : BossComponent
     WPos InitialPosition(PartyRolesConfig.Assignment a)
     {
         if (_rep1.IsStatic)
+        {
             return StaticInitialPosition(a);
+        }
         else
         {
             return CloneRelativeOrDNInitialPosition(a);
@@ -742,7 +816,9 @@ sealed class Replication1Guidance : BossComponent
         var dir = angleDeg.Degrees().ToDirection();
         var anchor = Center + radius * dir;
         if (splitSign == 0f)
+        {
             return anchor;
+        }
 
         var perp = new WDir(-dir.Z, dir.X);
         return anchor + splitSign * PairOffset * perp;
@@ -760,7 +836,9 @@ sealed class Replication1Guidance : BossComponent
 
         var list = _bait.FinalClones;
         if (list.Count != 4)
+        {
             return false;
+        }
 
         var span = CollectionsMarshal.AsSpan(list);
         var center = Center;
@@ -776,23 +854,35 @@ sealed class Replication1Guidance : BossComponent
             if (c.Element == Replication1SecondBait.Assignment.Fire)
             {
                 if (nf == 0)
+                {
                     f0 = c.Position;
+                }
                 else
+                {
                     f1 = c.Position;
+                }
+
                 ++nf;
             }
             else if (c.Element == Replication1SecondBait.Assignment.Dark)
             {
                 if (nd == 0)
+                {
                     d0 = c.Position;
+                }
                 else
+                {
                     d1 = c.Position;
+                }
+
                 ++nd;
             }
         }
 
         if (nf != 2 || nd != 2)
+        {
             return false;
+        }
 
         nearFire = (f0 - center).LengthSq() < (f1 - center).LengthSq() ? f0 : f1;
         farFire = nearFire.Equals(f0) ? f1 : f0;
@@ -817,8 +907,8 @@ sealed class Replication1Guidance : BossComponent
         {
             case 0:
             case 2:
-                z += (center.Z - marker.Z > 0 ? NearDarkOffset : -NearDarkOffset);
-                x += (marker.X - clone.X > 0 ? NearDarkOffset : -NearDarkOffset);
+                z += center.Z - marker.Z > 0 ? NearDarkOffset : -NearDarkOffset;
+                x += marker.X - clone.X > 0 ? NearDarkOffset : -NearDarkOffset;
                 break;
 
             case 1:
@@ -873,7 +963,9 @@ sealed class Replication1Guidance : BossComponent
         {
             var v = order[i];
             if (v == a || v == b)
+            {
                 return v;
+            }
         }
         return a;
     }
@@ -886,7 +978,9 @@ sealed class Replication1Guidance : BossComponent
     {
         if (!TryGetFormation(out var nearFire, out var farFire,
                              out var nearDark, out var farDark))
+        {
             return null;
+        }
 
         return _rep1.IsStatic ? StaticFinalPosition(slot, actor, farDark, nearDark)
                               : CloneRelativeOrDNFinalPosition(slot, actor, nearFire, farFire, nearDark, farDark);
@@ -1010,7 +1104,9 @@ sealed class Replication1Guidance : BossComponent
     WPos? StaticFinalPosition(int slot, Actor actor, WPos farDark, WPos nearDark)
     {
         if (!BuildNewNorthBasis(farDark, out var north, out var east))
+        {
             return null;
+        }
 
         var assignment = _assignments[slot];
         var baitsDark = BaitType(actor) == Replication1SecondBait.Assignment.Dark;
@@ -1062,20 +1158,28 @@ sealed class Replication1Guidance : BossComponent
         // so we hoist the sin/cos work out of the radius loop.
         Span<WDir> directions = stackalloc WDir[angleStepCount];
         for (var k = 0; k < angleStepCount; ++k)
+        {
             directions[k] = (forwardAngle + (-side * (45f + k * angStep)).Degrees()).ToDirection();
+        }
 
         var coneFields = ActiveConeFields(slot, actor);
         // No active cones - the base spot is always safe; skip the search entirely.
         if (coneFields.Length == 0)
+        {
             return nearDark + minRadius * directions[0];
+        }
 
         for (var r = minRadius; r <= maxRadius; r += rStep)
+        {
             for (var k = 0; k < angleStepCount; ++k)
             {
                 var candidate = nearDark + r * directions[k];
                 if (IsClearOf(coneFields, candidate, coneCushion))
+                {
                     return candidate;
+                }
             }
+        }
 
         return nearDark + minRadius * directions[0]; // fallback: base 45° ray at the closest radius
     }
@@ -1092,14 +1196,22 @@ sealed class Replication1Guidance : BossComponent
         var secondaryCones = _wingedScourgeSecond is { } secondary ? secondary.ActiveAOEs(slot, actor) : default;
         var total = primaryCones.Length + secondaryCones.Length;
         if (total == 0)
+        {
             return [];
+        }
 
         var fields = new ShapeDistance[total];
         var next = 0;
         foreach (ref readonly var cone in primaryCones)
+        {
             fields[next++] = cone.Shape.Distance(cone.Origin, cone.Rotation);
+        }
+
         foreach (ref readonly var cone in secondaryCones)
+        {
             fields[next++] = cone.Shape.Distance(cone.Origin, cone.Rotation);
+        }
+
         return fields;
     }
 
@@ -1109,8 +1221,13 @@ sealed class Replication1Guidance : BossComponent
     static bool IsClearOf(ShapeDistance[] fields, WPos point, float cushion)
     {
         for (var i = 0; i < fields.Length; ++i)
+        {
             if (fields[i].Distance(point) < cushion)
+            {
                 return false;
+            }
+        }
+
         return true;
     }
 
@@ -1121,18 +1238,24 @@ sealed class Replication1Guidance : BossComponent
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_assignments.Length != 8)
+        {
             return;
+        }
 
         // Mark the wall-dark clone as "new North" for Static strategy.
         if (_rep1.IsStatic && TryGetFormation(out _, out _, out _, out var farDark))
+        {
             Arena.ZoneCircleOutline(farDark, 1.25f, Colors.Other1);
+        }
 
         var pos = DebuffsAssigned()
             ? FinalPosition(pcSlot, pc)
             : InitialPosition(_assignments[pcSlot]);
 
         if (pos == null)
+        {
             return;
+        }
 
         Arena.ZoneCircleOutline(pos.Value, 1.1f, Colors.Safe);
         Arena.AddLine(pc.Position, pos.Value, Colors.Safe);
@@ -1145,7 +1268,9 @@ sealed class Replication1Guidance : BossComponent
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!DebuffsAssigned())
+        {
             return;
+        }
 
         var mech = BaitType(actor);
         hints.Add($"Bait {mech}", false);
@@ -1158,9 +1283,14 @@ sealed class Replication1Guidance : BossComponent
         {
             var p = raid[i];
             if (p.FindStatus(SID.FireResistanceDownII, DateTime.MinValue) != null)
+            {
                 return true;
+            }
+
             if (p.FindStatus(SID.DarkResistanceDownII, DateTime.MinValue) != null)
+            {
                 return true;
+            }
         }
         return false;
     }

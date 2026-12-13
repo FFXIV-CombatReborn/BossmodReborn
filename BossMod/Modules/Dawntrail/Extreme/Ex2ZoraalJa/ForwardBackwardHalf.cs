@@ -20,7 +20,9 @@ sealed class ForwardBackwardHalf(BossModule module) : Components.GenericAOEs(mod
             _ => default
         };
         if (!relevant)
+        {
             return;
+        }
 
         var cleaveDir = spell.Rotation + (front ? 180f : default).Degrees();
         var pos = caster.Position.Quantized();

@@ -7,10 +7,10 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10843,
+    AutoAttack = 10843, // attack, single-target
 
-    DreadDive = 10750,
-    GigaScream = 10751
+    DreadDive = 10750, // Dread Dive, single-target
+    GigaScream = 10751 // 8y circle
 }
 
 sealed class GigaScream(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GigaScream, 8f);

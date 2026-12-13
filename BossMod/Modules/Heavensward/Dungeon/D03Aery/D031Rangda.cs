@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0xEA6, // R4.9
     BlackenedStatue = 0xEA8, // R1.4
     Leyak = 0xEA7, // R3.6
-    Helper = 0x1144
+    Helper = 0x1144 // R0.500, x?, mixed types
 }
 
 public enum AID : uint
@@ -129,7 +129,7 @@ class D031RangdaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 39, NameID = 3452)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala, xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 39, NameID = 3452)]
 public class D031Rangda(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos[] vertices = [new(332.34f, -228.43f), new(337.76f, -228.37f), new(338.36f, -228.27f), new(343.49f, -227.03f), new(344.03f, -226.78f),

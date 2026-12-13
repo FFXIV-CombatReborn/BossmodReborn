@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x4703, // R4.5
     Deathwall = 0x1EBD5C, // R0.5
     DeathwallHelper = 0x4871, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x18, Helper type
 }
 
 public enum AID : uint
@@ -79,17 +79,23 @@ sealed class HoppingMad(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         ref var aoe = ref aoes[0];
         aoe.Risky = true;
 
         if (_aoe.Casters.Count != 0)
+        {
             return aoes[..1];
+        }
 
         if (count != 1)
+        {
             aoe.Color = Colors.Danger;
+        }
 
         return aoes;
     }
@@ -114,9 +120,14 @@ sealed class HoppingMad(BossModule module) : Components.GenericAOEs(module)
         {
             AddAOE(shape);
             if (shape == circleBig)
+            {
                 AddAOE(donutBig, 2.1d);
+            }
+
             if (_aoes.Count == 4)
+            {
                 SortHelpers.SortAOEByActivation(_aoes);
+            }
         }
         void AddAOE(AOEShape shape, double delay = default) => _aoes.Add(new(shape, spell.LocXZ, default, Module.CastFinishAt(spell, delay), risky: false));
     }
@@ -165,7 +176,10 @@ sealed class HoppingMad(BossModule module) : Components.GenericAOEs(module)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (_aoes.Count < 2)
+        {
             return;
+        }
+
         ref var aoe = ref _aoes.Ref(0);
         if (aoe.Shape is AOEShapeCircle circle)
         {

@@ -58,17 +58,28 @@ sealed class Doom(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!actor.Class.CanEsuna())
+        {
             return;
+        }
+
         foreach (var member in Raid.WithoutSlot())
+        {
             if (!member.IsDead && member.FindStatus((uint)SID.Doom) != null && member.PendingDispels.Count == 0)
+            {
                 hints.Add($"Cleanse {member.Name}!");
+            }
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         foreach (var (partySlot, member) in Raid.WithSlot())
+        {
             if (!member.IsDead && member.FindStatus((uint)SID.Doom) != null)
+            {
                 hints.ShouldCleanse.Set(partySlot);
+            }
+        }
     }
 }
 
@@ -83,7 +94,10 @@ sealed class ThunderIIISplash(BossModule module) : Components.GenericAOEs(module
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Module.PrimaryActor.CastInfo is not ActorCastInfo cast || cast.Action.ID != (uint)AID.ThunderIII)
+        {
             return [];
+        }
+
         var target = WorldState.Actors.Find(Module.PrimaryActor.TargetID);
         return target != null && target != actor ? _oneAOEInstance.Single(new(Shape, target.Position, activation: Module.CastFinishAt(cast))) : [];
     }
@@ -103,17 +117,26 @@ sealed class VoidElements(BossModule module) : Components.StayMove(module)
             _moveUntil = Module.CastFinishAt(spell, 2);
         }
         else if (spell.Action.ID == (uint)AID.VoidFire)
+        {
             Array.Fill(PlayerStates, new(Requirement.Stay, Module.CastFinishAt(spell, 3)));
+        }
     }
 
     public override void Update()
     {
         if (_moveUntil == default || WorldState.CurrentTime < _moveUntil)
+        {
             return;
+        }
+
         _moveUntil = default;
         for (var i = 0; i < PlayerStates.Length; ++i)
+        {
             if (PlayerStates[i].Requirement == Requirement.Move)
+            {
                 PlayerStates[i] = default;
+            }
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -124,13 +147,17 @@ sealed class VoidElements(BossModule module) : Components.StayMove(module)
             SetState(Raid.FindSlot(actor.InstanceID), ref state);
         }
         else if (status.ID == (uint)SID.DeepFreeze)
+        {
             ClearState(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Pyretic)
+        {
             ClearState(Raid.FindSlot(actor.InstanceID), 1);
+        }
     }
 }
 
@@ -143,7 +170,9 @@ sealed class Flare(BossModule module) : Components.BaitAwayIcon(module, new AOES
     {
         base.AddHints(slot, actor, hints);
         if (ActiveBaitsOn(actor).Count != 0 && (actor.Position - Arena.Center).LengthSq() < 17.5f * 17.5f)
+        {
             hints.Add("Bait to the edge!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -151,7 +180,9 @@ sealed class Flare(BossModule module) : Components.BaitAwayIcon(module, new AOES
         base.AddAIHints(slot, actor, assignment, hints);
         var baits = ActiveBaitsOn(actor);
         for (var i = 0; i < baits.Count; ++i)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 17.5f), baits[i].Activation);
+        }
     }
 }
 
@@ -166,14 +197,19 @@ sealed class BlackHoles(BossModule module) : Components.Voidzone(module, 4, GetV
         var enemies = module.Enemies((uint)OID.BlackHole);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var voidzones = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -194,40 +230,65 @@ sealed class DecisiveBattle(BossModule module) : Components.GenericAOEs(module)
     {
         _aoes.Clear();
         if (_meteor is AOEInstance meteor)
+        {
             _aoes.Add(meteor);
+        }
+
         if (_head is AOEInstance head)
+        {
             _aoes.Add(head);
+        }
+
         if (_breath is AOEInstance breath)
+        {
             _aoes.Add(breath);
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_count >= 2 && (_meteor != null || Module.PrimaryActor.CastInfo?.Action.ID == (uint)AID.TheDecisiveBattle))
+        {
             hints.Add("Stand in the vine gap");
+        }
         else if (_meteor != null)
+        {
             hints.Add("Go to the edge");
+        }
         else if (_breath != null)
+        {
             hints.Add("Behind the head");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TheDecisiveBattle)
+        {
             ++_count;
+        }
         else if (spell.Action.ID == (uint)AID.DecisiveMeteor)
+        {
             _meteor = new(Meteor, Arena.Center, activation: Module.CastFinishAt(spell));
+        }
         else if (spell.Action.ID == (uint)AID.ZombieBreath)
+        {
             _breath = new(Breath, caster.Position, spell.Rotation, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DecisiveMeteor)
+        {
             _meteor = null;
+        }
         else if (spell.Action.ID == (uint)AID.Collision)
+        {
             _head = new(HeadHazard, Arena.Center, activation: WorldState.FutureTime(5));
+        }
         else if (spell.Action.ID == (uint)AID.ZombieBreath)
         {
             _breath = null;
@@ -260,5 +321,5 @@ sealed class O4NExdeathStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 255, NameID = 6052)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 255, NameID = 6052)]
 public sealed class O4NExdeath(WorldState ws, Actor primary) : BossModule(ws, primary, new(0, 0), new ArenaBoundsCircle(20));

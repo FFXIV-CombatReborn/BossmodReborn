@@ -9,17 +9,25 @@ class Froth(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var status = actor.FindStatus((uint)SID.Breathless);
         if (status is ActorStatus breathless && breathless.Extra >= 0x5)
+        {
             return CollectionsMarshal.AsSpan(_aoes);
+        }
+
         return [];
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Froth)
+        {
             _aoes.Add(new(circle, actor.Position, color: Colors.SafeFromAOE, risky: false));
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
@@ -55,7 +63,9 @@ class Froth(BossModule module) : Components.GenericAOEs(module)
                     orbs[i] = new SDInvertedCircle(o.Origin, 1.4f);
                 }
                 if (orbs.Length != 0)
+                {
                     hints.AddForbiddenZone(new SDIntersection(orbs), WorldState.FutureTime(10d - breathless.Extra));
+                }
             }
         }
     }
@@ -64,7 +74,10 @@ class Froth(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var status = actor.FindStatus((uint)SID.Breathless);
         if (status is ActorStatus breathless && breathless.Extra >= 0x5)
         {
@@ -85,7 +98,10 @@ class Snowpierce(BossModule module) : Components.BaitAwayChargeCast(module, (uin
             var froth = Module.Enemies((uint)OID.Froth);
             var count = froth.Count;
             if (count == 0)
+            {
                 return;
+            }
+
             var forbidden = new ShapeDistance[count];
             for (var i = 0; i < count; ++i)
             {

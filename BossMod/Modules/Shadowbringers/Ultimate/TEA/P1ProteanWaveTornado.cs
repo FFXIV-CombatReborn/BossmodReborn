@@ -18,7 +18,9 @@ abstract class P1ProteanWaveTornado : Components.GenericBaitAway
         {
             var target = Raid.WithoutSlot(false, true, true).ClosestTo(tornado.Position);
             if (target != null)
+            {
                 CurrentBaits.Add(new(tornado, target, cone));
+            }
         }
     }
 }

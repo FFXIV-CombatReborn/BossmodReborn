@@ -6,7 +6,7 @@ public enum OID : uint
     MyrmidonSoldier = 0x48FE, // R1.05
     MyrmidonGuard = 0x48FD, // R1.95
     MyrmidonMarshal = 0x48FC, // R2.4
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x1
 }
 
 public enum AID : uint
@@ -19,6 +19,16 @@ public enum AID : uint
     MandibleBite = 44229, // MyrmidonPrincess->self, 2.5s cast, range 6+R 90-degree cone
     TrapJaws = 44231, // MyrmidonSoldier/MyrmidonGuard->player, no cast, single-target
     Protection = 44230 // MyrmidonMarshal->MyrmidonPrincess, no cast, single-target
+}
+
+public enum TetherID : uint
+{
+    Protection = 345, // MyrmidonMarshal->Boss
+}
+
+public enum SID : uint
+{
+    VulnerabilityDown = 350, // MyrmidonMarshal->Boss, extra=0x0
 }
 
 sealed class MandibleBite(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MandibleBite, new AOEShapeCone(9f, 45f.Degrees()));

@@ -22,7 +22,9 @@ sealed class Ashplume : BossComponent
             _ => State.Done
         };
         if (CurState == State.Done)
+        {
             ReportError($"Failed to initialize ashplume component, unexpected cast {Module.PrimaryActor.CastInfo?.Action}");
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -36,7 +38,10 @@ sealed class Ashplume : BossComponent
             foreach (var pair in Raid.WithoutSlot(false, true, true))
             {
                 if (!(pair != actor && pair.Position.InCircle(actor.Position, _stackRadius)))
+                {
                     continue;
+                }
+
                 ++numStacked;
                 haveTanks |= pair.Role == Role.Tank;
                 haveHealers |= pair.Role == Role.Healer;
@@ -62,15 +67,21 @@ sealed class Ashplume : BossComponent
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (CurState == State.Stack)
+        {
             hints.Add("Stack!");
+        }
         else if (CurState == State.Spread)
+        {
             hints.Add("Spread!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (CurState is State.UnknownGlory or State.Done)
+        {
             return;
+        }
 
         // draw all raid members, to simplify positioning
         var aoeRadius = CurState == State.Stack ? _stackRadius : _spreadRadius;

@@ -11,18 +11,28 @@ sealed class Gorgospit(BossModule module) : Components.GenericAOEs(module, (uint
     {
         var count = Casters.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var c = Casters[i];
             if (c.caster.CastInfo == null)
+            {
                 aoes[i] = new(_shape, c.caster.Position, c.caster.Rotation, c.finish);
+            }
             else
+            {
                 aoes[i] = new(_shape, c.caster.CastInfo.LocXZ, c.caster.CastInfo.Rotation, Module.CastFinishAt(c.caster.CastInfo));
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -30,13 +40,17 @@ sealed class Gorgospit(BossModule module) : Components.GenericAOEs(module, (uint
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID == (uint)OID.IllusoryHephaistosSnakes && id == 0x11D2)
+        {
             Casters.Add((actor, WorldState.FutureTime(8d)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Casters.RemoveAll(c => c.caster == caster);
+        }
     }
 }
 
@@ -75,19 +89,29 @@ sealed class Snake2(BossModule module) : PetrifactionCommon(module)
         if (NumEyeCasts < 8)
         {
             if (_players[pcSlot].LongPetrify != (NumEyeCasts < 4))
+            {
                 DrawPetrify(pc, NumCasts == 0);
+            }
             else
+            {
                 DrawExplode(pc, NumCasts == 0);
+            }
         }
         else if (NumBreathCasts == 0)
         {
             // show circle around assigned snake
             if (_players[pcSlot].AssignedSnake >= 0)
+            {
                 Arena.ZoneCircleOutline(ActiveGorgons[_players[pcSlot].AssignedSnake].caster.Position, 2f, Colors.Safe);
+            }
 
             foreach (var (slot, player) in Raid.WithSlot(false, true, true))
+            {
                 if (_players[slot].HasBreath)
+                {
                     Arena.ZoneCircleOutline(player.Position, _breathRadius, Colors.Safe);
+                }
+            }
         }
     }
 
@@ -110,22 +134,36 @@ sealed class Snake2(BossModule module) : PetrifactionCommon(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID != (uint)OID.IllusoryHephaistosSnakes || id != 0x11D2 || _gorgospitCounter++ != 4)
+        {
             return;
+        }
 
         int[] assignedSlots = [-1, -1, -1, -1, -1, -1, -1, -1]; // supports then dd
         foreach (var a in Service.Config.Get<P8S1Config>().Snake2Assignments.Resolve(Raid))
+        {
             assignedSlots[a.group + (Raid[a.slot]?.Role is Role.Tank or Role.Healer ? 0 : 4)] = a.slot;
+        }
+
         if (assignedSlots[0] == -1)
+        {
             return; // invalid assignments
+        }
 
         // 5th gorgospit => find snakes that will survive it
         List<int> survivingSnakes = [];
         var normal = actor.Rotation.ToDirection().OrthoL();
         for (var i = 0; i < ActiveGorgons.Count; ++i)
+        {
             if (Math.Abs(normal.Dot(ActiveGorgons[i].caster.Position - actor.Position)) > 5)
+            {
                 survivingSnakes.Add(i);
+            }
+        }
+
         if (survivingSnakes.Count != 2)
+        {
             return;
+        }
 
         var (option1, option2) = AssignSnakesToGroups(survivingSnakes[0], survivingSnakes[1]);
 
@@ -146,19 +184,25 @@ sealed class Snake2(BossModule module) : PetrifactionCommon(module)
     private void SetPlayerLongPetrify(int slot, bool value)
     {
         if (slot >= 0)
+        {
             _players[slot].LongPetrify = value;
+        }
     }
 
     private void SetPlayerCrown(int slot, bool value)
     {
         if (slot >= 0)
+        {
             _players[slot].HasCrown = value;
+        }
     }
 
     private void SetPlayerBreath(int slot, bool value)
     {
         if (slot >= 0)
+        {
             _players[slot].HasBreath = value;
+        }
     }
 
     private (int, int) AssignSnakesToGroups(int snake1, int snake2)
@@ -170,13 +214,17 @@ sealed class Snake2(BossModule module) : PetrifactionCommon(module)
             var pos2 = ActiveGorgons[snake2].caster.Position;
             var (coord1, coord2) = Math.Abs(pos1.Z - pos2.Z) > 5 ? (pos1.Z, pos2.Z) : (pos1.X, pos2.X);
             if (coord1 > coord2)
+            {
                 Utils.Swap(ref snake1, ref snake2);
+            }
         }
         else
         {
             // G1 takes higher priority
             if (ActiveGorgons[snake1].priority < ActiveGorgons[snake2].priority)
+            {
                 Utils.Swap(ref snake1, ref snake2);
+            }
         }
         return (snake1, snake2);
     }

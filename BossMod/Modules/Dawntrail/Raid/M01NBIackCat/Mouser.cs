@@ -13,7 +13,10 @@ sealed class ArenaChanges(BossModule module) : BossComponent(module)
     {
         var squares = new Square[16];
         for (var i = 0; i < 16; ++i)
+        {
             squares[i] = new Square(CellCenter(i), 5f);
+        }
+
         return squares;
     }
 
@@ -29,7 +32,9 @@ sealed class ArenaChanges(BossModule module) : BossComponent(module)
             return;
         }
         if (state == 0x00020001u) // tile gets damaged
+        {
             DamagedCells[index] = true;
+        }
         else if (state == 0x00200010u) // tile gets broken
         {
             DamagedCells[index] = false;
@@ -71,7 +76,9 @@ sealed class ArenaChanges(BossModule module) : BossComponent(module)
         for (var i = 0; i < len; ++i)
         {
             if (DestroyedCells[i])
+            {
                 brokenTilesList.Add(Tiles[i]);
+            }
         }
 
         Square[] brokenTiles = [.. brokenTilesList];
@@ -90,7 +97,10 @@ sealed class Mouser(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var countDanger = NumCasts > 2 ? 2 : 3;
         var total = countDanger + 4;
         var max = total > count ? count : total;
@@ -110,19 +120,27 @@ sealed class Mouser(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.MouserTelegraphFirst or (uint)AID.MouserTelegraphSecond)
+        {
             _aoes.Add(new(rect, spell.LocXZ, spell.Rotation, WorldState.FutureTime(9.7d)));
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (index <= 0x0F && state is 0x00020001u or 0x00200010u && _aoes.Count != 0)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Mouser)
+        {
             if (++NumCasts == 19)
+            {
                 NumCasts = 0;
+            }
+        }
     }
 }

@@ -1,3 +1,4 @@
+using Dalamud.Interface;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -14,16 +15,21 @@ public sealed class ConfigDisplayAttribute : Attribute
 }
 
 [AttributeUsage(AttributeTargets.Field)]
-public sealed class SectionStartAttribute(string label = "", bool separator = true) : Attribute
+public sealed class SectionStartAttribute(string label = "", bool separator = true, FontAwesomeIcon icon = FontAwesomeIcon.None) : Attribute
 {
     public string Label { get; } = label;
     public bool Separator { get; } = separator;
+    public FontAwesomeIcon Icon { get; } = icon;
 }
 
 // attribute that specifies how config node field or enumeration value is shown in the UI
 [AttributeUsage(AttributeTargets.Field)]
-public sealed class PropertyDisplayAttribute(string label, uint color = default, string tooltip = "", string? since = null, string? depends = null, string[]? tags = null, Type? renderer = null, bool separator = false) : Attribute
+public sealed class PropertyDisplayAttribute(string label, uint color = default, string tooltip = "", string? since = null, string? depends = null, string[]? tags = null, Type? renderer = null, bool separator = false,
+    string? format = null, float step = 0f, float factor = 1f) : Attribute
 {
+    public string? Format { get; } = format;
+    public float Step { get; } = step;
+    public float Factor { get; } = factor;
     public string Label { get; } = label;
     public uint Color => color == default ? Colors.TextColor1 : color;
     public string Tooltip { get; } = tooltip;
@@ -74,6 +80,8 @@ public abstract class ConfigNode
 
     public virtual void DrawCustom(UITree tree, WorldState ws) { }
 
+    public virtual bool IsFieldEnabled(string fieldName) => true;
+
     // deserialize fields from json; default implementation should work fine for most cases
     public virtual void Deserialize(JsonElement j, JsonSerializerOptions ser)
     {
@@ -83,13 +91,17 @@ public abstract class ConfigNode
         foreach (var jfield in j.EnumerateObject())
         {
             if (metadata.FieldsByName.GetValueOrDefault(jfield.Name) is not { Serializable: true } field)
+            {
                 continue;
+            }
 
             try
             {
                 var value = jfield.Value.Deserialize(field.FieldType, ser);
                 if (value != null)
+                {
                     field.Setter(this, value);
+                }
             }
             catch (JsonException ex)
             {
@@ -98,7 +110,9 @@ public abstract class ConfigNode
         }
 
         if (agg.Count > 0)
+        {
             throw new AggregateException(agg);
+        }
     }
 
     // serialize node to json;

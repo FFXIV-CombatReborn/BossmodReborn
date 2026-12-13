@@ -10,7 +10,9 @@ sealed class DestructiveCharge(BossModule module) : Components.GenericAOEs(modul
     public override void OnMapEffect(byte index, uint state)
     {
         if (index != 0x25)
+        {
             return;
+        }
         // 00020001 = anim start
         // 00080004 = -45/+135
         // 00100004 = +45/-135

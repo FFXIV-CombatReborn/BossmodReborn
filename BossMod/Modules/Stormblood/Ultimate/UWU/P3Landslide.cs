@@ -22,7 +22,10 @@ abstract class LandslideBase(BossModule module) : Components.GenericAOEs(module)
         {
             var aoesLen = 5;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             var predPos = PredictedSource.Position;
             var predRot = PredictedSource.Rotation;
@@ -43,7 +46,9 @@ abstract class LandslideBase(BossModule module) : Components.GenericAOEs(module)
             _aoes.Add(new(new AOEShapeRect(40f + caster.HitboxRadius, 3f), spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
             PredictedSource = null;
             if (spell.Action.ID == (uint)AID.LandslideBossAwakened)
+            {
                 Awakened = true;
+            }
         }
     }
 
@@ -63,7 +68,9 @@ abstract class LandslideBase(BossModule module) : Components.GenericAOEs(module)
             }
             ++NumCasts;
             if (spell.Action.ID == (uint)AID.LandslideBoss)
+            {
                 PredictedActivation = WorldState.FutureTime(2d); // used if boss wasn't awakened when it should've been
+            }
         }
     }
 }

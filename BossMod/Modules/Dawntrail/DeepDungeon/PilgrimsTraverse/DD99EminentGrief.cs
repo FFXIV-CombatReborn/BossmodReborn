@@ -8,7 +8,7 @@ public enum OID : uint
     VodorigaMinion = 0x48EC, // R1.2
     Crystal = 0x1EBE70, // R0.5
     BallOfFire = 0x48ED, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

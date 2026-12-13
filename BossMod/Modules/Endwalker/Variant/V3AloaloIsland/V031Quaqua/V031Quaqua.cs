@@ -101,8 +101,13 @@ sealed class ArcanePursuit(BossModule module) : Components.GenericAOEs(module)
         {
             _charges.Clear();
             foreach (var c in Module.Enemies((uint)OID.PursuitCharge))
+            {
                 if (!c.IsDead)
+                {
                     _charges.Add(c);
+                }
+            }
+
             return _charges;
         }
     }
@@ -112,11 +117,18 @@ sealed class ArcanePursuit(BossModule module) : Components.GenericAOEs(module)
     {
         _aoesBuffer.Clear();
         foreach (var c in Charges)
+        {
             _aoesBuffer.Add(new(new AOEShapeCircle(KeepAway), c.Position));
+        }
         // safe zones
         foreach (var l in _lasers)
+        {
             if (l.CastInfo != null)
+            {
                 _aoesBuffer.Add(new(_laser, l.Position, l.CastInfo.Rotation, Module.CastFinishAt(l.CastInfo), Colors.SafeFromAOE, risky: false));
+            }
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -124,9 +136,13 @@ sealed class ArcanePursuit(BossModule module) : Components.GenericAOEs(module)
     {
         var charges = Charges;
         if (charges.AnyInRadius(actor.Position, KeepAway))
+        {
             hints.Add("Away from orb!");
+        }
         else if (_lasers.Count > 0 && charges.Count != 0)
+        {
             hints.Add("Lead orb into statue laser!", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -140,7 +156,10 @@ sealed class ArcanePursuit(BossModule module) : Components.GenericAOEs(module)
         foreach (var l in _lasers)
         {
             if (l.CastInfo == null)
+            {
                 continue;
+            }
+
             var rot = l.CastInfo.Rotation;
             var origin = l.Position;
             var finish = Module.CastFinishAt(l.CastInfo);
@@ -163,13 +182,17 @@ sealed class ArcanePursuit(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ArcanePursuitLaser or (uint)AID.ArcanePursuitLaserSecond)
+        {
             _lasers.Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ArcanePursuitLaser or (uint)AID.ArcanePursuitLaserSecond)
+        {
             _lasers.Remove(caster);
+        }
     }
 }
 
@@ -192,7 +215,9 @@ sealed class ArcaneArmamentsPoison(BossModule module) : Components.GenericAOEs(m
             var radius = Math.Clamp(PuddleStartRadius + (PuddleMaxRadius - PuddleStartRadius) * (t / GrowSeconds), PuddleStartRadius, PuddleMaxRadius);
             _aoesBuffer.Add(new(new AOEShapeCircle(radius), puddle.Position, default, spawn));
             if (radius < PuddleMaxRadius - 0.5f)
+            {
                 _aoesBuffer.Add(new(new AOEShapeCircle(PuddleMaxRadius), puddle.Position, default, spawn.AddSeconds(GrowSeconds), Colors.AOE, risky: false));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
@@ -209,7 +234,9 @@ sealed class ArcaneArmamentsPoison(BossModule module) : Components.GenericAOEs(m
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ArcaneArmamentsPoisonSpears)
+        {
             _armamentsActive = true; // puddles still inbound briefly after cast
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -229,7 +256,9 @@ sealed class ArcaneArmamentsPoison(BossModule module) : Components.GenericAOEs(m
     public override void OnActorEState(Actor actor, ushort state)
     {
         if (actor.OID == (uint)OID.PoisonPuddle)
+        {
             _puddles.RemoveAll(p => p.Actor == actor);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -241,16 +270,24 @@ sealed class ArcaneArmamentsPoison(BossModule module) : Components.GenericAOEs(m
         if (_puddles.Count > 0)
         {
             foreach (var p in _puddles)
+            {
                 origins.Add(p.Actor.Position);
+            }
         }
         else if (_armamentsActive)
         {
             foreach (var s in Module.Enemies((uint)OID.SpearMarker))
+            {
                 if (!s.IsDead && s.Tether.ID == (uint)TetherID.WaterSpear)
+                {
                     origins.Add(s.Position);
+                }
+            }
         }
         if (origins.Count < 2)
+        {
             return;
+        }
 
         // midpoint between furthest spears
         WPos a = default, b = default;
@@ -272,7 +309,10 @@ sealed class ArcaneArmamentsPoison(BossModule module) : Components.GenericAOEs(m
         var mid = a + (b - a) * 0.5f;
         var toWall = mid - Module.Center;
         if (toWall.LengthSq() < 0.01f)
+        {
             return;
+        }
+
         var safe = Module.Center + toWall.Normalized() * (Module.Bounds.Radius - 1.5f);
         hints.GoalZones.Add(AIHints.GoalProximity(safe, 3, 40));
     }
@@ -288,7 +328,9 @@ sealed class ScaldingWaves(BossModule module) : Components.SimpleAOEs(module, (u
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (Module.FindComponent<Rout>()?.Active != true)
+        {
             base.OnCastStarted(caster, spell);
+        }
     }
 }
 
@@ -306,10 +348,18 @@ sealed class ScaldingWavesFairSkies(BossModule module) : Components.Exaflare(mod
     {
         _aoesBuffer.Clear();
         foreach (var caster in _initialCasters)
+        {
             if (caster.CastInfo is { } cast)
+            {
                 _aoesBuffer.Add(new(_initialShape, cast.LocXZ, cast.Rotation, Module.CastFinishAt(cast)));
+            }
+        }
+
         foreach (var aoe in base.ActiveAOEs(slot, actor))
+        {
             _aoesBuffer.Add(aoe);
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -334,7 +384,9 @@ sealed class ScaldingWavesFairSkies(BossModule module) : Components.Exaflare(mod
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ScaldingWavesFairSkies)
+        {
             _initialCasters.Remove(caster);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -347,7 +399,9 @@ sealed class ScaldingWavesFairSkies(BossModule module) : Components.Exaflare(mod
             {
                 AdvanceLine(line, caster.Position);
                 if (line.ExplosionsLeft == 0)
+                {
                     Lines.Remove(line);
+                }
             }
         }
     }
@@ -356,7 +410,10 @@ sealed class ScaldingWavesFairSkies(BossModule module) : Components.Exaflare(mod
     {
         var count = 0;
         for (var p = next; (p - Module.Center).Length() <= Module.Bounds.Radius + 2.5f; p += advance)
+        {
             ++count;
+        }
+
         Lines.Add(new(next, advance, activation, Step, count, 2, rotation));
     }
 }
@@ -376,7 +433,10 @@ sealed class ArcaneArmaments(BossModule module) : Components.GenericAOEs(module)
         _aoesBuffer.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
+        {
             _aoesBuffer.Add(_aoes[i].AOE);
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -389,8 +449,13 @@ sealed class ArcaneArmaments(BossModule module) : Components.GenericAOEs(module)
                 _active = true;
                 _activation = Module.CastFinishAt(spell, 5);
                 foreach (var orb in Module.Enemies((uint)OID.AethericCharge))
+                {
                     if (!orb.IsDead && orb.Tether.ID != 0)
+                    {
                         TryAdd(orb, orb.Tether.ID, _activation);
+                    }
+                }
+
                 break;
             case (uint)AID.RavagingAxe:
                 Upsert(caster.InstanceID, caster.Position, _axe, Module.CastFinishAt(spell));
@@ -404,18 +469,26 @@ sealed class ArcaneArmaments(BossModule module) : Components.GenericAOEs(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (!_active || tether.ID == 0)
+        {
             return;
+        }
 
         if (source.OID == (uint)OID.AethericCharge)
+        {
             TryAdd(source, tether.ID, _activation);
+        }
         else if (source == Module.PrimaryActor && WorldState.Actors.Find(tether.Target) is { } target && target.OID == (uint)OID.AethericCharge)
+        {
             TryAdd(target, tether.ID, _activation);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.RavagingAxe or (uint)AID.RingingQuoits))
+        {
             return;
+        }
 
         _aoes.RemoveAll(a => a.InstanceID == caster.InstanceID);
         ++NumCasts;
@@ -430,7 +503,9 @@ sealed class ArcaneArmaments(BossModule module) : Components.GenericAOEs(module)
     {
         var shape = ShapeForTether(tetherId);
         if (shape != null)
+        {
             Upsert(orb.InstanceID, orb.Position, shape, activation);
+        }
     }
 
     private static AOEShape? ShapeForTether(uint tetherId) => tetherId switch
@@ -445,9 +520,13 @@ sealed class ArcaneArmaments(BossModule module) : Components.GenericAOEs(module)
         var index = _aoes.FindIndex(a => a.InstanceID == instanceId);
         var entry = (instanceId, new AOEInstance(shape, position, default, activation));
         if (index >= 0)
+        {
             _aoes[index] = entry;
+        }
         else
+        {
             _aoes.Add(entry);
+        }
     }
 }
 
@@ -465,7 +544,10 @@ sealed class Rout(BossModule module) : Components.GenericAOEs(module)
     {
         _aoesBuffer.Clear();
         foreach (var c in _charges)
+        {
             _aoesBuffer.Add(new(new AOEShapeRect((c.To - c.From).Length(), HalfWidth), c.From, (c.To - c.From).ToAngle(), c.Activation));
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -479,7 +561,10 @@ sealed class Rout(BossModule module) : Components.GenericAOEs(module)
                 break;
             case (uint)AID.ScaldingWaves:
                 if (!_armed)
+                {
                     break;
+                }
+
                 var from = spell.LocXZ;
                 var len = _charges.Count == 0 ? 45f : 40f;
                 var to = from + len * spell.Rotation.ToDirection();
@@ -491,13 +576,20 @@ sealed class Rout(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.Rout or (uint)AID.RoutRepeat))
+        {
             return;
+        }
 
         ++NumCasts;
         if (_charges.Count > 0)
+        {
             _charges.RemoveAt(0);
+        }
+
         if (_charges.Count == 0)
+        {
             _armed = false;
+        }
     }
 }
 
@@ -515,21 +607,29 @@ sealed class HammerLanding(BossModule module) : Components.GenericKnockback(modu
     {
         _kbBuffer.Clear();
         for (var i = NumCasts; i < _landings.Count; ++i)
+        {
             _kbBuffer.Add(new(_landings[i], Distance, _firstActivation.AddSeconds(2.1f * i), _shape));
+        }
+
         return CollectionsMarshal.AsSpan(_kbBuffer);
     }
 
     public override void Update()
     {
         if (_firstActivation == default || _landings.Count >= 3)
+        {
             return;
+        }
+
         TryAddBeacons();
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.HammerLanding)
+        {
             return;
+        }
 
         _landings.Clear();
         NumCasts = 0;
@@ -541,7 +641,9 @@ sealed class HammerLanding(BossModule module) : Components.GenericKnockback(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.HammerLanding or (uint)AID.HammerLandingRepeat))
+        {
             return;
+        }
 
         ++NumCasts;
         if (NumCasts >= _landings.Count)
@@ -554,12 +656,16 @@ sealed class HammerLanding(BossModule module) : Components.GenericKnockback(modu
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_firstActivation == default || NumCasts >= _landings.Count)
+        {
             return;
+        }
 
         var origin = _landings[NumCasts];
         var activation = _firstActivation.AddSeconds(2.1f * NumCasts);
         if (IsImmune(slot, activation))
+        {
             return;
+        }
 
         WDir dir;
         if (NumCasts + 1 < _landings.Count)
@@ -578,7 +684,9 @@ sealed class HammerLanding(BossModule module) : Components.GenericKnockback(modu
         }
 
         if (dir.LengthSq() < 0.01f)
+        {
             return;
+        }
 
         var aim = dir.Normalized();
         hints.AddForbiddenZone(new SDInvertedRect(origin, aim, 4, 0, 0.4f), activation);
@@ -590,9 +698,15 @@ sealed class HammerLanding(BossModule module) : Components.GenericKnockback(modu
         foreach (var b in Module.Enemies((uint)OID.HammerBeacon))
         {
             if ((b.Position - Module.Center).LengthSq() < BeaconMinRadius * BeaconMinRadius)
+            {
                 continue;
+            }
+
             if (_landings.FindIndex(l => l.AlmostEqual(b.Position, 1)) >= 0)
+            {
                 continue;
+            }
+
             _landings.Add(b.Position);
         }
     }
@@ -624,7 +738,9 @@ sealed class FlowingLance(BossModule module) : Components.GenericAOEs(module)
         {
             var remaining = TotalCasts - l.NumFinished;
             if (remaining <= 0)
+            {
                 continue;
+            }
 
             var show = Math.Min(MaxShown, remaining);
             for (var i = 0; i < show; ++i)
@@ -661,7 +777,9 @@ sealed class FlowingLance(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.FlowingLanceCW or (uint)AID.FlowingLanceCCW or (uint)AID.FlowingLanceRest))
+        {
             return;
+        }
 
         if (FindLance(caster.Position, spell.TargetXZ) is not { } l)
         {
@@ -673,7 +791,9 @@ sealed class FlowingLance(BossModule module) : Components.GenericAOEs(module)
         ++NumCasts;
         l.ImminentOverride = null;
         if (l.NumFinished >= TotalCasts)
+        {
             _lances.Remove(l);
+        }
     }
 
     private Lance? FindLance(WPos casterPos, WPos locXZ) => _lances.Find(l => l.Origin.AlmostEqual(casterPos, 1)) ?? _lances.Find(l => l.Origin.AlmostEqual(locXZ, 1));
@@ -692,7 +812,9 @@ sealed class CloudToGround(BossModule module) : Components.Exaflare(module, 6, (
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.CloudToGroundFirst or (uint)AID.CloudToGroundRest))
+        {
             return;
+        }
 
         ++NumCasts;
         var index = FindLine(caster.Position);
@@ -704,14 +826,18 @@ sealed class CloudToGround(BossModule module) : Components.Exaflare(module, 6, (
 
         AdvanceLine(Lines[index], caster.Position);
         if (Lines[index].ExplosionsLeft == 0)
+        {
             Lines.RemoveAt(index);
+        }
     }
 
     private int FindLine(WPos pos)
     {
         var index = Lines.FindIndex(l => l.Next.AlmostEqual(pos, 1));
         if (index >= 0)
+        {
             return index;
+        }
 
         var best = -1;
         var bestDist = 9f;
@@ -750,7 +876,7 @@ sealed class V031QuaquaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 961, NameID = 12527, Contributors = "croizat (ported from upstream by LTS)")]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 961, NameID = 12527, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)")]
 public sealed class V031Quaqua(WorldState ws, Actor primary) : BossModule(ws, primary, ResolveCenter(primary.Position), new ArenaBoundsCircle(20f))
 {
     private static readonly WPos[] _centers = [new(-538f, 94f), new(50f, -160f), new(850f, 49f)];

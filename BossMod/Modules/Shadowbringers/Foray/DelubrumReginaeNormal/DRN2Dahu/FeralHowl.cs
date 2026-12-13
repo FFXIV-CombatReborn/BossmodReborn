@@ -8,7 +8,10 @@ sealed class FeralHowl(BossModule module) : Components.SimpleKnockbacks(module, 
     {
         var count = _aoe.Casters.Count;
         if (count == 0)
+        {
             return;
+        }
+
         if (Casters.Count != 0)
         {
             var aoes = CollectionsMarshal.AsSpan(_aoe.Casters);

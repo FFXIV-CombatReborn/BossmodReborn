@@ -5,15 +5,15 @@ public enum OID : uint
     Boss = 0x25AB, //R=1.8
     Daigoro = 0x25AC, //R=2.5
     Bamboo = 0x25AD, //R=0.5
-    Helper = 0x1EAEDF,
-    VisualOutsideArena = 0x2BC8,
-    HelperCupPhase1 = 0x1EAEB7,
-    HelperCupPhase2 = 0x1EAEB6,
-    HelperCupPhase3 = 0x1EAE9D,
-    HelperSingleRect = 0x1EAE99,
-    HelperDoubleRect = 0x1EAE9A,
-    HelperCircle = 0x1EAE9B,
-    Pileofgold = 0x1EAE9C
+    Helper = 0x1EAEDF, // R=0.500
+    VisualOutsideArena = 0x2BC8, // R=0.500
+    HelperCupPhase1 = 0x1EAEB7, // R=0.500
+    HelperCupPhase2 = 0x1EAEB6, // R=0.500
+    HelperCupPhase3 = 0x1EAE9D, // R=0.500
+    HelperSingleRect = 0x1EAE99, // R=0.500
+    HelperDoubleRect = 0x1EAE9A, // R=0.500
+    HelperCircle = 0x1EAE9B, // R=0.500
+    Pileofgold = 0x1EAE9C // R=0.500
 }
 
 public enum AID : uint

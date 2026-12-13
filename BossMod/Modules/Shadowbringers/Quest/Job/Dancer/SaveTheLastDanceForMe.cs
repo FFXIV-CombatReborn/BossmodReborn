@@ -23,7 +23,9 @@ class WhelmingLoss(BossModule module) : Components.Exaflare(module, 5f)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.WhelmingLossFirst)
+        {
             Lines.Add(new(caster.Position, 5f * spell.Rotation.ToDirection(), Module.CastFinishAt(spell), 1d, 7, 3));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -39,7 +41,10 @@ class WhelmingLoss(BossModule module) : Components.Exaflare(module, 5f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -56,7 +61,9 @@ class ForebodingAura(BossModule module) : Components.Voidzone(module, 8f, GetVoi
         var enemies = module.Enemies((uint)OID.ForebodingAura);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -64,7 +71,9 @@ class ForebodingAura(BossModule module) : Components.Voidzone(module, 8f, GetVoi
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -84,7 +93,7 @@ class AethericShadowStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68790, NameID = 8493)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68790, NameID = 8493)]
 public class AethericShadow(WorldState ws, Actor primary) : BossModule(ws, primary, new(73.6f, -743.6f), new ArenaBoundsCircle(20))
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

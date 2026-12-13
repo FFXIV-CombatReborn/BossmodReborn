@@ -172,7 +172,10 @@ sealed class P8S1States : StateMachineBuilder
     private void CentaurStart(uint id, float delay)
     {
         if (delay >= 0)
+        {
             CastStart(id, AID.ReforgedReflectionCentaur, delay);
+        }
+
         CastEnd(id + 1, 3)
             .ActivateOnEnter<Footprint>();
         ComponentCondition<Footprint>(id + 2u, 6.5f, static comp => comp.NumCasts > 0, "Centaur knockback")
@@ -244,7 +247,10 @@ sealed class P8S1States : StateMachineBuilder
     private State SnakeStart(uint id, float delay)
     {
         if (delay >= 0)
+        {
             CastStart(id, AID.ReforgedReflectionSnake, delay);
+        }
+
         CastEnd(id + 1u, 3f)
             .ActivateOnEnter<SnakingKick>();
         ComponentCondition<SnakingKick>(id + 2u, 7.3f, static comp => comp.NumCasts > 0, "Snake aoe")

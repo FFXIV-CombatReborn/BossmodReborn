@@ -31,12 +31,18 @@ sealed class Snake1(BossModule module) : PetrifactionCommon(module)
         {
             // show circle around assigned snake
             if (state.AssignedSnake >= 0)
+            {
                 Arena.ZoneCircleOutline(ActiveGorgons[state.AssignedSnake].caster.Position, 2, Colors.Safe);
+            }
 
             if (state.IsExplode)
+            {
                 DrawExplode(pc, state.Order == 1 && NumCasts < 2);
+            }
             else
+            {
                 DrawPetrify(pc, state.Order == 1 && NumCasts < 2);
+            }
         }
     }
 
@@ -76,37 +82,54 @@ sealed class Snake1(BossModule module) : PetrifactionCommon(module)
         if (spell.Action.ID == (uint)AID.Petrifaction)
         {
             if (ActiveGorgons.Count == 2)
+            {
                 InitAssignments(0);
+            }
             else if (ActiveGorgons.Count == 4)
+            {
                 InitAssignments(1);
+            }
         }
     }
 
     private void SetPlayerOrder(int slot, int order)
     {
         if (slot >= 0)
+        {
             _players[slot].Order = order;
+        }
     }
 
     private void SetPlayerExplode(int slot, bool explode)
     {
         if (slot >= 0)
+        {
             _players[slot].IsExplode = explode;
+        }
     }
 
     private void InitAssignments(int order)
     {
         int[] assignedSlots = [-1, -1, -1, -1];
         foreach (var a in Service.Config.Get<P8S1Config>().Snake1Assignments.Resolve(Raid))
+        {
             if (_players[a.slot].Order == order)
+            {
                 assignedSlots[a.group] = a.slot;
+            }
+        }
+
         if (assignedSlots[0] == -1)
+        {
             return; // invalid assignments
+        }
 
         var option1 = order * 2; // first CW from N
         var option2 = option1 + 1; // first CCW from NW
         if (ActiveGorgons[option1].priority > ActiveGorgons[option2].priority)
+        {
             Utils.Swap(ref option1, ref option2);
+        }
 
         var flex = _players[assignedSlots[0]].IsExplode == _players[assignedSlots[1]].IsExplode;
         _players[assignedSlots[0]].AssignedSnake = option1;

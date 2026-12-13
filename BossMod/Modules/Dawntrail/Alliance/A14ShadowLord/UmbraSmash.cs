@@ -76,7 +76,10 @@ sealed class UmbraSmash(BossModule module) : Components.Exaflare(module, new AOE
                     {
                         AdvanceLine(line, pos);
                         if (line.ExplosionsLeft == 0)
+                        {
                             Lines.RemoveAt(i);
+                        }
+
                         return;
                     }
                 }

@@ -10,7 +10,9 @@ sealed class AetherialConversion(BossModule module) : Components.CastCounter(mod
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (CurMechanic != default)
+        {
             hints.Add($"{CurMechanic} {(FirstOffsetX < 0 ? "L->R" : "R->L")}");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -33,7 +35,9 @@ sealed class AetherialConversion(BossModule module) : Components.CastCounter(mod
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.TailThrust or (uint)AID.SwitchOfTides)
+        {
             ++NumCasts;
+        }
     }
 }
 

@@ -40,23 +40,34 @@ class Doom(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom)
+        {
             _doomed.Add(actor);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom)
+        {
             _doomed.Remove(actor);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_doomed.Count != 0)
+        {
             if (_doomed.Contains(actor))
+            {
                 if (!(actor.Role == Role.Healer))
+                {
                     hints.Add("You were doomed! Get healed to full fast.");
+                }
                 else
+                {
                     hints.Add("Heal yourself to full! (Doom).");
+                }
+            }
             else if (actor.Role == Role.Healer)
             {
                 var count = _doomed.Count;
@@ -65,6 +76,7 @@ class Doom(BossModule module) : BossComponent(module)
                     hints.Add($"Heal to full {_doomed[i].Name}! (Doom)");
                 }
             }
+        }
     }
 }
 

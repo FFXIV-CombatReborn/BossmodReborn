@@ -19,13 +19,28 @@ public enum AID : uint
     CoilingIvy = 8901 // Boss->self, 3.0s cast, single-target
 }
 
+public enum TetherID : uint
+{
+    FeedingTime = 84, // EFB->Boss/player
+}
+
+public enum SID : uint
+{
+    GrowingPlayer = 383, // PaintedSapling->player, extra=0x1
+    GrowingBoss = 390, // PaintedSapling->Boss, extra=0x2/0x4
+    Fetters = 1153, // none->player, extra=0x0
+    FullGrown = 391, // PaintedSapling->player, extra=0x1
+}
+
 sealed class FeedingTime(BossModule module) : Components.InterceptTether(module, (uint)AID.FeedingTime)
 {
     private DateTime _activation;
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.PaintedSapling)
+        {
             _activation = WorldState.FutureTime(10.9d);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

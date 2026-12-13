@@ -13,7 +13,10 @@ sealed class SealOfRiotousBloom(BossModule module) : Components.GenericAOEs(modu
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 5 ? 5 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }

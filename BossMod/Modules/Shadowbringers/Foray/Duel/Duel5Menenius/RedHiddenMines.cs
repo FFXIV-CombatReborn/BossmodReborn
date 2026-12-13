@@ -11,7 +11,9 @@ sealed class RedHiddenMines(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ActivateRedMine)
+        {
             _mines.Add(new(_shapeTrigger, caster.Position.Quantized(), color: Colors.Trap));
+        }
         else if (spell.Action.ID is (uint)AID.DetonateRedMine or (uint)AID.Explosion)
         {
             var count = _mines.Count;
@@ -35,7 +37,10 @@ sealed class RedHiddenMines(BossModule module) : Components.GenericAOEs(module)
             List<AOEInstance> _detonatingMines = [];
             var count = _mines.Count;
             for (var i = 0; i < count; ++i)
+            {
                 _detonatingMines.Add(new(_shapeExplosion, _mines[i].Origin));
+            }
+
             _mines = _detonatingMines;
         }
     }

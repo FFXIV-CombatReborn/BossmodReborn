@@ -31,12 +31,18 @@ sealed class P2BeyondDefense(BossModule module) : Components.UniformStackSpread(
                     List<Actor> sorted = [];
                     Raid.WithoutSlot(false, true, true).SortedByRange(_source.Position, sorted);
                     if (sorted.Count > 2)
+                    {
                         sorted.RemoveRange(2, sorted.Count - 2);
+                    }
+
                     AddSpreads(sorted, _activation);
                     break;
                 case Mechanic.Stack:
                     if (Raid.WithoutSlot(false, true, true).ClosestTo(_source.Position) is var target && target != null)
+                    {
                         AddStack(target, _activation, _forbiddenStack);
+                    }
+
                     break;
             }
         }
@@ -69,7 +75,10 @@ sealed class P2BeyondDefense(BossModule module) : Components.UniformStackSpread(
         {
             case (uint)AID.BeyondDefenseAOE:
                 foreach (var t in spell.Targets)
+                {
                     _forbiddenStack[Raid.FindSlot(t.ID)] = true;
+                }
+
                 CurMechanic = Mechanic.Stack;
                 _activation = WorldState.FutureTime(3.2d);
                 break;
@@ -95,12 +104,16 @@ sealed class P2OptimizedPassageOfArms(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Invincibility && actor.OID == (uint)OID.OmegaM)
+        {
             _invincible = actor;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Invincibility && _invincible == actor)
+        {
             _invincible = null;
+        }
     }
 }

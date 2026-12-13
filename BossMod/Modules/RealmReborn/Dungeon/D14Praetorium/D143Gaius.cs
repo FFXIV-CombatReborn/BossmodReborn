@@ -7,7 +7,7 @@ public enum OID : uint
     PhantomGaiusSide = 0x3876, // R1.65, untargetable
     PhantomGaiusAdd = 0x3877, // R1.65, adds that become targetable on low hp
     TerminusEst = 0x3878, // R=1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -48,13 +48,17 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.TerminusEst)
+        {
             _aoes.Add(new(rect, actor.Position.Quantized(), actor.Rotation, WorldState.FutureTime(6d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.TerminusEstTriple or (uint)AID.TerminusEstQuintuple)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -71,7 +75,9 @@ class AddEnrage(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_enrage != default)
+        {
             hints.Add($"Enrage in {(_enrage - WorldState.CurrentTime).TotalSeconds:f1}s");
+        }
     }
 
     public override void Update()
@@ -79,9 +85,13 @@ class AddEnrage(BossModule module) : BossComponent(module)
         var primary = Module.PrimaryActor.IsTargetable;
         var enrage = _enrage == default;
         if (enrage && !primary)
+        {
             _enrage = WorldState.FutureTime(92.4d);
+        }
         else if (!enrage && primary)
+        {
             _enrage = default;
+        }
     }
 }
 
@@ -103,7 +113,7 @@ class D143GaiusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 16, NameID = 2136)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 16, NameID = 2136)]
 public class D143Gaius(WorldState ws, Actor primary) : BossModule(ws, primary, new(-562f, 220f), new ArenaBoundsRect(14.5f, 19.5f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

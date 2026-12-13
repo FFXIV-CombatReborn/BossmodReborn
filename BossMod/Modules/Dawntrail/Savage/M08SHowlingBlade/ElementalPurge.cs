@@ -31,7 +31,10 @@ sealed class HuntersHarvestBait(BossModule module) : Components.GenericBaitAway(
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         var len = baits.Length;
         if (len == 0)
+        {
             return;
+        }
+
         ref var b = ref baits[0];
         for (var i = 0; i < 5; ++i)
         {

@@ -28,7 +28,9 @@ sealed class Shackles(BossModule module) : BossComponent(module)
         var redDebuffs = _debuffsRedImminent | _debuffsRedFuture;
         _active = (blueDebuffs | redDebuffs).Any();
         if (!_active)
+        {
             return; // nothing to do...
+        }
 
         // update tether matrices
         foreach ((var iSrc, var src) in Raid.WithSlot(false, true, true))
@@ -39,7 +41,9 @@ sealed class Shackles(BossModule module) : BossComponent(module)
                 _blueTetherMatrix[iSrc, iSrc] = true;
                 Raid.WithSlot(false, true, true).SortedByRange(src.Position, _sorted, iSrc);
                 for (var k = 0; k < _sorted.Count && k < 3; ++k)
+                {
                     _blueTetherMatrix[_sorted[k].Item1, iSrc] = true;
+                }
             }
 
             // red => 3 furthest
@@ -48,7 +52,9 @@ sealed class Shackles(BossModule module) : BossComponent(module)
                 _redTetherMatrix[iSrc, iSrc] = true;
                 Raid.WithSlot(false, true, true).SortedByRange(src.Position, _sorted, iSrc);
                 for (var k = Math.Max(0, _sorted.Count - 3); k < _sorted.Count; ++k)
+                {
                     _redTetherMatrix[_sorted[k].Item1, iSrc] = true;
+                }
             }
         }
 
@@ -56,14 +62,26 @@ sealed class Shackles(BossModule module) : BossComponent(module)
         foreach ((var i, var actor) in Raid.WithSlot(false, true, true))
         {
             if (_blueTetherMatrix[i].Any())
+            {
                 foreach ((var j, var p_) in Raid.WithSlot(false, true, true))
+                {
                     if (p_ != actor && p_.Position.InCircle(actor.Position, _blueExplosionRadius))
+                    {
                         _blueExplosionMatrix[j, i] = true;
+                    }
+                }
+            }
 
             if (_redTetherMatrix[i].Any())
+            {
                 foreach ((var j, var p_) in Raid.WithSlot(false, true, true))
+                {
                     if (p_ != actor && p_.Position.InCircle(actor.Position, _redExplosionRadius))
+                    {
                         _redExplosionMatrix[j, i] = true;
+                    }
+                }
+            }
         }
     }
 
@@ -79,6 +97,35 @@ sealed class Shackles(BossModule module) : BossComponent(module)
         }
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!_active)
+        {
+            return;
+        }
+
+        foreach (var (i, player) in Raid.WithSlot(false, true, true))
+        {
+            if (i == slot)
+            {
+                continue;
+            }
+
+            if (_redTetherMatrix[i].Any())
+            {
+                hints.AddForbiddenZone(new SDCircle(player.Position, _redExplosionRadius));
+            }
+            else if (_blueTetherMatrix[i].Any())
+            {
+                hints.AddForbiddenZone(new SDCircle(player.Position, _blueExplosionRadius));
+            }
+        }
+        if (_preferredPositions[slot] != default)
+        {
+            hints.GoalZones.Add(AIHints.GoalSingleTarget(_preferredPositions[slot], 2f, 5f));
+        }
+    }
+
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (_preferredPositions[slot] != default)
@@ -90,7 +137,9 @@ sealed class Shackles(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!_active)
+        {
             return;
+        }
 
         var drawBlueAroundMe = false;
         var drawRedAroundMe = false;
@@ -102,14 +151,23 @@ sealed class Shackles(BossModule module) : BossComponent(module)
 
             // draw tethers
             foreach ((var j, var target) in Raid.WithSlot(true))
+            {
                 if (j != i && (blueTetheredTo | redTetheredTo)[j])
+                {
                     Arena.AddLine(actor.Position, target.Position, TetherColor(blueTetheredTo[j], redTetheredTo[j]));
+                }
+            }
 
             // draw explosion circles that hit me
             if (_blueExplosionMatrix[pcSlot, i])
+            {
                 Arena.ZoneCircleOutline(actor.Position, _blueExplosionRadius);
+            }
+
             if (_redExplosionMatrix[pcSlot, i])
+            {
                 Arena.ZoneCircleOutline(actor.Position, _redExplosionRadius);
+            }
 
             drawBlueAroundMe |= _blueExplosionMatrix[i, pcSlot];
             drawRedAroundMe |= _redExplosionMatrix[i, pcSlot];
@@ -117,14 +175,20 @@ sealed class Shackles(BossModule module) : BossComponent(module)
 
         // draw explosion circles if I hit anyone
         if (drawBlueAroundMe)
+        {
             Arena.ZoneCircleOutline(pc.Position, _blueExplosionRadius);
+        }
+
         if (drawRedAroundMe)
+        {
             Arena.ZoneCircleOutline(pc.Position, _redExplosionRadius);
+        }
 
         // draw assigned spot, if any
         if (_preferredPositions[pcSlot] != new WPos())
+        {
             Arena.ZoneCircleOutline(_preferredPositions[pcSlot], 2, Colors.Safe);
-
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -170,10 +234,22 @@ sealed class Shackles(BossModule module) : BossComponent(module)
                 AssignOrder(actor, 3, true);
                 break;
             case (uint)SID.InescapableCompanionship:
-                _debuffsBlueImminent.Set(Raid.FindSlot(actor.InstanceID));
+                var slotBlue = Raid.FindSlot(actor.InstanceID);
+                if (slotBlue >= 0 && _debuffsBlueImminent[slotBlue])
+                {
+                    ++NumExpiredDebuffs;
+                }
+
+                _debuffsBlueImminent.Set(slotBlue);
                 break;
             case (uint)SID.InescapableLoneliness:
-                _debuffsRedImminent.Set(Raid.FindSlot(actor.InstanceID));
+                var slotRed = Raid.FindSlot(actor.InstanceID);
+                if (slotRed >= 0 && _debuffsRedImminent[slotRed])
+                {
+                    ++NumExpiredDebuffs;
+                }
+
+                _debuffsRedImminent.Set(slotRed);
                 break;
         }
     }
@@ -212,7 +288,9 @@ sealed class Shackles(BossModule module) : BossComponent(module)
         var way1 = WorldState.Waymarks.GetFieldMark((int)Waymark.A + order);
         var way2 = WorldState.Waymarks.GetFieldMark((int)Waymark.N1 + order);
         if (way1 == null || way2 == null)
+        {
             return;
+        }
 
         var w1 = new WPos(way1.Value.XZ());
         var w2 = new WPos(way2.Value.XZ());
@@ -221,6 +299,8 @@ sealed class Shackles(BossModule module) : BossComponent(module)
         var use1 = far ? d1 > d2 : d1 < d2;
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             _preferredPositions[slot] = use1 ? w1 : w2;
+        }
     }
 }

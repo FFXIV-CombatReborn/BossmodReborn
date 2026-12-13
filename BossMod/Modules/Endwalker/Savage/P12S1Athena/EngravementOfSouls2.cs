@@ -60,7 +60,9 @@ sealed class EngravementOfSouls2Lines(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.UmbralImpact or (uint)AID.AstralImpact)
+        {
             ++NumCasts;
+        }
     }
 
     private bool InAOE(Actor? target, Actor actor) => target != null && _shape.Check(actor.Position, Module.PrimaryActor.Position, Angle.FromDirection(target.Position - Module.PrimaryActor.Position));

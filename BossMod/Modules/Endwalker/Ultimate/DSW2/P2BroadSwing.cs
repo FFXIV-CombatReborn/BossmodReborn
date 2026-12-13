@@ -10,7 +10,10 @@ sealed class P2BroadSwing(BossModule module) : Components.GenericAOEs(module, (u
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -39,9 +42,14 @@ sealed class P2BroadSwing(BossModule module) : Components.GenericAOEs(module, (u
         {
             ++NumCasts;
             if (_aoes.Count > 0)
+            {
                 _aoes.RemoveAt(0);
+            }
+
             if (_aoes.Count > 0)
+            {
                 _aoes.AsSpan()[0].Color = Colors.Danger;
+            }
         }
     }
 }

@@ -15,7 +15,9 @@ sealed class P4Hatebound(BossModule module) : BossComponent(module)
         {
             var o = _orbs[i];
             if (o.color == c && OrbReady(o.orb))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -35,10 +37,15 @@ sealed class P4Hatebound(BossModule module) : BossComponent(module)
         foreach (var o in _orbs)
         {
             if (!!o.exploded)
+            {
                 continue;
+            }
+
             Arena.Actor(o.orb, Colors.Object, true);
             if (OrbReady(o.orb))
+            {
                 Arena.ZoneCircleOutline(o.orb.Position, 6, _playerColors[pcSlot] == Color.Red ? Colors.Safe : default);
+            }
         }
     }
 
@@ -51,7 +58,9 @@ sealed class P4Hatebound(BossModule module) : BossComponent(module)
             _ => Color.None
         };
         if (color != Color.None)
+        {
             _orbs.Add((actor, color, false));
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -72,7 +81,9 @@ sealed class P4Hatebound(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FlareStar or (uint)AID.FlareNova or (uint)AID.FlareNovaFail && _orbs.FindIndex(o => o.orb == caster) is var index && index >= 0)
+        {
             _orbs.AsSpan()[index].exploded = true;
+        }
     }
 
     private bool OrbReady(Actor orb) => orb.HitboxRadius > 1.501f; // TODO: verify...
@@ -100,7 +111,9 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
             //if (_forbidden[slot])
             //    hints.Add("Pass the tether!");
             if (!_forbidden[slot] && Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, _radius))
+            {
                 hints.Add("GTFO from raid!");
+            }
         }
         else if (AnyBaiterInRadius(actor.Position))
         {
@@ -116,7 +129,10 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
         foreach (var (slot, player) in Raid.WithSlot(true, true, true))
         {
             if (!_baiters[slot])
+            {
                 continue;
+            }
+
             var canSwap = pcCanSwap && _forbidden[slot];
             Arena.ZoneCircleOutline(player.Position, _radius, canSwap ? Colors.Safe : Colors.Danger);
         }
@@ -125,13 +141,17 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Clawbound)
+        {
             _baiters[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Clawbound)
+        {
             _baiters[Raid.FindSlot(actor.InstanceID)] = false;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

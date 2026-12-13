@@ -8,7 +8,7 @@ public enum OID : uint
     CrystalAnim = 0x1EBD50, // R0.5
     CrystallizedChaos1 = 0x1EBD8D, // R0.5
     CrystallizedChaos2 = 0x1EBD8E, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x12, Helper type
 }
 
 public enum AID : uint
@@ -43,6 +43,13 @@ public enum AID : uint
     CrystallizedChaos7 = 41759, // Crystal->self, 4.0s cast, range 7-13 donut
     CrystallizedChaos8 = 41760, // Crystal->self, 4.0s cast, range 13-19 donut
     CrystallizedChaos9 = 41761 // Crystal->self, 4.0s cast, range 19-25 donut
+}
+
+public enum TetherID : uint
+{
+    Order1 = 314, // Crystal->Boss
+    Order2 = 315, // Crystal->Boss
+    Order3 = 316, // Crystal->Boss
 }
 
 sealed class PrimalRoar(BossModule module) : Components.RaidwideCast(module, (uint)AID.PrimalRoar);

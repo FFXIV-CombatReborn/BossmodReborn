@@ -2,13 +2,13 @@
 
 public enum OID : uint
 {
-    PhantomHydra = 0x4BC5,
+    PhantomHydra = 0x4BC5, // R4.800, x1
     BallOfLevin = 0x4BC9, // R2.300, x3
     SwirlingOrb = 0x4BC8, // R0.500, x3
     BallOfFire = 0x4BC7, // R1.500, x12
     HolySphere = 0x4BC6, // R1.200, x2
     PoisonOrb = 0x1EBFC7, // R0.500, x0 (spawn during fight), EventObj type
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x36, Helper type
 }
 
 public enum AID : uint

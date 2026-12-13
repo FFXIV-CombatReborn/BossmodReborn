@@ -11,12 +11,16 @@ class Fragility(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Inoshikacho)
+        {
             _aoes.Add(new(_circle, actor.Position.Quantized(), actor.Rotation, WorldState.FutureTime(_fragilityDelay)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Fragility)
+        {
             _aoes.Clear();
+        }
     }
 }

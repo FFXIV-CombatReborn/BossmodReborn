@@ -9,13 +9,17 @@ sealed class RainOfSpearsRest(BossModule module) : Components.CastCounter(module
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             _next = WorldState.FutureTime(2.1d);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (NumCasts < 2)
+        {
             hints.AddPredictedDamage(Raid.WithSlot().Mask(), _next);
+        }
     }
 }
 sealed class SpearsThree(BossModule module) : Components.BaitAwayCast(module, (uint)AID.SpearsThreeAOE, 5f);
@@ -29,5 +33,5 @@ sealed class FurysAegis(BossModule module) : Components.RaidwideCasts(module, [(
 (uint)AID.FurysAegisAOE2, (uint)AID.FurysAegisAOE3, (uint)AID.FurysAegisAOE4, (uint)AID.FurysAegisAOE5,
 (uint)AID.FurysAegisAOE6]);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 911u, NameID = 12064u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 911u, NameID = 12064u, PlanLevel = 90)]
 public sealed class A23Halone(WorldState ws, Actor primary) : BossModule(ws, primary, new(-700f, 600f), new ArenaBoundsCircle(29.5f));

@@ -22,7 +22,10 @@ sealed class SolarFlair(BossModule module) : Components.GenericAOEs(module)
         }
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -54,7 +57,9 @@ sealed class SolarFlair(BossModule module) : Components.GenericAOEs(module)
                     for (var i = 0; i < count; ++i)
                     {
                         if (_adjusted[i])
+                        {
                             continue;
+                        }
 
                         var distance = (_sunstorms[i] - spell.TargetXZ).LengthSq();
                         if (distance < minDistance)

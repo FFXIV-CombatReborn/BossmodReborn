@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    PariOfPlenty = 0x4A6D,
-    Helper = 0x233C,
+    PariOfPlenty = 0x4A6D, // R5.016, x1
+    Helper = 0x233C, // R0.500, x32, Helper type
     FlyingCarpet = 0x4A74, // R4.356, x8
     FieryBauble = 0x4A6F, // R6.000, x8
     FalseFlame = 0x4A6E, // R4.356, x4

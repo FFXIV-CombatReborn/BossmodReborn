@@ -15,7 +15,10 @@ sealed class WindsOfWeight(BossModule module) : Components.GenericAOEs(module)
         var count = actors.Count;
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -28,7 +31,9 @@ sealed class WindsOfWeight(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ReversalOfForces)
+        {
             _invertedPlayers[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

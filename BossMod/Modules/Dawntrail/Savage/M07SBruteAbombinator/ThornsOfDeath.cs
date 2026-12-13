@@ -18,13 +18,17 @@ sealed class ThornsOfDeath(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (TetheredPlayers != default)
+        {
             hints.AddPredictedDamage(TetheredPlayers, WorldState.FutureTime(1d), AIHints.PredictedDamageType.Tankbuster);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!TetheredPlayers[slot])
+        {
             return;
+        }
 
         if (actor.Role != Role.Tank)
         {

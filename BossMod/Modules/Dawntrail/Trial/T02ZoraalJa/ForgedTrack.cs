@@ -9,7 +9,10 @@ sealed class ForgedTrack(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 4 ? 4 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -30,6 +33,8 @@ sealed class ForgedTrack(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.ForgedTrack)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

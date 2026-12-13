@@ -5,14 +5,20 @@ sealed class P2HallowedRay(BossModule module) : Components.GenericWildCharge(mod
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Source == null)
+        {
             return;
+        }
+
         if (PlayerRoles[slot] == PlayerRole.Target || Activation > WorldState.FutureTime(2.5f))
         {
             // stay at the average direction to the raid
             // TODO: for melees, allow doing positionals...
             WDir averageDir = default;
             foreach (var p in Raid.WithoutSlot(false, true, true))
+            {
                 averageDir += (p.Position - Source.Position).Normalized();
+            }
+
             hints.AddForbiddenZone(new SDInvertedRect(Source.Position, Angle.FromDirection(averageDir), 20f, -6f, 2f), Activation);
         }
         else
@@ -29,7 +35,9 @@ sealed class P2HallowedRay(BossModule module) : Components.GenericWildCharge(mod
             Source = actor;
             Activation = WorldState.FutureTime(5.7d);
             foreach (var (i, p) in Raid.WithSlot(true, true, true))
+            {
                 PlayerRoles[i] = p.InstanceID == targetID ? PlayerRole.Target : PlayerRole.Share;
+            }
         }
     }
 }

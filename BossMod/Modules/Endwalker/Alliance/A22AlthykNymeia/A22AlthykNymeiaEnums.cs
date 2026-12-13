@@ -5,7 +5,7 @@ public enum OID : uint
     Nymeia = 0x3CE0, // R7.128
     Althyk = 0x3CDF, // R8.96
     HydrostasisQuick = 0x3E70, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

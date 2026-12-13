@@ -6,7 +6,7 @@ public enum OID : uint
     Wall = 0x4785, // R7.0
     BruteAbombinator = 0x481B, // R0.0
     BloomingAbomination = 0x4782, // R3.4
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x32, Helper type
 }
 
 public enum AID : uint
@@ -99,4 +99,10 @@ public enum IconID : uint
     BrutalSmashTB = 600, // player->self
     PulpSmash = 161, // player->self
     AbominableBlink = 327 // player->self
+}
+
+public enum TetherID : uint
+{
+    WallFar = 326, // Wall->Boss
+    WallNear = 339, // Wall->Boss
 }

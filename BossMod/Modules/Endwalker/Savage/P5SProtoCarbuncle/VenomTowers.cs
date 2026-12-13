@@ -34,11 +34,17 @@ sealed class VenomTowers(BossModule module) : BossComponent(module)
             _ => default
         };
         if (offset == new WDir())
+        {
             return;
+        }
 
         if (state == 0x00020001u)
+        {
             _activeTowerOffsets.Add(offset);
+        }
         else if (state is 0x00080004u or 0x00100004u) // soaked or unsoaked
+        {
             _activeTowerOffsets.Remove(offset);
+        }
     }
 }

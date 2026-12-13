@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x38FA, // R5.997
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x30
 }
 
 public enum AID : uint

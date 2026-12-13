@@ -38,6 +38,13 @@ public enum AID : uint
     TernaryCharge3 = 39256, // Helper->location, 8.0s cast, range 20-30 donut
 }
 
+public enum IconID : uint
+{
+    StaticSpark = 139, // player
+    Amalgamight = 218, // player
+    Superbolt = 161, // player
+}
+
 sealed class ElectrowaveArenaChange(BossModule module) : Components.GenericAOEs(module)
 {
     private AOEInstance[] _aoe = [];

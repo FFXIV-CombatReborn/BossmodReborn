@@ -10,7 +10,10 @@ class SixBladedKhadga(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -19,13 +22,18 @@ class SixBladedKhadga(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
             {
                 if (aoes[0].Rotation.AlmostEqual(aoe.Rotation + a180, Angle.DegToRad))
+                {
                     aoe.Risky = false;
+                }
             }
         }
         return aoes[..max];
@@ -46,6 +54,7 @@ class SixBladedKhadga(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.Khadga1:
@@ -57,13 +66,17 @@ class SixBladedKhadga(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
         if (count > 1)
         {

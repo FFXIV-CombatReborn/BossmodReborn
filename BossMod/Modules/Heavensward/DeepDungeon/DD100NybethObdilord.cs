@@ -29,11 +29,73 @@ class Doom(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Doom, ne
 class Shackle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Shackle, new AOEShapeRect(52.4f, 4f));
 class SummonDarkness(BossModule module) : Components.CastHint(module, (uint)AID.SummonDarkness, "Summoning the corse, incoming Adds! \nRemember to use a resolution to make them permanently disappear");
 
+class WordOfPain(BossModule module) : Components.CastCounter(module, (uint)AID.WordOfPain)
+{
+    private int _summons;
+    private DateTime _activation;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.SummonDarkness)
+        {
+            _activation = default;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        switch ((AID)spell.Action.ID)
+        {
+            case AID.SummonDarkness:
+                _activation = ++_summons == 2 ? WorldState.FutureTime(6.2d) : default;
+                break;
+            case AID.Abyss when _summons >= 2:
+                _activation = WorldState.FutureTime(_summons == 2 ? 9.2d : 4.2d);
+                break;
+            case AID.WordOfPain:
+                _activation = _summons == 2 ? WorldState.FutureTime(22.3d) : default;
+                break;
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _activation);
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (_activation != default && _activation <= WorldState.FutureTime(3d))
+        {
+            hints.Add("Word of Pain raidwide incoming!");
+        }
+    }
+
+    public override void Update()
+    {
+        if (_activation != default && _activation.AddSeconds(1d) < WorldState.CurrentTime)
+        {
+            _activation = default;
+        }
+    }
+}
+
 class EncounterHints(BossModule module) : BossComponent(module)
 {
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        hints.Add($"There is 3 sets of adds that spawn at HP %'s -> (90%, 65%, 40%) \nA resolution can make the adds permanently disappear once they are at 0% HP/the corpse are just laying on the floor.\nResolution is also does high damage to the adds + 0.3% to the Boss\nSolo tip: Either pop a resolution on all add packs, or pop lust -> resolution on 2nd ad pack. Make sure to keep regen up!");
+        if (Module.PrimaryActor.InCombat)
+        {
+            hints.Add("Use a Pomander of Resolution to permanently destroy the fallen corse adds.");
+        }
+        else
+        {
+            hints.Add("Corse adds spawn at 90%, 65%, and 40%. Use a Pomander of Resolution to permanently destroy them after they fall. For solo runs, use Resolution on every pack or use Lust before Resolution on the second pack. Keep regen up.");
+        }
     }
 }
 
@@ -48,11 +110,11 @@ class DD100NybethObdilordStates : StateMachineBuilder
             .ActivateOnEnter<Doom>()
             .ActivateOnEnter<Shackle>()
             .ActivateOnEnter<SummonDarkness>()
-            .DeactivateOnEnter<EncounterHints>();
+            .ActivateOnEnter<WordOfPain>();
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 208, NameID = 5356)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 208, NameID = 5356)]
 public class DD100NybethObdilord : BossModule
 {
     public DD100NybethObdilord(WorldState ws, Actor primary) : base(ws, primary, arena.Center, arena)

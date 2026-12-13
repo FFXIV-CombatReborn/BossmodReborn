@@ -23,13 +23,17 @@ sealed class BlizzardIIIIcon(BossModule module) : Components.BaitAwayIcon(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BlizzardIII)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor == Module.PrimaryActor)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 sealed class BlizzardIIICast(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.BlizzardIII, static m => Components.Voidzone.ActiveEventObjects(m, 0x1E8D9Cu), 0);
@@ -47,7 +51,7 @@ sealed class SlickshellCaptainStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68563u, NameID = 6891u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68563u, NameID = 6891u)]
 public sealed class SlickshellCaptain(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new PolygonCustom([new(464.25f, 320.19f), new(455.65f, 313.35f), new(457.72f, 308.20f), new(445f, 292.92f), new(468.13f, 283.56f),

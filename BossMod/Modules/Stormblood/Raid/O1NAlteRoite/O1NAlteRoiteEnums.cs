@@ -2,7 +2,7 @@ namespace BossMod.Stormblood.Raid.O1NAlteRoite;
 
 public enum OID : uint
 {
-    Boss = 0x1A6F,
+    Boss = 0x1A6F, // R=5.600
     Helper = 0x233C,
     BallOfFire = 0x1A71, // R1.000, x0 (spawn during fight)
     Gen_AlteRoite = 0x18D6, // R0.500, x13, mixed types

@@ -59,7 +59,10 @@ sealed class QueerBubble(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         var color = Colors.SafeFromAOE;
         var index = 0;
@@ -67,7 +70,9 @@ sealed class QueerBubble(BossModule module) : Components.GenericAOEs(module)
         {
             var b = AOEs[i];
             if (!b.IsDead)
+            {
                 aoes[index++] = new(circle, b.Position, color: _aoe.Active ? color : default);
+            }
         }
         return aoes.AsSpan()[..index];
     }
@@ -75,19 +80,25 @@ sealed class QueerBubble(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.QueerBubble)
+        {
             AOEs.Add(actor);
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (AOEs.Count != 0 && actor.OID == (uint)OID.QueerBubble)
+        {
             AOEs.Remove(actor);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (AOEs.Count != 0 && spell.Action.ID == (uint)AID.Withdraw)
+        {
             AOEs.Remove(caster);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -96,15 +107,23 @@ sealed class QueerBubble(BossModule module) : Components.GenericAOEs(module)
         {
             var count = AOEs.Count;
             if (count == 0)
+            {
                 return;
+            }
+
             var forbidden = new ShapeDistance[count];
 
             for (var i = 0; i < count; ++i)
+            {
                 forbidden[i] = new SDInvertedCircle(AOEs[i].Position, 2.5f);
+            }
+
             hints.AddForbiddenZone(new SDIntersection(forbidden), Module.CastFinishAt(_aoe.Casters[0].CastInfo));
         }
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -140,7 +159,10 @@ sealed class AetherSprayWaterKB(BossModule module) : Components.SimpleKnockbacks
             ref readonly var c = ref Casters.Ref(0);
             var act = c.Activation;
             if (IsImmune(slot, act))
+            {
                 return;
+            }
+
             var pos = c.Origin;
             var bubbles = Module.Enemies((uint)OID.QueerBubble);
             var count = bubbles.Count;

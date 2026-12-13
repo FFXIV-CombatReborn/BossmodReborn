@@ -166,9 +166,13 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
     {
         base.OnCastFinished(caster, spell);
         if (spell.Action.ID == (uint)AID.LevinboltVisual)
+        {
             _levinCasting = false;
+        }
         else if (spell.Action.ID == (uint)AID.HellfireVisual)
+        {
             _fireCasting = false;
+        }
     }
 
     public static List<Actor> GetPuddles(BossModule module)
@@ -176,14 +180,18 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         var orbs = module.Enemies((uint)OID.WaterPuddles);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var filteredWater = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = orbs[i];
             if (!z.IsDead)
+            {
                 filteredWater.Add(z);
+            }
         }
         return filteredWater;
     }
@@ -195,9 +203,13 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         if (orbs.Count != 0)
         {
             if (_levinCasting)
+            {
                 hints.Add("Avoid puddles during lightning bolts.");
+            }
             else if (_fireCasting)
+            {
                 hints.Add("Stand in puddles during hellfire.");
+            }
         }
     }
 
@@ -215,16 +227,25 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
                 var p = puddles[i];
 
                 if (_levinCasting)
+                {
                     //purposefully slightly larger avoidance zone
                     puddlez[i] = new SDCircle(p.Position, 5f);
+                }
                 else if (_fireCasting)
+                {
                     // purposefully a little smaller than the puddle.
                     puddlez[i] = new SDInvertedCircle(p.Position, 4.5f);
+                }
             }
             if (_levinCasting)
+            {
                 hints.AddForbiddenZone(new SDUnion(puddlez), _activation);
+            }
+
             if (_fireCasting)
+            {
                 hints.AddForbiddenZone(new SDIntersection(puddlez), _activation);
+            }
         }
     }
 
@@ -235,11 +256,17 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         for (var i = 0; i < count; ++i)
         {
             if (_levinCasting)
+            {
                 Arena.ZoneCircle(orbs[i].Position, 5f, Colors.Danger);
+            }
             else if (_fireCasting)
+            {
                 Arena.ZoneCircle(orbs[i].Position, 5f, Colors.SafeFromAOE);
+            }
             else
+            {
                 Arena.ZoneCircleOutline(orbs[i].Position, 5f, Colors.Object);
+            }
         }
     }
 }
@@ -278,7 +305,9 @@ sealed class IcicleSummon(BossModule module) : Components.GenericAOEs(module)
                 for (var i = _aoes.Count - 1; i >= 0; --i)
                 {
                     if (_aoes[i].Origin == origin)
+                    {
                         _aoes.RemoveAt(i);
+                    }
                 }
                 ++NumCasts;
             }
@@ -352,8 +381,11 @@ sealed class TailSlap(BossModule module) : Components.SimpleAOEGroups(module, [(
             // 0x00100020 - gets cracked. Will break on next hit.
             case 0x00040008u: // Initial state
                 if (_active.Count < 1)
+                {
                     // Add the main outline. We do not need more than shape.
                     _active.Add(new Square(Arena.Center, 30f));
+                }
+
                 break;
             case 0x00400080u: // Broken platform state.
                 // never remove center square
@@ -378,13 +410,18 @@ sealed class Paralysis(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!actor.Class.CanEsuna())
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot();
         for (var i = 0; i < party.Length; ++i)
         {
             var member = party[i];
             if (!member.IsDead && member.PendingDispels.Count == 0 && member.FindStatus((uint)SID.Paralysis) != null)
+            {
                 hints.Add($"Cleanse {member.Name}!");
+            }
         }
     }
 
@@ -395,7 +432,9 @@ sealed class Paralysis(BossModule module) : BossComponent(module)
         {
             var (partySlot, member) = party[i];
             if (!member.IsDead && member.FindStatus((uint)SID.Paralysis) != null)
+            {
                 hints.ShouldCleanse.Set(partySlot);
+            }
         }
     }
 }
@@ -410,10 +449,16 @@ sealed class AkhRhai(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.AkhRhai or (uint)AID.AkhRhai1))
+        {
             return;
+        }
+
         var pos = spell.TargetXZ;
         if (pos == default)
+        {
             pos = caster.Position;
+        }
+
         _aoes.Add(new(_shape, pos, default, WorldState.FutureTime(6d)));
         ++NumCasts;
     }
@@ -424,7 +469,9 @@ sealed class AkhRhai(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].Activation < now)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }

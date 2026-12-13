@@ -19,7 +19,9 @@ sealed class Plummet(BossModule module) : Components.CastTowers(module, (uint)AI
             {
                 ref readonly var p = ref party[i];
                 if (p.Item2.Role != Role.Tank)
+                {
                     _nonTanks.Set(i);
+                }
             }
 
             Towers.Add(new(spell.LocXZ, 3f, forbiddenSoakers: _nonTanks, actorID: caster.InstanceID));
@@ -45,7 +47,9 @@ sealed class ElectrocutionVoidzone(BossModule module) : Components.GenericAOEs(m
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_show)
+        {
             return [];
+        }
 
         var aoe = _aoe;
         var radius = 3f;
@@ -116,11 +120,15 @@ sealed class GravegrazerSmall(BossModule module) : Components.GenericAOEs(module
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_arena.Active)
+        {
             return [];
+        }
 
         var count = _neckbiters.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         _aoes.Clear();
         for (var i = 0; i < count; ++i)
@@ -149,11 +157,15 @@ sealed class GravegrazerBig(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_arena.Active)
+        {
             return [];
+        }
 
         var count = _coffinmakers.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         _aoes.Clear();
         for (var i = 0; i < count; ++i)

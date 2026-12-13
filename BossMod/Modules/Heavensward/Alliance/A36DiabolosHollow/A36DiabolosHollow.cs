@@ -36,14 +36,19 @@ class HollowNightGaze(BossModule module) : Components.GenericGaze(module, (uint)
     {
         _eyes.Clear();
         if (_target != null && _target != actor)
+        {
             _eyes.Add(new(_target.Position, _activation, actorID: _target.InstanceID));
+        }
+
         return CollectionsMarshal.AsSpan(_eyes);
     }
 
     public override void Update()
     {
         if (_target != null && (_target.IsDead || _target.IsDestroyed || WorldState.CurrentTime > _activation.AddSeconds(1d)))
+        {
             _target = null;
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -80,7 +85,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
             for (var i = 0; i < raid.Length; ++i)
             {
                 if (raid[i].Item2.Role != Role.Tank)
+                {
                     nonTanks.Set(raid[i].Item1);
+                }
             }
             Towers.Add(new(actor.Position, 5f, 1, 24, forbiddenSoakers: nonTanks, activation: WorldState.FutureTime(9.7d), actorID: actor.InstanceID));
         }
@@ -89,7 +96,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.ParticleBeam1 or (uint)AID.ParticleBeam2 or (uint)AID.ParticleBeam3 or (uint)AID.ParticleBeam4)
+        {
             Towers.Clear();
+        }
     }
 
     public override void Update()
@@ -98,14 +107,19 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
         {
             var a = WorldState.Actors.Find(Towers[i].ActorID);
             if (a == null || a.IsDestroyed || a.IsDead || a.EventState == 7)
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -153,8 +167,11 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
         {
             ref readonly var t = ref towers[i];
             if (t.ForbiddenSoakers[pcSlot])
+            {
                 continue;
-            var safe = t.IsInside(pc) || (!inAllowedTower && t.NumInside(Module) == 0);
+            }
+
+            var safe = t.IsInside(pc) || !inAllowedTower && t.NumInside(Module) == 0;
             t.Shape.Outline(Arena, t.Position, t.Rotation, safe ? Colors.Safe : Colors.Object, 2f);
         }
     }
@@ -166,20 +183,27 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
         {
             ref readonly var t = ref towers[i];
             if (t.ForbiddenSoakers[pcSlot])
+            {
                 t.Shape.Draw(Arena, t.Position, t.Rotation);
+            }
         }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
             ref readonly var t = ref towers[i];
             if (t.ForbiddenSoakers[slot])
+            {
                 hints.AddForbiddenZone(t.ShapeDistance ?? t.Shape.Distance(t.Position, t.Rotation), t.Activation);
+            }
         }
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -199,7 +223,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
             {
                 ++emptyCount;
                 if (t.Activation < firstActivation)
+                {
                     firstActivation = t.Activation;
+                }
             }
         }
         if (emptyCount > 0)
@@ -210,7 +236,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
             {
                 ref readonly var t = ref towers[i];
                 if (!t.ForbiddenSoakers[slot] && t.NumInside(Module) == 0)
+                {
                     shapes[idx++] = new SDCircle(t.Position, 5f);
+                }
             }
             hints.AddForbiddenZone(new SDInvertedUnion(shapes), firstActivation);
         }
@@ -231,7 +259,9 @@ class ShadowsphereOrbs(BossModule module) : Components.GenericAOEs(module)
         {
             var orb = orbs[i];
             if (!orb.IsDead && !orb.IsDestroyed)
+            {
                 _aoes.Add(new(_shape, orb.Position.Quantized(), default, act));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -239,7 +269,9 @@ class ShadowsphereOrbs(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.CriticalGravity)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -252,7 +284,9 @@ class Nox(BossModule module) : Components.StandardChasingAOEs(module, 10f, (uint
         for (var i = Chasers.Count - 1; i >= 0; --i)
         {
             if (now > Chasers[i].NextActivation.AddSeconds(2.5d))
+            {
                 Chasers.RemoveAt(i);
+            }
         }
         if (Chasers.Count == 0 && Targets.Count > 0 && Activation != default && now > Activation.AddSeconds(5d))
         {

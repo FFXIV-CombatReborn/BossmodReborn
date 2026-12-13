@@ -524,7 +524,7 @@ sealed class SuperNova(BossModule module) : Components.StackWithIcon(module, (ui
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.ShinryuParadox, Contributors = "Xan, ported by wen", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1117u, NameID = 14729u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.ShinryuParadox, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - wen, HerStolenLight, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1117u, NameID = 14729u)]
 public sealed class A35ShinryuParadox : BossModule
 {
     // Set up base logic for what level of arena and which phase boss pc is fighting.

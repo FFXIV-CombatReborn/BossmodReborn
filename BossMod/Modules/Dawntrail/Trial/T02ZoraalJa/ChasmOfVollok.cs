@@ -13,7 +13,9 @@ sealed class ChasmOfVollok(BossModule module) : Components.GenericAOEs(module)
         if (spell.Action.ID == (uint)AID.ChasmOfVollok1)
         {
             if (Arena.InBounds(caster.Position))
+            {
                 AOEs.Add(new(rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
+            }
             else
             {
                 var pos = spell.LocXZ;
@@ -27,6 +29,8 @@ sealed class ChasmOfVollok(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ChasmOfVollok1 or (uint)AID.ChasmOfVollok2)
+        {
             AOEs.Clear();
+        }
     }
 }

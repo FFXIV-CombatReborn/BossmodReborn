@@ -2,11 +2,11 @@
 
 public enum OID : uint
 {
-    GolemPiece = 0x4CCB,
+    GolemPiece = 0x4CCB, // R4.000, x1
     GolemPiece1 = 0x4CCC, // R4.000, x1
     GolemPieceHeart = 0x4D5A, // R2.200, x0 (spawn during fight), Part type
     SkyRock = 0x1EC0D2, // R0.500, x0 (spawn during fight), EventObj type
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x28, Helper type
 }
 
 public enum AID : uint

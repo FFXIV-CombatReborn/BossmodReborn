@@ -40,7 +40,7 @@ public enum SID : uint
 
 public enum TetherID : uint
 {
-    Magnetism = 38
+    Magnetism = 38 // _Gen_WeaponsDrone->player
 }
 
 sealed class Magnetism(BossModule module) : Components.GenericKnockback(module, stopAfterWall: true)

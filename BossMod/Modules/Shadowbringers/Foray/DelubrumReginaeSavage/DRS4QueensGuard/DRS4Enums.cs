@@ -141,3 +141,9 @@ public enum TetherID : uint
     PhysicalVulnerabilityDown = 136, // Warrior->Knight
     MagicVulnerabilityDown = 137 // Warrior->Knight
 }
+
+public enum IconID : uint
+{
+    Reversal = 255, // player
+    SpriteCheck = 23, // player
+}

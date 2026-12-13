@@ -2,13 +2,13 @@
 
 public enum OID : uint
 {
-    GuttlerTheGutter = 0x4CAA,
+    GuttlerTheGutter = 0x4CAA, // R=4.000
     CombustingBlade = 0x4CAB, // R1.000, x6
     ThanatosPiece = 0x4CAD, // R2.000, x0 (spawn during fight)
     ThanatosIdlePiece = 0x4E5D, // R1.400, x0 (spawn during fight)
     DeadlyDemesne = 0x1EC0C3, // R0.500, x0 (spawn during fight), EventObj type
     MoltenBlade = 0x4CAC, // R1.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

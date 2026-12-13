@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0xD1, // x4
     InfernalNail = 0xD2, // spawn during fight
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint
@@ -28,7 +28,7 @@ class Hints(BossModule module) : BossComponent(module)
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        var nailsActive = ((T05IfritH)Module).ActiveNails.Any();
+        var nailsActive = ((T05IfritH)Module).NailsActive;
         if (_nailSpawn == default && nailsActive)
         {
             _nailSpawn = WorldState.CurrentTime;
@@ -49,30 +49,44 @@ class CrimsonCyclone(BossModule module) : Components.GenericAOEs(module, (uint)A
 
     private static readonly AOEShape _shape = new AOEShapeRect(43f, 6f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = _casters.Count;
         if (count == 0)
+        {
             return [];
-        var aoes = new AOEInstance[count];
+        }
+
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+        {
+            _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
+        var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var c = _casters[i];
             aoes[i] = new(_shape, c.CastInfo?.LocXZ ?? c.Position, c.CastInfo?.Rotation ?? c.Rotation, Module.CastFinishAt(c.CastInfo, 0, WorldState.FutureTime(4d)));
         }
-        return aoes;
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID == (uint)OID.Boss && actor != Module.PrimaryActor && id == 0x008D)
+        {
             _casters.Add(actor);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _casters.Remove(caster);
+        }
     }
 }
 
@@ -91,11 +105,26 @@ class T05IfritHStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 59, NameID = 1185)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 59, NameID = 1185)]
 public class T05IfritH : BossModule
 {
     private readonly List<Actor> _nails;
-    public IEnumerable<Actor> ActiveNails => _nails.Where(n => n.IsTargetable && !n.IsDead);
+    public bool NailsActive
+    {
+        get
+        {
+            var count = _nails.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                var a = _nails[i];
+                if (a.IsTargetable && !a.IsDead)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     public T05IfritH(WorldState ws, Actor primary) : base(ws, primary, default, T01IfritN.T01IfritN.IfritArena, true)
     {
@@ -120,6 +149,6 @@ public class T05IfritH : BossModule
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         Arena.Actor(PrimaryActor);
-        Arena.Actors(ActiveNails);
+        Arena.Actors(_nails); // Arena.Actors already skips dead and untargetable actors
     }
 }

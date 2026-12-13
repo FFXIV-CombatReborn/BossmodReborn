@@ -2,12 +2,12 @@
 
 public enum OID : uint
 {
-    LoosefroxInkyjots = 0x4C65,
+    LoosefroxInkyjots = 0x4C65, // R=1.400
     ChewchumPopoto = 0x4C66, // R6.105, x1
     Quicksand = 0x1EC026, // R0.500, x6, EventObj type
     GobbieBombBig = 0x4C67, // R1.200, x0 (spawn during fight)
     GobbieBombSmall = 0x4C69, // R0.600, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

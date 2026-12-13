@@ -9,7 +9,7 @@ public enum OID : uint
     IhuykatumuSandworm2 = 0x4168, // R3.3
     Whirlwind = 0x416C, // R1.0
     LightningVoidzone = 0x1EBA21, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -51,6 +51,14 @@ public enum AID : uint
     BitingWind = 36761 // Helper->player, no cast, single-target
 }
 
+public enum IconID : uint
+{
+    BladeSingle = 218, // player->self
+    ThunderIII = 108, // player->self
+    BladeMulti = 344, // player->self
+    CuttingWind = 506, // Whirlwind->self
+}
+
 sealed class Whirlwind(BossModule module) : Components.Voidzone(module, 4.5f, GetWhirlwind, 5f)
 {
     private static List<Actor> GetWhirlwind(BossModule module) => module.Enemies((uint)OID.Whirlwind);
@@ -67,7 +75,9 @@ sealed class LevinsickleSpark(BossModule module) : Components.VoidzoneAtCastTarg
         var enemies = module.Enemies((uint)OID.LightningVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -75,7 +85,9 @@ sealed class LevinsickleSpark(BossModule module) : Components.VoidzoneAtCastTarg
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -99,7 +111,10 @@ sealed class CuttingWind(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 4 ? 4 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }

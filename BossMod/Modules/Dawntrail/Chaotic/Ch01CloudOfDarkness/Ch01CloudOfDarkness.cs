@@ -15,5 +15,5 @@ sealed class FeintParticleBeam(BossModule module) : Components.StandardChasingAO
 // TODO: phase 2 teleport zones?
 // TODO: grim embrace / curse of darkness prevent turning
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1010u, NameID = 13624u, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1010u, NameID = 13624u, PlanLevel = 100)]
 public sealed class Ch01CloudOfDarkness(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(40f));

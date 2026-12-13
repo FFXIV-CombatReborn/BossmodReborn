@@ -16,7 +16,10 @@ sealed class RakeLine(BossModule module) : Components.Exaflare(module, new AOESh
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (Lines.Count == 0)
+        {
             return;
+        }
+
         switch (spell.Action.ID)
         {
             case (uint)AID.RakeAOE:
@@ -40,7 +43,9 @@ sealed class RakeLine(BossModule module) : Components.Exaflare(module, new AOESh
         {
             var l = Lines[i];
             if (l.ExplosionsLeft == 0 || !l.Next.InCircle(Arena.Center, Arena.Bounds.Radius))
+            {
                 Lines.RemoveAt(i);
+            }
         }
     }
 
@@ -62,7 +67,9 @@ sealed class RakeLine(BossModule module) : Components.Exaflare(module, new AOESh
             _ => default
         };
         if (diff == default || Lines.Count == 0)
+        {
             return;
+        }
 
         var last = Lines[^1];
         var steps = Math.Max(0, last.ExplosionsLeft - 1);

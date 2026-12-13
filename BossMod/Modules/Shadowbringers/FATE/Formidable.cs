@@ -98,7 +98,9 @@ class DrillShot(BossModule module) : Components.StackWithCastTargets(module, (ui
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.DrillShot)
+        {
             AddStack(actor, WorldState.FutureTime(5d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell) { }
@@ -139,19 +141,25 @@ class ExplosionMissile(BossModule module) : BossComponent(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.DwarvenDynamite)
+        {
             _activeMissiles.Add(actor);
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.DwarvenDynamite)
+        {
             _activeMissiles.Remove(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ExplosionMissile)
+        {
             _activeMissiles.Remove(caster);
+        }
     }
 }
 
@@ -166,19 +174,25 @@ class DwarvenDischarge(BossModule module, AOEShape shape, uint oid, uint aid, do
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == oid)
+        {
             _aoes.Add(new(shape, actor.Position.Quantized(), default, WorldState.FutureTime(delay), actorID: actor.InstanceID));
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == oid)
+        {
             RemoveAOE(actor.InstanceID);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == aid)
+        {
             RemoveAOE(caster.InstanceID);
+        }
     }
 
     private void RemoveAOE(ulong instanceID)
@@ -208,13 +222,17 @@ class DynamicSensoryJammer(BossModule module) : Components.StayMove(module, 3f)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ExtremeCaution && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = new(Requirement.Stay, status.ExpireAt);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ExtremeCaution && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = default;
+        }
     }
 }
 
@@ -238,5 +256,5 @@ class FormidableStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.Fate, GroupID = 1464, NameID = 8822)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Fate, GroupID = 1464, NameID = 8822)]
 public class Formidable(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

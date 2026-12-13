@@ -64,7 +64,9 @@ sealed class Conviction(BossModule module) : Components.CastTowers(module, (uint
     {
         var count = Towers.Count;
         if (count == 0)
+        {
             return;
+        }
 
         var stack = _stack.ActiveStacks.Count != 0;
         var towers = CollectionsMarshal.AsSpan(Towers);
@@ -87,7 +89,9 @@ sealed class Daggerflight(BossModule module) : Components.InterceptTether(module
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == (uint)AID.DaggerflightVisual)
+        {
             _activation = Module.CastFinishAt(spell, 0.2d);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

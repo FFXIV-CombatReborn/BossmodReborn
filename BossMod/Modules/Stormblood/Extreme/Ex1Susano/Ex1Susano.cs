@@ -18,7 +18,10 @@ sealed class YataNoKagami(BossModule module) : Components.GenericKnockback(modul
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (actor != _target)
+        {
             return [];
+        }
+
         _kb[0] = new(Module.PrimaryActor.Position, 20f, _activation);
         return _kb;
     }
@@ -52,7 +55,9 @@ sealed class Seasplitter(BossModule module) : Components.GenericAOEs(module, (ui
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _aoes.Add(new(_shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -63,7 +68,9 @@ sealed class Seasplitter(BossModule module) : Components.GenericAOEs(module, (ui
             for (var i = _aoes.Count - 1; i >= 0; --i)
             {
                 if (_aoes[i].ActorID == caster.InstanceID)
+                {
                     _aoes.RemoveAt(i);
+                }
             }
         }
     }
@@ -83,7 +90,9 @@ sealed class Churn(BossModule module) : Components.StayMove(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Churning)
+        {
             ClearState(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }
 
@@ -96,12 +105,17 @@ sealed class DarkLevin(BossModule module) : Components.GenericAOEs(module)
     {
         _aoes.Clear();
         if (actor.Role == Role.Tank && Module.PrimaryActor.TargetID != actor.InstanceID)
+        {
             return [];
+        }
+
         var orbs = Module.Enemies((uint)OID.DarkLevin);
         for (var i = 0; i < orbs.Count; ++i)
         {
             if (!orbs[i].IsDead)
+            {
                 _aoes.Add(new(_shape, orbs[i].Position));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -109,7 +123,9 @@ sealed class DarkLevin(BossModule module) : Components.GenericAOEs(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Module.Enemies((uint)OID.DarkLevin).Exists(static o => !o.IsDead))
+        {
             hints.Add("Off-tank bursts the Dark Levin orbs (NE, SE, SW, NW)");
+        }
     }
 }
 
@@ -118,7 +134,9 @@ sealed class RaidwideDamage(BossModule module) : Components.CastCounterMulti(mod
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Module.FindComponent<AmeNoMurakumoWipe>()?.Active ?? false)
+        {
             hints.Add("Raidwide damage every 5s during the clash");
+        }
     }
 }
 
@@ -160,7 +178,9 @@ public sealed class Ex1Susano(WorldState ws, Actor primary) : BossModule(ws, pri
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.OID == (uint)OID.AmeNoMurakumo)
+            {
                 e.Priority = 2;
+            }
         }
     }
 }

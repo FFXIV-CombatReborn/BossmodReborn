@@ -11,7 +11,7 @@ public enum OID : uint
     AutomaticTurret = 0x3113, // R3.0
     AetherialBolt = 0x310E, // R0.6
     AetherialBurst = 0x310F, // R1.2
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -19,6 +19,11 @@ public enum AID : uint
     Burst = 48950, // 4D57->self, 5.0s cast, range 10 circle
 }
 
+public enum SID : uint
+{
+    Poison = 2104, // 4D57->player, extra=0x0
+}
+
 sealed class PutridBreath(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.PutridBreath, (uint)AID.PutridBreath1],
     new AOEShapeCone(25.0f, 65.0f.Degrees()));
 sealed class WildWildBreath(BossModule module) : Components.SimpleAOEGroups(module,

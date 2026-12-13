@@ -11,9 +11,13 @@ sealed class ForbiddenFruit5(BossModule module) : ForbiddenFruitCommon(module, (
     {
         var tetherSource = TetherSources[pcSlot];
         if (tetherSource != null)
+        {
             Arena.AddLine(tetherSource.Position, pc.Position, TetherColor(tetherSource));
+        }
 
         for (var i = 0; i < _towers.Count; ++i)
+        {
             Arena.ZoneCircleOutline(_towers[i].Position, _towerRadius, tetherSource == null ? Colors.Safe : default);
+        }
     }
 }

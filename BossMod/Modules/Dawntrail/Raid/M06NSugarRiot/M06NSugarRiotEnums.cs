@@ -9,7 +9,7 @@ public enum OID : uint
     HeavenBomb = 0x479B, // R0.8
     PaintBomb = 0x479A, // R0.8
     TempestPiece = 0x479E, // R0.8
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x35, Helper type
 }
 
 public enum AID : uint

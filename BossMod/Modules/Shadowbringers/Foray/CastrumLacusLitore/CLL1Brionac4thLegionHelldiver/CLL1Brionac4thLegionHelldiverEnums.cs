@@ -13,8 +13,8 @@ public enum OID : uint
     Shadowsphere = 0x2ECE, // R1.5
     FourthLegionSkyArmor = 0x2F4E, // R2.0
     CastrumGate = 0x2ED9, // R2.0
-    Helper2 = 0x2ED6,
-    Helper = 0x233C
+    Helper2 = 0x2ED6, // R0.500, x1
+    Helper = 0x233C // R0.500, x36, Helper type
 }
 
 public enum AID : uint

@@ -8,9 +8,11 @@ class A24XandeStates : StateMachineBuilder
             .ActivateOnEnter<KnucklePress>()
             .ActivateOnEnter<BurningRave1>()
             .ActivateOnEnter<BurningRave2>()
+            .ActivateOnEnter<AuraCannon>()
             .ActivateOnEnter<AncientQuake>()
-            .ActivateOnEnter<AncientQuaga>()
-            //.ActivateOnEnter<Stackmarker>()
-            .ActivateOnEnter<AuraCannon>();
+            .ActivateOnEnter<Imperium>()
+            .ActivateOnEnter<Levitation>()
+            .ActivateOnEnter<AetherialMines>()
+            .ActivateOnEnter<Circles>();
     }
 }

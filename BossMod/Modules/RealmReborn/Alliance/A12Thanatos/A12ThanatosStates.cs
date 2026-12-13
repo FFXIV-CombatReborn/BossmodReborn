@@ -5,9 +5,14 @@ class A12ThanatosStates : StateMachineBuilder
     public A12ThanatosStates(BossModule module) : base(module)
     {
         TrivialPhase()
-            .ActivateOnEnter<BlackCloud>()
             .ActivateOnEnter<Cloudscourge>()
             .ActivateOnEnter<VoidFireII>()
-            .ActivateOnEnter<AstralLight>();
+            .ActivateOnEnter<AstralLight>()
+            .ActivateOnEnter<CrepusculeBlade>()
+            .ActivateOnEnter<DarkMist>()
+            .ActivateOnEnter<SweetSteel>()
+            .ActivateOnEnter<CrepusculeInterrupt>()
+            .ActivateOnEnter<Adds>()
+            .ActivateOnEnter<AstralRealignment>();
     }
 }

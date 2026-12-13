@@ -18,14 +18,19 @@ sealed class P6CosmoArrow(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _lines.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = _aoesBuffer;
         aoes.Clear();
         for (var i = 0; i < count; ++i)
         {
             var l = _lines[i];
             if (l.Shape != null && l.ExplosionsLeft > 0)
+            {
                 aoes.Add(new(l.Shape, l.Next, l.Direction, l.NextExplosion));
+            }
         }
         return CollectionsMarshal.AsSpan(aoes);
     }
@@ -33,7 +38,9 @@ sealed class P6CosmoArrow(BossModule module) : Components.GenericAOEs(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (CurPattern != Pattern.Unknown)
+        {
             hints.Add($"Pattern: {(CurPattern == Pattern.InOut ? "in -> out" : "out -> in")}");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -51,7 +58,9 @@ sealed class P6CosmoArrow(BossModule module) : Components.GenericAOEs(module)
                 _lines.Add(new(_shapeFirst, pos, rot, new(1, 0), act, 4));
                 _lines.Add(new(null, pos, rot, new(-1, 0), act, 4));
                 if (CurPattern == Pattern.Unknown)
+                {
                     CurPattern = Pattern.InOut;
+                }
             }
             else if (offsetAbs.Z < 5f)
             {
@@ -59,21 +68,27 @@ sealed class P6CosmoArrow(BossModule module) : Components.GenericAOEs(module)
                 _lines.Add(new(_shapeFirst, pos, rot, new(0, 1), act, 4));
                 _lines.Add(new(null, pos, rot, new(0, -1), act, 4));
                 if (CurPattern == Pattern.Unknown)
+                {
                     CurPattern = Pattern.InOut;
+                }
             }
             else if (offsetAbs.X < 18f)
             {
                 // side vertical
                 _lines.Add(new(_shapeFirst, pos, rot, new(offset.X < 0 ? 1 : -1, 0), act, 7));
                 if (CurPattern == Pattern.Unknown)
+                {
                     CurPattern = Pattern.OutIn;
+                }
             }
             else if (offsetAbs.Z < 18f)
             {
                 // side horizontal
                 _lines.Add(new(_shapeFirst, pos, rot, new(0, offset.Z < 0 ? 1 : -1), act, 7));
                 if (CurPattern == Pattern.Unknown)
+                {
                     CurPattern = Pattern.OutIn;
+                }
             }
             else
             {
@@ -91,7 +106,9 @@ sealed class P6CosmoArrow(BossModule module) : Components.GenericAOEs(module)
             _ => default
         };
         if (dist == 0)
+        {
             return;
+        }
 
         ++NumCasts;
 
@@ -99,10 +116,14 @@ sealed class P6CosmoArrow(BossModule module) : Components.GenericAOEs(module)
         foreach (ref var l in _lines.AsSpan())
         {
             if (!l.Next.AlmostEqual(caster.Position, 1) || !l.Direction.AlmostEqual(caster.Rotation, 0.1f) || (l.NextExplosion - WorldState.CurrentTime).TotalSeconds > 1)
+            {
                 continue;
+            }
 
             if (l.ExplosionsLeft <= 0)
+            {
                 ReportError($"Too many explosions: {caster.Position}");
+            }
 
             l.Shape = _shapeRest;
             l.Next += l.Advance * dist;
@@ -111,6 +132,8 @@ sealed class P6CosmoArrow(BossModule module) : Components.GenericAOEs(module)
             ++numLines;
         }
         if (numLines == 0)
+        {
             ReportError($"Failed to match any lines for {caster}");
+        }
     }
 }

@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x4234, // R5.0
     CactusBig = 0x1EBBF1, // R0.5
     CactusSmall = 0x1EBBF0, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

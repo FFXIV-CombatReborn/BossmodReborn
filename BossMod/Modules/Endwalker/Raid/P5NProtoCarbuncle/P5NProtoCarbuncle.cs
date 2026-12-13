@@ -85,7 +85,10 @@ sealed class TopazRayBent(BossModule module) : Components.GenericAOEs(module)
         _aoesBuffer.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
+        {
             _aoesBuffer.Add(_aoes[i].aoe);
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -109,20 +112,26 @@ sealed class TopazRayBent(BossModule module) : Components.GenericAOEs(module)
                 }
             }
             if (!covered)
+            {
                 a.Shape.Draw(Arena, a.Origin, a.Rotation, a.Color);
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.TopazRayBent or (uint)AID.TopazRayBentCluster)
+        {
             _aoes.Add((caster, new(Shape, spell.LocXZ + spell.Rotation.ToDirection(), spell.Rotation + 180.Degrees(), Module.CastFinishAt(spell))));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.TopazRayBent or (uint)AID.TopazRayBentCluster)
+        {
             _aoes.RemoveAll(a => a.caster == caster);
+        }
     }
 }
 
@@ -136,7 +145,10 @@ sealed class SearingRayCage(BossModule module) : Components.GenericAOEs(module, 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_aoe is not AOEInstance aoe)
+        {
             return [];
+        }
+
         _aoeBuffer[0] = aoe;
         return _aoeBuffer;
     }
@@ -144,13 +156,17 @@ sealed class SearingRayCage(BossModule module) : Components.GenericAOEs(module, 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.SearingRayCage)
+        {
             _aoe = new(Shape, Module.Center, Angle.FromDirection(caster.Position - Module.Center), Module.CastFinishAt(spell, 0.5f));
+        }
     }
 
     public override void Update()
     {
         if (_aoe is var aoe && aoe != null && WorldState.CurrentTime > aoe.Value.Activation.AddSeconds(1.2f))
+        {
             _aoe = null;
+        }
     }
 }
 
@@ -163,13 +179,18 @@ sealed class RubyReflection(BossModule module) : Components.GenericAOEs(module, 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Module.FindComponent<SearingRayCage>()?.Current is not AOEInstance cage)
+        {
             return CollectionsMarshal.AsSpan(_aoes);
+        }
+
         _aoesBuffer.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
         {
             if (!_aoes[i].Rotation.AlmostEqual(cage.Rotation, 0.1f))
+            {
                 _aoesBuffer.Add(_aoes[i]);
+            }
         }
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
@@ -188,7 +209,9 @@ sealed class RubyReflection(BossModule module) : Components.GenericAOEs(module, 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.SearingRayCageBounce)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -204,7 +227,10 @@ sealed class RubyReflectionQuadrant(BossModule module) : Components.GenericAOEs(
         _aoesBuffer.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
+        {
             _aoesBuffer.Add(_aoes[i].aoe);
+        }
+
         _aoesBuffer.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
         var span = CollectionsMarshal.AsSpan(_aoesBuffer);
         return span.Length > 3 ? span[..3] : span;
@@ -227,14 +253,24 @@ sealed class RubyReflectionQuadrant(BossModule module) : Components.GenericAOEs(
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.RubyReflectionQuadrantRepeat)
+        {
             return;
+        }
+
         var index = _aoes.FindIndex(a => a.caster == caster);
         if (index < 0)
+        {
             return;
+        }
+
         if (_aoes[index].repeats >= 1)
+        {
             _aoes.RemoveAt(index);
+        }
         else
+        {
             _aoes[index] = _aoes[index] with { repeats = 1 };
+        }
     }
 }
 
@@ -280,18 +316,29 @@ sealed class PoisonStones(BossModule module) : Components.GenericAOEs(module)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         foreach (var s in _stones)
+        {
             if (RadiusAt(s.activation, WorldState.CurrentTime) < MaxRadius)
+            {
                 hints.AddForbiddenZone(new AOEShapeCircle(LeadRadius(s.activation)), s.stone.Position, default, DateTime.MaxValue);
+            }
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.TopazStone)
+        {
             return;
+        }
+
         if (state is 0x00100080 or 0x00100020 && _stones.FindIndex(s => s.stone == actor) < 0)
+        {
             _stones.Add((actor, WorldState.FutureTime(5)));
+        }
         else if (state == 0x00040200)
+        {
             _stones.RemoveAll(s => s.stone == actor);
+        }
     }
 }
 
@@ -308,7 +355,9 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
         for (var i = 0; i < spots.Count; ++i)
         {
             if (!spots[i].IsDestroyed)
+            {
                 ++count;
+            }
         }
         return count;
     }
@@ -323,7 +372,10 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
     {
         _aoesBuffer.Clear();
         if (_nextJump == default && _casts.Count == 0)
+        {
             return CollectionsMarshal.AsSpan(_aoesBuffer);
+        }
+
         var next = _casts.Count > 0 ? _casts[0] : _nextJump;
         for (var i = _numJumps; i < Math.Min(_numJumps + 3, _path.Count); ++i)
         {
@@ -349,7 +401,9 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.StarvingStampede)
+        {
             _casts.Add(Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -362,7 +416,10 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
                 break;
             case (uint)AID.StarvingStampede:
                 if (_casts.Count > 0)
+                {
                     _casts.RemoveAt(0);
+                }
+
                 _nextJump = WorldState.FutureTime(JumpInterval);
                 if (++_numJumps >= _path.Count)
                 {
@@ -402,20 +459,28 @@ sealed class P5NProtoCarbuncleStates : StateMachineBuilder
                 var bosses = module.Enemies((uint)OID.Boss);
                 var count = bosses.Count;
                 for (var i = 0; i < count; ++i)
+                {
                     if (!bosses[i].IsDeadOrDestroyed)
+                    {
                         return false;
+                    }
+                }
+
                 return true;
             };
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 872, NameID = 11440)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 872, NameID = 11440)]
 public sealed class P5NProtoCarbuncle(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(15), onlyLoadIfTargetable: true)
 {
     protected override void UpdateModule()
     {
         if (!PrimaryActor.IsDeadOrDestroyed && PrimaryActor.IsTargetable)
+        {
             return;
+        }
+
         var bosses = Enemies((uint)OID.Boss);
         var count = bosses.Count;
         for (var i = 0; i < count; ++i)

@@ -31,13 +31,17 @@ sealed class P6WrothFlames : Components.GenericAOEs
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (ShowStartingSpot)
+        {
             movementHints.Add(actor.Position, _startingSpot, Colors.Safe);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (ShowStartingSpot)
+        {
             Arena.ZoneCircleOutline(_startingSpot, 1f, Colors.Safe);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -65,7 +69,9 @@ sealed class P6WrothFlames : Components.GenericAOEs
         {
             ++NumCasts;
             if (_aoes.Count > 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }
@@ -93,7 +99,9 @@ sealed class P6AkhMornVoidzone(BossModule module) : Components.Voidzone(module, 
         var enemies = module.Enemies((uint)OID.VoidzoneAhkMorn);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -101,7 +109,9 @@ sealed class P6AkhMornVoidzone(BossModule module) : Components.Voidzone(module, 
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -116,21 +126,28 @@ sealed class P6SpreadingEntangledFlames(BossModule module) : Components.UniformS
     {
         var sum = 0f;
         foreach (var z in module.Enemies((uint)OID.VoidzoneAhkMorn))
+        {
             sum += z.PosRot.Z - module.Center.Z;
+        }
+
         return sum;
     }
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         foreach (var p in SafeSpots(actor))
+        {
             movementHints.Add(actor.Position, p, Colors.Safe);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
         foreach (var p in SafeSpots(pc))
+        {
             Arena.ZoneCircleOutline(p, 1f, Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -165,7 +182,9 @@ sealed class P6SpreadingEntangledFlames(BossModule module) : Components.UniformS
     private WPos[] SafeSpots(Actor actor)
     {
         if (_wingTail == null)
+        {
             return [];
+        }
 
         var x = Arena.Center.X;
         var z = Arena.Center.Z + (_wingTail.NumAOEs != 1 ? default : _voidzonesNorth ? 10f : -10f);

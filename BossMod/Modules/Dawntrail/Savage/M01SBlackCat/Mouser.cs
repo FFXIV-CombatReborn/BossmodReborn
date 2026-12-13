@@ -16,7 +16,10 @@ sealed class ArenaChanges(BossModule module) : BossComponent(module)
     {
         var squares = new Square[16];
         for (var i = 0; i < 16; ++i)
+        {
             squares[i] = new Square(CellCenter(i), 5f);
+        }
+
         return squares;
     }
 
@@ -86,12 +89,17 @@ sealed class ArenaChanges(BossModule module) : BossComponent(module)
         for (var i = 0; i < len; ++i)
         {
             if (DestroyedCells[i])
+            {
                 brokenTilesList.Add(Tiles[i]);
+            }
         }
 
         Square[] brokenTiles = [.. brokenTilesList];
         if (brokenTiles.Length == 16) // prevents empty sequence error at end of enrage
+        {
             brokenTiles = [];
+        }
+
         var arena = new ArenaBoundsCustom(defaultSquare, brokenTiles, Offset: -1f);
         Arena.Bounds = arena;
         Arena.Center = arena.Center;
@@ -110,7 +118,10 @@ sealed class Mouser(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var countDanger = enrage ? 4 : NumCasts > 23 ? 2 : 3;
         var countsAOE = enrage ? 4 : NumCasts > 20 ? 4 : 6;
         var total = countDanger + countsAOE;
@@ -132,21 +143,29 @@ sealed class Mouser(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.MouserTelegraphFirst or (uint)AID.MouserTelegraphSecond)
+        {
             _aoes.Add(new(rect, spell.LocXZ, spell.Rotation, WorldState.FutureTime(9.7d)));
+        }
         else if (spell.Action.ID == (uint)AID.MouserEnrage)
+        {
             enrage = true;
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (index <= 0x0F && state is 0x00020001u or 0x00200010u && _aoes.Count != 0)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Mouser)
+        {
             ++NumCasts;
+        }
     }
 }
 

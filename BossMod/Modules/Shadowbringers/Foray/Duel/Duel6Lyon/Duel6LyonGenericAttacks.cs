@@ -8,33 +8,45 @@ sealed class OnFire(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_isCasting)
+        {
             hints.Add("Applies On Fire to Lyon. Use Dispell to remove it");
+        }
         else if (_hasBuff)
+        {
             hints.Add("Lyon has 'On Fire'. Use Dispell to remove it!");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor == Module.PrimaryActor && status.ID == (uint)SID.OnFire)
+        {
             _hasBuff = true;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HarnessFire)
+        {
             _isCasting = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HarnessFire)
+        {
             _isCasting = false;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (actor == Module.PrimaryActor && status.ID == (uint)SID.OnFire)
+        {
             _hasBuff = false;
+        }
     }
 }
 
@@ -60,17 +72,25 @@ sealed class HeavenAndEarth(BossModule module) : Components.GenericRotatingAOE(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HeavenAndEarthCW)
+        {
             UpdateIncrement(-30.Degrees());
+        }
         else if (spell.Action.ID == (uint)AID.HeavenAndEarthCCW)
+        {
             UpdateIncrement(30.Degrees());
+        }
         else if (spell.Action.ID == (uint)AID.HeavenAndEarthStart)
+        {
             Sequences.Add(new(_shape, spell.LocXZ, spell.Rotation, _increment, Module.CastFinishAt(spell), 1.2f, 4));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.HeavenAndEarthMove)
+        {
             AdvanceSequence(++_index % Sequences.Count, WorldState.CurrentTime);
+        }
     }
 }
 
@@ -79,7 +99,9 @@ sealed class HeartOfNatureConcentric(BossModule module) : Components.ConcentricA
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.NaturesPulse1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -117,7 +139,9 @@ sealed class WindsPeakKB(BossModule module) : Components.GenericKnockback(module
             return _oneKnockback;
         }
         else
+        {
             return [];
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -156,7 +180,10 @@ sealed class NaturesBlood(BossModule module) : Components.Exaflare(module, 4f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }

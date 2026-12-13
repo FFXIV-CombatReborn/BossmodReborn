@@ -10,7 +10,10 @@ sealed class FlamesOfAsphodelos(BossModule module) : Components.GenericAOEs(modu
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 4 ? 4 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes)[..max];
         var min = count > 2 ? 2 : count;
@@ -18,7 +21,10 @@ sealed class FlamesOfAsphodelos(BossModule module) : Components.GenericAOEs(modu
         {
             ref var aoe = ref aoes[i];
             if (max > 2)
+            {
                 aoe.Color = Colors.Danger;
+            }
+
             aoe.Risky = true;
         }
         return aoes;
@@ -30,13 +36,17 @@ sealed class FlamesOfAsphodelos(BossModule module) : Components.GenericAOEs(modu
         {
             _aoes.Add(new(cone, caster.Position, spell.Rotation, Module.CastFinishAt(spell), risky: false));
             if (_aoes.Count == 6)
+            {
                 SortHelpers.SortAOEByActivation(_aoes);
+            }
         }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.FlamesOfAsphodelosAOE1 or (uint)AID.FlamesOfAsphodelosAOE2 or (uint)AID.FlamesOfAsphodelosAOE3)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

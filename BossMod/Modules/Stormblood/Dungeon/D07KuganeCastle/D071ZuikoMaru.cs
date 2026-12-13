@@ -2,24 +2,24 @@ namespace BossMod.Stormblood.Dungeon.D07KuganeCastle.D071ZuikoMaru;
 
 public enum OID : uint
 {
-    Boss = 0x1A74,
-    HarakiriKosho = 0x1A75
+    Boss = 0x1A74, // R=3.200
+    HarakiriKosho = 0x1A75 // R=1.120
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss->player, no cast, single-target
 
-    Clearout = 7826,
-    KenkiRelease = 7827,
-    HelmCrack = 7828,
-    Harakiri1 = 7830,
-    Harakiri2 = 9465
+    Clearout = 7826, // Boss->self, 3.0s cast, range 8+R 120.000-degree cone
+    KenkiRelease = 7827, // Boss->self, 3.0s cast, range 50+R circle
+    HelmCrack = 7828, // stack on cast target
+    Harakiri1 = 7830, // HarakiriKosho->self, 10.0s cast, range 20 circle
+    Harakiri2 = 9465 // HarakiriKosho->self, 10.0s cast, range 20 circle
 }
 
 public enum TetherID : uint
 {
-    HarakiriKosho = 17
+    HarakiriKosho = 17 // HarakiriKosho->player
 }
 
 sealed class Clearout(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Clearout, new AOEShapeCone(11.2f, 60f.Degrees()));

@@ -87,7 +87,9 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
     {
         _aoesBuffer.Clear();
         if (_aoes.Count == 0)
+        {
             return CollectionsMarshal.AsSpan(_aoesBuffer);
+        }
 
         // waves that are already known: the lowest one is imminent
         var knownCount = 0;
@@ -101,10 +103,16 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
             }
         }
         if (knownCount == 0)
+        {
             imminentWave = -1;
+        }
+
         var hasSubsequent = false;
         foreach (var a in _aoes)
+        {
             hasSubsequent |= a.Wave >= 0 && a.Wave > imminentWave;
+        }
+
         foreach (var a in _aoes)
         {
             var isImminent = knownCount == 0 || a.Wave >= 0 && a.Wave == imminentWave;
@@ -135,7 +143,10 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID != (uint)OID.PetalMarkerA || tether.ID != (uint)TetherID.Flourish)
+        {
             return;
+        }
+
         Upsert(source.Position, WorldState.FutureTime(20), -1);
         ReclassifyByDistance();
     }
@@ -143,11 +154,15 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.PliantPetals)
+        {
             return;
+        }
 
         var origin = caster.CastInfo?.LocXZ ?? caster.Position;
         if (origin == default)
+        {
             origin = caster.Position;
+        }
 
         var i = _aoes.FindIndex(a => a.Origin.AlmostEqual(origin, 3f));
         if (i < 0 && _aoes.Count > 0)
@@ -164,24 +179,37 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
             }
         }
         if (i >= 0)
+        {
             _aoes.RemoveAt(i);
+        }
     }
 
     private void RefreshFromTravels()
     {
         if (_aoes.Count == 0)
+        {
             return;
+        }
 
         var travels = new List<(WPos Wall, ActorCastInfo Cast)>();
         foreach (var a in WorldState.Actors)
         {
             if (a.CastInfo == null)
+            {
                 continue;
+            }
+
             if (a.CastInfo.Action.ID is not ((uint)AID.PetalTravelShort or (uint)AID.PetalTravelLong))
+            {
                 continue;
+            }
+
             var wall = a.CastInfo.LocXZ;
             if (wall == default)
+            {
                 wall = a.Position;
+            }
+
             travels.Add((wall, a.CastInfo));
         }
 
@@ -204,11 +232,17 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
             for (var li = 0; li < _aoes.Count; ++li)
             {
                 if (usedLanding[li])
+                {
                     continue;
+                }
+
                 for (var ti = 0; ti < travels.Count; ++ti)
                 {
                     if (usedTravel[ti])
+                    {
                         continue;
+                    }
+
                     var d = (_aoes[li].Origin - travels[ti].Wall).LengthSq();
                     if (d < bestD)
                     {
@@ -219,7 +253,10 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
                 }
             }
             if (bestL < 0)
+            {
                 break;
+            }
+
             usedLanding[bestL] = usedTravel[bestT] = true;
             pairs.Add((bestL, bestT, bestD));
         }
@@ -240,7 +277,9 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
     private void ReclassifyByDistance()
     {
         if (_aoes.Count == 0)
+        {
             return;
+        }
 
         if (_aoes.Count < 4)
         {
@@ -257,10 +296,14 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
         foreach (var w in Module.Enemies((uint)OID.PetalMarkerB))
         {
             if (w.Tether.ID == (uint)TetherID.Flourish)
+            {
                 walls.Add(w.Position);
+            }
         }
         if (walls.Count == 0)
+        {
             return;
+        }
 
         var usedL = new bool[_aoes.Count];
         var usedW = new bool[walls.Count];
@@ -275,11 +318,17 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
             for (var li = 0; li < _aoes.Count; ++li)
             {
                 if (usedL[li])
+                {
                     continue;
+                }
+
                 for (var wi = 0; wi < walls.Count; ++wi)
                 {
                     if (usedW[wi])
+                    {
                         continue;
+                    }
+
                     var d = (_aoes[li].Origin - walls[wi]).LengthSq();
                     if (d < bestD)
                     {
@@ -290,14 +339,20 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
                 }
             }
             if (bestL < 0)
+            {
                 break;
+            }
+
             usedL[bestL] = usedW[bestW] = true;
             distSq[bestL] = bestD;
         }
 
         var order = new int[_aoes.Count];
         for (var j = 0; j < order.Length; ++j)
+        {
             order[j] = j;
+        }
+
         Array.Sort(order, (a, b) => distSq[a] != distSq[b] ? distSq[a].CompareTo(distSq[b]) : a.CompareTo(b));
         var half = order.Length / 2;
         for (var r = 0; r < order.Length; ++r)
@@ -311,7 +366,10 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
     private void Upsert(WPos origin, DateTime activation, int? wave)
     {
         if (origin == default)
+        {
             return;
+        }
+
         var i = _aoes.FindIndex(a => a.Origin.AlmostEqual(origin, 1.5f));
         if (i >= 0)
         {
@@ -321,7 +379,9 @@ sealed class PliantPetals(BossModule module) : Components.GenericAOEs(module)
                 wave ?? prev.Wave);
         }
         else
+        {
             _aoes.Add((origin, activation, wave ?? -1));
+        }
     }
 }
 
@@ -344,14 +404,19 @@ sealed class BrilliantBlossoms(BossModule module) : Components.GenericAOEs(modul
         _aoesBuffer.Clear();
         var imminent = _aoes.Count > 0 ? _aoes[0].Activation.AddSeconds(1.0f) : default;
         foreach (var a in _aoes)
+        {
             _aoesBuffer.Add(a with { Color = a.Activation <= imminent ? Colors.Danger : Colors.AOE });
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.OIsleBloom)
+        {
             return;
+        }
 
         _aoes.Clear();
         var t = Module.CastFinishAt(spell, 11.5f);
@@ -365,15 +430,21 @@ sealed class BrilliantBlossoms(BossModule module) : Components.GenericAOEs(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.BrilliantBlossoms)
+        {
             return;
+        }
 
         ++NumCasts;
         var origin = caster.Position;
         var i = _aoes.FindIndex(a => a.Origin.AlmostEqual(origin, 2));
         if (i >= 0)
+        {
             _aoes.RemoveAt(i);
+        }
         else if (_aoes.Count > 0)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -395,14 +466,19 @@ sealed class Shockwave(BossModule module) : Components.GenericKnockback(module, 
     {
         _kbBuffer.Clear();
         if (_left > 0 && _next != default)
+        {
             _kbBuffer.Add(new(Module.Center, Distance, _next));
+        }
+
         return CollectionsMarshal.AsSpan(_kbBuffer);
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_left <= 0 || _next == default || IsImmune(slot, _next))
+        {
             return;
+        }
 
         var origin = Module.Center;
         _puddlesBuffer.Clear();
@@ -412,7 +488,9 @@ sealed class Shockwave(BossModule module) : Components.GenericKnockback(module, 
             for (var i = 0; i < aoes.Length; ++i)
             {
                 if (!_puddlesBuffer.Contains(aoes[i].Origin))
+                {
                     _puddlesBuffer.Add(aoes[i].Origin);
+                }
             }
         }
         var aim = SafeAim(origin, CollectionsMarshal.AsSpan(_puddlesBuffer));
@@ -437,9 +515,15 @@ sealed class Shockwave(BossModule module) : Components.GenericKnockback(module, 
             var clear = Math.Min(Arenas.Shrunk.HalfWidth - WallMargin - Math.Abs(off.X),
                 Arenas.Shrunk.HalfHeight - WallMargin - Math.Abs(off.Z));
             if (clear < 0)
+            {
                 continue;
+            }
+
             foreach (var p in puddles)
+            {
                 clear = Math.Min(clear, (dest - p).Length() - 7.5f);
+            }
+
             if (clear > bestScore)
             {
                 bestScore = clear;
@@ -462,7 +546,9 @@ sealed class Shockwave(BossModule module) : Components.GenericKnockback(module, 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.Shockwave || _left <= 0)
+        {
             return;
+        }
 
         ++NumCasts;
         --_left;
@@ -490,5 +576,5 @@ sealed class V035LoquloquiStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 961, NameID = 12636, Contributors = "croizat (ported from upstream and modified by LTS)")]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 961, NameID = 12636, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)")]
 public sealed class V035Loquloqui(WorldState ws, Actor primary) : BossModule(ws, primary, new(950, -860), Arenas.Initial);

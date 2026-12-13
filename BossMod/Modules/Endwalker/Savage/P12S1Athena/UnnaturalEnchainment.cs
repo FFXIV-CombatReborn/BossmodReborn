@@ -12,6 +12,8 @@ sealed class UnnaturalEnchainment(BossModule module) : Components.GenericAOEs(mo
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.UnnaturalEnchainment)
+        {
             _aoes.Add(new(_shape, source.Position.Quantized(), default, WorldState.FutureTime(8.2d)));
+        }
     }
 }

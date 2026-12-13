@@ -35,6 +35,12 @@ public enum SID : uint
     Pyretic = 960 // none->player, extra=0x0
 }
 
+public enum IconID : uint
+{
+    FiresDomain = 23, // player
+    CaptiveBolt = 62, // player
+}
+
 sealed class Boiling(BossModule module) : Components.StayMove(module)
 {
     private BitMask _boiling;
@@ -53,9 +59,13 @@ sealed class Boiling(BossModule module) : Components.StayMove(module)
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
             if (status.ID == (uint)SID.Boiling)
+            {
                 _boiling[Raid.FindSlot(actor.InstanceID)] = false;
+            }
             else if (status.ID == (uint)SID.Pyretic)
+            {
                 PlayerStates[slot] = default;
+            }
         }
     }
 
@@ -81,7 +91,10 @@ sealed class TwinscorchedHaloVeil(BossModule module) : Components.GenericAOEs(mo
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -90,11 +103,16 @@ sealed class TwinscorchedHaloVeil(BossModule module) : Components.GenericAOEs(mo
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else if (aoe.Shape == aoes[0].Shape)
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes[..max];
     }
@@ -123,7 +141,10 @@ sealed class TwinscorchedHaloVeil(BossModule module) : Components.GenericAOEs(mo
             AddAOE(cone);
             AddAOE(cone, 180f.Degrees(), 2.3f);
             if (secondaryShape != null)
+            {
                 AddAOE(secondaryShape, default, 4.5f);
+            }
+
             void AddAOE(AOEShape shape, Angle offset = default, float delay = default) => _aoes.Add(new(shape, position, rotation + offset, Module.CastFinishAt(spell, delay)));
         }
     }
@@ -131,6 +152,7 @@ sealed class TwinscorchedHaloVeil(BossModule module) : Components.GenericAOEs(mo
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.HaloOfHeat2:
@@ -142,6 +164,7 @@ sealed class TwinscorchedHaloVeil(BossModule module) : Components.GenericAOEs(mo
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 

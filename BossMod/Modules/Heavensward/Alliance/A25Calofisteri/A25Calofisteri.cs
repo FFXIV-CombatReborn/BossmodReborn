@@ -11,7 +11,9 @@ class FeintParticleBeam(BossModule module) : Components.StandardChasingAOEs(modu
         for (var i = Chasers.Count - 1; i >= 0; --i)
         {
             if (now > Chasers[i].NextActivation.AddSeconds(2.5d))
+            {
                 Chasers.RemoveAt(i);
+            }
         }
         if (Chasers.Count == 0 && Targets.Count > 0 && Activation != default && now > Activation.AddSeconds(5d))
         {
@@ -89,9 +91,14 @@ class Haircut(BossModule module) : Components.GenericAOEs(module)
     {
         _aoes.Clear();
         if (_locked is AOEInstance locked)
+        {
             _aoes.Add(locked);
+        }
         else if (_pendingOffset is Angle offset && Module.PrimaryActor.CastInfo?.Action.ID != (uint)AID.DepthCharge)
+        {
             _aoes.Add(new(_shape, Module.PrimaryActor.Position.Quantized(), Module.PrimaryActor.Rotation + offset, _pendingActivation));
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
@@ -140,7 +147,9 @@ class BloodiedNail(BossModule module) : Components.Cleave(module, (uint)AID.Bloo
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID is (uint)AID.SplitEnd1 or (uint)AID.SplitEnd2)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -187,13 +196,17 @@ class LivingLocks(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Penetration)
+        {
             _penetrationEnd = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Penetration)
+        {
             _penetrationEnd = WorldState.CurrentTime;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -203,7 +216,9 @@ class LivingLocks(BossModule module) : Components.GenericAOEs(module)
             for (var i = _entries.Count - 1; i >= 0; --i)
             {
                 if (_entries[i].actorID == caster.InstanceID)
+                {
                     _entries.RemoveAt(i);
+                }
             }
         }
     }
@@ -214,7 +229,9 @@ class LivingLocks(BossModule module) : Components.GenericAOEs(module)
         {
             var a = WorldState.Actors.Find(_entries[i].actorID);
             if (a == null || a.IsDead || a.IsDestroyed)
+            {
                 _entries.RemoveAt(i);
+            }
         }
     }
 }

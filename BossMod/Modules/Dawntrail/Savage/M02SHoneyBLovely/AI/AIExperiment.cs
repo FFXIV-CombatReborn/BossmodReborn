@@ -4,7 +4,7 @@ using BossMod.Autorotation;
 
 namespace BossMod.Dawntrail.Savage.M02SHoneyBLovely.AI;
 
-sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotationModule(manager, player)
+sealed class AIExperiment(IRotationModuleHost manager, Actor player) : AIRotationModule(manager, player)
 {
     public enum Track { DragBoss, DropSplash, StageCombo, Pheromones2, DefamationsTowers }
     public enum DragBossStrategy { None, SCenterFaceN, NorthFaceS }
@@ -39,40 +39,46 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
     public override void Execute(StrategyValues strategy, Actor? primaryTarget, float estimatedAnimLockDelay, bool isMoving)
     {
         if (Bossmods.ActiveModule is not M02SHoneyBLovely module)
+        {
             return;
+        }
 
         var drag = strategy.Option(Track.DragBoss).As<DragBossStrategy>();
         if (drag != default)
         {
-            SetForcedMovement(GetDragBossPosition(module, drag));
+            SetDestination(GetDragBossPosition(module, drag));
         }
 
         var dropSplash = strategy.Option(Track.DropSplash).As<DropSplashStrategy>();
         if (dropSplash != default)
         {
-            SetForcedMovement(GetDropSplashPosition(module, dropSplash));
+            SetDestination(GetDropSplashPosition(module, dropSplash));
         }
 
         var stageCombo = strategy.Option(Track.StageCombo).As<StageComboStrategy>();
         if (stageCombo != default)
         {
-            SetForcedMovement(GetStageComboPosition(module, stageCombo));
+            SetDestination(GetStageComboPosition(module, stageCombo));
         }
 
         var pheromones2 = strategy.Option(Track.Pheromones2).As<Pheromones2Strategy>();
         if (pheromones2 != default)
         {
-            SetForcedMovement(GetPheromones2Position(module, pheromones2, out var wantSprint));
+            SetDestination(GetPheromones2Position(module, pheromones2, out var wantSprint));
             if (wantSprint)
+            {
                 Hints.ActionsToExecute.Push(ActionID.MakeSpell(ClassShared.AID.Sprint), Player, ActionQueue.Priority.Low);
+            }
         }
 
         var defamationsTowers = strategy.Option(Track.DefamationsTowers).As<DefamationsTowersStrategy>();
         if (defamationsTowers != default)
         {
-            SetForcedMovement(GetDefamationsTowersPosition(module, defamationsTowers, out var wantSprint));
+            SetDestination(GetDefamationsTowersPosition(module, defamationsTowers, out var wantSprint));
             if (wantSprint)
+            {
                 Hints.ActionsToExecute.Push(ActionID.MakeSpell(ClassShared.AID.Sprint), Player, ActionQueue.Priority.Low);
+            }
         }
     }
 
@@ -88,14 +94,28 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         var aoes = module.FindComponent<PoisonCloudSplinter>()?.Casters ?? module.FindComponent<SweetheartSplinter>()?.Casters;
         var dropSplash = module.FindComponent<DropSplashOfVenom>();
         if (aoes == null || dropSplash == null)
+        {
             return ClosestInMelee(Player.Position, module.PrimaryActor);
+        }
 
-        if (aoes.Any(c => (c.Origin - module.Center).LengthSq() < 8 * 8))
+        var centerUnsafe = false;
+        foreach (var c in aoes)
+        {
+            if ((c.Origin - module.Center).LengthSq() < 8 * 8)
+            {
+                centerUnsafe = true;
+                break;
+            }
+        }
+        if (centerUnsafe)
         {
             // center unsafe
             var angle = -135.Degrees(); // TODO: intercard
             if (dropSplash.NextMechanic == DropSplashOfVenom.Mechanic.Spread)
+            {
                 angle -= 13.Degrees(); // TODO: cw/ccw
+            }
+
             var safespot = module.Center + 13.5f * angle.ToDirection();
             var deadline = dropSplash.Activation != default ? Deadline(dropSplash.Activation) : 100;
             return UptimeDowntimePos(ClosestInMelee(safespot, module.PrimaryActor), safespot, GCD, deadline);
@@ -113,7 +133,9 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
     {
         var comp = module.FindComponent<StageCombo>();
         if (comp == null)
+        {
             return ClosestInMelee(Player.Position, module.PrimaryActor);
+        }
 
         foreach (var aoe in comp.ActiveAOEs(Manager.PlayerSlot, Player))
         {
@@ -145,17 +167,35 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         var aoe1 = module.FindComponent<BlindingLoveCharge1>();
         var aoe2 = module.FindComponent<BlindingLoveCharge2>();
         if (bait == null || aoe1 == null || aoe2 == null)
+        {
             return null;
+        }
 
         foreach (var b in bait.ActiveBaitsOn(Player))
         {
             wantSprint = true;
             var delay = Deadline(b.Activation);
             if (delay > 4)
+            {
                 break; // too early, we might have a previous set of aoes active
+            }
 
             // find the orientation of the next set of aoes; each set has 4 casters with 90 degrees between them
-            var nextCaster = aoe1.Casters.Concat(aoe2.Casters).MinBy(c => c.Activation);
+            var nextCaster = aoe1.Casters.Count > 0 ? aoe1.Casters[0] : aoe2.Casters[0];
+            foreach (var c in aoe1.Casters)
+            {
+                if (c.Activation < nextCaster.Activation)
+                {
+                    nextCaster = c;
+                }
+            }
+            foreach (var c in aoe2.Casters)
+            {
+                if (c.Activation < nextCaster.Activation)
+                {
+                    nextCaster = c;
+                }
+            }
             var orientation = nextCaster.Rotation;
             var castDir = orientation.ToDirection();
             var casterOffset = Math.Abs(castDir.OrthoL().Dot(nextCaster.Origin - module.Center));
@@ -174,7 +214,10 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
             playerOrthoOffset = Math.Clamp(playerOrthoOffset, -maxOrthoOffset, maxOrthoOffset);
             var playerParrOffset = sectorMidDir.Dot(playerOffset);
             if (playerParrOffset >= casterOffset + 5.5f)
+            {
                 return module.Center + playerParrOffset * sectorMidDir + playerOrthoOffset * sectorMidDir.OrthoL(); // already in downtime position, don't adjust other than to avoid orthogonal aoes
+            }
+
             var projectedPos = module.Center + casterOffset * sectorMidDir + playerOrthoOffset * sectorMidDir.OrthoL();
             var uptimePos = projectedPos - 5.2f * sectorMidDir;
             var downtimePos = projectedPos + 5.5f * sectorMidDir;
@@ -189,7 +232,9 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         var defams = module.FindComponent<HoneyBLiveBeat3BigBurst>();
         var towers = module.FindComponent<Fracture3>();
         if (defams == null || towers == null)
+        {
             return null;
+        }
 
         if (defams.Spreads.Count > 0)
         {
@@ -211,7 +256,15 @@ sealed class AIExperiment(RotationModuleManager manager, Actor player) : AIRotat
         else
         {
             // resolve towers
-            var tower = towers.Towers.FirstOrDefault(t => t.Position.X < module.Center.X && t.Position.Z < module.Center.Z);
+            Components.GenericTowers.Tower tower = default;
+            foreach (var t in towers.Towers)
+            {
+                if (t.Position.X < module.Center.X && t.Position.Z < module.Center.Z)
+                {
+                    tower = t;
+                    break;
+                }
+            }
             if (tower.Position != default && !tower.ForbiddenSoakers[Manager.PlayerSlot])
             {
                 return ClosestInMelee(tower.Position, module.PrimaryActor);

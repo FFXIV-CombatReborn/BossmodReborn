@@ -9,7 +9,10 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 3 ? 3 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -20,7 +23,10 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
         if (spell.Action.ID == (uint)AID.JawsTeleport)
         {
             if (_aoes.Count == 0)
+            {
                 _aoes.Add(new(_shape, caster.Position));
+            }
+
             _aoes.Add(new(_shape, spell.TargetXZ));
         }
     }
@@ -28,6 +34,8 @@ sealed class StarvingStampede(BossModule module) : Components.GenericAOEs(module
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == WatchedAction)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

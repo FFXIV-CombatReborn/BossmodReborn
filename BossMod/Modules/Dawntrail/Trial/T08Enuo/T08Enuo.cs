@@ -2,18 +2,18 @@ namespace BossMod.Dawntrail.Trial.T08Enuo;
 
 public enum OID : uint
 {
-    Enuo = 0x4DB9,
-    YawningVoid = 0x4DBA,
-    Helper = 0x233C,
+    Enuo = 0x4DB9, // R=6.000
+    YawningVoid = 0x4DBA, // R=1.000
+    Helper = 0x233C, // R=0.500
     _Gen_ = 0x4DB8, // R5.000, x2
     _Gen_Actor1e8536 = 0x1E8536, // R2.000, x1, EventObj type
     NaughtHuntChaser = 0x4EB4, // R0.850, x0 (spawn during fight), Helper type : Endless chase caster
     _Gen_Void1 = 0x4DBB, // R0.850, x0 (spawn during fight), Helper type :
-    BeaconInTheDark = 0x4DBE,
+    BeaconInTheDark = 0x4DBE, // R=5.000
     UncastShadow = 0x4DBD, // R5.000, x0 (spawn during fight)
     LoomingShadow = 0x4DBC, // R12.500, x0 (spawn during fight)
-    Zero = 0x4DBF,
-    Golbez = 0x4DC0,
+    Zero = 0x4DBF, // R=0.540
+    Golbez = 0x4DC0, // R=0.380
 }
 
 public enum AID : uint
@@ -202,25 +202,31 @@ class ArenaSwitcher : BossComponent
     public override void OnActorCreated(Actor actor)
     {
         if ((OID)actor.OID == OID.BeaconInTheDark)
+        {
             Beacon = actor;
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (index == 0 && state == 0x00020001)
+        {
             // intermission arena is actually a 500x500 square
             // square is huge so as not to run off the radar
             Arena.Bounds = new ArenaBoundsSquare(80);
+        }
 
         if (index == 0 && state == 0x00080004)
+        {
             Arena.Bounds = new ArenaBoundsCircle(20);
+        }
     }
 }
 
 // Void arena actors
 class LoomingShadow(BossModule module) : Components.Adds(module, (uint)OID.LoomingShadow);
 class Shadows(BossModule module) : Components.Adds(module, (uint)OID.UncastShadow, 1);
-class Beacon(BossModule module) : Components.Adds(module, (uint)OID.BeaconInTheDark, 1, true);
+class Beacon(BossModule module) : Components.Adds(module, (uint)OID.BeaconInTheDark, 1);
 
 class EmptyShadow(BossModule module) : Components.SimpleAOEs(module, (uint)AID.EmptyShadowAOE, new AOEShapeCircle(10f));
 // big explosion For when Looming emptiness spawns. Went a little small: proximity AOE

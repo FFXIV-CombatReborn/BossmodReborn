@@ -13,9 +13,13 @@ sealed class LevinstrikeSummoningIcemeld(BossModule module) : Components.Generic
         if (iconID == (uint)IconID.Icemeld)
         {
             if (CurrentBaits.Count == 0)
+            {
                 CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape));
+            }
             else
+            {
                 _pendingBaiters.Add(actor);
+            }
         }
     }
 
@@ -53,10 +57,15 @@ sealed class LevinstrikeSummoningFiremeld(BossModule module) : Components.Generi
             _ => -1
         };
         if (order < 0)
+        {
             return;
+        }
+
         _baitOrder[order] = actor;
         if (order == 0)
+        {
             InitBaits();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -73,7 +82,9 @@ sealed class LevinstrikeSummoningFiremeld(BossModule module) : Components.Generi
         CurrentBaits.Clear();
         var target = NumCasts < _baitOrder.Length ? _baitOrder[NumCasts] : null;
         if (target != null)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, target, _shape));
+        }
     }
 }
 
@@ -109,14 +120,18 @@ sealed class LevinstrikeSummoningShock(BossModule module) : Components.GenericAO
             _ => ""
         };
         if (hint.Length > 0)
+        {
             hints.Add(hint, false);
+        }
 
         if (NumTowers < NumCasts)
         {
             var inTower = actor.Position.InCircle(_explodeOrder[NumTowers], 3f);
             var shouldSoak = _soakerOrder[NumTowers] == actor;
             if (shouldSoak != inTower)
+            {
                 hints.Add(shouldSoak ? "Soak the tower!" : "GTFO from tower!");
+            }
         }
 
         base.AddHints(slot, actor, hints);
@@ -125,7 +140,9 @@ sealed class LevinstrikeSummoningShock(BossModule module) : Components.GenericAO
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (NumTowers < NumCasts)
+        {
             Arena.ZoneCircleOutline(_explodeOrder[NumTowers], 3, _soakerOrder[NumTowers] == pc ? Colors.Safe : 0, 2f);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -143,7 +160,10 @@ sealed class LevinstrikeSummoningShock(BossModule module) : Components.GenericAO
             _ => (-1, false)
         };
         if (order < 0)
+        {
             return;
+        }
+
         if (isBall)
         {
             var dir = (actor.Position - Arena.Center).Normalized();

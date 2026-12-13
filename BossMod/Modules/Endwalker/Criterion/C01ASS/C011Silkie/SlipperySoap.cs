@@ -32,7 +32,9 @@ sealed class SlipperySoapCharge(BossModule module) : Components.GenericKnockback
             return _oneKnockback;
         }
         else
+        {
             return [];
+        }
     }
 
     public override void Update()
@@ -42,7 +44,10 @@ sealed class SlipperySoapCharge(BossModule module) : Components.GenericKnockback
             var toTarget = _chargeTarget.Position - Module.PrimaryActor.Position;
             var len = toTarget.Length() + 0.01f; // add eps to ensure charge target is considered 'inside'
             if (_chargeShape.LengthFront != len)
+            {
                 _chargeShape = new AOEShapeRect(len, 5f);
+            }
+
             _chargeDir = Angle.FromDirection(toTarget); // keep shape's offset zero to properly support dir-forward
         }
     }
@@ -53,7 +58,9 @@ sealed class SlipperySoapCharge(BossModule module) : Components.GenericKnockback
         if (_chargeTarget != null)
         {
             if (_chargeTarget != actor && !_chargeShape.Check(actor.Position, Module.PrimaryActor.Position, _chargeDir))
+            {
                 hints.Add("Stack inside charge!");
+            }
 
             switch (_color)
             {
@@ -70,17 +77,24 @@ sealed class SlipperySoapCharge(BossModule module) : Components.GenericKnockback
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_chargeTarget != null)
+        {
             _chargeShape.Draw(Arena, Module.PrimaryActor.Position, _chargeDir, Colors.SafeFromAOE);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         base.OnStatusGain(actor, ref status);
         if (actor != Module.PrimaryActor)
+        {
             return;
+        }
+
         var color = SlipperySoap.ColorForStatus(status.ID);
         if (color != SlipperySoap.Color.None)
+        {
             _color = color;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -134,7 +148,10 @@ sealed class SlipperySoapAOE(BossModule module) : Components.GenericAOEs(module)
             case SlipperySoap.Color.Yellow:
                 var aoesLen = 4;
                 if (_aoesBuffer.Length < aoesLen)
+                {
                     _aoesBuffer = new AOEInstance[aoesLen];
+                }
+
                 var aoes = _aoesBuffer;
                 var primaryPos = Module.PrimaryActor.Position;
                 var primaryRot = Module.PrimaryActor.Rotation;
@@ -151,10 +168,15 @@ sealed class SlipperySoapAOE(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor != Module.PrimaryActor)
+        {
             return;
+        }
+
         var color = SlipperySoap.ColorForStatus(status.ID);
         if (color != SlipperySoap.Color.None)
+        {
             _color = color;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -180,6 +202,8 @@ sealed class SoapsudStatic(BossModule module) : Components.UniformStackSpread(mo
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor == Module.PrimaryActor && SlipperySoap.ColorForStatus(status.ID) == SlipperySoap.Color.Yellow)
+        {
             AddSpreads(Raid.WithoutSlot(true, true, true));
+        }
     }
 }

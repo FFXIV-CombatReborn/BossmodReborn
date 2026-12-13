@@ -5,7 +5,9 @@ class ScarletFever(BossModule module) : BossComponent(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ScarletFever)
+        {
             Arena.Bounds = T08Suzaku.Phase2Arena;
+        }
     }
 }
 
@@ -252,7 +254,7 @@ class Hotspot(BossModule module) : Components.GenericAOEs(module, (uint)AID.Hots
 
 class WellOfFlame(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WellOfFlame, new AOEShapeRect(41, 10));
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 596, NameID = 6221)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team (LTS, Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 596, NameID = 6221)]
 public class T08Suzaku(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaCenter, new ArenaBoundsCircle(20))
 {
     private static readonly WPos ArenaCenter = new(100, 100);

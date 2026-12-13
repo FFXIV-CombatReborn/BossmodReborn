@@ -89,19 +89,28 @@ sealed class Ferrofluid(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Ferrofluid && WorldState.Actors.Find(tether.Target) is { } target)
+        {
             _pairs.Add((source, target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Ferrofluid)
+        {
             return;
+        }
+
         for (var i = _pairs.Count - 1; i >= 0; --i)
+        {
             if (_pairs[i].A == source)
+            {
                 _pairs.RemoveAt(i);
+            }
+        }
     }
 
-    private static bool Opposite(Actor a, Actor b) => (a.FindStatus((uint)SID.PositiveCharge) != null) != (b.FindStatus((uint)SID.PositiveCharge) != null);
+    private static bool Opposite(Actor a, Actor b) => a.FindStatus((uint)SID.PositiveCharge) != null != (b.FindStatus((uint)SID.PositiveCharge) != null);
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
@@ -110,7 +119,9 @@ sealed class Ferrofluid(BossModule module) : BossComponent(module)
         {
             var (a, b) = _pairs[i];
             if (a == actor || b == actor)
+            {
                 hints.Add(Opposite(a, b) ? "Opposite charges: get away from partner!" : "Same charges: get close to partner!", false);
+            }
         }
     }
 

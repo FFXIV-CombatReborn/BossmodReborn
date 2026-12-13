@@ -9,7 +9,7 @@ public enum OID : uint
     BallOfFire = 0x39AF, // R1.0
     ArcaneFont = 0x39B1, // R0.5-1.0
     Portal = 0x1EB761, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 
 public enum AID : uint

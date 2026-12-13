@@ -12,7 +12,9 @@ sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module
     public override void Update()
     {
         if (CurMechanic == Mechanic.None)
+        {
             return;
+        }
 
         CurrentBaits.Clear();
 
@@ -41,7 +43,9 @@ sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module
                 var distSelIdx = distances[selIdx].distSq;
                 var isBetter = isNear ? distJSq < distSelIdx : distJSq > distSelIdx;
                 if (isBetter)
+                {
                     selIdx = j;
+                }
             }
 
             if (selIdx != i)
@@ -65,7 +69,9 @@ sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module
                 sb.Append(ord[i]);
 
                 if (i < count - 1)
+                {
                     sb.Append(" -> ");
+                }
             }
             hints.Add(sb.ToString());
         }
@@ -86,7 +92,9 @@ sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module
             {
                 order.Add(distance);
                 if (CurMechanic == Mechanic.None)
+                {
                     CurMechanic = distance;
+                }
             }
         }
     }

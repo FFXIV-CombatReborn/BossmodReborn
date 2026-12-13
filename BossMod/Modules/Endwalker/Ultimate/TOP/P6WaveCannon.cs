@@ -26,7 +26,10 @@ sealed class P6WaveCannonExaflare(BossModule module) : Components.Exaflare(modul
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -42,8 +45,12 @@ sealed class P6WaveCannonProteans(BossModule module) : Components.GenericBaitAwa
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.P6WaveCannonProtean)
+        {
             foreach (var p in Raid.WithoutSlot(true, true, true))
+            {
                 CurrentBaits.Add(new(caster, p, _shape));
+            }
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -52,7 +59,9 @@ sealed class P6WaveCannonProteans(BossModule module) : Components.GenericBaitAwa
         {
             ++NumCasts;
             if (spell.Targets.Count == 1)
+            {
                 CurrentBaits.RemoveAll(b => b.Target.InstanceID == spell.Targets[0].ID);
+            }
         }
     }
 }

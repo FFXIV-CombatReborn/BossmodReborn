@@ -133,13 +133,18 @@ sealed class ChaoticUndercurrent(BossModule module) : Components.GenericAOEs(mod
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (AOEs.Count == 0)
+        {
             return;
+        }
+
         _kb ??= Module.FindComponent<CosmicKissKnockback>();
 
         if (_kb!.Casters.Count != 0 && !_kb.IsImmune(slot, _kb.Casters.Ref(0).Activation))
         { } // remove forbidden zones while knockback is active to not confuse the AI
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 

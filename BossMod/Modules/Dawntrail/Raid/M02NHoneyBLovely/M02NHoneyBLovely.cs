@@ -30,7 +30,10 @@ sealed class Fracture(BossModule module) : Components.CastTowers(module, (uint)A
     {
         var count = Towers.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var party = Raid.WithSlot(false, true, true);
         var len = party.Length;
         BitMask forbidden = default;

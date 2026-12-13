@@ -39,8 +39,8 @@ public enum AID : uint
     Weaponskill2 = 6840, // Helper->self, no cast, single-target
     GobswipeConklops = 6859, // Boss->self, no cast, range 50 circle
     Laceration = 6856, // Helper->self, no cast, range 10+R width 4 rect
-    GobslashSlicetops = 6865,
-    GobslashSlicetopsHit = 7629,
+    GobslashSlicetops = 6865, // Boss->self, no cast, range 50+R width 4 rect
+    GobslashSlicetopsHit = 7629, // Helper->player, no cast, single-target
 }
 
 public enum SID : uint
@@ -55,11 +55,11 @@ public enum SID : uint
 public enum IconID : uint
 {
     CriticalWrath = 25, // player->self
-    Prey = 23,
+    Prey = 23, // player->self
 }
 public enum TetherID : uint
 {
-    GobslashSlicetops = 57,
+    GobslashSlicetops = 57, // Boss->player
 }
 
 sealed class IlluminatiHandCannon(BossModule module) : Components.SimpleAOEs(module, (uint)AID.IlluminatiHandCannon, new AOEShapeRect(51.8f, 3f));
@@ -74,7 +74,9 @@ sealed class GobslashSlicetops(BossModule module) : Components.BaitAwayTethers(m
     {
         base.AddHints(slot, actor, hints);
         if (CurrentBaits.Count != 0 && actor.Role == Role.Tank && CurrentBaits.Ref(0).Target != actor)
+        {
             hints.Add("Intercept the dash!", false);
+        }
     }
 }
 
@@ -95,13 +97,17 @@ sealed class SingleCharge(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (shape != null)
+        {
             _aoe = [new(shape, actor.Position, default, WorldState.FutureTime(5.2d))];
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.GobswipeConklops or (uint)AID.GobspinWhooshdrops)
+        {
             _aoe = [];
+        }
     }
 }
 
@@ -133,7 +139,10 @@ sealed class Traps(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.TrapImpact:
                 _impacts.Clear();
                 for (var i = -1; i <= 1; ++i)
+                {
                     _impacts.Add(new(_impact, new(0f, 12f * i), default, WorldState.FutureTime(5d)));
+                }
+
                 break;
             case (uint)AID.Frostbite:
                 _arrows.Clear();
@@ -156,14 +165,19 @@ sealed class Laceration(BossModule module) : Components.GenericAOEs(module, (uin
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.Laceration)
+        {
             return;
+        }
+
         if (NumCasts++ % 6 == 0)
         {
             _aoes.Clear();
             ++_waves;
         }
         if (_waves % 3 != 0)
+        {
             _aoes.Add(new(_shape, caster.Position, caster.Rotation, WorldState.FutureTime(3d)));
+        }
     }
 }
 

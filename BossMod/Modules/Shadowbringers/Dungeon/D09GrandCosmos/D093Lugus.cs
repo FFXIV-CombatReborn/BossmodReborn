@@ -15,7 +15,7 @@ public enum OID : uint
     FurnitureHelper4 = 0x2C14, // R2.5 (velvet drapery)
     FurnitureHelper5 = 0x2C17, // R1.5 (grand piano)
     FurnitureHelper6 = 0x2C15, // R0.5 (plush sofa)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -89,13 +89,18 @@ class MortalFlame(BossModule module) : BossComponent(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.MortalFlame)
+        {
             burning[Raid.FindSlot(actor.InstanceID)] = false;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!burning[slot])
+        {
             return;
+        }
+
         var furniture = Furniture(Module);
         var count = furniture.Count;
         var forbidden = new ShapeDistance[count];
@@ -113,7 +118,9 @@ class MortalFlame(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (burning[slot])
+        {
             hints.Add("Pass flames debuff to furniture!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -150,7 +157,9 @@ class BlackFlame(BossModule module) : Components.GenericBaitAway(module, centerA
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.BlackFlame)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -176,7 +185,9 @@ class BlackFlame(BossModule module) : Components.GenericBaitAway(module, centerA
             }
         }
         if (forbidden.Length != 0)
+        {
             hints.AddForbiddenZone(new SDUnion(forbidden), CurrentBaits.Ref(0).Activation);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -232,20 +243,27 @@ class FiresDomain(BossModule module) : Components.GenericBaitAway(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (CurrentBaits.Count != 0 && spell.Action.ID is (uint)AID.FiresDomain1 or (uint)AID.FiresDomain2)
+        {
             CurrentBaits.RemoveAt(0);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID is >= (uint)IconID.Target1 and <= (uint)IconID.Target4)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, rect));
+        }
     }
 
     public override void Update()
     {
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         for (var i = 0; i < count; ++i)
         {
@@ -262,19 +280,26 @@ class FiresIreBait(BossModule module) : Components.GenericBaitAway(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID is >= (uint)IconID.Target1 and <= (uint)IconID.Target4)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, cone));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (CurrentBaits.Count != 0 && spell.Action.ID is (uint)AID.FiresDomain1 or (uint)AID.FiresDomain2)
+        {
             CurrentBaits.RemoveAt(0);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
+
         var baitsNotOnActor = CollectionsMarshal.AsSpan(ActiveBaitsNotOn(actor));
         var countNoA = baitsNotOnActor.Length;
 
@@ -311,7 +336,10 @@ class FiresIreBait(BossModule module) : Components.GenericBaitAway(module)
     {
         var bait = ActiveBaitsOn(pc);
         if (bait.Count == 0)
+        {
             return;
+        }
+
         var furniture = MortalFlame.Furniture(Module);
         var countF = furniture.Count;
         for (var i = 0; i < countF; ++i)
@@ -328,7 +356,10 @@ class FiresIreBait(BossModule module) : Components.GenericBaitAway(module)
         var baits = ActiveBaitsNotOn(pc);
         var count = baits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var baitss = CollectionsMarshal.AsSpan(baits);
         for (var i = 0; i < count; ++i)
         {
@@ -340,7 +371,9 @@ class FiresIreBait(BossModule module) : Components.GenericBaitAway(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (IsBaitTarget(actor))
+        {
             hints.Add("Bait away, avoid intersecting furniture hitboxes!");
+        }
     }
 }
 

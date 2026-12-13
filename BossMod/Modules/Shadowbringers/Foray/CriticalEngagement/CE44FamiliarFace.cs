@@ -8,7 +8,7 @@ public enum OID : uint
     Tower = 0x1EB17E, // R0.5
     FallingTower = 0x1EB17D, // R0.5, rotation at spawn determines fall direction?..
     Hammer = 0x1EB17F, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x24
 }
 
 public enum AID : uint
@@ -156,7 +156,10 @@ class IntractableLand(BossModule module) : Components.Exaflare(module, 8f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -174,7 +177,10 @@ class Hammerfall(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var max = count > 2 ? 2 : count;
         if (count > 1)
@@ -218,7 +224,7 @@ class CE44FamiliarFaceStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 29)] // bnpcname=9693
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 29)] // bnpcname=9693
 public class CE44FamiliarFace(WorldState ws, Actor primary) : BossModule(ws, primary, DefaultArena.Center, DefaultArena)
 {
     public static readonly Polygon[] ArenaPolygon = [new Polygon(new(330f, 390f), 29.5f, 32)];

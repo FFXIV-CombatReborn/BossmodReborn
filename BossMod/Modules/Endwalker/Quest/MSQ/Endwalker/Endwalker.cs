@@ -8,7 +8,9 @@ sealed class Puddles(BossModule module) : Components.PersistentInvertibleVoidzon
         var enemies = module.Enemies((uint)OID.Puddles);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -16,7 +18,9 @@ sealed class Puddles(BossModule module) : Components.PersistentInvertibleVoidzon
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -51,7 +55,7 @@ sealed class UnmovingDvenadkatik : Components.SimpleAOEs
     public UnmovingDvenadkatik(BossModule module) : base(module, (uint)AID.UnmovingDvenadkatikVisual, new AOEShapeCone(50f, 15f.Degrees()), 6) { MaxDangerColor = 2; }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat, Malediktus", PrimaryActorOID = (uint)OID.ZenosP1, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70000, NameID = 10393)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.ZenosP1, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70000, NameID = 10393)]
 public sealed class Endwalker(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(19.5f))
 {
     public Actor? ZenosP2;

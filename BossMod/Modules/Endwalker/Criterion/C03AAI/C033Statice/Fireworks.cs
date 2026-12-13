@@ -130,11 +130,16 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
         }
 
         if (count == 0)
+        {
             return [];
+        }
 
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         var center = Arena.Center.Quantized();
@@ -167,13 +172,17 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
             _ => default
         };
         if (rot != default)
+        {
             _rotation = rot;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.NFireSpreadFirst or (uint)AID.SFireSpreadFirst)
+        {
             Sequences.Add(new() { NextRotation = spell.Rotation, RemainingExplosions = 12, NextActivation = Module.CastFinishAt(spell) });
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -215,7 +224,9 @@ sealed class Fireworks1Hints(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (_pattern.Any() || _bombs == null || _bombs.ActiveBombs.Count < 3)
+        {
             return;
+        }
 
         // there are always 6 bombs: one in center, one on north, and other 4 at equal distance (72 degrees apart)
         // one of the active bombs is always in center, two others are then either 72deg ('easy' pattern) or 144deg ('hard' pattern) apart
@@ -228,11 +239,17 @@ sealed class Fireworks1Hints(BossModule module) : BossComponent(module)
         {
             var offset = b.Position - Arena.Center;
             if (offset.Z < -14)
+            {
                 _pattern.Set(0); // N
+            }
             else if (offset.Z < -4)
+            {
                 _pattern.Set(offset.X > 0 ? 1 : 4);
+            }
             else if (offset.Z > 12)
+            {
                 _pattern.Set(offset.X > 0 ? 2 : 3);
+            }
         }
 
         switch (_pattern.Raw)
@@ -288,7 +305,9 @@ sealed class Fireworks1Hints(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_pattern.Any())
+        {
             hints.Add($"Pattern: {_pattern}");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -297,12 +316,16 @@ sealed class Fireworks1Hints(BossModule module) : BossComponent(module)
         {
             var safeSpots = add.OID is (uint)OID.NSurprisingClaw or (uint)OID.SSurprisingClaw ? _safeSpotsClaw : _safeSpotsMissile;
             foreach (var p in safeSpots)
+            {
                 Arena.ZoneCircleOutline(p, 1f, Colors.Safe);
+            }
         }
         else
         {
             foreach (var p in _safeSpotsClaw)
+            {
                 Arena.ZoneCircleOutline(p, 1f, Colors.Enemy);
+            }
         }
     }
 
@@ -341,7 +364,9 @@ sealed class Fireworks2Hints(BossModule module) : BossComponent(module)
         if (_fireworks?.Spreads.Count > 0)
         {
             foreach (var dir in SafeSpots(pcSlot, pc))
+            {
                 Arena.ZoneCircleOutline(Arena.Center + 19f * dir.ToDirection(), 1f, Colors.Safe);
+            }
         }
         else if (_relNorth != null)
         {
@@ -369,7 +394,10 @@ sealed class Fireworks2Hints(BossModule module) : BossComponent(module)
             {
                 var west = ShouldGoWest(actor);
                 if (_fireworks.IsSpreadTarget(partner) && ShouldGoWest(partner) == west)
+                {
                     west = !west; // adjust to opposite color
+                }
+
                 return [_relNorth.Value + (west ? 5f : -5f).Degrees()];
             }
         }

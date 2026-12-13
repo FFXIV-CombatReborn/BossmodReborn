@@ -17,7 +17,9 @@ sealed class Dartboard(BossModule module) : BossComponent(module)
         foreach (var (i, p) in Raid.WithSlot(true, true, true))
         {
             if (p != actor && Bullseye[i] && PosToColor(p.Position) == color)
+            {
                 return true;
+            }
         }
         return false;
     }

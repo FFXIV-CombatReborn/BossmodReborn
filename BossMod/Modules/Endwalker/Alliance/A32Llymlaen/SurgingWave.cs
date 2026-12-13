@@ -88,9 +88,13 @@ sealed class SurgingWaveFrothingSea : Components.Exaflare
         if (index == 0x49)
         {
             if (state == 0x00800040u)
+            {
                 AddLine(new(-80f, -900f), 90f.Degrees());
+            }
             else if (state == 0x08000400u)
+            {
                 AddLine(new(80f, -900f), -90f.Degrees());
+            }
         }
     }
 
@@ -104,7 +108,9 @@ sealed class SurgingWaveFrothingSea : Components.Exaflare
                 var line = Lines[0];
                 AdvanceLine(line, line.Next + 2.3f * line.Rotation.ToDirection());
                 if (line.ExplosionsLeft == 0)
+                {
                     Lines.RemoveAt(0);
+                }
             }
         }
     }

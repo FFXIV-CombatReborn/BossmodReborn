@@ -1,6 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
 
-namespace BossMod.ReplayVisualization;
+namespace BossMod.Replays.Visualization;
 
 // a set of columns describing various properties of a single enemy (casts, target, statuses, etc.)
 public sealed class ColumnEnemyDetails : Timeline.ColumnGroup

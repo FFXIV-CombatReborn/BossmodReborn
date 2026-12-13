@@ -345,7 +345,7 @@ public enum SID : uint
     EntangledFlames = 2759, // none->player, extra=0x0
     Boiling = 2898, // Helper->player, extra=0x0
     Freezing = 2899, // Helper->player, extra=0x0
-    Pyretic = 960,
+    Pyretic = 960, // NidhoggP6->player, extra=0x0
     GenericMechanic = 2056 // none->SerAdelphel/Haurchefant/DragonKingThordan, extra=0x1B6/0x127/0x12A (fire sword)/0x12B (ice sword)
 }
 
@@ -381,8 +381,8 @@ public enum IconID : uint
     // SoulOfDevotion = 287, // Alphinaud
     SkywardLeapP5 = 14, // player
     Cauterize = 20, // player
-    HeavensflameCircle = 281,
-    HeavensflameTriangle = 282,
-    HeavensflameSquare = 283,
-    HeavensflameCross = 284
+    HeavensflameCircle = 281, // player->self
+    HeavensflameTriangle = 282, // player->self
+    HeavensflameSquare = 283, // player->self
+    HeavensflameCross = 284 // player->self
 }

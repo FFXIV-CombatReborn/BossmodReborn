@@ -6,7 +6,7 @@ public enum OID : uint
     EphemeralSword = 0x4228, // R2.5
     BallOfFire = 0x44B6, // R1.0-2.5
     OathOfFire = 0x4229, // R2.500
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

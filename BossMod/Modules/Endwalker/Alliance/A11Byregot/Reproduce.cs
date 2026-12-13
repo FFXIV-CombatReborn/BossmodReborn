@@ -25,7 +25,10 @@ sealed class Reproduce(BossModule module) : Components.Exaflare(module, 7f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }

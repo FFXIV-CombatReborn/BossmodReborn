@@ -15,14 +15,19 @@ sealed class Turrets(BossModule module) : Components.GenericKnockback(module, (u
         var turrets = ImminentTurretsWithTargets();
         var count = turrets.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var sources = _sourcesBuffer;
         sources.Clear();
         for (var i = 0; i < count; ++i)
         {
             var t = turrets[i];
             if (t.source != null && t.target != null)
+            {
                 sources.Add(new(t.source.Position, _distance, _activation, _shape, Angle.FromDirection(t.target.Position - t.source.Position), ignoreImmunes: true));
+            }
         }
         return CollectionsMarshal.AsSpan(sources);
     }
@@ -32,7 +37,9 @@ sealed class Turrets(BossModule module) : Components.GenericKnockback(module, (u
         var turrets = ImminentTurretsWithTargets();
         var count = turrets.Count;
         if (count == 0)
+        {
             return;
+        }
 
         base.AddHints(slot, actor, hints);
         var inCount = 0;
@@ -41,14 +48,21 @@ sealed class Turrets(BossModule module) : Components.GenericKnockback(module, (u
         {
             var t = turrets[i];
             if (t.source == null || t.target == null || !_shape.Check(actor.Position, t.source.Position, Angle.FromDirection(t.target.Position - t.source.Position)))
+            {
                 continue; // not in aoe
+            }
+
             ++inCount;
         }
 
         if (inCount > 1)
+        {
             hints.Add("GTFO from one of the knockbacks!");
+        }
         else if (inCount > 0 && _forbidden[slot])
+        {
             hints.Add("GTFO from knockback!");
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -56,7 +70,10 @@ sealed class Turrets(BossModule module) : Components.GenericKnockback(module, (u
         var turrets = ImminentTurretsWithTargets();
         var count = turrets.Count;
         if (count == 0)
+        {
             return PlayerPriority.Irrelevant;
+        }
+
         for (var i = 0; i < count; ++i)
         {
             if (turrets[i].target == player)
@@ -76,12 +93,16 @@ sealed class Turrets(BossModule module) : Components.GenericKnockback(module, (u
             var t = turretsI[i];
             Arena.Actor(t.source, Colors.Enemy, true);
             if (t.source != null && t.target != null)
+            {
                 _shape.Outline(Arena, t.source.Position, Angle.FromDirection(t.target.Position - t.source.Position));
+            }
         }
         var turretsF = FutureTurrets();
         var countF = turretsI.Count;
         for (var i = 0; i < countF; ++i)
+        {
             Arena.Actor(turretsF[i], Colors.Object, true);
+        }
 
         base.DrawArenaForeground(pcSlot, pc);
     }
@@ -89,7 +110,9 @@ sealed class Turrets(BossModule module) : Components.GenericKnockback(module, (u
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DarkResistanceDown)
+        {
             _forbidden[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -103,15 +126,23 @@ sealed class Turrets(BossModule module) : Components.GenericKnockback(module, (u
             _ => -1
         };
         if (order < 0)
+        {
             return;
+        }
 
         _activation = WorldState.FutureTime(8.1d);
         if (_turrets[order * 2] == null)
+        {
             _turrets[order * 2] = actor;
+        }
         else if (_turrets[order * 2 + 1] == null)
+        {
             _turrets[order * 2 + 1] = actor;
+        }
         else
+        {
             ReportError($"More than 2 turrets of order {order}");
+        }
     }
 
     private readonly List<(Actor? source, Actor? target)> _turretsBuffer = [];

@@ -2,40 +2,40 @@ namespace BossMod.Heavensward.Dungeon.D12LostCityOfAmdaporHard.D122WingedLion;
 
 public enum OID : uint
 {
-    Boss = 0x14D1,
-    Helper = 0xD25,
-    ArcaneSphere = 0x155F,
-    AmdaporiGargoyle = 0x14D2,
-    HolyOrb = 0x1E9F43,
-    WindOrb = 0x1E9F44,
-    StoneOrb = 0x1E9F45
+    Boss = 0x14D1, // R=7.420
+    Helper = 0xD25, // R=0.500
+    ArcaneSphere = 0x155F, // R=0.800
+    AmdaporiGargoyle = 0x14D2, // R=0.600
+    HolyOrb = 0x1E9F43, // R=0.500
+    WindOrb = 0x1E9F44, // R=0.500
+    StoneOrb = 0x1E9F45 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss/AmdaporiGargoyle->player, no cast, single-target
 
-    Scratch = 5589,
-    AncientAeroVisual = 5582,
-    AncientAero = 5583,
-    AncientAeroExplosion = 5984,
-    Aero = 5585,
-    AncientStoneVisual = 5586,
-    AncientStone = 5587,
-    AncientStoneExplosion = 5755,
-    Stone = 5588,
-    AncientHolyVisual = 5577,
-    AncientHoly1 = 5578,
-    AncientHoly2 = 5581,
-    Holy = 5580,
-    AncientLibraVisual = 5757,
-    AncientLibra = 5590
+    Scratch = 5589, // Boss->player, no cast, single-target
+    AncientAeroVisual = 5582, // Boss->self, 4.0s cast, single-target
+    AncientAero = 5583, // Helper->location, 4.0s cast, range 10 circle
+    AncientAeroExplosion = 5984, // Helper->location, no cast, range 10 circle
+    Aero = 5585, // Helper->player, no cast, single-target
+    AncientStoneVisual = 5586, // Boss->self, 3.0s cast, single-target
+    AncientStone = 5587, // Helper->location, 3.0s cast, range 5 circle
+    AncientStoneExplosion = 5755, // Helper->location, no cast, range 5 circle
+    Stone = 5588, // Helper->player, no cast, single-target
+    AncientHolyVisual = 5577, // Boss->self, 3.0s cast, single-target
+    AncientHoly1 = 5578, // Boss->self, no cast, range 40 circle
+    AncientHoly2 = 5581, // Helper->location, no cast, range 40 circle
+    Holy = 5580, // Helper->player, no cast, single-target
+    AncientLibraVisual = 5757, // Boss->self, 3.0s cast, single-target
+    AncientLibra = 5590 // Helper->self, no cast, range 20 circle
 }
 
 public enum SID : uint
 {
-    WindResistanceDownII = 1052,
-    EarthResistanceDownII = 1053
+    WindResistanceDownII = 1052, // none->player, extra=0x0
+    EarthResistanceDownII = 1053 // none->player, extra=0x0
 }
 
 sealed class AncientAero(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AncientAero, 10f);

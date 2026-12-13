@@ -45,12 +45,20 @@ public enum SID : uint
     Craniotomy = 2968 // none->player/Lalah/Mahaud/Ancel/Loifa, extra=0x0
 }
 
+public enum IconID : uint
+{
+    Tankbuster = 230, // Lalah
+    Noulith = 244, // player/Loifa
+}
+
 class AetherstreamTether(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(50f, 2f), (uint)TetherID.Noulith)
 {
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.AetherstreamPlayer or (uint)AID.AetherstreamTank)
+        {
             CurrentBaits.RemoveAll(x => x.Target.InstanceID == spell.MainTargetID);
+        }
     }
 }
 
@@ -61,7 +69,9 @@ class Tracheostomy : Components.SimpleAOEs
         WorldState.Actors.EventStateChanged.Subscribe((act) =>
         {
             if (act.OID == 0x1EA1A1 && act.EventState == 7)
+            {
                 Arena.Bounds = AncelAndMahaud.AncelAndMahaud.ArenaBounds;
+            }
         });
     }
 
@@ -69,7 +79,9 @@ class Tracheostomy : Components.SimpleAOEs
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             Arena.Bounds = Guildivain.SmallBounds;
+        }
     }
 }
 
@@ -102,7 +114,7 @@ class GuildivainStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69608, NameID = 10733)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69608, NameID = 10733)]
 public class Guildivain(WorldState ws, Actor primary) : BossModule(ws, primary, SmallBounds.Center, AncelAndMahaud.AncelAndMahaud.ArenaBounds)
 {
     public static readonly ArenaBoundsCustom SmallBounds = new([new Polygon(new(224.8f, -855.8f), 10, 20)]);

@@ -31,5 +31,5 @@ class DD10GancanaghStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 897, NameID = 12240)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman, Puni.sh Team (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 897, NameID = 12240)]
 public class DD10Gancanagh(WorldState ws, Actor primary) : BossModule(ws, primary, new(-300f, -300f), new ArenaBoundsSquare(19.5f));

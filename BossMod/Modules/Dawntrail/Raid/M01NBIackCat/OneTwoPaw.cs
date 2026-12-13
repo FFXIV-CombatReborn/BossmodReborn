@@ -13,7 +13,10 @@ sealed class OneTwoPaw(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < count; ++i)
         {
@@ -21,11 +24,16 @@ sealed class OneTwoPaw(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count == 2)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes;
     }
@@ -88,6 +96,7 @@ sealed class OneTwoPaw(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.OneTwoPaw1:
@@ -102,6 +111,7 @@ sealed class OneTwoPaw(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 
     private void InitIfReady()

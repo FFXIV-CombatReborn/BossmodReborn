@@ -82,19 +82,25 @@ sealed class Crypsis(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (IsConcealed)
+        {
             Arena.ZoneCircleOutline(Module.PrimaryActor.Position, RevealDistance, Colors.Safe);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.Crypsis1 or (uint)AID.Crypsis2)
+        {
             IsConcealed = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Concealed)
+        {
             IsConcealed = false;
+        }
     }
 }
 
@@ -119,13 +125,17 @@ sealed class VasoconstrictorPool(BossModule module) : Components.GenericAOEs(mod
     public override void OnActorEState(Actor actor, ushort state)
     {
         if (_aoes.Count != 0 && state == 0x004)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.VasoconstrictorPool)
+        {
             _aoes.Add(new(circle, actor.Position.Quantized()));
+        }
     }
 }
 

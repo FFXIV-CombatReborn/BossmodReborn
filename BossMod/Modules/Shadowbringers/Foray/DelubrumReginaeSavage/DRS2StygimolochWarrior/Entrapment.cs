@@ -16,7 +16,9 @@ sealed class EntrapmentAttract(BossModule module) : Components.GenericKnockback(
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Entrapment)
+        {
             _activation = Module.CastFinishAt(spell, 0.8d);
+        }
     }
 }
 
@@ -52,7 +54,10 @@ class Entrapment : Components.CastCounter
     public override void Update()
     {
         if (!_possiblePatternsDirty)
+        {
             return;
+        }
+
         _possiblePatternsDirty = false;
 
         // TODO: ideally it should not be done here, but when reacting to perception cast...
@@ -60,10 +65,18 @@ class Entrapment : Components.CastCounter
         // so we consider a very conservative range
         var player = Raid.Player();
         if (player != null)
+        {
             for (var z = 0; z < 7; ++z)
+            {
                 for (var x = 0; x < 7; ++x)
+                {
                     if (player.Position.InCircle(Arena.Center + CellOffset(x, z), 10f))
+                    {
                         _uncovered[IndexFromCell(x, z)] = true;
+                    }
+                }
+            }
+        }
 
         // remove all patterns that have difference with current state in uncovered areas
         if (_possiblePatterns.Any())
@@ -73,10 +86,14 @@ class Entrapment : Components.CastCounter
                 ref var p = ref _allowedPatterns[ip];
                 var diff = (p.Normal ^ _curPattern.Normal) | (p.Toad ^ _curPattern.Toad) | (p.Ice ^ _curPattern.Ice) | (p.Mini ^ _curPattern.Mini);
                 if ((diff & _uncovered).Any())
+                {
                     _possiblePatterns.Clear(ip);
+                }
             }
             if (_possiblePatterns.None())
+            {
                 ReportError("No matching patterns left...");
+            }
         }
 
         UpdatePotentiallyUnsafe();
@@ -173,9 +190,13 @@ class Entrapment : Components.CastCounter
         {
             var pos = Arena.Center + CellOffset(index);
             if (background)
+            {
                 Arena.ZoneCircle(pos, 2.5f, safe ? Colors.SafeFromAOE : Colors.AOE);
+            }
             else
+            {
                 Arena.ZoneCircleOutline(pos, 2.5f, safe ? Colors.Safe : 0);
+            }
         }
     }
 
@@ -213,7 +234,10 @@ class Entrapment : Components.CastCounter
     {
         var mask = new BitMask();
         foreach (var bit in bits)
+        {
             mask[bit] = true;
+        }
+
         return mask;
     }
 }
@@ -248,7 +272,9 @@ sealed class EntrapmentInescapable(BossModule module) : Entrapment(module, _allo
             _ => TrapType.Normal
         };
         if (trap != TrapType.Normal)
+        {
             TrapToTake = trap;
+        }
     }
 }
 

@@ -16,7 +16,10 @@ sealed class HighPoweredLaser(BossModule module) : Components.GenericAOEs(module
         }
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var isRisky = WorldState.CurrentTime > activation.AddSeconds(-1d); // lasers stop tracking about 1s before activation
         for (var i = 0; i < count; ++i)

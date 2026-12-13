@@ -11,7 +11,10 @@ sealed class MidnightSabbath(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 4 ? 4 : count;
         return CollectionsMarshal.AsSpan(AOEs)[..max];
     }
@@ -19,7 +22,10 @@ sealed class MidnightSabbath(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID != (uint)OID.WickedReplica)
+        {
             return;
+        }
+
         var (shape, delay) = id switch
         {
             0x11D1 => (_shapeCannon, 8.1d),
@@ -41,7 +47,9 @@ sealed class MidnightSabbath(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (AOEs.Count != 0)
+            {
                 AOEs.RemoveAt(0);
+            }
         }
     }
 }
@@ -72,13 +80,19 @@ class ConcentratedScatteredBurst(BossModule module) : Components.UniformStackSpr
                 ++NumFinishedSpreads;
                 Spreads.Clear();
                 if (NumFinishedStacks == 0)
+                {
                     ShowStacks(WorldState.FutureTime(3.1d));
+                }
+
                 break;
             case (uint)AID.WickedFlare:
                 ++NumFinishedStacks;
                 Stacks.Clear();
                 if (NumFinishedSpreads == 0)
+                {
                     ShowSpreads(WorldState.FutureTime(3.1d));
+                }
+
                 break;
         }
     }
@@ -91,7 +105,9 @@ class ConcentratedScatteredBurst(BossModule module) : Components.UniformStackSpr
         {
             var p = supports[i];
             if (p.Class.IsSupport())
+            {
                 AddStack(p, activation);
+            }
         }
     }
 

@@ -28,7 +28,9 @@ sealed class Cyclosword(BossModule module) : Components.GenericAOEs(module)
             for (var i = 1; i < count; ++i)
             {
                 if (subset.Count == max)
+                {
                     break;
+                }
 
                 ref var aoe = ref aoes[i];
                 if (aoe.ActorID != actorId)

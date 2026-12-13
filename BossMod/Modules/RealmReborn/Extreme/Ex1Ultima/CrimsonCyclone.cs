@@ -9,10 +9,14 @@ sealed class CrimsonCyclone(BossModule module) : Components.GenericAOEs(module, 
 
     private readonly AOEShapeRect _shape = new(43f, 6f, 5f);
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_ifrit != null)
-            return new AOEInstance[1] { new(_shape, _ifrit.Position, _ifrit.Rotation, _resolve) };
+        {
+            _oneAOEInstance[0] = new(_shape, _ifrit.Position, _ifrit.Rotation, _resolve);
+            return _oneAOEInstance;
+        }
         return [];
     }
 
@@ -28,7 +32,9 @@ sealed class CrimsonCyclone(BossModule module) : Components.GenericAOEs(module, 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _ifrit = null;
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)

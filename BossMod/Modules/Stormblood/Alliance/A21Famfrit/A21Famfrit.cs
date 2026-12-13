@@ -22,7 +22,9 @@ class DarkEwer(BossModule module) : Components.Voidzone(module, 6f, GetEwers, 4f
         {
             var e = enemies[i];
             if (!e.IsDead && e.EventState != 7)
+            {
                 active.Add(e);
+            }
         }
         return active;
     }

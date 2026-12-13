@@ -1,8 +1,11 @@
-﻿namespace BossMod;
+﻿using Dalamud.Interface;
+
+namespace BossMod;
 
 [ConfigDisplay(Name = "Color scheme", Order = -1)]
 public sealed class ColorConfig : ConfigNode
 {
+    [SectionStart("Arena", icon: FontAwesomeIcon.Bullseye)]
     [PropertyDisplay("Arena: background")]
     public Color ArenaBackground = new(0xc00f0f0f);
 
@@ -28,9 +31,6 @@ public sealed class ColorConfig : ConfigNode
     [PropertyDisplay("Arena: non-enemy important object (untargetable origin of a tether, interactible object, etc)")]
     public Color ArenaObject = new(0xff0080ff);
 
-    [PropertyDisplay("Arena: player character")]
-    public Color ArenaPC = new(0xff00ff00);
-
     [PropertyDisplay("Arena: trap")]
     public Color ArenaTrap = new(0x80000080);
 
@@ -48,6 +48,12 @@ public sealed class ColorConfig : ConfigNode
 
     [PropertyDisplay("Arena: other")]
     public Color[] ArenaOther = [new(0xffff0080), new(0xff8080ff), new(0xff80ff80), new(0xffff8040), new(0xff40c0c0), new(0x40008080), new(0xffffff00), new(0xffff8000), new(0xffffa080)];
+
+    [PropertyDisplay("Outlines and shadows")]
+    public Color Shadows = new(0xFF000000);
+
+    [PropertyDisplay("Arena: player character")]
+    public Color ArenaPC = new(0xff00ff00);
 
     [PropertyDisplay("Arena: interesting player, important for a mechanic")]
     public Color ArenaPlayerInteresting = new(0xffc0c0c0);
@@ -75,9 +81,6 @@ public sealed class ColorConfig : ConfigNode
 
     [PropertyDisplay("Arena: generic/irrelevant focus target")]
     public Color ArenaPlayerGenericFocus = Color.FromComponents(0, 255, 255);
-
-    [PropertyDisplay("Outlines and shadows")]
-    public Color Shadows = new(0xFF000000);
 
     [PropertyDisplay("Waymark: A")]
     public Color WaymarkA = new(0xff964ee5);
@@ -118,6 +121,7 @@ public sealed class ColorConfig : ConfigNode
     [PropertyDisplay("Positional colors")]
     public Color[] PositionalColors = [new(0xff00ff00), new(0xff0000ff), new(0xffffffff), new(0xff00ffff)];
 
+    [SectionStart("Cooldown planner", icon: FontAwesomeIcon.CalendarAlt)]
     [PropertyDisplay("Planner: background")]
     public Color PlannerBackground = new(0x80362b00);
 

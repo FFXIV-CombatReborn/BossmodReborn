@@ -6,7 +6,7 @@ public enum OID : uint
     Hansel = 0x31A5, // R7.0
     MagicBullet = 0x31A7, // R1.0
     MagicalConfluence = 0x31A6, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -81,4 +81,17 @@ public enum AID : uint
 public enum SID : uint
 {
     StrongerTogether = 2539 // none->Boss/Hansel, extra=0x0
+}
+
+public enum TetherID : uint
+{
+    StrongerTogether = 1, // Hansel->Gretel
+    Swap = 151, // Gretel->Hansel
+}
+
+public enum IconID : uint
+{
+    Tankbuster = 218, // player->self
+    Spread = 96, // player->self
+    Share = 62, // player->self
 }

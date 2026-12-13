@@ -14,7 +14,10 @@ sealed class DarkCurrent(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count == 5 ? 3 : count > 3 ? 4 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes)[..max];
         var isFourAOEs = max == 4;
@@ -28,10 +31,14 @@ sealed class DarkCurrent(BossModule module) : Components.GenericAOEs(module)
             var shouldBeRisky = shouldBeDanger || max == 2 && i < 2;
 
             if (shouldBeDanger)
+            {
                 aoe.Color = Colors.Danger;
+            }
 
             if (shouldBeRisky)
+            {
                 aoe.Risky = true;
+            }
         }
 
         return aoes;

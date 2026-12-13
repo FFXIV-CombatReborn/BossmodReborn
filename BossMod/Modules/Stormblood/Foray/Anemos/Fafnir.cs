@@ -9,17 +9,17 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttackBoss = 10835,
-    AutoAttackFossilDragon = 10791,
+    AutoAttackBoss = 10835, // attack, single-target
+    AutoAttackFossilDragon = 10791, // attack, single-target
 
-    DragonBreath = 10677,
-    SpikeFlail = 10678,
-    AbsoluteTerror = 10679,
-    HeavensfallVisual = 10680,
-    Heavensfall = 10681,
+    DragonBreath = 10677, // 31.84y 90° cone
+    SpikeFlail = 10678, // Spike Flail, 40y cone
+    AbsoluteTerror = 10679, // raidwide cast
+    HeavensfallVisual = 10680, // Heavensfall, 3.0s base cast, single-target
+    Heavensfall = 10681, // 5y circle
 
-    ChaosBreath = 10884,
-    DarkThorn = 10885
+    ChaosBreath = 10884, // Chaos Breath, 5y cone + hitbox
+    DarkThorn = 10885 // spread on cast targets
 }
 
 sealed class DragonBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DragonBreath, new AOEShapeCone(31.84f, 45f.Degrees()));

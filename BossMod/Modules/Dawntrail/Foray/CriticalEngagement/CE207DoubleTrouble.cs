@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    ConjuredCalofisteri = 0x4BB8,
-    Helper = 0x233C,
+    ConjuredCalofisteri = 0x4BB8, // R5.500, x1
+    Helper = 0x233C, // R0.500, x16, Helper type
     LitheLock = 0x4BBA, // R1.000, x0 (spawn during fight)
     Entanglement = 0x4BB9, // R4.440, x0 (spawn during fight)
     BlueIcon = 0x4BBB, // R1.000, x0 (spawn during fight)

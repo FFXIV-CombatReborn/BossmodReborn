@@ -8,7 +8,7 @@ public enum OID : uint
     GrimReaperPiece = 0x4D1B, // R2.000, x0 (spawn during fight)
     HapalitPiece = 0x4D1C, // R2.080, x0 (spawn during fight)
     DirtyEyePiece = 0x4D1D, // R1.350, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -64,7 +64,9 @@ sealed class Stare(BossModule module) : Components.BaitAwayIcon(module, new AOES
         for (var i = CurrentBaits.Count - 1; i >= 0; --i)
         {
             if (CurrentBaits[i].Target.IsDead)
+            {
                 CurrentBaits.RemoveAt(i);
+            }
         }
     }
 }
@@ -79,7 +81,10 @@ sealed class DoubleVision(BossModule module) : Components.SimpleAOEGroups(module
         var ireful = actor.FindStatus((uint)SID.BrandOfTheIreful) != null;
         var sullen = actor.FindStatus((uint)SID.BrandOfTheSullen) != null;
         if (!ireful && !sullen)
+        {
             return [];
+        }
+
         var count = Casters.Count;
         for (var i = 0; i < count; ++i)
         {
@@ -87,7 +92,9 @@ sealed class DoubleVision(BossModule module) : Components.SimpleAOEGroups(module
             var caster = WorldState.Actors.Find(c.ActorID);
             var id = caster?.CastInfo?.Action.ID;
             if (id == (uint)AID.IrefulGaze && ireful || id == (uint)AID.SullenGaze && sullen)
+            {
                 _aoesBuffer.Add(c);
+            }
         }
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
@@ -98,7 +105,9 @@ sealed class CurtainsForRank5(BossModule module) : Components.RaidwideCast(modul
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Casters.Count != 0 && WorldState.Actors.Find(WorldState.Client.ActivePet.InstanceID) is { IsDead: false })
+        {
             hints.Add("Dismiss pet!");
+        }
     }
 }
 
@@ -123,5 +132,5 @@ sealed class KingAhrimanPieceStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.KingAhrimanPiece, Contributors = "Xan (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CrucibleOfTheUnbroken, GroupID = 1092u, NameID = 14688u, SortOrder = 12)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.KingAhrimanPiece, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CrucibleOfTheUnbroken, GroupID = 1092u, NameID = 14688u, SortOrder = 12)]
 public sealed class KingAhrimanPiece(WorldState ws, Actor primary) : BossModule(ws, primary, new(120f, -420f), new ArenaBoundsCircle(20f));

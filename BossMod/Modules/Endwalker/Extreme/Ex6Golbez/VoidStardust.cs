@@ -11,20 +11,30 @@ sealed class VoidStardust(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 12 ? 12 : count;
         var aoesLen = max;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
 
         for (var i = 0; i < max; ++i)
         {
             var aoe = _aoes[i];
             if (i < 2)
+            {
                 aoes[i] = count > 2 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe;
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -49,7 +59,9 @@ sealed class VoidStardust(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (_aoes.Count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }

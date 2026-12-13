@@ -15,5 +15,5 @@ sealed class HeavenswardLeap(BossModule module) : Components.CastCounter(module,
 sealed class PureOfSoul(BossModule module) : Components.CastCounter(module, (uint)AID.PureOfSoul);
 sealed class AbsoluteConviction(BossModule module) : Components.CastCounter(module, (uint)AID.AbsoluteConviction);
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "ported from upstream", GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 963, NameID = 3632, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Elec, veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 963, NameID = 3632, PlanLevel = 90)]
 public sealed class Un5Thordan(WorldState ws, Actor primary) : BossModule(ws, primary, new(0, 0), new ArenaBoundsCircle(21));

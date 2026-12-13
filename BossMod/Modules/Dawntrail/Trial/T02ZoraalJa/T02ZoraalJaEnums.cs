@@ -7,7 +7,7 @@ public enum OID : uint
     ShadowOfTural1 = 0x43A8, // R0.5
     ShadowOfTural2 = 0x42AC, // R1.0
     ShadowOfTural3 = 0x42AD, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -30,4 +30,9 @@ public enum AID : uint
     VorpalTrailVisual3 = 37711, // Fang->location, 1.0s cast, width 4 rect charge
     VorpalTrail1 = 38184, // Helper->location, 4.3s cast, width 4 rect charge
     VorpalTrail2 = 37712 // Helper->location, 2.3s cast, width 4 rect charge
+}
+
+public enum IconID : uint
+{
+    FireIII = 376, // player
 }

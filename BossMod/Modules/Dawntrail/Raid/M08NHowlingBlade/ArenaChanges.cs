@@ -36,7 +36,9 @@ sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
         if (index == 0x00)
         {
             if (state == 0x00200010u)
+            {
                 _aoe = [new(donut, Arena.Center, default, WorldState.FutureTime(11.2d))];
+            }
             else if (state == 0x00020001u)
             {
                 _aoe = [];

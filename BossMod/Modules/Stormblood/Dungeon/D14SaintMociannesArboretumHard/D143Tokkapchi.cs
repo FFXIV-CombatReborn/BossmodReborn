@@ -2,37 +2,37 @@ namespace BossMod.Stormblood.Dungeon.D14SaintMociannesArboretumHard.D143Tokkapch
 
 public enum OID : uint
 {
-    Boss = 0x242B,
-    MuddyDorpokkur = 0x242C,
-    MudSlime = 0x242E,
-    Helper = 0x233C,
-    MudFloor = 0x1EA1A1,
-    QuagmireVoidzone = 0x1EA9FA
+    Boss = 0x242B, // R=3.600
+    MuddyDorpokkur = 0x242C, // R=1.200
+    MudSlime = 0x242E, // R=1.000
+    Helper = 0x233C, // R=0.500
+    MudFloor = 0x1EA1A1, // R=2.000
+    QuagmireVoidzone = 0x1EA9FA // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
-    MuddyPuddles = 12576,
-    Mudsling = 12597,
+    AutoAttack = 872, // attack, single-target
+    MuddyPuddles = 12576, // MuddyDorpokkur->self, 5.0s cast, range 4 circle
+    Mudsling = 12597, // Boss->player, 3.0s cast, single-target
     Quickmire = 12598,
-    MudPie = 12599,
-    QuagmireVisual = 12600,
-    Quagmire1 = 12601,
-    RoyalFlush = 12602,
-    BogBequest = 12603,
-    FeculentFlood = 12604,
-    FromMud = 12605,
+    MudPie = 12599, // Boss->self, 3.0s cast, single-target
+    QuagmireVisual = 12600, // Boss->self, 5.0s cast, single-target
+    Quagmire1 = 12601, // spread marker
+    RoyalFlush = 12602, // Boss->self, 5.0s cast, range 8 circle
+    BogBequest = 12603, // Boss->self, 5.0s cast, range 10-20 donut
+    FeculentFlood = 12604, // Boss->self, 8.0s cast, range 40 60.000-degree cone
+    FromMud = 12605, // Boss->self, no cast, single-target
     Teleport = 12606,
-    Quagmire2 = 12828,
-    Rapture = 13196,
-    Corrupture1 = 13197,
-    Corrupture2 = 13216
+    Quagmire2 = 12828, // Helper->players, no cast, range 6 circle
+    Rapture = 13196, // MudSlime->self, 3.0s cast, range 6 circle
+    Corrupture1 = 13197, // MudSlime->self, 3.0s cast, range 60 circle
+    Corrupture2 = 13216 // MudSlime->self, 3.0s cast, range 60 circle
 }
 
 public enum IconID : uint
 {
-    Quagmire = 139
+    Quagmire = 139 // player->self
 }
 
 sealed class Mudsling(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Mudsling);
@@ -78,7 +78,9 @@ sealed class Quagmire(BossModule module) : Components.SpreadFromIcon(module, (ui
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.Quagmire1 or (uint)AID.Quagmire2)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -92,14 +94,18 @@ sealed class QuagmirePlatforms(BossModule module) : Components.GenericAOEs(modul
     {
         _aoes.Clear();
         if (!_quagmire.IsSpreadTarget(actor))
+        {
             return [];
+        }
 
         var activation = _quagmire.Spreads.Count != 0 ? _quagmire.Spreads[0].Activation : default;
         for (var i = 0; i < D143Tokkapchi.PlatformCenters.Length; ++i)
         {
             var platform = D143Tokkapchi.PlatformCenters[i];
             if (!D143Tokkapchi.IsPlatformDirty(Module, platform))
+            {
                 _aoes.Add(new(_shape, platform, default, activation));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -147,13 +153,17 @@ sealed class Quickmire(BossModule module) : Components.GenericAOEs(module, (uint
     public override void Update()
     {
         if (!_active)
+        {
             return;
+        }
 
         var cleanMask = 0;
         for (var i = 0; i < D143Tokkapchi.PlatformCenters.Length; ++i)
         {
             if (!D143Tokkapchi.IsPlatformDirty(Module, D143Tokkapchi.PlatformCenters[i]))
+            {
                 cleanMask |= 1 << i;
+            }
         }
 
         if (cleanMask != _cachedMask)
@@ -163,7 +173,9 @@ sealed class Quickmire(BossModule module) : Components.GenericAOEs(module, (uint
             for (var i = 0; i < D143Tokkapchi.PlatformCenters.Length; ++i)
             {
                 if ((cleanMask & (1 << i)) != 0)
+                {
                     shapes.Add(new Circle(D143Tokkapchi.PlatformCenters[i], D143Tokkapchi.PlatformRadius));
+                }
             }
             if (shapes.Count == 0)
             {
@@ -180,7 +192,9 @@ sealed class Quickmire(BossModule module) : Components.GenericAOEs(module, (uint
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_aoe.Length != 0 && !_aoe[0].Check(actor.Position))
+        {
             hints.Add("Stand on a clean platform!");
+        }
     }
 }
 
@@ -192,8 +206,13 @@ sealed class QuagmireVoidzone(BossModule module) : Components.Voidzone(module, 6
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -246,7 +265,9 @@ public sealed class D143Tokkapchi : BossModule
         {
             var z = zones[i];
             if (z.EventState != 7 && z.Position.InCircle(platform, 2f))
+            {
                 return true;
+            }
         }
         return false;
     }

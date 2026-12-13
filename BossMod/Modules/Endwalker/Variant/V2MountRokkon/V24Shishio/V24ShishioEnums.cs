@@ -11,7 +11,7 @@ public enum OID : uint
     CleverThrallBaboons = 0x3F43, // R1.8
     DevilishThrall = 0x3F46, // R2.0
     HauntingThrall = 0x3F47, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 
 public enum AID : uint

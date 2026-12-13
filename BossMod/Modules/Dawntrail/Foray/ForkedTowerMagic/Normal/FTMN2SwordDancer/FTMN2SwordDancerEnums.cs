@@ -11,7 +11,7 @@ public enum OID : uint
     DancingSword1 = 0x4D7B, // R2.000, x2
     DancingSword2 = 0x4D77, // R2.000, x4
     Deathwall = 0x4D7D, // R1.000, x1
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x29, Helper type
 }
 
 public enum AID : uint

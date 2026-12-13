@@ -57,7 +57,9 @@ sealed class AncientWrath(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.AncientWrathShort or (uint)AID.AncientWrathMedium or (uint)AID.AncientWrathLong)
+        {
             _aoes.Clear();
+        }
     }
 
     private static AOEShapeRect? GetAOEShape(WPos position)

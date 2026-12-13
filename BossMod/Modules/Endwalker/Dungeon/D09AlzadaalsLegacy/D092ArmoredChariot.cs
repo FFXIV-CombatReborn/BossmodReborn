@@ -90,7 +90,9 @@ sealed class AssaultCannon(BossModule module) : Components.GenericAOEs(module)
         var countRects = _aoesRects.Count;
         var total = countCones + countRects;
         if (total == 0)
+        {
             return [];
+        }
 
         var type = currentType == Type.TwoWaves;
         var maxCone = type && countCones > 2 ? 2 : countCones;
@@ -98,14 +100,23 @@ sealed class AssaultCannon(BossModule module) : Components.GenericAOEs(module)
         var adjtotal = maxCone + maxRect;
         var aoesLen = adjtotal;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
         for (var i = 0; i < maxCone; ++i)
+        {
             aoes[index++] = _aoesCones[i];
+        }
+
         for (var i = 0; i < maxRect; ++i)
+        {
             aoes[index++] = _aoesRects[i];
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
@@ -126,9 +137,13 @@ sealed class AssaultCannon(BossModule module) : Components.GenericAOEs(module)
         if (_aoesCones.Count == 0)
         {
             if (currentType == Type.TwoWaves)
+            {
                 AddTwoWaveAOEs(modelState);
+            }
             else if (currentType == Type.OneWave)
+            {
                 AddOneWaveAOEs(modelState);
+            }
         }
     }
 
@@ -154,9 +169,13 @@ sealed class AssaultCannon(BossModule module) : Components.GenericAOEs(module)
         var activation = WorldState.FutureTime(6.9d);
 
         if (modelState == 4)
+        {
             AddConeAOEs(activation, Angle.AnglesIntercardinals[2], Angle.AnglesIntercardinals[0]);
+        }
         else if (modelState == 5)
+        {
             AddConeAOEs(activation, Angle.AnglesIntercardinals[3], Angle.AnglesIntercardinals[1]);
+        }
 
         var count = _activeDrudges.Count;
         for (var i = 0; i < count; ++i)
@@ -170,7 +189,9 @@ sealed class AssaultCannon(BossModule module) : Components.GenericAOEs(module)
     private void AddConeAOEs(DateTime activation, params Angle[] angles)
     {
         for (var i = 0; i < 2; ++i)
+        {
             _aoesCones.Add(new(cone, Arena.Center.Quantized(), angles[i], activation));
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -185,9 +206,13 @@ sealed class AssaultCannon(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Assail1Wave)
+        {
             currentType = Type.OneWave;
+        }
         else if (spell.Action.ID == (uint)AID.Assail2Waves)
+        {
             currentType = Type.TwoWaves;
+        }
         else if (currentType == Type.TwoWaves)
         {
             if (spell.Action.ID == (uint)AID.CannonReflection && _aoesCones.Count > 0)
@@ -197,15 +222,19 @@ sealed class AssaultCannon(BossModule module) : Components.GenericAOEs(module)
                     _aoesCones.RemoveRange(0, 2);
                     numCastsReflections = 0;
                     if (_aoesCones.Count == 0)
+                    {
                         currentType = Type.None;
+                    }
                 }
             }
             else if (spell.Action.ID == (uint)AID.AssaultCannonShort && _aoesRects.Count > 0)
+            {
                 if (++numCastsCannons == 14)
                 {
                     _aoesRects.RemoveRange(0, 2);
                     numCastsCannons = 0;
                 }
+            }
         }
         else if (currentType == Type.OneWave)
         {

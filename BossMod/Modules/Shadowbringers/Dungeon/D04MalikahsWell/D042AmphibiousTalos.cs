@@ -3,8 +3,8 @@
 public enum OID : uint
 {
     Boss = 0x267A, // R=3.15
-    Geyser = 0x1EAAC9,
-    Helper = 0x233C
+    Geyser = 0x1EAAC9, // R=0.500
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -61,7 +61,9 @@ class SwiftSpillRotation(BossModule module) : Components.GenericRotatingAOE(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.SwiftSpillFirst or (uint)AID.SwiftSpillRest)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 
     private void InitIfReady(Actor source)
@@ -86,7 +88,9 @@ class Geysers(BossModule module) : Components.Voidzone(module, 4f, GetVoidzones)
         var enemies = module.Enemies((uint)OID.Geyser);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -94,7 +98,9 @@ class Geysers(BossModule module) : Components.Voidzone(module, 4f, GetVoidzones)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

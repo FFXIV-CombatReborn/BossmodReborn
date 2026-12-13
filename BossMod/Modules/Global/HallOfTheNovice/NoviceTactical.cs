@@ -96,10 +96,10 @@ public enum AID : uint
 }
 public enum IconID : uint
 {
-    NA01GlaciateSpread1 = 139,
-    NA01SpectralBlazeStack1 = 318,
-    NA01GlaciateSpread2 = 375,
-    NA01SpectralBlazeStack2 = 317,
+    NA01GlaciateSpread1 = 139, // spread marker
+    NA01SpectralBlazeStack1 = 318, // stack marker
+    NA01GlaciateSpread2 = 375, // spread marker
+    NA01SpectralBlazeStack2 = 317, // stack marker
     NA01ScorchingStreakTankbuster = 412,
     NA01PiercingStoneChaser = 197,
 }
@@ -156,7 +156,9 @@ class StartingPositions(BossModule module) : BossComponent(module)
                 _ => null
             };
             if (Module.WorldState.CurrentCFCID == 1013 && index == 0x18)
+            {
                 radius = 4f;
+            }
         }
 
         if (state == 0x00080004)
@@ -168,12 +170,16 @@ class StartingPositions(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (readyPos is WPos { } pos)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(pos, radius));
+        }
     }
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (readyPos is WPos { } pos)
+        {
             Arena.ZoneCircleOutline(pos, radius, Colors.Safe);
+        }
     }
 }
 class Interact(BossModule module) : BossComponent(module)
@@ -487,19 +493,26 @@ class NA03TetherIntercept(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!Active)
+        {
             return;
+        }
+
         hints.Add("Grab the tether!");
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!Active)
+        {
             return;
+        }
 
         var bomb = WorldState.Actors.FirstMatching(a => a.OID == (uint)OID.NA03Bomb);
 
         if (bomb == null)
+        {
             return;
+        }
         // TODO tethers are not drawing correctly. ai still handles them fine.
         Arena.AddLine(Module.Center, bomb.Position, Colors.Safe, 2f);
     }
@@ -510,7 +523,9 @@ class NA03TetherIntercept(BossModule module) : BossComponent(module)
         {
             var target = WorldState.Actors.Find(tether.Target);
             if (target?.OID == (uint)OID.NA03Bomb)
+            {
                 tethers.Add(target);
+            }
         }
     }
 
@@ -520,7 +535,9 @@ class NA03TetherIntercept(BossModule module) : BossComponent(module)
         {
             var target = WorldState.Actors.Find(tether.Target);
             if (target?.OID == (uint)OID.NA03Bomb)
+            {
                 tethers.Remove(target);
+            }
         }
     }
 }

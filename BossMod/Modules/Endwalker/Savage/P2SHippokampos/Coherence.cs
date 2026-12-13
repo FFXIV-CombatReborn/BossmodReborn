@@ -63,7 +63,9 @@ sealed class Coherence(BossModule module) : Components.CastCounter(module, (uint
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_rayTarget != null)
+        {
             _rayShape.Draw(Arena, Module.PrimaryActor.Position, _rayDirection);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -93,6 +95,8 @@ sealed class Coherence(BossModule module) : Components.CastCounter(module, (uint
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Coherence)
+        {
             _tetherTarget = WorldState.Actors.Find(tether.Target);
+        }
     }
 }

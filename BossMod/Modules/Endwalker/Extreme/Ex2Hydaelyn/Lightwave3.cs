@@ -12,7 +12,9 @@ sealed class Lightwave3(BossModule module) : LightwaveCommon(module)
             for (var i = 0; i < helpers.Count; ++i)
             {
                 if (IsInitialLightwave(helpers[i]))
+                {
                     Waves.Add(helpers[i]);
+                }
             }
         }
     }
@@ -20,7 +22,9 @@ sealed class Lightwave3(BossModule module) : LightwaveCommon(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Waves.Count == 0)
+        {
             return;
+        }
 
         for (var i = 0; i < Waves.Count; ++i)
         {
@@ -35,10 +39,14 @@ sealed class Lightwave3(BossModule module) : LightwaveCommon(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Waves.Count == 0)
+        {
             return;
+        }
 
         foreach (var wave in Waves)
+        {
             WaveAOE.Draw(Arena, wave);
+        }
     }
 
     private bool IsInitialLightwave(Actor a)

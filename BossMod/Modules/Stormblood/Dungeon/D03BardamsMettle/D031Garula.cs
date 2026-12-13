@@ -34,7 +34,9 @@ class Rush(BossModule module) : Components.BaitAwayChargeTether(module, 4, 10.1f
     {
         base.Update();
         if (Module.PrimaryActor.CastInfo == null)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 

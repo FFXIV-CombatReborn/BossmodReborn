@@ -36,26 +36,34 @@ class Prey(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Prey)
+        {
             PreyCur = actor;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (PreyCur is not Actor prey)
+        {
             return;
+        }
 
         var partner = WorldState.Party[slot == 0 ? PartyState.MaxAllianceSize : slot]!;
 
         // force debuff swap
         if (IceStacks(prey) == 3)
+        {
             hints.GoalZones.Add(p => p.InCircle(partner.Position, 2) ? 1f : 0f);
+        }
         else
         {
             // prevent premature swap, even though it doesn't really matter, because the debuff generally falls off with plenty of time left
             hints.AddForbiddenZone(new SDCircle(partner.Position, 5), WorldState.FutureTime(1));
 
             if (Module.PrimaryActor.IsTargetable)
+            {
                 hints.AddForbiddenZone(Cleave.Distance(Module.PrimaryActor.Position, Module.PrimaryActor.AngleTo(partner)), WorldState.FutureTime(1));
+            }
         }
     }
 
@@ -63,13 +71,17 @@ class Prey(BossModule module) : BossComponent(module)
     {
         // sometimes partner loses prey status *after* we get it
         if (status.ID == (uint)SID.Prey && actor == PreyCur)
+        {
             PreyCur = null;
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (PreyCur is Actor p && Module.PrimaryActor is var primary && primary.IsTargetable)
+        {
             Cleave.Outline(Arena, primary.Position, primary.AngleTo(p), Colors.Danger);
+        }
     }
 }
 
@@ -86,7 +98,7 @@ class GraoullyStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67231, NameID = 4190)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67231, NameID = 4190)]
 public class Graoully(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new PolygonCustom([new(-483.91f, -299.22f), new(-519.70f, -272.85f), new(-546.66f, -309.50f), new(-510.38f, -336.53f)])]);

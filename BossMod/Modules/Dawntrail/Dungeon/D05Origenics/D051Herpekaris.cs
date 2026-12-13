@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x4185, // R8.4
     PoisonVoidzone = 0x1E9E3C, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -39,6 +39,12 @@ public enum AID : uint
     ConvulsiveCrush = 36518, // Boss->player, 5.0s cast, single-target, tb
 }
 
+public enum IconID : uint
+{
+    PoisonHeartSpread = 345, // player/41F3/41EB/41F1->self
+    ConvulsiveCrush = 218, // 41F3->self
+}
+
 sealed class CollectiveAgony(BossModule module) : Components.LineStack(module, aidMarker: (uint)AID.CollectiveAgonyMarker, (uint)AID.CollectiveAgony, 5.6d);
 sealed class StridentShriek(BossModule module) : Components.RaidwideCast(module, (uint)AID.StridentShriek);
 sealed class ConvulsiveCrush(BossModule module) : Components.SingleTargetDelayableCast(module, (uint)AID.ConvulsiveCrush);
@@ -50,7 +56,9 @@ sealed class PoisonHeartVoidzone(BossModule module) : Components.VoidzoneAtCastT
         var enemies = module.Enemies((uint)OID.PoisonVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -58,7 +66,9 @@ sealed class PoisonHeartVoidzone(BossModule module) : Components.VoidzoneAtCastT
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -76,7 +86,10 @@ sealed class WrithingRiot(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -85,11 +98,16 @@ sealed class WrithingRiot(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else if (aoe.Shape == aoes[0].Shape)
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes[..max];
     }
@@ -112,6 +130,7 @@ sealed class WrithingRiot(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.RearSweep:
@@ -120,6 +139,7 @@ sealed class WrithingRiot(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

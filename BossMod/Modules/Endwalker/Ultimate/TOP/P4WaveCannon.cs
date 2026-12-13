@@ -10,8 +10,12 @@ sealed class P4WaveCannonProtean(BossModule module) : Components.GenericBaitAway
     {
         NumCasts = 0;
         if (_source != null)
+        {
             foreach (var p in Raid.WithoutSlot(true, true, true))
+            {
                 CurrentBaits.Add(new(_source, p, _shape));
+            }
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -50,39 +54,58 @@ sealed class P4WaveCannonStack : BossComponent
     public P4WaveCannonStack(BossModule module) : base(module)
     {
         foreach (var (s, g) in Service.Config.Get<TOPConfig>().P4WaveCannonAssignments.Resolve(Raid))
+        {
             _playerGroups[s] = g;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!Imminent)
+        {
             return;
+        }
+
         var clips = 0;
         foreach (var (s, p) in Raid.WithSlot(true, true, true))
         {
             if (_targets[s] && _shape.Check(actor.Position, Arena.Center, Angle.FromDirection(p.Position - Arena.Center)))
+            {
                 ++clips;
+            }
         }
         if (clips != 1)
+        {
             hints.Add(clips == 0 ? "Share the stack!" : "GTFO from second stack!");
+        }
     }
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (SafeDir(slot) is var safeDir && safeDir != default)
+        {
             movementHints.Add(actor.Position, Arena.Center + 12f * safeDir.ToDirection(), Colors.Safe);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Imminent)
+        {
             foreach (var (s_, p) in Raid.WithSlot(true))
+            {
                 if (_targets[s_])
+                {
                     _shape.Outline(Arena, Arena.Center, Angle.FromDirection(p.Position - Arena.Center), Colors.Safe);
+                }
+            }
+        }
 
         var safeDir = SafeDir(pcSlot);
         if (safeDir != default)
+        {
             Arena.ZoneCircleOutline(Arena.Center + 12 * safeDir.ToDirection(), 1, Colors.Safe);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -92,7 +115,10 @@ sealed class P4WaveCannonStack : BossComponent
             case (uint)AID.P4WaveCannonStackTarget:
                 _targets.Set(Raid.FindSlot(spell.MainTargetID));
                 if (_targets.NumSetBits() > 1)
+                {
                     InitWestStack();
+                }
+
                 break;
             case (uint)AID.P4WaveCannonStack:
                 Imminent = false;
@@ -109,17 +135,30 @@ sealed class P4WaveCannonStack : BossComponent
         {
             var g = _playerGroups[i];
             if ((g & 1) == 0)
+            {
                 _westStack.Set(i);
+            }
+
             if (g == 6)
+            {
                 w4 = i;
+            }
+
             if (g == 7)
+            {
                 e4 = i;
+            }
+
             if (_targets[i] && (maxTarget < 0 || g > _playerGroups[maxTarget]))
+            {
                 maxTarget = i;
+            }
         }
 
         if (_westStack.None())
+        {
             return; // no assignments available
+        }
 
         var westTargets = _westStack & _targets;
         if (westTargets.None())

@@ -13,7 +13,7 @@ public enum OID : uint
     WhiteDissonance = 0x1EB16A, // R0.5
     BlackDissonance = 0x1EB16B, // R0.5
     Tower = 0x1EB16D, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -79,4 +79,14 @@ public enum AID : uint
 public enum IconID : uint
 {
     LighterNote = 1 // player
+}
+
+public enum TetherID : uint
+{
+    TrafficLights = 54, // Helper/BossP2->BossP2/Helper
+}
+
+public enum SID : uint
+{
+    Distorted = 2535, // BossP2->player, extra=0x0
 }

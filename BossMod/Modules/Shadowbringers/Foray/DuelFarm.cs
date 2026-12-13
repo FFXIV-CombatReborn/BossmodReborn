@@ -53,7 +53,9 @@ public abstract class DuelFarm<Duel> : ZoneModule where Duel : struct, Enum
     private void OnFateSpawn(ClientState.OpFateInfo fate)
     {
         if (GetFateID(FarmTarget) == fate.FateID)
+        {
             FarmTarget = default;
+        }
     }
 
     protected override void Dispose(bool disposing)
@@ -87,35 +89,49 @@ public abstract class DuelFarm<Duel> : ZoneModule where Duel : struct, Enum
                 {
                     ++count;
                     if (count >= farmMax)
+                    {
                         return;
+                    }
                 }
             }
         }
 
         if (farmNameID == 0)
+        {
             return;
+        }
 
         // only need to check "undesirable" targets, as mobs already attacking party members will be handled by autofarm
         static bool canTarget(AIHints.Enemy enemy) => enemy.Priority == AIHints.Enemy.PriorityUndesirable && (!globalConfig.AssistMode || enemy.Actor.InCombat);
 
         foreach (var e in hints.PotentialTargets)
+        {
             if (e.Actor.NameID == farmNameID)
+            {
                 if (canTarget(e) && (e.Actor.Position - player.Position).LengthSq() <= farmRange * farmRange)
                 {
                     if (e.Actor.InCombat)
+                    {
                         // someone else pulled
                         e.Priority = 0;
+                    }
                     else
+                    {
                         // we pull
                         e.ShouldBeTargeted = true;
+                    }
                 }
+            }
+        }
     }
 
     public override void DrawExtra()
     {
         var tar = FarmTarget;
         if (UICombo.Enum("Prep", ref tar, t => GetAttr(t)?.Label ?? t.ToString()))
+        {
             FarmTarget = tar;
+        }
 
         ImGui.Spacing();
 
@@ -125,10 +141,12 @@ public abstract class DuelFarm<Duel> : ZoneModule where Duel : struct, Enum
         modified |= ImGui.DragFloat("Max distance to look for new mobs", ref globalConfig.MaxPullDistance, 1, 20, 120);
         ImGui.SetNextItemWidth(200);
         modified |= ImGui.DragInt("Max mobs to pull (set to 0 for no limit)", ref globalConfig.MaxPullCount, 1, 0, 30);
-        modified |= ImGui.Checkbox("Assist mode (only attack mobs that are already in combat)", ref globalConfig.AssistMode);
+        modified |= UIMisc.Checkbox("Assist mode (only attack mobs that are already in combat)", ref globalConfig.AssistMode);
 
         if (modified)
+        {
             globalConfig.Modified.Fire();
+        }
     }
 }
 

@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x38CD, // R4.4
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -21,7 +21,7 @@ public enum AID : uint
     Overcharge = 29146 // Boss->self, 3.0s cast, range 11 120-degree cone aoe
 }
 
-class ThermobaricCharge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThermobaricCharge, 20);
+class ThermobaricCharge(BossModule module) : Components.ProximityAOEs(module, (uint)AID.ThermobaricCharge, 20);
 class HyperchargeInner(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HyperchargeInner, 10);
 class HyperchargeOuter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HyperchargeOuter, new AOEShapeDonut(12, 30));
 class TargetedSupport(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TargetedSupportAOE, 5);
@@ -42,7 +42,7 @@ class D132MagitekVanguardF1States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 15, NameID = 2116)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 15, NameID = 2116)]
 public class D132MagitekVanguardF1(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Square(new(-13, 31), 19.5f, 11.Degrees()), new Rectangle(new(-9.107f, 51.025f), 8, 1.25f, 11.Degrees())],

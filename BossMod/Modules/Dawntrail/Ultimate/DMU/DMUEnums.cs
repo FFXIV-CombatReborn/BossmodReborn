@@ -18,14 +18,14 @@ public enum OID : uint
     Actor1ebfb4 = 0x1EBFB4, // R0.500, x1, EventObj type
 
     // Phase 2
-    BossP2 = 0x4C32,
+    BossP2 = 0x4C32, // R=6.020
     P2KefkaHelpers = 0x4C39, // R3.500, x0 (spawn during fight)
     YellowTriangle = 0x1EBFB2, // R0.500, x0 (spawn during fight), EventObj type
     YellowTriangle1 = 0x1EBFB3, // R0.500, x0 (spawn during fight), EventObj type
 
     // Phase 3
-    Chaos = 0x4C34,
-    Exdeath = 0x4C35,
+    Chaos = 0x4C34, // R=6.000
+    Exdeath = 0x4C35, // R=3.800
     KefkaP3 = 0x4BFB, // R2.700, x0 (spawn during fight)
     Kefka1P3 = 0x482B, // R6.000, x0 (spawn during fight)
     WindP3 = 0x1EC03C, // R0.500, x0 (spawn during fight), EventObj type
@@ -36,7 +36,7 @@ public enum OID : uint
     _Gen_Actor1ec03d = 0x1EC03D, // R0.500, x0 (spawn during fight), EventObj type
 
     // Phase 4
-    KefkaP4 = 0x482B,
+    KefkaP4 = 0x482B, // R=6.000
     NeoExdeath = 0x4C36, // R9.000, x0 (spawn during fight)
     ChaosP4 = 0x4C33, // R6.000, x0 (spawn during fight)
 
@@ -400,21 +400,21 @@ public enum IconID : uint
 public enum Animations : uint
 {
     // Phase 1
-    PulseOrbStart = 0x400080,
-    PulseOrbEnd = 0x1000200,
-    PuddleSoakReady = 0x100020,
-    PuddleExplosion = 0x40008,
-    EyeStart = 0x400080,
-    EyeEnd = 0x1000200,
+    PulseOrbStart = 0x400080, // Orb animation that starts the east or west Pulse AoE
+    PulseOrbEnd = 0x1000200, // End of the Pulse orb animation
+    PuddleSoakReady = 0x100020, // Gravitas puddle animation used to time the invert resolution
+    PuddleExplosion = 0x40008, // Gravitas puddle resolution animation
+    EyeStart = 0x400080, // Graven Image eye animation that starts the gaze hazard
+    EyeEnd = 0x1000200, // End of the Graven Image eye animation
 
     // Phase 2
-    TriangleFlyingDown = 0x100020,
-    TriangleLanded = 0x400080,
-    TriangleExplosion = 0x40008,
+    TriangleFlyingDown = 0x100020, // Yellow triangle descent animation
+    TriangleLanded = 0x400080, // Yellow triangle landing animation
+    TriangleExplosion = 0x40008, // Yellow triangle resolution animation
 
     // Phase 5
-    TowerGlow = 0x100020,
-    TowerExplosion = 0x10040,
+    TowerGlow = 0x100020, // Ice, fire or thunder tower lights up and becomes active
+    TowerExplosion = 0x10040, // Ice, fire or thunder tower resolves
 }
 
 public enum TetherID : uint

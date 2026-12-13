@@ -37,7 +37,10 @@ class QuintupleSneeze(BossModule module) : Components.GenericAOEs(module)
             var max = count > 2 ? 2 : count;
             var aoesLen = max;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             for (var i = 0; i < max; ++i)
             {
@@ -93,5 +96,5 @@ class BurfurlurStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10617)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10617)]
 public class Burfurlur(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

@@ -2,49 +2,49 @@ namespace BossMod.Heavensward.Dungeon.D14HullbreakerIsleHard.D142Ymir;
 
 public enum OID : uint
 {
-    Boss = 0x1643,
-    YmirIce = 0x1644,
-    Icicle = 0x1645,
-    Helper = 0x1679,
-    Slime = 0x1EA0D7
+    Boss = 0x1643, // R=3.000
+    YmirIce = 0x1644, // R=3.000
+    Icicle = 0x1645, // R=1.800
+    Helper = 0x1679, // R=0.500
+    Slime = 0x1EA0D7 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss/YmirIce->player, no cast, single-target
 
-    Submerge = 6113,
-    Emerge = 6114,
-    HeadSnatch = 6123,
-    BlanketThunder = 6124,
+    Submerge = 6113, // Boss/YmirIce->location, no cast, range 0 circle
+    Emerge = 6114, // YmirIce/Boss->self, no cast, single-target
+    HeadSnatch = 6123, // Boss->self, no cast, range 6+R ?-degree cone
+    BlanketThunder = 6124, // Boss->self, 3.0s cast, range 40 circle
     LightningChain = 6125,
-    ExcretionVisual = 6115,
-    Excretion = 6116,
-    MegavoltVisual = 6118,
-    Megavolt = 6117,
-    FlashFreeze = 6119,
-    IcebergVisual = 6120,
-    Iceberg = 6121,
-    Shardstorm = 6122
+    ExcretionVisual = 6115, // Boss->self, no cast, single-target
+    Excretion = 6116, // Helper->location, 3.0s cast, range 3 circle
+    MegavoltVisual = 6118, // Boss->self, 7.0s cast, single-target
+    Megavolt = 6117, // Helper->player, no cast, range 3 circle
+    FlashFreeze = 6119, // YmirIce->self, 4.0s cast, range 40 circle
+    IcebergVisual = 6120, // YmirIce->self, 5.0s cast, single-target
+    Iceberg = 6121, // spread marker
+    Shardstorm = 6122 // Icicle->self, 3.0s cast, range 15 circle
 }
 
 public enum SID : uint
 {
-    Fetters = 901,
-    ThinIce = 911,
-    LightningChain = 1077,
-    VulnerabilityUp = 64
+    Fetters = 901, // none->player, extra=0x0
+    ThinIce = 911, // none->player, extra=0x64
+    LightningChain = 1077, // none->player, extra=0x0
+    VulnerabilityUp = 64 // Icicle->player, extra=0x0
 }
 
 public enum IconID : uint
 {
-    Megavolt = 23,
-    Iceberg = 67
+    Megavolt = 23, // player->self
+    Iceberg = 67 // player->self
 }
 
 public enum TetherID : uint
 {
-    LightningChain = 50
+    LightningChain = 50 // player->player
 }
 
 sealed class HeadSnatch(BossModule module) : Components.Cleave(module, (uint)AID.HeadSnatch, new AOEShapeCone(9f, 45f.Degrees()), [(uint)OID.Boss, (uint)OID.YmirIce]);

@@ -50,11 +50,16 @@ class RamsDragonVoice(BossModule module) : Components.GenericAOEs(module)
                 if (i == 0)
                 {
                     if (countA > 1)
+                    {
                         aoe.Color = Colors.Danger;
+                    }
+
                     aoe.Risky = true;
                 }
                 else
+                {
                     aoe.Risky = false;
+                }
             }
             return aoes;
         }
@@ -63,7 +68,10 @@ class RamsDragonVoice(BossModule module) : Components.GenericAOEs(module)
         {
             var aoesLen = countS;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             var shapes = CollectionsMarshal.AsSpan(_shapes);
             var pos = Module.PrimaryActor.Position.Quantized();
@@ -100,12 +108,19 @@ class RamsDragonVoice(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (_aoes.Count != 0 || _shapes.Count != 0)
+        {
             return;
+        }
 
         if (modelState == 4)
+        {
             AddAOEs(circle, donut);
+        }
         else if (modelState == 5)
+        {
             AddAOEs(donut, circle);
+        }
+
         void AddAOEs(AOEShape first, AOEShape second)
         {
             _shapes.Add((first, WorldState.FutureTime(2.4d)));
@@ -124,9 +139,14 @@ class RamsDragonVoice(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.SongsOfIceAndThunder:
             case (uint)AID.SongsOfThunderAndIce:
                 if (_aoes.Count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
                 else if (_shapes.Count != 0)
+                {
                     _shapes.RemoveAt(0);
+                }
+
                 break;
         }
     }
@@ -152,33 +172,49 @@ class Cacophony(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
+        {
             aoes[i] = new(circle, _orbs[i].Position);
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.Cacophony)
+        {
             _orbs.Add(source);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ChaoticChorus)
+        {
             _orbs.Remove(caster);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var count = _orbs.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var w = _orbs[i];

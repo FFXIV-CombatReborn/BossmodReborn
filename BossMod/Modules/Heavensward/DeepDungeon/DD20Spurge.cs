@@ -33,7 +33,6 @@ class BossAdds(BossModule module) : Components.Adds(module, (uint)OID.PalaceHorn
                     break;
                 case (uint)OID.PalaceHornet:
                     e.Priority = 2;
-                    e.ForbidDOTs = true;
                     break;
             }
         }
@@ -59,5 +58,5 @@ class DD20SpurgeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 175, NameID = 4999)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 175, NameID = 4999)]
 public class DD20Spurge(WorldState ws, Actor primary) : BossModule(ws, primary, SharedBounds.ArenaBounds2090110.Center, SharedBounds.ArenaBounds2090110);

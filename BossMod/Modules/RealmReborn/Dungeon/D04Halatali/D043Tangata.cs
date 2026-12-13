@@ -41,7 +41,9 @@ class PlainPound(BossModule module) : Components.ConcentricAOEs(module, _shapes)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PlainPound)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -109,7 +111,15 @@ public class D043Tangata(WorldState ws, Actor primary) : BossModule(ws, primary,
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
-        Arena.Actors(WorldState.Actors.Where(x => !x.IsAlly && x.FindStatus(SID.BurningWard) == null && x.Position.AlmostEqual(Arena.Center, Bounds.Radius)));
+        var center = Arena.Center;
+        var radius = Bounds.Radius;
+        foreach (var x in WorldState.Actors)
+        {
+            if (!x.IsAlly && x.Position.AlmostEqual(center, radius) && x.FindStatus((uint)SID.BurningWard) == null)
+            {
+                Arena.Actor(x);
+            }
+        }
     }
 
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

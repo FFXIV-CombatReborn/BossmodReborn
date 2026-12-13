@@ -19,7 +19,10 @@ class CrimsonCycloneBounce(BossModule module) : Components.GenericAOEs(module)
         _active.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
+        {
             _active.Add(_aoes[i].aoe);
+        }
+
         return CollectionsMarshal.AsSpan(_active);
     }
 
@@ -31,7 +34,9 @@ class CrimsonCycloneBounce(BossModule module) : Components.GenericAOEs(module)
         {
             var a = arrows[i];
             if (a.EventState != 7 && _seen.Add(a.InstanceID))
+            {
                 _aoes.Add((a.InstanceID, new(_shape, a.Position.Quantized(), a.Rotation, WorldState.FutureTime(9.5d), risky: false)));
+            }
         }
 
         var now = WorldState.CurrentTime;
@@ -50,7 +55,9 @@ class CrimsonCycloneBounce(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.CrimsonCyclone1)
+        {
             return;
+        }
 
         var activation = WorldState.FutureTime(3.1d);
         var count = _aoes.Count;
@@ -64,12 +71,16 @@ class CrimsonCycloneBounce(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.Actor1ea9a4 || state != 0x00040008u)
+        {
             return;
+        }
 
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].id == actor.InstanceID)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
         _seen.Remove(actor.InstanceID);
     }
@@ -77,7 +88,9 @@ class CrimsonCycloneBounce(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.CrimsonCyclone4)
+        {
             return;
+        }
 
         ++NumCasts;
         for (var i = _aoes.Count - 1; i >= 0; --i)
@@ -115,14 +128,18 @@ class TimeBomb(BossModule module) : Components.GenericAOEs(module)
         for (var i = _clocks.Count - 1; i >= 0; --i)
         {
             if (now > _clocks[i].activation.AddSeconds(3d))
+            {
                 _clocks.RemoveAt(i);
+            }
         }
     }
 
     public override void OnActorEState(Actor actor, ushort state)
     {
         if (actor.OID != (uint)OID.Actor1ea9a5)
+        {
             return;
+        }
 
         var count = _clocks.Count;
         if (state == 0x0008)
@@ -148,7 +165,9 @@ class TimeBomb(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (offset == null)
+        {
             return;
+        }
 
         var rot = actor.Rotation + offset.Value;
         for (var i = 0; i < count; ++i)
@@ -166,7 +185,9 @@ class TimeBomb(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.TimeBomb2)
+        {
             return;
+        }
 
         var count = _clocks.Count;
         for (var i = 0; i < count; ++i)
@@ -183,26 +204,34 @@ class TimeBomb(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.TimeBomb2)
+        {
             return;
+        }
 
         ++NumCasts;
         for (var i = _clocks.Count - 1; i >= 0; --i)
         {
             var c = _clocks[i];
             if (c.id == caster.InstanceID || c.origin.AlmostEqual(spell.LocXZ, 2f))
+            {
                 _clocks.RemoveAt(i);
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.TimeBomb2)
+        {
             return;
+        }
 
         for (var i = _clocks.Count - 1; i >= 0; --i)
         {
             if (_clocks[i].origin.AlmostEqual(caster.Position, 2f))
+            {
                 _clocks.RemoveAt(i);
+            }
         }
     }
 }
@@ -212,13 +241,17 @@ class EruptionBait(BossModule module) : Components.BaitAwayIcon(module, 8f, (uin
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == IID && BaitSource(actor) is var src && src != null)
+        {
             CurrentBaits.Add(new(src, WorldState.Actors.Find(targetID) ?? actor, Shape, WorldState.FutureTime(ActivationDelay), maxCasts: 3));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Eruption || CurrentBaits.Count == 0)
+        {
             return;
+        }
 
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         var len = baits.Length;
@@ -237,9 +270,13 @@ class EruptionBait(BossModule module) : Components.BaitAwayIcon(module, 8f, (uin
         {
             ref var b = ref baits[bestIdx];
             if (--b.MaxCasts <= 0)
+            {
                 CurrentBaits.RemoveAt(bestIdx);
+            }
             else
+            {
                 b.Activation = WorldState.FutureTime(2.5d);
+            }
         }
     }
 
@@ -250,7 +287,9 @@ class EruptionBait(BossModule module) : Components.BaitAwayIcon(module, 8f, (uin
         for (var i = CurrentBaits.Count - 1; i >= 0; --i)
         {
             if (now > CurrentBaits[i].Activation.AddSeconds(7d))
+            {
                 CurrentBaits.RemoveAt(i);
+            }
         }
     }
 }
@@ -263,9 +302,14 @@ class TheHandOfTime(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID != (uint)OID.Actor22a6 || tether.ID is not ((uint)TetherID.Tether5 or (uint)TetherID.Tether78))
+        {
             return;
+        }
+
         if (WorldState.Actors.Find(tether.Target) is not { } target)
+        {
             return;
+        }
 
         var active = tether.ID == (uint)TetherID.Tether78;
         var activation = active ? WorldState.CurrentTime : WorldState.FutureTime(5.9d);
@@ -284,14 +328,18 @@ class TheHandOfTime(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID is not ((uint)TetherID.Tether5 or (uint)TetherID.Tether78))
+        {
             return;
+        }
 
         var active = tether.ID == (uint)TetherID.Tether78;
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var t = _tethers[i];
             if (t.source == source && t.active == active)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -301,7 +349,9 @@ class TheHandOfTime(BossModule module) : BossComponent(module)
         {
             var t = _tethers[i];
             if (t.source.IsDeadOrDestroyed || t.target.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -313,12 +363,18 @@ class TheHandOfTime(BossModule module) : BossComponent(module)
         {
             var (source, target, active, _) = _tethers[i];
             if (target == actor)
+            {
                 hints.Add("Stretch tether away from nail!", actor.Position.InCircle(source.Position, StretchDistance));
+            }
             else if (active && actor.Position.InRect(source.Position, target.Position, TetherHalfWidth))
+            {
                 touching = true;
+            }
         }
         if (touching)
+        {
             hints.Add("Avoid nail tethers!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -328,9 +384,13 @@ class TheHandOfTime(BossModule module) : BossComponent(module)
         {
             var (source, target, active, activation) = _tethers[i];
             if (target == actor)
+            {
                 hints.AddForbiddenZone(new SDCircle(source.Position, StretchDistance), activation);
+            }
             else if (active)
+            {
                 hints.AddForbiddenZone(new SDRect(source.Position, target.Position, TetherHalfWidth));
+            }
         }
     }
 
@@ -343,7 +403,9 @@ class TheHandOfTime(BossModule module) : BossComponent(module)
             Arena.AddLine(source.Position, target.Position, active ? Colors.Danger : Colors.Safe);
             Arena.AddCircleUnfilled(source.Position, 1.5f, Colors.Danger);
             if (target == pc)
+            {
                 Arena.AddCircleUnfilled(source.Position, StretchDistance, Colors.Danger);
+            }
         }
     }
 }
@@ -355,7 +417,9 @@ class Hellfire(BossModule module) : Components.RaidwideInstant(module, (uint)AID
     public override void Update()
     {
         if (!_gigasSpawned && Module.Enemies((uint)OID.Gigas).Count > 0)
+        {
             _gigasSpawned = true;
+        }
     }
 
     public override void OnActorTargetable(Actor actor)
@@ -381,7 +445,9 @@ class GigasTether(BossModule module) : BossComponent(module)
             {
                 var (a, b) = _tethers[i];
                 if (a == source && b == target || a == target && b == source)
+                {
                     return;
+                }
             }
             _tethers.Add((source, target));
         }
@@ -390,13 +456,17 @@ class GigasTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether14)
+        {
             return;
+        }
 
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var (a, b) = _tethers[i];
             if (a == source || b == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -406,7 +476,9 @@ class GigasTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a.IsDeadOrDestroyed || b.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 

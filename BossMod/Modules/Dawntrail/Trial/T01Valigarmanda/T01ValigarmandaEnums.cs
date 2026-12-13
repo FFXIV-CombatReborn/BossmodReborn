@@ -3,8 +3,8 @@
 public enum OID : uint
 {
     Boss = 0x4115, // R20.0
-    Valigarmanda1 = 0x417A,
-    Valigarmanda2 = 0x4179,
+    Valigarmanda1 = 0x417A, // R=0.000
+    Valigarmanda2 = 0x4179, // R=0.000
     FeatherOfRuin = 0x4116, // R2.68
     ArcaneSphere1 = 0x4181, // R1.0
     ArcaneSphere2 = 0x4493, // R1.0
@@ -12,7 +12,7 @@ public enum OID : uint
     FlameKissedBeacon = 0x438B, // R4.8
     GlacialBeacon = 0x438C, // R4.8
     ThunderousBeacon = 0x438A, // R4.8
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

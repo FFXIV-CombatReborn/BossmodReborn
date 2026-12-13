@@ -7,7 +7,7 @@ public enum OID : uint
     FlameAndSulphurRock = 0x1EB894, // R0.5
     ShishuWhiteBaboon = 0x3F5D, // R1.02
     BallOfLevin = 0x3F60, // R0.69-2.3
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

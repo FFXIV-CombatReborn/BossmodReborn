@@ -31,8 +31,8 @@ public enum AID : uint
     ElectricWhorl = 33186, // 3E09->self, 4.0s cast, range 60 circle
     HexEye = 32731, // 3E56->self, 3.0s cast, range 5 circle
     EclipticMeteor = 33043, // 3DC9->self, 12.0s cast, range 50 circle
-    TheDragonsVoice2 = 32910,
-    AllaganFear = 32896,
+    TheDragonsVoice2 = 32910, // the Dragon's Voice, 3.5s base cast, 30y outer radius donut
+    AllaganFear = 32896, // Allagan Fear, 3.5s base cast, 30y circle
     HighVoltage = 32878, // 3E64->self, 7.5s cast, range 30 circle
     AquaSpear = 32500, // 3E12->self, 5.5s cast, width 5 charge, must be LOSed
     Sucker = 32477, // 3E08->self, 3.5s cast, range 25 circle, draw-in
@@ -57,8 +57,8 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    BlazeSpikes = 197,
-    IceSpikes = 198
+    BlazeSpikes = 197, // Elemental spikes are dealing fire damage to attackers.
+    IceSpikes = 198 // Elemental spikes are dealing ice damage to and sometimes slowing down attackers.
 }
 
 public abstract class EOFloorModule(WorldState ws) : AutoClear(ws, 90)
@@ -82,7 +82,10 @@ public abstract class EOFloorModule(WorldState ws) : AutoClear(ws, 90)
             case (uint)AID.Infatuation:
                 Interrupts.Add(actor);
                 if (Palace.Floor < 60)
+                {
                     Stuns.Add(actor);
+                }
+
                 break;
 
             // gazes

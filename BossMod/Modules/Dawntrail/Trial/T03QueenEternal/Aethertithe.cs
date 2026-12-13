@@ -10,7 +10,10 @@ sealed class Aethertithe(BossModule module) : Components.GenericAOEs(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (index != 0x00)
+        {
             return;
+        }
+
         Angle? angle = state switch
         {
             0x04000100u => -55f.Degrees(),

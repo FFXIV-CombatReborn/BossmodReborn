@@ -1,6 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
 
-namespace BossMod.ReplayAnalysis;
+namespace BossMod.Replays.Analysis;
 
 sealed class StatusInfo : CommonEnumInfo
 {
@@ -33,7 +33,7 @@ sealed class StatusInfo : CommonEnumInfo
                 }
                 foreach (var status in replay.EncounterStatuses(enc))
                 {
-                    if (ReplayVisualization.OpList.BoringSIDs.Contains(status.ID) ||
+                    if (Replays.Visualization.OpList.BoringSIDs.Contains(status.ID) ||
                         status.Source?.Type is ActorType.Player or ActorType.Pet or ActorType.Chocobo or ActorType.Buddy ||
                         status.Target.Type is ActorType.Pet or ActorType.Chocobo)
                     {
@@ -89,6 +89,8 @@ sealed class StatusInfo : CommonEnumInfo
             ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
     }
+
+    public List<string> MissingEnumMembers() => EnumMembers(true);
 
     private List<string> EnumMembers(bool missingOnly)
     {

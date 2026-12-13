@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x3D9A, // R19.0
     DarkWanderer = 0x3D9B, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500
 }
 
 public enum AID : uint
@@ -41,7 +41,9 @@ class CreatureOfDarkness(BossModule module) : Components.Voidzone(module, 2f, Ge
         var enemies = module.Enemies((uint)OID.DarkWanderer);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -49,7 +51,9 @@ class CreatureOfDarkness(BossModule module) : Components.Voidzone(module, 2f, Ge
         {
             var z = enemies[i];
             if (z.ModelState.AnimState1 == 1)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -68,5 +72,5 @@ class DD30TiamatsCloneStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 899, NameID = 12242)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 899, NameID = 12242)]
 public class DD30TiamatsClone(WorldState ws, Actor primary) : BossModule(ws, primary, new(-300f, -300f), new ArenaBoundsSquare(19.5f));

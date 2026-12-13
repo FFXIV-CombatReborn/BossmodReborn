@@ -8,7 +8,7 @@ public enum OID : uint
     TrapToad = 0x1EB0E4, // R0.500, EventObj type, spawn during fight
     TrapIce = 0x1EB0E5, // R0.500, EventObj type, spawn during fight
     TrapMini = 0x1EB0E6, // R0.500, EventObj type, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x24, 523 type
 }
 
 public enum AID : uint

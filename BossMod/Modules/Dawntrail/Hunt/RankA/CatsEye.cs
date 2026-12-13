@@ -17,6 +17,16 @@ public enum AID : uint
     BloodshotGazeInverted = 39668, // Boss->players, 5.0s cast, range 8 circle, inverted.
 }
 
+public enum IconID : uint
+{
+    BloodshotGaze = 548, // player
+}
+
+public enum SID : uint
+{
+    WanderingEyes = 4010, // Boss->Boss, extra=0x0
+}
+
 sealed class CatsEyeGaze(BossModule module) : Components.CastGaze(module, (uint)AID.CatsEye1);
 sealed class CatsEyeInvertedGaze(BossModule module) : Components.CastGaze(module, (uint)AID.CatsEye2, true);
 sealed class GravitationalWave(BossModule module) : Components.RaidwideCast(module, (uint)AID.GravitationalWave);

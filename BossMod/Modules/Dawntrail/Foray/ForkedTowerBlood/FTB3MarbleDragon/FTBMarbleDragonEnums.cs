@@ -72,3 +72,9 @@ public enum SID : uint
     GelidGaol = 4335, // Helper->player, extra=0x0
     DamageUp = 2550 // IceGolem->IceGolem, extra=0x1
 }
+
+public enum IconID : uint
+{
+    Tankbuster = 218, // player->self
+    LockOn = 23, // player->self
+}

@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x46B5, // R3.25
     Tentacle = 0x46B7, // R7.2-12.024
     JestingJackanapes = 0x46B6, // R0.75
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x14, Helper type
 }
 
 public enum AID : uint

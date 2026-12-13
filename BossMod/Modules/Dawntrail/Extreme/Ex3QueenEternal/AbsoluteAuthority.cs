@@ -13,7 +13,10 @@ sealed class AbsoluteAuthorityExpansionBoot(BossModule module) : Components.Unif
         {
             case (uint)SID.AuthoritysExpansion:
                 if (!_config.AbsoluteAuthorityIgnoreFlares)
+                {
                     AddSpread(actor, status.ExpireAt);
+                }
+
                 break;
             case (uint)SID.AuthoritysBoot:
                 AddStack(actor, status.ExpireAt);
@@ -39,7 +42,9 @@ sealed class AbsoluteAuthorityHeel(BossModule module) : Components.GenericStackS
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.AuthoritysHeel && Stacks.Count == 0)
+        {
             Stacks.Add(new(actor, 1.5f, 8, 8, activation: WorldState.FutureTime(5.1d)));
+        }
     }
 
     public override void Update()

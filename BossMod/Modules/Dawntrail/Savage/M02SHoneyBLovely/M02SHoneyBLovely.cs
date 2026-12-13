@@ -38,5 +38,5 @@ sealed class PoisonStingVoidzone(BossModule module) : Components.Voidzone(module
 }
 sealed class BeeSting(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.BeeStingAOE, 6f, 4, 4);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 988, NameID = 12685, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 988, NameID = 12685, PlanLevel = 100)]
 public sealed class M02SHoneyBLovely(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f));

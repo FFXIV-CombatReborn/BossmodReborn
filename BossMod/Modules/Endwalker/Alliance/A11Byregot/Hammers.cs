@@ -36,7 +36,9 @@ sealed class HammersCells(BossModule module) : Components.GenericAOEs(module, (u
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Active = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -60,7 +62,10 @@ sealed class HammersCells(BossModule module) : Components.GenericAOEs(module, (u
                 _ => default
             };
             if (movement == default)
+            {
                 return;
+            }
+
             var i = index - 0x07;
             LineOffset[i] = offset;
             LineMovement[i] = movement;
@@ -129,7 +134,9 @@ sealed class HammersSpire(BossModule module) : Components.SimpleAOEs(module, (ui
                     {
                         var center = HammersCells.CellCenter(x, z);
                         if (!CellSafe(x, z, true) && CellSafe(x, z, false) && !aoe.Check(center))
+                        {
                             safespots.Add(center);
+                        }
                     }
                 }
                 var count = safespots.Count;
@@ -150,7 +157,10 @@ sealed class HammersSpire(BossModule module) : Components.SimpleAOEs(module, (ui
                 {
                     var off = _cells.LineOffset[z + 2];
                     if (future)
+                    {
                         off += _cells.LineMovement[z + 2];
+                    }
+
                     return Math.Abs(x - off) > 1;
                 }
             }

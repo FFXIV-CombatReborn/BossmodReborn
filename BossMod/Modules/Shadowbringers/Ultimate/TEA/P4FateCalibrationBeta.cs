@@ -65,7 +65,10 @@ sealed class P4FateCalibrationBetaDebuffs(BossModule module) : P4ForcedMarchDebu
                 // these are always cast at two beacons
                 var slot = _proj?.ProjectionOwner(spell.MainTargetID) ?? -1;
                 if (slot >= 0)
+                {
                     InitColor(_colors[slot], slot);
+                }
+
                 break;
         }
     }
@@ -81,8 +84,13 @@ sealed class P4FateCalibrationBetaDebuffs(BossModule module) : P4ForcedMarchDebu
     private int GuessLightBeacon()
     {
         for (var i = 0; i < PartyState.MaxPartySize; ++i)
+        {
             if (_colors[i] == Color.Light && i != _sharedSentence && !_farTethers.Contains(i) && !_nearTethers.Contains(i))
+            {
                 return i;
+            }
+        }
+
         return -1;
     }
 
@@ -91,15 +99,21 @@ sealed class P4FateCalibrationBetaDebuffs(BossModule module) : P4ForcedMarchDebu
         for (var i = 0; i < PartyState.MaxPartySize; ++i)
         {
             if (_colors[i] != color)
+            {
                 continue;
+            }
 
             if (i == beacon)
             {
                 Debuffs[i] = color == Color.Light ? Debuff.LightBeacon : Debuff.DarkBeacon;
                 if (color == Color.Light)
+                {
                     LightBeacon = Raid[i];
+                }
                 else
+                {
                     DarkBeacon = Raid[i];
+                }
             }
             else
             {
@@ -122,13 +136,17 @@ sealed class P4FateCalibrationBetaJJump(BossModule module) : Components.GenericB
     {
         CurrentBaits.Clear();
         if (!_enabled)
+        {
             return;
+        }
 
         foreach (var source in _jumpers)
         {
             var target = Raid.WithoutSlot(false, true, true).FarthestFrom(source.Position);
             if (target != null)
+            {
                 CurrentBaits.Add(new(source, target, _shape));
+            }
         }
     }
 
@@ -171,7 +189,9 @@ sealed class P4FateCalibrationBetaOpticalSight(BossModule module) : Components.U
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_mechanic != Mechanic.Unknown)
+        {
             hints.Add($"{_mechanic} after jumps");
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -185,7 +205,10 @@ sealed class P4FateCalibrationBetaOpticalSight(BossModule module) : Components.U
                 _mechanic = Mechanic.Stack;
                 var target = Raid[Module.FindComponent<P4FateProjection>()?.ProjectionOwner(spell.MainTargetID) ?? -1];
                 if (target != null)
+                {
                     _stackTargets.Add(target);
+                }
+
                 break;
             case (uint)AID.IndividualReprobation:
                 Spreads.Clear();

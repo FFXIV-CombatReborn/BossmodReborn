@@ -5,7 +5,7 @@ public enum OID : uint
     ThundergustGriffin = 0x4A65, // R6.9
     BallLightning = 0x4A66, // R2.0
     ShockStorm = 0x4A67, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x41, Helper type
 }
 
 public enum AID : uint

@@ -26,6 +26,11 @@ public enum SID : uint
     Doom = 5187 // Boss->player, extra=0x0
 }
 
+public enum IconID : uint
+{
+    Tankbuster = 218, // Player->self
+}
+
 sealed class Triclip(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Triclip);
 sealed class Mow(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Mow, new AOEShapeCone(8.25f, 60f.Degrees()));
 sealed class FrightfulRoar(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FrightfulRoar, 6f);
@@ -94,7 +99,7 @@ sealed class D081TeratotaurStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus, Chuggalo", PrimaryActorOID = (uint)OID.Teratotaur, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 9u, NameID = 1567u, Category = BossModuleInfo.Category.Dungeon, Expansion = BossModuleInfo.Expansion.RealmReborn, SortOrder = 1)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus, Chuggalo)", PrimaryActorOID = (uint)OID.Teratotaur, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 9u, NameID = 1567u, Category = BossModuleInfo.Category.Dungeon, Expansion = BossModuleInfo.Expansion.RealmReborn, SortOrder = 1)]
 public sealed class D081Teratotaur(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new PolygonCustom([new(-94.9f, -59f), new(-70.2f, -46.1f), new(-55.3f, -46.6f),

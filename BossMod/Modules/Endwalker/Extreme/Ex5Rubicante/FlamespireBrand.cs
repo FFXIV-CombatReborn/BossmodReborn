@@ -28,7 +28,10 @@ sealed class Welts(BossModule module) : Components.GenericStackSpread(module, tr
                 Stacks.Clear();
                 Spreads.Clear();
                 foreach (var t in Raid.WithoutSlot(false, true, true))
+                {
                     Spreads.Add(new(t, 6f));
+                }
+
                 break;
             case (uint)AID.StingingWelt:
                 NextMechanic = Mechanic.Done;
@@ -51,7 +54,9 @@ sealed class Flamerake(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_activation == default)
+        {
             return [];
+        }
 
         if (NumCasts == 0)
         {
@@ -64,7 +69,10 @@ sealed class Flamerake(BossModule module) : Components.GenericAOEs(module)
         {
             var aoesLen = 4;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             float offset = NumCasts == 1 ? 6 : 14;
             for (var i = 0; i < 4; ++i)

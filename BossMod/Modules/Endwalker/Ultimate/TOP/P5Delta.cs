@@ -46,10 +46,14 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
         var p = Players[pcSlot];
         var partner = p.TetherBroken ? null : Raid[p.PartnerSlot];
         if (partner != null)
+        {
             Arena.AddLine(pc.Position, partner.Position);
+        }
 
         foreach (var safeSpot in SafeSpotOffsets(pcSlot))
+        {
             Arena.ZoneCircleOutline(Arena.Center + safeSpot, 1f, Colors.Safe);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -60,7 +64,10 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
             if (closestPlayer != null)
             {
                 if (Players[closestSlot].RocketPunch != null)
+                {
                     ReportError($"Multiple punches spawned for player #{closestSlot}");
+                }
+
                 Players[closestSlot].RocketPunch = actor;
             }
 
@@ -149,7 +156,9 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.BeyondDefenseAOE)
+        {
             _beyondDefenceTarget = WorldState.Actors.Find(spell.MainTargetID);
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
@@ -179,7 +188,9 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
                 _ => default
             };
             if (rotation != default)
+            {
                 ArmRotations[ArmIndex(actor.Position - Arena.Center)] = rotation;
+            }
         }
     }
 
@@ -221,7 +232,9 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
         foreach (ref var p in Players.AsSpan())
         {
             if (p.PairAssignment != PairAssignment.Inner)
+            {
                 continue; // outer stay where they are
+            }
 
             var outerSlots = p.IsLocal ? outerLocal : outerRemote;
             var nearbyOuterSlot = Players[outerSlots.Item1].SideAssignment == p.SideAssignment ? outerSlots.Item1 : outerSlots.Item2;
@@ -237,7 +250,10 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
     {
         var p = Players[slot];
         if (p.PartnerSlot < 0 || _eyeDir == default)
+        {
             return []; // no safe spots yet
+        }
+
         if (NumPunchesSpawned < PartyState.MaxPartySize)
         {
             // no punches yet, show all 4 possible spots
@@ -266,16 +282,22 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
         }
 
         if (p.SideAssignment == SideAssignment.None || p.PairAssignment == PairAssignment.None)
+        {
             return []; // we should have correct assignments by now
+        }
 
         var dirZ = p.SideAssignment == SideAssignment.North ? -1 : 1; // fully symmetrical
         if (!ExplosionsBaited)
         {
             // now we should have correct assignments
             if (p.IsLocal)
+            {
                 return [TransformRelNorth(11f, 11f * dirZ)];
+            }
             else
+            {
                 return [TransformRelNorth(-13f, (p.PairAssignment == PairAssignment.Inner && NumTethersBroken == 0 ? 8f : 4f) * dirZ)];
+            }
         }
 
         if (_beyondDefenceTarget == null)
@@ -284,16 +306,24 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
             if (p.IsLocal)
             {
                 if (p.PairAssignment == PairAssignment.Inner)
+                {
                     return [BaitOffset(dirZ > 0 ? 3 : 0)];
+                }
                 else
+                {
                     return [BaitOffset(dirZ > 0 ? 4 : 5)];
+                }
             }
             else
             {
                 if (p.PairAssignment == PairAssignment.Inner)
+                {
                     return [TransformRelNorth(0, 5f * dirZ)];
+                }
                 else
+                {
                     return [BaitOffset(dirZ > 0 ? 2 : 1)];
+                }
             }
         }
 
@@ -328,11 +358,17 @@ sealed class P5Delta(BossModule module) : BossComponent(module)
         {
             var startingFromSafe = p.SideAssignment == SideAssignment.North == relNorthSafe;
             if (p.PairAssignment == PairAssignment.Inner)
+            {
                 return [TransformRelNorth(-10f, (startingFromSafe ? 12f : 6f) * safeDirZ)];
+            }
             else if (startingFromSafe)
+            {
                 return [TransformRelNorth(15f, 11f * safeDirZ)];
+            }
             else
+            {
                 return [TransformRelNorth(-18f, 2f * safeDirZ)];
+            }
         }
         else if (_distantWorld == Raid[slot])
         {
@@ -389,11 +425,16 @@ sealed class P5DeltaExplosion(BossModule module) : Components.SimpleAOEs(module,
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_delta == null || Casters.Count > 0)
+        {
             return;
+        }
+
         var ps = _delta.Players[pcSlot];
         var partner = Array.Find(Raid.WithSlot(true, true, true), e => _delta.Players[e.Item1].IsLocal == ps.IsLocal && e.Item1 != ps.PartnerSlot && _delta.Players[e.Item1].RocketPunch?.OID != ps.RocketPunch?.OID).Item2;
         if (partner != null)
+        {
             Arena.ZoneCircleOutline(partner.Position, 3f, Colors.Safe);
+        }
     }
 }
 
@@ -504,23 +545,32 @@ sealed class P5DeltaOversampledWaveCannon(BossModule module) : Components.Unifor
         {
             var hit = _shape.Check(actor.Position, _player.Position, _player.Rotation + _playerAngle);
             if (hit != _playerIntendedTargets[slot])
+            {
                 hints.Add(hit ? "GTFO from player monitor!" : "Soak player monitor!");
+            }
         }
 
         if (_boss != null)
         {
             var hit = _shape.Check(actor.Position, _boss.Position, _boss.Rotation + _bossAngle);
             if (hit != _bossIntendedTargets[slot])
+            {
                 hints.Add(hit ? "GTFO from boss monitor!" : "Soak boss monitor!");
+            }
         }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_boss != null)
+        {
             _shape.Draw(Arena, _boss.Position, _boss.Rotation + _bossAngle, _bossIntendedTargets[pcSlot] ? Colors.SafeFromAOE : default);
+        }
+
         if (_player != null)
+        {
             _shape.Draw(Arena, _player.Position, _player.Rotation + _playerAngle, _playerIntendedTargets[pcSlot] ? Colors.SafeFromAOE : default);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -547,11 +597,17 @@ sealed class P5DeltaOversampledWaveCannon(BossModule module) : Components.Unifor
             _ => default
         };
         if (angle == default)
+        {
             return;
+        }
+
         _boss = caster;
         _bossAngle = angle;
         if (_delta == null)
+        {
             return;
+        }
+
         var bossSide = angle.Rad > 0 ? P5Delta.SideAssignment.South : P5Delta.SideAssignment.North;
         foreach (var (i, p) in Raid.WithSlot(true, true, true))
         {
@@ -560,9 +616,13 @@ sealed class P5DeltaOversampledWaveCannon(BossModule module) : Components.Unifor
             {
                 AddSpread(p, Module.CastFinishAt(spell)); // assume only intended targets will be hit, otherwise chances are it will be all random
                 if (ps.SideAssignment == bossSide)
+                {
                     _bossIntendedTargets[i] = true;
+                }
                 else
+                {
                     _playerIntendedTargets[i] = true;
+                }
             }
         }
     }
@@ -570,7 +630,9 @@ sealed class P5DeltaOversampledWaveCannon(BossModule module) : Components.Unifor
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.OversampledWaveCannonAOE)
+        {
             Spreads.Clear();
+        }
     }
 }
 

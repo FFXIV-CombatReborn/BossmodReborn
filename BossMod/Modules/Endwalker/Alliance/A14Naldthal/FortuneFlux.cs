@@ -139,21 +139,31 @@ sealed class FortuneFluxAOE(BossModule module) : Components.GenericAOEs(module)
     {
 
         if (_order == null || _order.Mechanics.Count <= _order.NumComplete)
+        {
             return [];
+        }
+
         var count = _order.Mechanics.Count;
         var validCount = 0;
         for (var i = _order.NumComplete; i < count; ++i)
         {
             if (_order.Mechanics[i].mechanic == FortuneFluxOrder.Mechanic.AOE)
+            {
                 ++validCount;
+            }
         }
 
         if (validCount == 0)
+        {
             return [];
+        }
 
         var aoesLen = validCount;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
@@ -161,7 +171,9 @@ sealed class FortuneFluxAOE(BossModule module) : Components.GenericAOEs(module)
         {
             var m = _order.Mechanics[i];
             if (m.mechanic == FortuneFluxOrder.Mechanic.AOE)
+            {
                 aoes[index++] = new(_shape, m.source, default, m.activation);
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -176,7 +188,9 @@ sealed class FortuneFluxKnockback(BossModule module) : Components.GenericKnockba
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_order == null || _order.Mechanics.Count <= _order.NumComplete)
+        {
             return [];
+        }
 
         var mechanics = _order.Mechanics;
         var countM = mechanics.Count;
@@ -186,15 +200,22 @@ sealed class FortuneFluxKnockback(BossModule module) : Components.GenericKnockba
         for (var i = _order.NumComplete; i < countM; ++i)
         {
             if (mechanics[i].mechanic == FortuneFluxOrder.Mechanic.Knockback)
+            {
                 ++count;
+            }
         }
 
         if (count == 0)
+        {
             return [];
+        }
 
         var sourcesLen = count;
         if (_sourcesBuffer.Length < sourcesLen)
+        {
             _sourcesBuffer = new Knockback[sourcesLen];
+        }
+
         var sources = _sourcesBuffer;
         var index = 0;
 
@@ -202,7 +223,9 @@ sealed class FortuneFluxKnockback(BossModule module) : Components.GenericKnockba
         {
             var m = _order.Mechanics[i];
             if (m.mechanic == FortuneFluxOrder.Mechanic.Knockback)
+            {
                 sources[index++] = new(m.source, 30f, m.activation);
+            }
         }
 
         return sources.AsSpan(0, sourcesLen);
@@ -211,7 +234,10 @@ sealed class FortuneFluxKnockback(BossModule module) : Components.GenericKnockba
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_order == null || _order.Mechanics.Count <= _order.NumComplete)
+        {
             return;
+        }
+
         var mechanics = _order.Mechanics;
         var countM = mechanics.Count;
         for (var i = _order.NumComplete; i < countM; ++i)

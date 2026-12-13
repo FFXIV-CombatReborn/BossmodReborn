@@ -1,13 +1,15 @@
 ﻿namespace BossMod.Endwalker.Savage.P1SErichthonios;
 
 // state related to [aether]flails mechanics
-sealed class Flails : BossComponent
+sealed class Flails : Components.GenericAOEs
 {
-    public int NumCasts;
     private AOEShape? _first;
     private AOEShape? _second;
     private bool _detectSecond;
     private bool _showSecond;
+    private DateTime _firstActivation;
+    private DateTime _secondActivation;
+    private readonly AOEInstance[] _aoes = new AOEInstance[2];
 
     private readonly AOEShape _aoeLeft = new AOEShapeCone(60f, 135f.Degrees(), 90f.Degrees());
     private readonly AOEShape _aoeRight = new AOEShapeCone(60f, 135f.Degrees(), -90f.Degrees());
@@ -34,10 +36,31 @@ sealed class Flails : BossComponent
         };
 
         if (_first == null)
+        {
             ReportError("Failed to detect flail zones");
+        }
 
         _detectSecond = _first != null && _second == null;
         _showSecond = (_first is AOEShapeCone) != (_second is AOEShapeCone);
+        _firstActivation = Module.CastFinishAt(Module.PrimaryActor.CastInfo, 0.8d, WorldState.FutureTime(12d));
+        _secondActivation = _firstActivation.AddSeconds(2.9d);
+    }
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
+    {
+        var count = 0;
+        var boss = Module.PrimaryActor;
+        if (_first != null)
+        {
+            _aoes[count++] = new(_first, boss.Position, boss.Rotation, _firstActivation);
+        }
+
+        if (_showSecond && _second != null)
+        {
+            _aoes[count++] = new(_second, boss.Position, boss.Rotation, _secondActivation);
+        }
+
+        return _aoes.AsSpan(0, count);
     }
 
     public override void Update()
@@ -45,7 +68,9 @@ sealed class Flails : BossComponent
         // currently the best way i've found to determine secondary aetherflail attack if first attack is a cone is to watch spawned npcs
         // these can appear few frames later...
         if (!_detectSecond)
+        {
             return;
+        }
 
         var weaponsBall = Module.Enemies((uint)OID.FlailI);
         var weaponsChakram = Module.Enemies((uint)OID.FlailO);
@@ -66,16 +91,34 @@ sealed class Flails : BossComponent
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_first?.Check(actor.Position, Module.PrimaryActor) ?? false)
+        {
             hints.Add("Hit by first flail!");
+        }
+
         if (_showSecond && _second != null && _second.Check(actor.Position, Module.PrimaryActor))
+        {
             hints.Add("Hit by second flail!");
+        }
     }
 
-    public override void DrawArenaBackground(int pcSlot, Actor pc)
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        _first?.Draw(Arena, Module.PrimaryActor);
-        if (_showSecond)
-            _second?.Draw(Arena, Module.PrimaryActor);
+        switch (spell.Action.ID)
+        {
+            case (uint)AID.GaolerFlailR1:
+            case (uint)AID.GaolerFlailL1:
+            case (uint)AID.GaolerFlailI1:
+            case (uint)AID.GaolerFlailO1:
+                _firstActivation = Module.CastFinishAt(spell);
+                _secondActivation = _firstActivation.AddSeconds(2.9d);
+                break;
+            case (uint)AID.GaolerFlailR2:
+            case (uint)AID.GaolerFlailL2:
+            case (uint)AID.GaolerFlailI2:
+            case (uint)AID.GaolerFlailO2:
+                _secondActivation = Module.CastFinishAt(spell);
+                break;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -89,6 +132,7 @@ sealed class Flails : BossComponent
                 ++NumCasts;
                 _first = null;
                 _showSecond = true;
+                _secondActivation = WorldState.FutureTime(2.9d);
                 break;
             case (uint)AID.GaolerFlailR2:
             case (uint)AID.GaolerFlailL2:

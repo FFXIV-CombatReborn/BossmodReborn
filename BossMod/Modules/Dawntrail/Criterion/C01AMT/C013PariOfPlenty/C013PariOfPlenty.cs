@@ -23,5 +23,5 @@ static class RectStart
     public static readonly AOEShapeRect Shape = new(40f, 2f);
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.PariOfPlenty, Contributors = "Equilius, xan, LTS", Category = BossModuleInfo.Category.VariantCriterion, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1079u, NameID = 14274u, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.PariOfPlenty, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Equilius, LTS)", Category = BossModuleInfo.Category.VariantCriterion, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1079u, NameID = 14274u, PlanLevel = 100)]
 public sealed class C013PariOfPlenty(WorldState ws, Actor primary) : BossModule(ws, primary, new(-760f, -805f), new ArenaBoundsSquare(20f));

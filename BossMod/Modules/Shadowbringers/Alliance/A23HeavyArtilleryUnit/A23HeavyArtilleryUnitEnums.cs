@@ -7,8 +7,8 @@ public enum OID : uint
     ArenaFeatures = 0x1EA1A1, // R2.0
     Pod = 0x2E6D, // R0.8
     Tower = 0x1EB055, // R0.5
-    Helper2 = 0x18D6,
-    Helper = 0x233C
+    Helper2 = 0x18D6, // R=0.500
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -59,4 +59,10 @@ public enum IconID : uint
 {
     ManeuverHighPoweredLaser = 230, // player
     UnconventionalVoltage = 172 // player
+}
+
+public enum TetherID : uint
+{
+    BossTether = 122, // Boss->Helper2
+    PodTether = 123, // Helper2->Pod/Helper
 }

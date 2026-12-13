@@ -2,12 +2,12 @@
 
 public enum OID : uint
 {
-    MindflayerPiece = 0x4CDD,
+    MindflayerPiece = 0x4CDD, // R=2.340
     MyconidPiece = 0x4CDE, // R0.600, x0 (spawn during fight)
     WaterPuddle = 0x1E9998, // R0.500, x0 (spawn during fight), EventObj type
     ShroombedPuddle = 0x4CDF, // R6.000, x0 (spawn during fight)
     ArcaneSphere = 0x4CE1, // R1.000-1.860, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -124,7 +124,9 @@ sealed class WaterPuddles : Components.PersistentInvertibleVoidzone
         var enemies = module.Enemies((uint)OID.WaterPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -132,7 +134,9 @@ sealed class WaterPuddles : Components.PersistentInvertibleVoidzone
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -172,7 +176,9 @@ sealed class ShroombedPuddles(BossModule module) : Components.Voidzone(module, 6
         var enemies = module.Enemies((uint)OID.ShroombedPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -180,7 +186,9 @@ sealed class ShroombedPuddles(BossModule module) : Components.Voidzone(module, 6
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

@@ -9,7 +9,7 @@ public enum OID : uint
     RadiantRoundel = 0x46DE, // R1.5
     LightSprite = 0x46DF, // R1.76
     OchreStone = 0x46E0, // R2.7
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x22 (spawn during fight), Helper type
 }
 
 public enum AID : uint
@@ -96,7 +96,10 @@ sealed class BrightPulse(BossModule module) : Components.GenericAOEs(module)
             var dir = actor.Position - CE114OnTheHunt.ArenaCenter;
             var angle = dir.LengthSq() < 225f ? 280f.Degrees() : 150f.Degrees();
             if (dir.OrthoR().Dot(actor.Rotation.ToDirection()) > 0f)
+            {
                 angle = -angle;
+            }
+
             _aoes.Add(new(circle, CE114OnTheHunt.ArenaCenter + dir.Rotate(angle), default, WorldState.FutureTime(5.2d)));
         }
     }

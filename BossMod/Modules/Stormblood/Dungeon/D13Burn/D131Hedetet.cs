@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x2419, // R4.2
     DimCrystal = 0x241A, // R1.6
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x4, Helper type
 }
 
 public enum AID : uint
@@ -39,12 +39,16 @@ sealed class ShardstrikeCrystals(BossModule module) : Components.GenericAOEs(mod
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_st.Spreads.Count == 0)
+        {
             return [];
+        }
 
         var enemies = Module.Enemies((uint)OID.DimCrystal);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         // was `aoes[i] = ...` on an empty list, which threw whenever a stack was up while crystals existed
         var aoes = _aoes;
@@ -53,7 +57,9 @@ sealed class ShardstrikeCrystals(BossModule module) : Components.GenericAOEs(mod
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 aoes.Add(new(circle, z.Position, color: Colors.FutureVulnerable));
+            }
         }
 
         return CollectionsMarshal.AsSpan(aoes);
@@ -62,7 +68,9 @@ sealed class ShardstrikeCrystals(BossModule module) : Components.GenericAOEs(mod
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_st.Spreads.Count != 0)
+        {
             hints.Add("Avoid clipping crystals!");
+        }
     }
 }
 
@@ -163,14 +171,19 @@ sealed class Shardfall(BossModule module) : Components.CastLineOfSightAOE(module
         var boulders = Module.Enemies((uint)OID.DimCrystal);
         var count = boulders.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var actors = _blockers;
         actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var b = boulders[i];
             if (!b.IsDead)
+            {
                 actors.Add(b);
+            }
         }
         return CollectionsMarshal.AsSpan(actors);
     }

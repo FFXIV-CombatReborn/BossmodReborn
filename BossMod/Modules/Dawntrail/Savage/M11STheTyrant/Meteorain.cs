@@ -31,7 +31,9 @@ sealed class MeteorainComets(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!_active)
+        {
             return;
+        }
 
         var comets = Module.Enemies((uint)OID.Comet);
         var count = comets.Count;
@@ -40,7 +42,9 @@ sealed class MeteorainComets(BossModule module) : BossComponent(module)
         {
             var c = comets[i];
             if (IsValidComet(c))
+            {
                 Arena.ZoneCircleOutline(c.Position, c.HitboxRadius, Colors.Object);
+            }
         }
     }
 
@@ -85,7 +89,9 @@ sealed class TripleTyrannhilation(BossModule module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction && _active)
+        {
             RebuildSafezone();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -94,7 +100,10 @@ sealed class TripleTyrannhilation(BossModule module)
         {
             case AID.Shockwave:
                 if (_active)
+                {
                     RebuildSafezone();
+                }
+
                 break;
 
             case AID.TripleTyrannhilationEnd:
@@ -108,16 +117,22 @@ sealed class TripleTyrannhilation(BossModule module)
     public override ReadOnlySpan<Actor> BlockerActors()
     {
         if (!_active)
+        {
             return default;
+        }
 
         var cometsComp = Comets;
         if (cometsComp == null)
+        {
             return default;
+        }
 
         var comets = Module.Enemies((uint)OID.Comet);
         var count = comets.Count;
         if (count == 0)
+        {
             return default;
+        }
 
         _blockers.Clear();
 
@@ -125,7 +140,9 @@ sealed class TripleTyrannhilation(BossModule module)
         {
             var c = comets[i];
             if (cometsComp.IsValidComet(c))
+            {
                 _blockers.Add(c);
+            }
         }
 
         return CollectionsMarshal.AsSpan(_blockers);
@@ -134,7 +151,9 @@ sealed class TripleTyrannhilation(BossModule module)
     private void RebuildSafezone()
     {
         if (_origin == null)
+        {
             return;
+        }
 
         var blockers = BlockerActors();
         var len = blockers.Length;
@@ -228,12 +247,16 @@ sealed class ExplosionTowerKnockback(BossModule module) : Components.GenericKnoc
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_towers == null)
+        {
             return [];
+        }
 
         var towers = _towers.Towers;
         var count = towers.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         _sources.Clear();
         for (var i = 0; i < count; ++i)
@@ -337,7 +360,9 @@ internal class TyrantFireballLines : Components.GenericBaitStack
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
 
         _activation = Module.CastFinishAt(spell);
         _active = true;
@@ -348,7 +373,9 @@ internal class TyrantFireballLines : Components.GenericBaitStack
     public override void Update()
     {
         if (!_active)
+        {
             return;
+        }
 
         var boss = Module.PrimaryActor;
 
@@ -360,7 +387,9 @@ internal class TyrantFireballLines : Components.GenericBaitStack
         _sorted.Sort((a, b) => (a.Position - origin).LengthSq().CompareTo((b.Position - origin).LengthSq()));
         var n = Math.Min(_numTargets, _sorted.Count);
         for (var i = 0; i < n; ++i)
+        {
             CurrentBaits.Add(new(boss, _sorted[i], _shape, _activation));
+        }
     }
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
@@ -460,7 +489,9 @@ sealed class MeteorMechanicHints(BossModule module) : BossComponent(module)
         {
             var spots = GetFireSpots(onLeftPlatform, leftSafe);
             for (var i = 0; i < spots.Length; ++i)
+            {
                 Arena.ZoneCircleOutline(spots[i], 1f, Colors.Safe);
+            }
         }
     }
 
@@ -486,9 +517,13 @@ sealed class MeteorMechanicHints(BossModule module) : BossComponent(module)
     private static WPos[] GetFireSpots(bool leftPlatform, bool leftSafe)
     {
         if (leftPlatform)
+        {
             return leftSafe ? Fire_Left_LeftSafe : Fire_Left_RightSafe;
+        }
         else
+        {
             return leftSafe ? Fire_Right_LeftSafe : Fire_Right_RightSafe;
+        }
     }
 
     private static WPos ChooseTetherSpot(Actor src, bool leftPlatformLeftSafe, bool rightPlatformLeftSafe)
@@ -507,7 +542,9 @@ sealed class MeteorMechanicHints(BossModule module) : BossComponent(module)
         {
             var s = spots[i];
             if ((s.Z > centerZ) == wantSouth)
+            {
                 return s;
+            }
         }
 
         return spots[0];
@@ -519,13 +556,21 @@ sealed class MeteorMechanicHints(BossModule module) : BossComponent(module)
     {
         var baits = _t1.CurrentBaits;
         for (var i = 0; i < baits.Count; ++i)
+        {
             if (baits[i].Target == pc)
+            {
                 return baits[i].Source;
+            }
+        }
 
         baits = _t2.CurrentBaits;
         for (var i = 0; i < baits.Count; ++i)
+        {
             if (baits[i].Target == pc)
+            {
                 return baits[i].Source;
+            }
+        }
 
         return null;
     }
@@ -534,8 +579,12 @@ sealed class MeteorMechanicHints(BossModule module) : BossComponent(module)
     {
         var baits = _icons.CurrentBaits;
         for (var i = 0; i < baits.Count; ++i)
+        {
             if (baits[i].Target == pc)
+            {
                 return true;
+            }
+        }
 
         return false;
     }
@@ -549,13 +598,17 @@ sealed class MeteorMechanicHints(BossModule module) : BossComponent(module)
         var tetherSource = GetTetherSourceOn(pc);
 
         if (tetherSource != null)
+        {
             return ChooseTetherSpot(tetherSource, leftPlatformLeftSafe, rightPlatformLeftSafe);
+        }
 
         if (HasFireIcon(pc))
         {
             var spots = GetFireSpots(onLeftPlatform, leftSafe);
             if (spots.Length > 0)
+            {
                 return spots[0];
+            }
         }
 
         return null;
@@ -592,7 +645,9 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
             var active = _t1.CurrentBaits.Count > 0 || _t2.CurrentBaits.Count > 0;
 
             if (_tethersActive && !active)
+            {
                 CaptureQuadrants();
+            }
 
             _tethersActive = active;
         }
@@ -603,7 +658,9 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
             var active = _fire.CurrentBaits.Count > 0;
 
             if (_fireActive && !active)
+            {
                 CaptureQuadrants();
+            }
 
             _fireActive = active;
         }
@@ -614,10 +671,14 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
             var active = _towers.Towers.Count > 0;
 
             if (!_towersActive && active)
+            {
                 ++_towerSet;
+            }
 
             if (_towersActive && !active)
+            {
                 _avalancheKnown = false;
+            }
 
             _towersActive = active;
         }
@@ -626,7 +687,9 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (_towerSet != 3)
+        {
             return;
+        }
 
         switch ((AID)spell.Action.ID)
         {
@@ -650,7 +713,9 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
         {
             var actor = Raid[i];
             if (actor == null)
+            {
                 continue;
+            }
 
             _wentNorth[i] = actor.Position.Z < 100f;
             _directionKnown[i] = true;
@@ -660,17 +725,23 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int slot, Actor pc)
     {
         if (_towers == null)
+        {
             return;
+        }
 
         var towers = _towers.Towers;
         if (towers.Count == 0)
+        {
             return;
+        }
 
         var member = Module.WorldState.Party.Members[slot];
         var assignment = _roles[member.ContentId];
 
         if (assignment == PartyRolesConfig.Assignment.Unassigned)
+        {
             return;
+        }
 
         var roleNorth =
             assignment is PartyRolesConfig.Assignment.MT or
@@ -687,7 +758,9 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
         else
         {
             if (!_directionKnown[slot])
+            {
                 return;
+            }
 
             north = _wentNorth[slot];
         }
@@ -702,17 +775,23 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
             var pos = span[i].Position;
 
             if ((pos.X < 100f) != west)
+            {
                 continue;
+            }
 
             if ((pos.Z < 100f) != north)
+            {
                 continue;
+            }
 
             tower = pos;
             break;
         }
 
         if (tower == default)
+        {
             return;
+        }
 
         var stand = tower;
 
@@ -723,9 +802,13 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
                 var towerWest = tower.X < 100f;
 
                 if (towerWest != _safePlatformWest)
+                {
                     stand = new WPos(stand.X + (towerWest ? 1.5f : -1.5f), stand.Z);
+                }
                 else
+                {
                     stand = new WPos(stand.X, stand.Z + (north ? 1.5f : -1.5f));
+                }
             }
             else
             {
@@ -738,9 +821,13 @@ sealed class ExplosionTowerHints(BossModule module) : BossComponent(module)
             var crossPlatform = safe != null && (safe.Value.X < 100f) != west;
 
             if (crossPlatform)
+            {
                 stand = new WPos(stand.X + (west ? 1.5f : -1.5f), stand.Z);
+            }
             else
+            {
                 stand = new WPos(stand.X, stand.Z + (north ? 1.5f : -1.5f));
+            }
         }
 
         Arena.ZoneCircleOutline(stand, 1f, Colors.Safe);

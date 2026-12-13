@@ -20,6 +20,11 @@ public enum AID : uint
     RancorRelease = 949 // Tonberry->Boss, 1.0s cast, single-target, gives boss rancor stack on death
 }
 
+public enum SID : uint
+{
+    Rancor = 351, // Tonberry->Boss, extra=num stacks
+}
+
 class D153TonberryKingStates : StateMachineBuilder
 {
     public D153TonberryKingStates(BossModule module) : base(module)
@@ -28,7 +33,7 @@ class D153TonberryKingStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 10, NameID = 1547)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 10, NameID = 1547)]
 public class D153TonberryKing(WorldState ws, Actor primary) : BossModule(ws, primary, new(73, -435), new ArenaBoundsCircle(30))
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

@@ -104,7 +104,9 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
         });
 
         if (Spheres.Count == 8)
+        {
             SortSpheres();
+        }
     }
 
     private void AbsorbSphere(Actor caster)
@@ -129,7 +131,9 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
     {
         var target = WorldState.Actors.Find(spell.MainTargetID);
         if (target == null)
+        {
             return;
+        }
 
         var span = CollectionsMarshal.AsSpan(Spheres);
         var pos = target.Position;
@@ -138,7 +142,9 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
         {
             ref var s = ref span[i];
             if (s.Order == 0 && s.Actor.Position.InCircle(pos, 5))
+            {
                 s.Order = 1;
+            }
         }
     }
 
@@ -184,7 +190,9 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
 
         // determine side
         for (var i = 0; i < span.Length; ++i)
+        {
             span[i].Side = span[i].Origin.X < 100 ? 0 : 1;
+        }
 
         for (var side = 0; side < 2; ++side)
         {
@@ -201,7 +209,9 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
             }
 
             if (!foundClose)
+            {
                 continue;
+            }
 
             _closeSide = side;
 
@@ -209,7 +219,9 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
             {
                 ref var s = ref span[i];
                 if (s.Side != side)
+                {
                     continue;
+                }
 
                 if (s.Origin.InCircle(HolePos(side), 8))
                 {
@@ -257,7 +269,9 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
             shape.Draw(Arena, sphere.Actor.Position, default, color);
 
             if (shape is AOEShapeCone)
+            {
                 shape.Draw(Arena, sphere.Actor.Position, 180f.Degrees(), color);
+            }
 
             if (_playerAssignments[pcSlot].L == Letter.B &&
                 sphere.Order == 0 &&
@@ -272,15 +286,22 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
     private bool IsCloseShape(Shape shape)
     {
         for (var i = 0; i < _closeShapeCount; ++i)
+        {
             if (_closeShapes[i] == shape)
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_playerAssignments[slot].L != Letter.None)
+        {
             hints.Add($"Debuff: {_playerAssignments[slot].L}", false);
+        }
     }
 }
 sealed class BloodWakeningReplay(BossModule module) : Components.GenericAOEs(module)
@@ -313,14 +334,18 @@ sealed class BloodWakeningReplay(BossModule module) : Components.GenericAOEs(mod
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.BloodWakening)
+        {
             return;
+        }
 
         var activation1 = Module.CastFinishAt(spell, 1.7d);
         var activation2 = activation1.AddSeconds(5.1d);
 
         var mana = Module.FindComponent<ManaSphere>();
         if (mana == null)
+        {
             return;
+        }
 
         BuildWave(mana.BlackHoles, 0, activation1, _wave1, ref _wave1Count);
         BuildWave(mana.BlackHoles, 1, activation2, _wave2, ref _wave2Count);
@@ -429,7 +454,9 @@ sealed class Netherworld(BossModule module) : Components.UniformStackSpread(modu
         };
 
         if (far == null)
+        {
             return;
+        }
 
         _far = far.Value;
         _activation = Module.CastFinishAt(spell, 1.3d);
@@ -448,7 +475,9 @@ sealed class Netherworld(BossModule module) : Components.UniformStackSpread(modu
         {
             var (slot, actor) = party[i];
             if (actor.FindStatus((uint)SID.MutationA) != null)
+            {
                 _forbidden.Set(slot);
+            }
         }
     }
 
@@ -482,11 +511,15 @@ sealed class Netherworld(BossModule module) : Components.UniformStackSpread(modu
         Stacks.Clear();
 
         if (_activation == default)
+        {
             return;
+        }
 
         var target = ClosestTo(Raid.WithoutSlot(), Module.PrimaryActor.Position, _far);
 
         if (target != null)
+        {
             AddStack(target, _activation, _forbidden);
+        }
     }
 }

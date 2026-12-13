@@ -17,7 +17,7 @@ sealed class A11PrisheStates : StateMachineBuilder
             .ActivateOnEnter<AuroralUppercutHint>()
             .ActivateOnEnter<Holy>()
             .ActivateOnEnter<NullifyingDropkick>()
-            .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed || (!Module.PrimaryActor.IsTargetable && Module.PrimaryActor.HPMP.CurHP <= 1);
+            .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed || !Module.PrimaryActor.IsTargetable && Module.PrimaryActor.HPMP.CurHP <= 1;
     }
 
     private void SinglePhase(uint id)

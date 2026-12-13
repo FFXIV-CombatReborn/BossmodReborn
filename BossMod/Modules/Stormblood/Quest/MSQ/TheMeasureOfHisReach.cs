@@ -22,7 +22,9 @@ class Moonlight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.How
         base.AddAIHints(slot, actor, assignment, hints);
         // hits everyone (proximity damage)
         foreach (var c in Casters)
+        {
             hints.AddPredictedDamage(Raid.WithSlot(false, true, false).Mask(), c.Activation);
+        }
     }
 }
 class Icewind(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HowlingIcewind, new AOEShapeRect(44, 2));
@@ -41,5 +43,5 @@ class HakuroWhitefangStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68088, NameID = 5975)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68088, NameID = 5975)]
 public class HakuroWhitefang(WorldState ws, Actor primary) : BossModule(ws, primary, new(504, -133), new ArenaBoundsCircle(20));

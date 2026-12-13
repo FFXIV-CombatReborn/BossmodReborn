@@ -69,7 +69,10 @@ sealed class AetherExplosion(BossModule module) : Components.GenericAOEs(module,
     {
         _aoesBuffer.Clear();
         if (_start is not { } start)
+        {
             return CollectionsMarshal.AsSpan(_aoesBuffer);
+        }
+
         for (var i = 0; i < 4; ++i)
         {
             var dir = start + (90 * i).Degrees();
@@ -90,7 +93,10 @@ sealed class AetherExplosion(BossModule module) : Components.GenericAOEs(module,
                 _ => null
             };
             if (_start == null)
+            {
                 ReportError($"Unexpected aether explosion param {status.Extra:X}");
+            }
+
             _activation = WorldState.FutureTime(5.8f);
         }
     }
@@ -130,20 +136,27 @@ sealed class PitilessFlailKnockback(BossModule module) : Components.GenericKnock
     {
         _kbBuffer.Clear();
         if (_caster?.CastInfo is { } ci && ci.TargetID == actor.InstanceID)
+        {
             _kbBuffer.Add(new(_caster.Position, 11, Module.CastFinishAt(ci)));
+        }
+
         return CollectionsMarshal.AsSpan(_kbBuffer);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PitilessFlail)
+        {
             _caster = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PitilessFlail)
+        {
             _caster = null;
+        }
     }
 }
 sealed class TrueHoly(BossModule module) : Components.StackWithIcon(module, (uint)IconID.TrueHoly, (uint)AID.TrueHoly, 6, 5.1f);
@@ -165,16 +178,30 @@ sealed class Intemperance(BossModule module) : Components.GenericAOEs(module)
     {
         _aoesBuffer.Clear();
         if (!_active || _wave >= 3)
+        {
             return CollectionsMarshal.AsSpan(_aoesBuffer);
+        }
+
         var casting = _casts[0] != null || _casts[1] != null || _casts[2] != null || _casts[3] != null;
         if (casting || _wave == 0)
+        {
             _aoesBuffer.Add(new(_cross, Arena.Center, default, _next.AddSeconds(0.1f)));
+        }
+
         bool? hot = actor.FindStatus((uint)SID.HotSpell) != null ? true : actor.FindStatus((uint)SID.ColdSpell) != null ? false : null;
         if (hot == null || !casting && _wave > 0)
+        {
             return CollectionsMarshal.AsSpan(_aoesBuffer);
+        }
+
         for (var q = 0; q < 4; ++q)
+        {
             if ((casting ? _casts[q] : _hot[3 * q + _wave]) == hot)
+            {
                 _aoesBuffer.Add(new(_quadrant, _centers[q], default, _next));
+            }
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -182,9 +209,13 @@ sealed class Intemperance(BossModule module) : Components.GenericAOEs(module)
     {
         base.AddHints(slot, actor, hints);
         if (_active && _wave < 3 && actor.FindStatus((uint)SID.HotSpell) != null)
+        {
             hints.Add("Go to a cold quadrant!", false);
+        }
         else if (_active && _wave < 3 && actor.FindStatus((uint)SID.ColdSpell) != null)
+        {
             hints.Add("Go to a hot quadrant!", false);
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
@@ -278,7 +309,7 @@ sealed class P1NErichthoniosStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 808, NameID = 10345)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 808, NameID = 10345)]
 public sealed class P1NErichthonios(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20))
 {
     public const float InnerCircleRadius = 11.5f;

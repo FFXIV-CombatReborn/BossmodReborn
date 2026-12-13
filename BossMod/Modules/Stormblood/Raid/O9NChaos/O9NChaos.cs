@@ -74,19 +74,28 @@ sealed class Implosion(BossModule module) : Components.GenericAOEs(module, (uint
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var first = aoes[0].Activation;
         var n = 1;
         while (n < count && (aoes[n].Activation - first).TotalSeconds <= 0.5d)
+        {
             ++n;
+        }
+
         return aoes[..n];
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Implosion)
+        {
             return;
+        }
+
         _aoes.Add(new(Shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
         _aoes.Sort((a, b) => a.Activation.CompareTo(b.Activation));
     }
@@ -97,7 +106,9 @@ sealed class Implosion(BossModule module) : Components.GenericAOEs(module, (uint
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].Activation <= now)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -113,7 +124,9 @@ sealed class KnockDownFlare(BossModule module) : Components.BaitAwayIcon(module,
     {
         base.AddHints(slot, actor, hints);
         if (ActiveBaitsOn(actor).Count != 0 && (actor.Position - Arena.Center).LengthSq() < 17.5f * 17.5f)
+        {
             hints.Add("Bait to the edge!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -121,7 +134,9 @@ sealed class KnockDownFlare(BossModule module) : Components.BaitAwayIcon(module,
         base.AddAIHints(slot, actor, assignment, hints);
         var baits = ActiveBaitsOn(actor);
         for (var i = 0; i < baits.Count; ++i)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 17.5f), baits[i].Activation);
+        }
     }
 }
 sealed class StraySpray(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeDonut(5, 10), (uint)IconID.DynamicFluid, (uint)AID.StraySpray, 5.5f, true);
@@ -141,14 +156,18 @@ sealed class EarthquakeKnockback(BossModule module) : Components.SimpleKnockback
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Casters.Count > 0)
+        {
             PushedSouth.Draw(Arena, PushedSouthOrigin, default);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (Casters.Count == 0)
+        {
             return;
+        }
 
         hints.AddForbiddenZone(PushedSouth, PushedSouthOrigin, default, WorldState.CurrentTime);
         hints.GoalZones.Add(AIHints.GoalSingleTarget(NorthEdge, 2f, 10f));
@@ -173,7 +192,10 @@ sealed class ArenaHazard(BossModule module) : Components.GenericAOEs(module)
     public override void Update()
     {
         if (WorldState.CurrentTime < _expire)
+        {
             return;
+        }
+
         _aoes.Clear();
         _hazard = Hazard.None;
         _expire = DateTime.MaxValue;
@@ -190,11 +212,17 @@ sealed class ArenaHazard(BossModule module) : Components.GenericAOEs(module)
                 return;
             case (uint)AID.FiendishOrbs:
                 if (_hazard != Hazard.None)
+                {
                     _expire = WorldState.FutureTime(9.4f);
+                }
+
                 return;
             case (uint)AID.FiendishOrbsTether:
                 if (_hazard != Hazard.None)
+                {
                     _expire = WorldState.FutureTime(12);
+                }
+
                 return;
             case (uint)AID.InfernoField:
                 Set(Hazard.Inferno);
@@ -218,7 +246,10 @@ sealed class ArenaHazard(BossModule module) : Components.GenericAOEs(module)
     private void Set(Hazard next)
     {
         if (_hazard == next)
+        {
             return;
+        }
+
         _aoes.Clear();
         _hazard = next;
         _expire = DateTime.MaxValue;
@@ -252,5 +283,5 @@ sealed class O9NChaosStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 587, NameID = 7691)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 587, NameID = 7691)]
 public sealed class O9NChaos(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20));

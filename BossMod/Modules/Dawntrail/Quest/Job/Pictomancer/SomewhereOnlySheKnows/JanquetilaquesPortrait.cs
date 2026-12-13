@@ -76,7 +76,9 @@ sealed class Earthquake(BossModule module) : Components.ConcentricAOEs(module, _
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Earthquake1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -129,7 +131,10 @@ sealed class FloodInBlueRest(BossModule module) : Components.Exaflare(module, ne
                 {
                     AdvanceLine(line, caster.Position + 2.5f * line.Rotation.ToDirection().OrthoR());
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     break;
                 }
             }

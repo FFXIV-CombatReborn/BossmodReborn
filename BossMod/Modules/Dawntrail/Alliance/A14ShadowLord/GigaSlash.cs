@@ -23,7 +23,10 @@ sealed class GigaSlash(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         ref var aoe0 = ref aoes[0];

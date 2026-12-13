@@ -12,7 +12,7 @@ public enum OID : uint
     BlazingOrb = 0x30ED, // R2.25
     RoaringOrb = 0x30EE, // R1.5
     AvowedAvatar = 0x30EF, // R3.4
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

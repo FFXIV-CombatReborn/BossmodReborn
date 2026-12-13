@@ -2,26 +2,26 @@ namespace BossMod.Heavensward.Dungeon.D16GreatGubalLibraryHard.D161DemonOfTheTom
 
 public enum OID : uint
 {
-    Boss = 0x1767,
-    TopShelfTome = 0x1768,
-    MiddleShelfTome = 0x1769,
-    UnboundTome = 0x176A,
-    Helper = 0x19A
+    Boss = 0x1767, // R=3.640
+    TopShelfTome = 0x1768, // R=13.440
+    MiddleShelfTome = 0x1769, // R=9.600
+    UnboundTome = 0x176A, // R=5.280
+    Helper = 0x19A // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
-    Triclip = 6458,
-    FrightfulRoar = 6459,
-    Folio = 6460,
-    IssueTop = 6461,
-    IssueTopPush = 6462,
-    IssueMiddle = 6463,
-    DiscontinueMiddle = 6464,
-    IssueUnbound = 6465,
-    DiscontinueUnbound = 6466,
-    DiscontinueTop = 6467
+    AutoAttack = 870, // Boss->player, no cast, single-target
+    Triclip = 6458, // Boss->player, no cast, single-target
+    FrightfulRoar = 6459, // Boss->self, 3.0s cast, range 4+R circle
+    Folio = 6460, // Folio, 3.0s base cast
+    IssueTop = 6461, // Helper->self, 4.0s cast, range 21+R width 14 rect
+    IssueTopPush = 6462, // Helper->player, no cast, single-target
+    IssueMiddle = 6463, // Helper->self, 3.0s cast, range 3+R width 20 rect
+    DiscontinueMiddle = 6464, // Helper->self, 4.0s cast, range 18+R width 20 rect
+    IssueUnbound = 6465, // Helper->self, 3.0s cast, range 2+R width 10 rect
+    DiscontinueUnbound = 6466, // Helper->self, 4.0s cast, range 20+R width 10 rect
+    DiscontinueTop = 6467 // Discontinue, single-target
 }
 
 sealed class FrightfulRoar(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FrightfulRoar, 7.7f);

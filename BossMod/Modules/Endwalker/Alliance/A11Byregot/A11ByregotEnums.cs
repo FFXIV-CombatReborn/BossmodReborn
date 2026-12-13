@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x390B, // R6.0
     Avatar = 0x390C, // R6.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x14
 }
 
 public enum AID : uint

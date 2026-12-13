@@ -14,7 +14,7 @@ public enum OID : uint
     VaultQueen = 0x48BD, // R0.84, icon 5, needs to be killed in order from 1 to 5 for maximum rewards
     GoldyCat = 0x48B7, // R1.87
     Vaultkeeper = 0x48B8, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -15,11 +15,13 @@ sealed class AethericBoom(BossModule module) : Components.CastHint(module, (uint
     public override void Update()
     {
         // cleanup
-        _orbsToPop.RemoveAll(a => a.IsDestroyed);
-        _activeOrbs.RemoveAll(a => a.IsDestroyed);
+        RemoveDestroyed(_orbsToPop);
+        RemoveDestroyed(_activeOrbs);
 
         if (!_waitingForOrbs && Active)
+        {
             _waitingForOrbs = true;
+        }
 
         if (_waitingForOrbs)
         {
@@ -30,19 +32,19 @@ sealed class AethericBoom(BossModule module) : Components.CastHint(module, (uint
                 switch (NumCasts)
                 {
                     case 1:
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.Z > 17)); // S orb
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.X > 17)); // E orb
+                        AddWhere(orbs, static a => a.PosRot.Z > 17); // S orb
+                        AddWhere(orbs, static a => a.PosRot.X > 17); // E orb
                         break;
                     case 2:
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.Z > 8)); // S orb
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.X > 15 && a.PosRot.Z > 0)); // E/S orb
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.X > 15 && a.PosRot.Z < 0)); // E/N orb
+                        AddWhere(orbs, static a => a.PosRot.Z > 8); // S orb
+                        AddWhere(orbs, static a => a.PosRot.X > 15 && a.PosRot.Z > 0); // E/S orb
+                        AddWhere(orbs, static a => a.PosRot.X > 15 && a.PosRot.Z < 0); // E/N orb
                         break;
                     case 3:
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.Z > 9 && a.PosRot.X < 0)); // S/W orb
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.Z > 9 && a.PosRot.X > 0)); // S/E orb
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.Z < -9 && a.PosRot.X > 0)); // N/E orb
-                        _orbsToPop.AddRange(orbs.Where(a => a.PosRot.Z < -9 && a.PosRot.X < 0)); // N/W orb
+                        AddWhere(orbs, static a => a.PosRot.Z > 9 && a.PosRot.X < 0); // S/W orb
+                        AddWhere(orbs, static a => a.PosRot.Z > 9 && a.PosRot.X > 0); // S/E orb
+                        AddWhere(orbs, static a => a.PosRot.Z < -9 && a.PosRot.X > 0); // N/E orb
+                        AddWhere(orbs, static a => a.PosRot.Z < -9 && a.PosRot.X < 0); // N/W orb
                         break;
                 }
                 _waitingForOrbs = false;
@@ -53,13 +55,18 @@ sealed class AethericBoom(BossModule module) : Components.CastHint(module, (uint
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!OrbsActive)
+        {
             return;
+        }
 
         if (Module.PrimaryActor.TargetID == actor.InstanceID)
         {
             // current MT should not be doing this mechanic
             foreach (var orb in _activeOrbs)
+            {
                 hints.AddForbiddenZone(new SDCircle(orb.Position, 3f));
+            }
+
             return;
         }
 
@@ -87,7 +94,7 @@ sealed class AethericBoom(BossModule module) : Components.CastHint(module, (uint
         {
             // run to pop next orb
             var nextOrb = _orbsToPop[0];
-            if (actor.Role is Role.Melee or Role.Tank && Raid.WithoutSlot(false, true, true).InRadius(nextOrb.Position, _explosionRadius).Count() > 5)
+            if (actor.Role is Role.Melee or Role.Tank && CountInRadius(nextOrb.Position, _explosionRadius) > 5)
             {
                 // pop the orb
                 hints.AddForbiddenZone(new SDInvertedCircle(nextOrb.Position, 1.5f));
@@ -117,6 +124,43 @@ sealed class AethericBoom(BossModule module) : Components.CastHint(module, (uint
             _activeOrbs.Remove(caster);
             _orbsToPop.Remove(caster);
         }
+    }
+
+    private static void RemoveDestroyed(List<Actor> actors)
+    {
+        for (var i = actors.Count - 1; i >= 0; --i)
+        {
+            if (actors[i].IsDestroyed)
+            {
+                actors.RemoveAt(i);
+            }
+        }
+    }
+
+    // orbs are added in a fixed order per predicate, which defines the pop order
+    private void AddWhere(List<Actor> orbs, Func<Actor, bool> predicate)
+    {
+        for (var i = 0; i < orbs.Count; ++i)
+        {
+            if (predicate(orbs[i]))
+            {
+                _orbsToPop.Add(orbs[i]);
+            }
+        }
+    }
+
+    private int CountInRadius(WPos center, float radius)
+    {
+        var party = Raid.WithoutSlot(false, true, true);
+        var count = 0;
+        for (var i = 0; i < party.Length; ++i)
+        {
+            if (party[i].Position.InCircle(center, radius))
+            {
+                ++count;
+            }
+        }
+        return count;
     }
 
     private void PrepositionForOrbs(AIHints hints, PartyRolesConfig.Assignment assignment, int orbsCount)

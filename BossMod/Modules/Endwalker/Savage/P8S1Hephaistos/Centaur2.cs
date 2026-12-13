@@ -18,7 +18,9 @@ sealed class QuadrupedalImpact(BossModule module) : Components.GenericKnockback(
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.QuadrupedalImpact)
+        {
             _source = spell.LocXZ;
+        }
     }
 }
 
@@ -55,7 +57,9 @@ sealed class CentaurTetraflare(BossModule module) : TetraOctaFlareCommon(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ConceptualTetraflareCentaur)
+        {
             SetupMasks(Concept.Tetra);
+        }
     }
 }
 
@@ -64,13 +68,17 @@ sealed class CentaurDiflare(BossModule module) : Components.UniformStackSpread(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ConceptualDiflare)
+        {
             AddStacks(Array.FindAll(Raid.WithoutSlot(false, true, true), a => a.Role == Role.Healer));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.EmergentDiflare)
+        {
             Stacks.Clear();
+        }
     }
 }
 
@@ -188,6 +196,8 @@ sealed class BlazingFootfalls(BossModule module) : BossComponent(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.BlazingFootfallsTrailblaze or (uint)AID.BlazingFootfallsImpact or (uint)AID.BlazingFootfallsCrush)
+        {
             ++NumMechanicsDone;
+        }
     }
 }

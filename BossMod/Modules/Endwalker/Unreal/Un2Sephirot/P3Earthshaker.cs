@@ -13,13 +13,18 @@ sealed class P3Earthshaker(BossModule module) : Components.GenericAOEs(module, (
     {
         var origin = Module.Enemies((uint)OID.BossP3) is [var boss, ..] ? boss : null;
         if (origin == null)
+        {
             return [];
+        }
 
         // TODO: timing...
         var aoes = _aoesBuffer;
         aoes.Clear();
         foreach (var target in Raid.WithSlot(true, true, true).IncludedInMask(_targets))
+        {
             aoes.Add(new(_shape, origin.Position, Angle.FromDirection(target.Item2.Position - origin.Position)));
+        }
+
         return CollectionsMarshal.AsSpan(aoes);
     }
 
@@ -28,6 +33,8 @@ sealed class P3Earthshaker(BossModule module) : Components.GenericAOEs(module, (
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Earthshaker)
+        {
             _targets[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 }

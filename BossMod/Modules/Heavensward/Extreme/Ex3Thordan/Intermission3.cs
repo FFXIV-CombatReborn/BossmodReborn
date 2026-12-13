@@ -36,7 +36,9 @@ sealed class HiemalStormVoidzone(BossModule module) : Components.Voidzone(module
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

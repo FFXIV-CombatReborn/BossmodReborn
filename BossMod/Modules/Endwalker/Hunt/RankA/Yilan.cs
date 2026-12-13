@@ -19,10 +19,10 @@ public enum AID : uint
 public enum SID : uint
 {
     None = 0,
-    ForwardMarch = 1958,
-    AboutFace = 1959,
-    LeftFace = 1960,
-    RightFace = 1961
+    ForwardMarch = 1958, // Boss->player, extra=0x0
+    AboutFace = 1959, // Boss->player, extra=0x0
+    LeftFace = 1960, // Boss->player, extra=0x0
+    RightFace = 1961 // Boss->player, extra=0x0
 }
 
 class Soundstorm(BossModule module) : Components.StatusDrivenForcedMarch(module, 2, (uint)SID.ForwardMarch, (uint)SID.AboutFace, (uint)SID.LeftFace, (uint)SID.RightFace)
@@ -32,7 +32,9 @@ class Soundstorm(BossModule module) : Components.StatusDrivenForcedMarch(module,
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Module.PrimaryActor.CastInfo?.IsSpell(AID.Soundstorm) ?? false)
+        {
             hints.Add("Apply march debuffs");
+        }
     }
 }
 
@@ -62,13 +64,17 @@ class MiniLight(BossModule module) : Components.GenericAOEs(module)
             _ => default
         };
         if (activation != default)
+        {
             _activation = activation;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MiniLight)
+        {
             _activation = default;
+        }
     }
 }
 
@@ -89,5 +95,5 @@ class YilanStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10625)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10625)]
 public class Yilan(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

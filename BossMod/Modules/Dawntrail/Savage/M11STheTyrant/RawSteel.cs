@@ -17,7 +17,9 @@ sealed class RawSteelTrophyAxe(BossModule module) : GenericStackSpread(module, f
             {
                 var p = party[i];
                 if (p.IsDead)
+                {
                     continue;
+                }
 
                 if (p.Role == Role.Tank)
                 {
@@ -59,10 +61,14 @@ sealed class RawSteelTrophyScythe(BossModule module) : GenericBaitAway(module, d
             {
                 var p = party[i];
                 if (p.IsDead)
+                {
                     continue;
+                }
 
                 if (p.Role == Role.Tank)
+                {
                     CurrentBaits.Add(new(caster, p, tankCone, act));
+                }
                 else if (p.Role == Role.Healer && maxhealers < 1)
                 {
                     CurrentBaits.Add(new(caster, p, healerCone, act));

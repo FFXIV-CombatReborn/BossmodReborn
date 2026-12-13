@@ -8,6 +8,7 @@ sealed class DRN6QueenStates : StateMachineBuilder
             .ActivateOnEnter<ArenaChange>()
             .ActivateOnEnter<Doom>()
             .ActivateOnEnter<NorthswainsGlowPawnOff>()
+            .ActivateOnEnter<EmpyreanIniquity>()
             .ActivateOnEnter<GodsSaveTheQueen>()
             .ActivateOnEnter<OptimalPlaySword>()
             .ActivateOnEnter<OptimalPlayShield>()

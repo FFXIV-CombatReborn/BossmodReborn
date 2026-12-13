@@ -38,7 +38,9 @@ sealed class InsaneAirSnaps(BossModule module) : Components.GenericAOEs(module)
             var origin = WorldState.Actors.Find(p.OriginID);
             var target = WorldState.Actors.Find(p.TargetID);
             if (origin == null || target == null)
+            {
                 continue;
+            }
 
             var rot = Angle.FromDirection(target.Position - origin.Position);
             var color = (p.Icon == IconRed) ? Colors.AOE : Colors.AOE;
@@ -52,20 +54,31 @@ sealed class InsaneAirSnaps(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID is not IconBlue and not IconRed)
+        {
             return;
+        }
 
         if (actor.OID != (uint)OID._Gen_)
+        {
             return;
+        }
 
         var target = WorldState.Actors.Find(targetID);
         if (target == null)
+        {
             return;
+        }
 
         // Optional (but good): enforce the expected snake status mapping
         if (iconID == IconBlue && target.FindStatus((uint)SID.Watersnaking) == null)
+        {
             return;
+        }
+
         if (iconID == IconRed && target.FindStatus((uint)SID.Firesnaking) == null)
+        {
             return;
+        }
 
         _pairs.Add(new(actor.InstanceID, targetID, iconID));
     }
@@ -74,11 +87,17 @@ sealed class InsaneAirSnaps(BossModule module) : Components.GenericAOEs(module)
     {
         // When the snaps resolve, clear that color’s current pairs
         if (spell.Action.ID == (uint)AID.PlungingSnap1)      // water cone resolves
+        {
             RemoveIcon(IconBlue);
+        }
         else if (spell.Action.ID == (uint)AID.BlastingSnap1) // fire cone resolves
+        {
             RemoveIcon(IconRed);
+        }
         else if (spell.Action.ID is (uint)AID.DiversDare or (uint)AID.DiversDare1)
+        {
             _pairs.Clear();
+        }
     }
 
     private void RemoveIcon(uint icon)

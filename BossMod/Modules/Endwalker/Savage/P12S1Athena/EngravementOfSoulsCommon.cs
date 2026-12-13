@@ -19,7 +19,9 @@ sealed class EngravementOfSoulsTethers(BossModule module) : Components.GenericBa
     {
         base.AddHints(slot, actor, hints);
         if (States[slot].TooClose)
+        {
             hints.Add("Stretch the tether!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -27,11 +29,15 @@ sealed class EngravementOfSoulsTethers(BossModule module) : Components.GenericBa
         base.DrawArenaForeground(pcSlot, pc);
 
         foreach (var b in CurrentBaits)
+        {
             Arena.Actor(b.Source, Colors.Object, true);
+        }
 
         // TODO: consider drawing safespot based on configured strategy and mechanic order
         if (NumCasts == 0 && States[pcSlot] is var state && state.Source != null)
+        {
             Arena.AddLine(state.Source.Position, pc.Position, state.TooClose ? Colors.Danger : Colors.Safe);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)

@@ -17,7 +17,9 @@ sealed class GrotesquerieCurtainCall(BossModule module) : Components.UniformStac
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0 || slot >= 8)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID.BurstingGrotesquerie)
         {
@@ -34,7 +36,9 @@ sealed class GrotesquerieCurtainCall(BossModule module) : Components.UniformStac
             _hasBondsAlpha[slot] = true;
             // Set chain activation time when first bond is detected
             if (_chainActivationTime == default)
+            {
                 _chainActivationTime = status.ExpireAt;
+            }
         }
         else if (status.ID == (uint)SID.UnbreakableFlesh0)
         {
@@ -46,7 +50,9 @@ sealed class GrotesquerieCurtainCall(BossModule module) : Components.UniformStac
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0 || slot >= 8)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID.BurstingGrotesquerie)
         {
@@ -72,7 +78,9 @@ sealed class GrotesquerieCurtainCall(BossModule module) : Components.UniformStac
                 }
             }
             if (!anyBondsRemaining)
+            {
                 _chainActivationTime = default;
+            }
         }
         else if (status.ID == (uint)SID.UnbreakableFlesh0)
         {
@@ -107,15 +115,21 @@ sealed class GrotesquerieCurtainCall(BossModule module) : Components.UniformStac
         for (var i = 0; i < 8; ++i)
         {
             if (i == pcSlot || !_hasUnbreakableAlpha[i])
+            {
                 continue;
+            }
 
             var partner = Raid[i];
             if (partner == null)
+            {
                 continue;
+            }
 
             var partnerIsSupport = partner.Class.IsSupport();
             if (isSupport == partnerIsSupport)
+            {
                 continue;
+            }
 
             Arena.AddLine(pc.Position, partner.Position, Colors.Danger);
             var dirToPartner = (partner.Position - pc.Position).Normalized();
@@ -133,11 +147,17 @@ sealed class GrotesquerieCurtainCall(BossModule module) : Components.UniformStac
         base.AddHints(slot, actor, hints);
 
         if (_hasBurstingGrotesquerie[slot])
+        {
             hints.Add("Spread and avoid cone!", false);
+        }
         else if (_hasRottingFlesh[slot])
+        {
             hints.Add("Spread and get hit by cone!", false);
+        }
 
         if (_hasUnbreakableAlpha[slot])
+        {
             hints.Add("Break chains!", false);
+        }
     }
 }

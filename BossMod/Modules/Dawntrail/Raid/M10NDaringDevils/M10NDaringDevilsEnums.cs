@@ -2,12 +2,12 @@ namespace BossMod.Dawntrail.Raid.M10NDaringDevils;
 
 public enum OID : uint
 {
-    RedHot = 0x4B53,
-    DeepBlue = 0x4b54,
-    Helper = 0x233C,
-    TheXtremes = 0x4BDE,
-    XtremeAether = 0x4B55,
-    SickSwell = 0x4B56,
+    RedHot = 0x4B53, // R4.000, x? (RedHot)
+    DeepBlue = 0x4b54, // R4.000, x?
+    Helper = 0x233C, // R0.500, x?, Helper type
+    TheXtremes = 0x4BDE, // R1.000, x?
+    XtremeAether = 0x4B55, // R1.500, x?
+    SickSwell = 0x4B56, // R1.000, x?
     _Gen_ = 0x4AE7,
     Actor1ea1a1 = 0x1EA1A1,
     Exit = 0x1E850B,

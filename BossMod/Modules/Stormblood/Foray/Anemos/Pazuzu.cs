@@ -11,24 +11,24 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttackBoss = 10734,
-    AutoAttackPriestOfStorms = 10614,
-    AutoAttackDroughtDweller = 10733,
+    AutoAttackBoss = 10734, // attack, single-target
+    AutoAttackPriestOfStorms = 10614, // attack, single-target
+    AutoAttackDroughtDweller = 10733, // attack, single-target
 
-    PlagueOfLocusts = 10390,
-    CloudOfLocusts = 10391,
-    DreadWind = 10393,
+    PlagueOfLocusts = 10390, // 6–40y donut
+    CloudOfLocusts = 10391, // 12y circle
+    DreadWind = 10393, // raidwide cast
     Teleport = 10395,
-    DarkAeroVisual = 10396,
-    TartareanStorm = 10397,
-    DarkAero = 10398,
-    Camisado = 10399,
-    BoonVoid = 10400,
+    DarkAeroVisual = 10396, // Dark Aero, 3.0s base cast, single-target
+    TartareanStorm = 10397, // Tartarean Storm, 3.0s base cast, single-target
+    DarkAero = 10398, // 41y line, 6y wide
+    Camisado = 10399, // single-target cast
+    BoonVoid = 10400, // 12.75y 120° cone
 
-    FluidSwing = 10726,
-    DarkFireIII = 10727,
-    StraightPunch = 10728,
-    PlainPound = 10729
+    FluidSwing = 10726, // 11y 90° cone
+    DarkFireIII = 10727, // 5y circle
+    StraightPunch = 10728, // Straight Punch, single-target
+    PlainPound = 10729 // 8.08y circle
 }
 
 sealed class PlagueOfLocusts(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PlagueOfLocusts, new AOEShapeDonut(6f, 40f));

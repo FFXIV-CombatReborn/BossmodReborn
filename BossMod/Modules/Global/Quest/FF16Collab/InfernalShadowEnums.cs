@@ -136,3 +136,10 @@ public enum AID : uint
     CliveScarletCyclone = 35104, // Clive->self, no cast, range 6 circle
     ClivePrecisionStrike = 35100, // Clive->Boss/InfernalSword, no cast, single-target
 }
+
+public enum SID : uint
+{
+    DodgeSoon = 3787, // invisible, 2s before DodgeWindow
+    DodgeWindow = 3711, // invisible, dodging now grants Precision
+    Precision = 3710, // A precision dodge has created an opening, enabling use of the duty action Precision Strike.
+}

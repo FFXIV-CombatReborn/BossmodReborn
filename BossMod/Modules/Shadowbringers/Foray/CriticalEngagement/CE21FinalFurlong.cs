@@ -6,7 +6,7 @@ public enum OID : uint
     Monoceros = 0x2DB9, // R1.8
     LlofiiTheForthright = 0x2DBA, // R0.5
     GraspingRancor = 0x2DBC, // R1.6
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x20
 }
 
 public enum AID : uint
@@ -93,7 +93,10 @@ sealed class CoffinNails : Components.SimpleAOEs
     {
         var count = Casters.Count;
         if (count == 0)
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
         // stay close to the middle if there is next a 2nd aoe set
         if (count > 2)
@@ -121,7 +124,7 @@ sealed class CE21FinalFurlongStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 6)] // bnpcname=9405
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 6)] // bnpcname=9405
 public sealed class CE21FinalFurlong(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(644f, 228f), 29.5f, 32)]);

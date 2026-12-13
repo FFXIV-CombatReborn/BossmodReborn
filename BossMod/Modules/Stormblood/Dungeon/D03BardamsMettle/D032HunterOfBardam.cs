@@ -81,14 +81,19 @@ class MeteorImpact(BossModule module) : Components.CastLineOfSightAOE(module, (u
         var boulders = Module.Enemies((uint)OID.StarShard);
         var count = boulders.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var actors = _blockers;
         actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var b = boulders[i];
             if (!b.IsDead)
+            {
                 actors.Add(b);
+            }
         }
         return actors.Count == 1 ? CollectionsMarshal.AsSpan(actors) : [];
     }
@@ -126,7 +131,9 @@ class Tremblor(BossModule module) : Components.ConcentricAOEs(module, _shapes)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Tremblor1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -162,7 +169,9 @@ class HeavyStrike(BossModule module) : Components.ConcentricAOEs(module, _shapes
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HeavyStrike)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell, 1d), spell.Rotation);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

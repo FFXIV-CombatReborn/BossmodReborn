@@ -2,37 +2,37 @@ namespace BossMod.Heavensward.Dungeon.D14HullbreakerIsleHard.D141SanguineSirens;
 
 public enum OID : uint
 {
-    Boss = 0x1638,
-    Targirl = 0x1639,
-    Lodeswoman = 0x163B,
-    Gunner = 0x163E,
-    BattleCoeurl = 0x1641,
-    LadyInfernal = 0x1678,
-    Helper = 0x1683
+    Boss = 0x1638, // R=0.550
+    Targirl = 0x1639, // R=0.550
+    Lodeswoman = 0x163B, // R=0.550
+    Gunner = 0x163E, // R=0.550
+    BattleCoeurl = 0x1641, // R=2.520
+    LadyInfernal = 0x1678, // R=0.500
+    Helper = 0x1683 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
-    AutoAttackCoeurl = 872,
+    AutoAttack = 870, // attack, single-target
+    AutoAttackCoeurl = 872, // BattleCoeurl->player, no cast, single-target
 
-    Overpower = 6109,
-    IronTempest = 1003,
-    DeadOrAlive = 6110,
-    Cannonfire = 6112,
-    Pounce = 6111
+    Overpower = 6109, // Targirl->self, 3.0s cast, range 6+R 90.000-degree cone
+    IronTempest = 1003, // Targirl->self, 3.5s cast, range 5+R circle
+    DeadOrAlive = 6110, // Lodeswoman->self, 3.0s cast, range 40+R width 3 rect
+    Cannonfire = 6112, // LadyInfernal->location, 3.0s cast, range 7 circle
+    Pounce = 6111 // BattleCoeurl->player, no cast, single-target
 }
 
 public enum SID : uint
 {
-    HealingMagicDown = 697,
-    PhysicalDamageUp = 1018,
-    VulnerabilityUp = 893
+    HealingMagicDown = 697, // BattleCoeurl->player, extra=0x0
+    PhysicalDamageUp = 1018, // none->EminentGrief, extra=0x8
+    VulnerabilityUp = 893 // Lodeswoman->player, extra=0x1
 }
 
 public enum TetherID : uint
 {
-    BattleCoeurl = 12
+    BattleCoeurl = 12 // BattleCoeurl->player
 }
 
 sealed class DeadOrAlive(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DeadOrAlive, new AOEShapeRect(40.55f, 1.5f));

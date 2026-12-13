@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    Boss = 0x3522,
-    Helper = 0x233C,
+    Boss = 0x3522, // R=9.975
+    Helper = 0x233C, // R=0.500
     FlailLR = 0x3523, // "anchor" weapon, purely visual
     FlailI = 0x3524, // "ball" weapon, also used for knockbacks
     FlailO = 0x3525, // "chakram" weapon
@@ -11,7 +11,7 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss->player, no cast, single-target
     GaolerFlailRL = 26102, // Boss->self
     GaolerFlailLR = 26103, // Boss->self
     GaolerFlailIO1 = 26104, // Boss->self
@@ -61,6 +61,30 @@ public enum AID : uint
     GaolerFlailO2 = 28077, // Helper->self, second hit, donut
     InevitableFlame = 28353, // Helper->self, no cast, after SoT resolve to red - hit others standing in fire
     InevitableLight = 28354, // Helper->self, no cast, after SoT resolve to red - hit others standing in blue
+    Ability = 26101, // Boss->location, no cast, single-target
+    GaolerFlailVisual1 = 26108, // Boss->self, no cast, range 60 ?-degree cone
+    GaolerFlailVisual2 = 26109, // Boss->self, no cast, range 60 ?-degree cone
+    GaolerFlailVisual3 = 26110, // Boss->self, no cast, range 12 circle
+    GaolerFlailVisual4 = 26111, // Boss->self, no cast, range 12 circle
+    GaolerFlailVisual5 = 26112, // Boss->self, no cast, range ?-60 donut
+    GaolerFlailVisual6 = 26113, // Boss->self, no cast, range ?-60 donut
+    AetherflailVisual1 = 26120, // Boss->self, no cast, range 60 ?-degree cone
+    AetherflailVisual2 = 26122, // Boss->self, no cast, range 12 circle
+    AetherflailVisual3 = 26123, // Boss->self, no cast, range 12 circle
+    AetherflailVisual4 = 26125, // Boss->self, no cast, range ?-60 donut
+    IntemperateFlames = 27765, // Helper->self, no cast, range 100 circle, raidwide when a red cube explodes over an empty cell
+    IntemperateIce = 27766, // Helper->self, no cast, range 100 circle, raidwide when a blue cube explodes over an empty cell
+}
+
+public enum IconID : uint
+{
+    HeavyHand = 218, // player->self
+    PitilessFlail = 230, // player->self
+}
+
+public enum TetherID : uint
+{
+    FourfoldShackles = 163, // player->player
 }
 
 public enum SID : uint
@@ -72,7 +96,7 @@ public enum SID : uint
     ShacklesOfCompanionship0 = 2742, // shackles: purple (tether to 3 closest) - normal 13s duration
     ShacklesOfLoneliness0 = 2743, // shackles: red (tether to 3 farthest) - normal 13s duration
     InescapableCompanionship = 2744, // replaces corresponding shackles in 13s, 5s duration
-    InescapableLoneliness = 2745,
+    InescapableLoneliness = 2745, // none->player, extra=0x0
     ShacklesOfCompanionship1 = 2885, // fourfold 3s duration
     ShacklesOfCompanionship2 = 2886, // fourfold 8s duration
     ShacklesOfCompanionship3 = 2887, // fourfold 13s duration

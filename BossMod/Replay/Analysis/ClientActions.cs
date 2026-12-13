@@ -1,4 +1,4 @@
-﻿namespace BossMod.ReplayAnalysis;
+﻿namespace BossMod.Replays.Analysis;
 
 sealed class ClientActions
 {

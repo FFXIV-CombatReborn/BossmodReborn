@@ -7,12 +7,16 @@ sealed class Echoes(BossModule module) : Components.UniformStackSpread(module, 6
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.EchoesAOE)
+        {
             ++NumCasts;
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Echoes)
+        {
             AddStack(actor);
+        }
     }
 }

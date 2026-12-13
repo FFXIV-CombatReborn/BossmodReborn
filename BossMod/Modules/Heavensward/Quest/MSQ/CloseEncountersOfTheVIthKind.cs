@@ -41,14 +41,18 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module, (uint)AID.
         var enemies = module.Enemies((uint)OID.TerminusEst);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var terminus = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 terminus.Add(z);
+            }
         }
         return terminus;
     }
@@ -64,10 +68,16 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module, (uint)AID.
         var terminus = GetTerminusEst(Module);
         var count = terminus.Count;
         if (!_active || count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -80,16 +90,20 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module, (uint)AID.
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TerminusEstBoss)
+        {
             _active = true;
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.TerminusEst)
+        {
             _active = false;
+        }
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67203, NameID = 3818)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67203, NameID = 3818)]
 public class RegulaVanHydrus(WorldState ws, Actor primary) : BossModule(ws, primary, new(252.75f, 553f), new ArenaBoundsCircle(19.5f));
 

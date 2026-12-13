@@ -6,7 +6,7 @@ public enum OID : uint
     SecretRabbitsTail = 0x3010, //R=1.32
     KeeperOfKeys = 0x3034, // R3.23
     FuathTrickster = 0x3033, // R0.75
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -22,7 +22,7 @@ public enum SID : uint
     Paralysis = 3463 // Coincounter->player, extra=0x0
 }
 
-sealed class TenHundredTonzeSwipe(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.HundredTonzeSwipe, (uint)AID.HundredTonzeSwipe], new AOEShapeCone(10f, 60f.Degrees()));
+sealed class TenHundredTonzeSwipe(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.TenTonzeSwipe, (uint)AID.HundredTonzeSwipe], new AOEShapeCone(10f, 60f.Degrees()));
 
 sealed class HundredTonzeSwing(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HundredTonzeSwing, 12f);
 
@@ -57,7 +57,7 @@ StatusIDType = typeof(SID),
 TetherIDType = null,
 IconIDType = null,
 PrimaryActorOID = (uint)OID.Coincounter,
-Contributors = "The Combat Reborn Team (Malediktus)",
+Contributors = "veyn, Malediktus & Nonu (ported from upstream and modified by The Combat Reborn Team - Malediktus)",
 Expansion = BossModuleInfo.Expansion.RealmReborn,
 Category = BossModuleInfo.Category.Dungeon,
 GroupType = BossModuleInfo.GroupType.CFC,

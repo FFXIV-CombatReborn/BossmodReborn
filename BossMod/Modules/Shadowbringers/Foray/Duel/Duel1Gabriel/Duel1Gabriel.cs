@@ -15,25 +15,33 @@ sealed class InfraredHomingMissileBait(BossModule module) : Components.GenericBa
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Prey)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, circle, status.ExpireAt));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.InfraredHomingMissile)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count != 0)
+        {
             hints.Add("Bait away!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (CurrentBaits.Count != 0)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 13.5f));
+        }
     }
 }
 
@@ -42,13 +50,17 @@ sealed class DynamicSensoryJammer(BossModule module) : Components.StayMove(modul
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ExtremeCaution && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = new(Requirement.Stay, status.ExpireAt);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ExtremeCaution && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = default;
+        }
     }
 }
 

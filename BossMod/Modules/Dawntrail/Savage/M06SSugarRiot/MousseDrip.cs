@@ -7,7 +7,9 @@ sealed class MousseDripStack(BossModule module) : Components.UniformStackSpread(
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.MousseDrip)
+        {
             AddStack(actor, WorldState.FutureTime(5.1d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -15,7 +17,9 @@ sealed class MousseDripStack(BossModule module) : Components.UniformStackSpread(
         if (spell.Action.ID == (uint)AID.MousseDrip)
         {
             if (++NumCasts == 8)
+            {
                 Stacks.Clear();
+            }
         }
     }
 
@@ -39,7 +43,9 @@ sealed class MousseDripVoidzone(BossModule module) : Components.VoidzoneAtCastTa
         var enemies = module.Enemies((uint)OID.MousseDripVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -47,7 +53,9 @@ sealed class MousseDripVoidzone(BossModule module) : Components.VoidzoneAtCastTa
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -58,7 +66,10 @@ sealed class MousseDripTowers(BossModule module) : Components.GenericTowers(modu
     public override void OnMapEffect(byte index, uint state)
     {
         if (state != 0x00020001u)
+        {
             return;
+        }
+
         WPos? pos = index switch
         {
             0x45 => new(83f, 91f),
@@ -92,12 +103,16 @@ sealed class MousseDripTowers(BossModule module) : Components.GenericTowers(modu
             _ => null
         };
         if (pos is WPos origin)
+        {
             Towers.Add(new(origin.Quantized(), 3f, activation: WorldState.FutureTime(19.1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Explosion)
+        {
             Towers.Clear();
+        }
     }
 }

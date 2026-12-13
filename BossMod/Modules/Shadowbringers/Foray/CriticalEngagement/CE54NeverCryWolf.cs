@@ -6,7 +6,7 @@ public enum OID : uint
     IceSprite = 0x319D, // R0.800, spawn during fight
     Icicle = 0x319E, // R3.000, spawn during fight
     Imaginifer = 0x319F, // R0.500, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x18
 }
 
 public enum AID : uint
@@ -78,21 +78,28 @@ sealed class LunarCry(BossModule module) : Components.CastLineOfSightAOE(module,
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_knockback?.Casters.Count > 0)
+        {
             return; // resolve knockbacks first
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Icicle)
+        {
             _safePillars.Add(actor);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == (uint)AID.PillarPierce)
+        {
             _safePillars.Remove(caster);
+        }
     }
 }
 
@@ -108,14 +115,17 @@ sealed class ThermalGust(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Imaginifer)
+        {
             _aoes.Add(new(_shape, actor.Position.Quantized(), actor.Rotation, WorldState.FutureTime(6.5d)));
-
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ThermalGust)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -133,7 +143,10 @@ sealed class AgeOfEndlessFrost(BossModule module) : Components.GenericRotatingAO
         if (_rotation.Count == 6 && _increment != default)
         {
             for (var i = 0; i < 6; ++i)
+            {
                 Sequences.Add(new(_shape, _pos, _rotation[i], _increment, _activation, 2f, 7));
+            }
+
             _rotation.Clear();
             _increment = default;
         }
@@ -163,7 +176,9 @@ sealed class AgeOfEndlessFrost(BossModule module) : Components.GenericRotatingAO
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.AgeOfEndlessFrostFirstAOE or (uint)AID.AgeOfEndlessFrostRestAOE)
+        {
             AdvanceSequence(spell.LocXZ, spell.Rotation, WorldState.CurrentTime);
+        }
     }
 }
 
@@ -191,7 +206,7 @@ sealed class CE54NeverCryWolfStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 25)] // bnpcname=9941
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 25)] // bnpcname=9941
 public sealed class CE54NeverCryWolf(WorldState ws, Actor primary) : BossModule(ws, primary, new(-830f, 190f), new ArenaBoundsSquare(24f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

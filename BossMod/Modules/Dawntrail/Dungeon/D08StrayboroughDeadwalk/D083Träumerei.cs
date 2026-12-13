@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x421F, // R26.0
     StrayGeist = 0x4221, // R2.0
     StrayPhantagenitrix = 0x4220, // R1.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

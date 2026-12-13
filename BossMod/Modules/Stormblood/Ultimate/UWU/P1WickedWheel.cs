@@ -19,10 +19,16 @@ abstract class WickedWheelBase(BossModule module) : Components.GenericAOEs(modul
     {
         var count = Sources.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
 
         for (var i = 0; i < count; ++i)
@@ -41,9 +47,14 @@ abstract class WickedWheelBase(BossModule module) : Components.GenericAOEs(modul
                 // if wheel was predicted, keep the shape, but update the activation time
                 var predictedIndex = Sources.FindIndex(s => s.source == caster);
                 if (predictedIndex >= 0)
+                {
                     Sources[predictedIndex] = (caster, Sources[predictedIndex].shape, Module.CastFinishAt(spell));
+                }
                 else
+                {
                     Sources.Add((caster, ShapeWheel, Module.CastFinishAt(spell)));
+                }
+
                 break;
             case (uint)AID.WickedWheelSister:
                 Sources.Add((caster, ShapeSister, Module.CastFinishAt(spell)));
@@ -59,7 +70,10 @@ abstract class WickedWheelBase(BossModule module) : Components.GenericAOEs(modul
                 Sources.RemoveAll(s => s.source == caster);
                 AwakenedResolve = WorldState.FutureTime(2.1f); // for tornado
                 if (caster.FindStatus((uint)SID.Woken) != null)
+                {
                     Sources.Add((caster, ShapeTornado, AwakenedResolve));
+                }
+
                 ++NumCasts;
                 break;
             case (uint)AID.WickedTornado:
@@ -82,7 +96,9 @@ sealed class P4WickedWheel(BossModule module) : WickedWheelBase(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID == (uint)OID.Garuda && id == 0x1E43)
+        {
             Sources.Add((actor, ShapeCombined, WorldState.FutureTime(8.1d)));
+        }
     }
 }
 

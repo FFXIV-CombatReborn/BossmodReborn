@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x2DB5, // R=8.0
     MagitekBit = 0x2DB6, // R=1.2
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -36,7 +36,9 @@ sealed class MagitekBitLasers(BossModule module) : Components.GenericAOEs(module
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Type == Types.None)
+        {
             return [];
+        }
 
         var bits = Module.Enemies((uint)OID.MagitekBit);
         var count = bits.Count;
@@ -61,9 +63,13 @@ sealed class MagitekBitLasers(BossModule module) : Components.GenericAOEs(module
                 var pos = p.Position.Quantized();
                 var rot = p.Rotation;
                 if (rot.AlmostEqual(startrotation + (isMax4 ? default : a180), Angle.DegToRad))
+                {
                     aoes[index++] = new(rect, pos, rot, isMax4 ? _times[1] : _times[3], isMax4 ? color : default);
+                }
                 else if (NumCasts < 9 && (rot.AlmostEqual(startrotation + a90, Angle.DegToRad) || rot.AlmostEqual(startrotation - a90, Angle.DegToRad)))
+                {
                     aoes[index++] = new(rect, pos, rot, _times[2], isMax4 ? default : color);
+                }
             }
         }
         return aoes[..index];

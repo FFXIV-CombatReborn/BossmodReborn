@@ -39,8 +39,8 @@ public enum AID : uint
     CoffinfillerShort = 45930, // Helper->self, 5.0s cast, range 12 width 5 rect
     HalfMoonLL = 45943, // Helper->self, 5.0s cast, range 60 180.000-degree cone, Left 1st Left 
     HalfMoonLR = 45944, // Helper->self, 8.0s cast, range 60 180.000-degree cone, Left 1st Right
-    HalfMoonBigLL = 45945,
-    HalfMoonBigLR = 45946,
+    HalfMoonBigLL = 45945, // Helper->self, 5.0s cast, range 64 180-degree cone
+    HalfMoonBigLR = 45946, // Helper->self, 8.0s cast, range 64 180-degree cone
     HalfMoonRR = 45947, // Helper->self, 5.0s cast, range 60 180.000-degree cone, Right 1st Right
     HalfMoonRL = 45948, // Helper->self, 8.0s cast, range 60 180.000-degree cone, Right 1st Left
     HalfMoonBigRR = 45949, // Helper->self, 5.0s cast, range 64 180.000-degree cone

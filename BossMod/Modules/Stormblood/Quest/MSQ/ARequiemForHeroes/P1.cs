@@ -5,7 +5,9 @@ class AutoHien(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
     protected override void Exec(Actor? primaryTarget)
     {
         if (primaryTarget == null)
+        {
             return;
+        }
 
         Hints.GoalZones.Add(AIHints.GoalSingleTarget(primaryTarget, 3f));
 
@@ -23,19 +25,24 @@ class AutoHien(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
 
             default:
                 if (ajisai.Left < 5)
+                {
                     UseAction(Roleplay.AID.Ajisai, primaryTarget);
+                }
+
                 UseAction(Roleplay.AID.Kyokufu, primaryTarget);
                 break;
         }
 
         if (Player.HPMP.CurHP < 5000)
+        {
             UseAction(Roleplay.AID.SecondWind, Player, -10f);
+        }
 
         UseAction(Roleplay.AID.HissatsuGyoten, primaryTarget, -10f);
     }
 }
 
-class HienAI(BossModule module) : QuestBattle.RotationModule<AutoHien>(module);
+class HienAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<AutoHien>(module);
 
 public class ZenosP1States : StateMachineBuilder
 {
@@ -45,5 +52,5 @@ public class ZenosP1States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68721, NameID = 6039, PrimaryActorOID = (uint)OID.BossP1)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68721, NameID = 6039, PrimaryActorOID = (uint)OID.BossP1)]
 public class ZenosP1(WorldState ws, Actor primary) : BossModule(ws, primary, new(233f, -93.25f), new ArenaBoundsCircle(20f));

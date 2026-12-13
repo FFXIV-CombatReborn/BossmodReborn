@@ -67,7 +67,9 @@ sealed class CoherenceFlare(BossModule module) : Components.SpreadFromIcon(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.CoherenceFlare)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -78,7 +80,9 @@ sealed class CoherenceRay(BossModule module) : Components.LineStack(module, aidM
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.CoherenceFlare)
+        {
             _flareTarget = actor.InstanceID;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -89,7 +93,9 @@ sealed class CoherenceRay(BossModule module) : Components.LineStack(module, aidM
         {
             var count = CurrentBaits.Count;
             for (var i = 0; i < count; ++i)
+            {
                 CurrentBaits.Ref(i).Forbidden.Set(slot);
+            }
         }
     }
 }
@@ -120,7 +126,10 @@ sealed class SewageDelugeArena(BossModule module) : BossComponent(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (index != 0)
+        {
             return;
+        }
+
         switch (state)
         {
             case 0x00200010 or 0x00020001:
@@ -159,7 +168,7 @@ sealed class P2NHippokamposStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 810, NameID = 10348)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 810, NameID = 10348)]
 public sealed class P2NHippokampos(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), DefaultBounds)
 {
     public static readonly ArenaBoundsRect DefaultBounds = new(17.5f, 22.5f);

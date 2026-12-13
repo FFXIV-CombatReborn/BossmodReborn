@@ -8,7 +8,9 @@ sealed class AssassinsDagger(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var max = count > 6 ? 6 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);

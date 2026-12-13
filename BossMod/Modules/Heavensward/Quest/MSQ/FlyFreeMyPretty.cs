@@ -80,7 +80,10 @@ class AutoReaperAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 10f)
     protected override void Exec(Actor? primaryTarget)
     {
         if (Player.MountId != 103u || primaryTarget == null)
+        {
             return;
+        }
+
         var pos = primaryTarget.PosRot.XYZ();
         UseAction(Roleplay.AID.DiffractiveMagitekCannon, primaryTarget, targetPos: pos);
         UseAction(Roleplay.AID.HighPoweredMagitekCannon, primaryTarget, -5f);
@@ -88,7 +91,7 @@ class AutoReaperAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 10f)
     }
 }
 
-class ReaperAI(BossModule module) : QuestBattle.RotationModule<AutoReaperAI>(module)
+class ReaperAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<AutoReaperAI>(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -124,7 +127,7 @@ class GrynewahtStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67894, NameID = 5576)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67894, NameID = 5576)]
 public class Grynewaht(WorldState ws, Actor primary) : BossModule(ws, primary, default, hexBounds)
 {
     private static readonly ArenaBoundsCustom hexBounds = new([new Polygon(default, 10.675f, 6, 30f.Degrees())]);

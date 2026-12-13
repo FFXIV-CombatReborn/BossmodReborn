@@ -36,7 +36,9 @@ sealed class VisceralWhirl(BossModule module) : Components.GenericAOEs(module)
             for (var i = _aoes.Count - 1; i >= 0; --i)
             {
                 if (_aoes[i].Rotation.AlmostEqual(spell.Rotation, 0.05f))
+                {
                     _aoes.RemoveAt(i);
+                }
             }
         }
     }
@@ -51,7 +53,9 @@ sealed class VoidBio(BossModule module) : Components.GenericAOEs(module)
         var enemies = module.Enemies((uint)OID.ToxicBubble);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -59,7 +63,9 @@ sealed class VoidBio(BossModule module) : Components.GenericAOEs(module)
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -72,10 +78,16 @@ sealed class VoidBio(BossModule module) : Components.GenericAOEs(module)
         var voidzones = GetVoidzones(Module);
         var count = voidzones.Length;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -90,7 +102,10 @@ sealed class VoidBio(BossModule module) : Components.GenericAOEs(module)
         var voidzones = GetVoidzones(Module);
         var count = voidzones.Length;
         if (count == 0)
+        {
             return;
+        }
+
         var forbiddenImminent = new ShapeDistance[count];
         var forbiddenFuture = new ShapeDistance[count];
         var angle = Angle.AnglesCardinals[1];
@@ -113,7 +128,9 @@ sealed class BondsOfDarkness(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_partners[slot] >= 0)
+        {
             hints.Add("Break tether!");
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor) => _partners[pcSlot] == playerSlot ? PlayerPriority.Interesting : PlayerPriority.Irrelevant;
@@ -122,7 +139,9 @@ sealed class BondsOfDarkness(BossModule module) : BossComponent(module)
     {
         var partner = Raid[_partners[pcSlot]];
         if (partner != null)
+        {
             Arena.AddLine(pc.Position, partner.Position, Colors.Danger);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -161,12 +180,16 @@ sealed class DarkDivides(BossModule module) : Components.UniformStackSpread(modu
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DivisiveDark)
+        {
             AddSpread(actor, status.ExpireAt);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DarkDivides)
+        {
             Spreads.Clear();
+        }
     }
 }

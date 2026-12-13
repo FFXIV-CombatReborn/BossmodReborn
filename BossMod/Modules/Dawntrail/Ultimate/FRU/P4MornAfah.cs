@@ -8,14 +8,18 @@ sealed class P4MornAfah(BossModule module) : Components.UniformStackSpread(modul
         {
             var target = WorldState.Actors.Find(caster.TargetID);
             if (target != null)
+            {
                 AddStack(target, Module.CastFinishAt(spell, 0.9f));
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MornAfahAOE)
+        {
             Stacks.Clear();
+        }
     }
 }
 

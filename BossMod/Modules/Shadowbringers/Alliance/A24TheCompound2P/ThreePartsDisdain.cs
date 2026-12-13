@@ -51,7 +51,10 @@ sealed class ThreePartsDisdainKnockback(BossModule module) : Components.GenericK
             var count = 3 - NumCasts;
             var knockbackLen = count;
             if (_knockbackBuffer.Length < knockbackLen)
+            {
                 _knockbackBuffer = new Knockback[knockbackLen];
+            }
+
             var knockback = _knockbackBuffer;
             for (var i = 0; i < count; ++i)
             {

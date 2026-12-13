@@ -95,7 +95,7 @@ class TheSapphireWeaponStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69431, NameID = 9458)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69431, NameID = 9458)]
 public class TheSapphireWeapon(WorldState ws, Actor primary) : SleepNowInSapphireSharedBounds(ws, primary)
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

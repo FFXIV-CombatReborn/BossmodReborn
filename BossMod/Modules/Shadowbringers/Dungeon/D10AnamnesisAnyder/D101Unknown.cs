@@ -6,7 +6,7 @@ public enum OID : uint
     Unknown2 = 0x2CDA, // R4.9
     SinisterBubble = 0x2CDB, // R1.5
     Clock = 0x1EAF6C, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x2, Helper type
 }
 
 public enum AID : uint

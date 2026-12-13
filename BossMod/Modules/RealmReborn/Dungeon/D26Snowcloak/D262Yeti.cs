@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x3977, // R3.8
     Snowball = 0x3978, // R1.0-4.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, Helper type
 }
 
 public enum AID : uint
@@ -25,6 +25,11 @@ public enum AID : uint
 
     FrozenSpikeVisual = 25583, // Boss->self, 4.5+0,5s cast, single-target
     FrozenSpike = 29592 // Helper->player, 5.0s cast, range 6 circle
+}
+
+public enum IconID : uint
+{
+    IceSpike = 67, // player->self
 }
 
 sealed class FrozenSpike(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.FrozenSpike, 5f);

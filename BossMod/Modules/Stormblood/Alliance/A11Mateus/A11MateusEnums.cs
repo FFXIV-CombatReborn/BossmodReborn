@@ -16,7 +16,7 @@ public enum OID : uint
     BlizzardSphere = 0x1FA6, // R1.0
     AzureGuard = 0x1FA5, // R2.8
     BlizzardIIITowers = 0x1EA1A1, // R2.0
-    Helper = 0x18D6
+    Helper = 0x18D6 // R=0.500
 }
 
 public enum AID : uint
@@ -24,7 +24,7 @@ public enum AID : uint
     AutoAttack = 872, // Boss/IceSlave/FlumeToad/AzureGuard->player, no cast, single-target
 
     Blizzard = 9784, // IceAzer->player, 1.0s cast, single-target
-    Frosting = 9786,
+    Frosting = 9786, // 8y circle
     FlashFreeze = 9799, // Boss->self, no cast, range 12+R 120-degree cone
     IcePhaseStart1 = 9988, // Boss->self, no cast, single-target
     IcePhaseStart2 = 10004, // Totema->self, no cast, single-target
@@ -47,7 +47,7 @@ public enum AID : uint
     Chill = 9798, // BlizzardSphere->self, 5.0s cast, range 40+R 20-degree cone
     IcePhaseEnd = 9836, // Boss->self, no cast, single-target
     FinRays = 9794, // AzureGuard->self, no cast, range 9+R 120-degree cone
-    Hydrowave = 9796,
+    Hydrowave = 9796, // 4y circle
     Frostwave = 9793, // Boss->self, no cast, range 100 circle
     TheWhiteWhisper = 10030 // BlizzardIII->self, 15.0s cast, single-target
 }

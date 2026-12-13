@@ -15,6 +15,11 @@ public enum AID : uint
     GravityForce = 16829 // Boss->player, 5.0s cast, range 6 circle, interruptible, applies heavy
 }
 
+public enum IconID : uint
+{
+    Baitaway = 140, // player
+}
+
 class BogBequest(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BogBequest, new AOEShapeDonut(5f, 20f));
 class FeculentFlood(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FeculentFlood, new AOEShapeCone(40f, 30f.Degrees()));
 class RoyalFlush(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RoyalFlush, 8f);

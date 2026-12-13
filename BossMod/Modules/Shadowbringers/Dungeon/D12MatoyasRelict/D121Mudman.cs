@@ -60,7 +60,9 @@ sealed class BrittleBreccia(BossModule module) : Components.ConcentricAOEs(modul
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BrittleBreccia1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell), spell.Rotation);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -171,7 +173,9 @@ sealed class RockyRoll(BossModule module) : Components.GenericBaitAway(module)
     {
         base.AddHints(slot, actor, hints);
         if (IsBaitTarget(actor))
+        {
             hints.Add("Bait into a hole!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

@@ -13,7 +13,9 @@ sealed class Demiurges(BossModule module) : Components.DirectionalParry(module, 
             _ => Side.None
         };
         if (sides != Side.None)
+        {
             PredictParrySide(caster.InstanceID, sides);
+        }
     }
 }
 
@@ -39,6 +41,8 @@ sealed class Infusion(BossModule module) : Components.GenericWildCharge(module, 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Source = null;
+        }
     }
 }

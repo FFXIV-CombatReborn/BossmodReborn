@@ -14,7 +14,9 @@ sealed class P1UtopianSkyBlastingZone(BossModule module) : Components.GenericAOE
     {
         // micro adjust when activation is imminent; before that we have dedicated ai component
         if (WorldState.FutureTime(1d) > Activation)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
@@ -57,7 +59,9 @@ sealed class P1UtopianSkySpreadStack(BossModule module) : Components.UniformStac
                 {
                     var p = stackParty[i];
                     if (p.Role == Role.Healer)
+                    {
                         AddStack(p, Activation);
+                    }
                 }
                 break;
             case Mechanic.Spread:
@@ -69,14 +73,18 @@ sealed class P1UtopianSkySpreadStack(BossModule module) : Components.UniformStac
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (CurMechanic != Mechanic.None)
+        {
             hints.Add($"Next: {CurMechanic}");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         // micro adjust when activation is imminent; before that we have dedicated ai component
         if (WorldState.FutureTime(1.5d) > Activation)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -112,12 +120,41 @@ sealed class P1UtopianSkyAIInitial(BossModule module) : BossComponent(module)
     {
         hints.AddForbiddenZone(new SDCircle(Arena.Center, 18f)); // stay on edge
 
-        var clockspot = _config.P1UtopianSkyInitialSpots[assignment];
+        var clockspot = _config.UtopianSkyInitialSpots[assignment];
         if (clockspot >= 0)
         {
             // ... and in assigned cone
             var assignedDirection = (180f - 45f * clockspot).Degrees();
             hints.AddForbiddenZone(new SDInvertedCone(Arena.Center, 50f, assignedDirection, 5f.Degrees()), DateTime.MaxValue);
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!_config.UseNAUR)
+        {
+            return;
+        }
+
+        var assignment = FRUNaur.Assignment(Module, slot);
+        var clockspot = _config.UtopianSkyInitialSpots[assignment];
+        if (clockspot >= 0)
+        {
+            hints.Add($"NAUR: {FRUNaur.ClockSpot(clockspot)} edge; move in if your clone or the opposite player moves in{(assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT ? ", stay near other tank for buster" : "")}", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (!_config.UseNAUR)
+        {
+            return;
+        }
+
+        var clockspot = _config.UtopianSkyInitialSpots[FRUNaur.Assignment(Module, pcSlot)];
+        if (clockspot >= 0)
+        {
+            FRUNaur.DrawSpot(Arena, Arena.Center + 19f * (180f - 45f * clockspot).Degrees().ToDirection());
         }
     }
 }
@@ -137,7 +174,9 @@ sealed class P1UtopianSkyAIResolve(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (_aoes == null || _seenDangerSpot.NumSetBits() >= 3)
+        {
             return;
+        }
 
         var folded = _aoes.DangerousSpots | (_aoes.DangerousSpots >> 4);
         if (WorldState.FutureTime(6d) > _aoes.Activation)
@@ -147,19 +186,23 @@ sealed class P1UtopianSkyAIResolve(BossModule module) : BossComponent(module)
             return;
         }
 
-        foreach (var (slot, group) in _config.P1UtopianSkyInitialSpots.Resolve(Raid))
+        foreach (var (slot, group) in _config.UtopianSkyInitialSpots.Resolve(Raid))
         {
             var spot = group & 3;
             if (folded[spot] && !_seenDangerSpot[spot] && Raid[slot] is var p && p != null && !p.Position.InDonutCone(Arena.Center, 12f, 20f, (180f - 45f * group).Degrees(), 30f.Degrees()))
+            {
                 _seenDangerSpot.Set(spot);
+            }
         }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var clockSpot = _config.P1UtopianSkyInitialSpots[assignment];
+        var clockSpot = _config.UtopianSkyInitialSpots[assignment];
         if (_aoes == null)
+        {
             return;
+        }
 
         var numDangerSpots = _seenDangerSpot.NumSetBits();
         if (numDangerSpots < 3)
@@ -174,21 +217,51 @@ sealed class P1UtopianSkyAIResolve(BossModule module) : BossComponent(module)
         else if (numDangerSpots == 3/* && WorldState.FutureTime(1) <= _aoes.Activation*/)
         {
             // ok, we know where to go - move
-            var spreadSpot = _config.P1UtopianSkySpreadSpots[assignment];
-            if (_spreadStack?.Stacks.Count > 0)
-                spreadSpot &= 4; // stack on close spot
-
-            var direction = (4 - (~_seenDangerSpot).LowestSetBit()) % 4 * 45f.Degrees() + (spreadSpot >= 4 ? 0f : 180f).Degrees();
-            spreadSpot &= 3;
-            direction += spreadSpot switch
-            {
-                2 => -18f.Degrees(),
-                3 => 18f.Degrees(),
-                _ => default
-            };
-            var range = spreadSpot == 0 ? 13 : 19;
             hints.PathfindMapBounds = FRU.PathfindHugBorderBounds;
-            hints.AddForbiddenZone(new SDPrecisePosition(Arena.Center + range * direction.ToDirection(), new(0, 1), Arena.Bounds.MapResolution, actor.Position, 0.1f), _aoes.Activation);
+            hints.AddForbiddenZone(new SDPrecisePosition(FinalSpot(assignment), new(0, 1), Arena.Bounds.MapResolution, actor.Position, 0.1f), _aoes.Activation);
         }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!_config.UseNAUR || _aoes == null)
+        {
+            return;
+        }
+
+        var assignment = FRUNaur.Assignment(Module, slot);
+        if (_seenDangerSpot.NumSetBits() == 3 && _config.P1UtopianSkySpreadSpots[assignment] >= 0)
+        {
+            hints.Add($"NAUR: {(_spreadStack?.Stacks.Count > 0 ? "light party stack" : "spread")} at {FRUNaur.Direction(FinalSpot(assignment) - Arena.Center)}", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        var assignment = FRUNaur.Assignment(Module, pcSlot);
+        if (_config.UseNAUR && _seenDangerSpot.NumSetBits() == 3 && _config.P1UtopianSkySpreadSpots[assignment] >= 0)
+        {
+            FRUNaur.DrawSpot(Arena, FinalSpot(assignment));
+        }
+    }
+
+    private WPos FinalSpot(PartyRolesConfig.Assignment assignment)
+    {
+        var spreadSpot = _config.P1UtopianSkySpreadSpots[assignment];
+        if (_spreadStack?.Stacks.Count > 0)
+        {
+            spreadSpot &= 4; // stack on close spot
+        }
+
+        var direction = (4 - (~_seenDangerSpot).LowestSetBit()) % 4 * 45f.Degrees() + (spreadSpot >= 4 ? 0f : 180f).Degrees();
+        spreadSpot &= 3;
+        direction += spreadSpot switch
+        {
+            2 => -18f.Degrees(),
+            3 => 18f.Degrees(),
+            _ => default
+        };
+        var range = spreadSpot == 0 ? 13 : 19;
+        return Arena.Center + range * direction.ToDirection();
     }
 }

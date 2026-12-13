@@ -9,7 +9,9 @@ sealed class MesmerizingMelody(BossModule module) : Components.SimpleKnockbacks(
             ref readonly var c = ref Casters.Ref(0);
             var act = c.Activation;
             if (!IsImmune(slot, act))
+            {
                 hints.AddForbiddenZone(new SDCircle(c.Origin, 14.5f), act);
+            }
         }
     }
 }
@@ -23,7 +25,9 @@ sealed class RuthlessRefrain(BossModule module) : Components.SimpleKnockbacks(mo
             ref readonly var c = ref Casters.Ref(0);
             var act = c.Activation;
             if (!IsImmune(slot, act))
+            {
                 hints.AddForbiddenZone(new SDInvertedCircle(c.Origin, 9f), act);
+            }
         }
     }
 }
@@ -42,7 +46,10 @@ abstract class PayThePiper : Components.GenericForcedMarch
     {
         var target = WorldState.Actors.Find(tether.Target)!;
         if (target == Module.PrimaryActor || tether.ID != (uint)TetherID.PayThePiper)
+        {
             return;
+        }
+
         Angle? rot = source.OID switch
         {
             (uint)OID.NorthernPyre => 180f.Degrees(),
@@ -52,7 +59,9 @@ abstract class PayThePiper : Components.GenericForcedMarch
             _ => default
         };
         if (rot is Angle direction)
+        {
             AddForcedMovement(target, direction, 4f, WorldState.FutureTime(10d));
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -67,14 +76,18 @@ abstract class PayThePiper : Components.GenericForcedMarch
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.PayingThePiper)
+        {
             DeactivateForcedMovement(actor);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var state = State.GetValueOrDefault(actor.InstanceID);
         if (state == null || state.PendingMoves.Count == 0)
+        {
             return;
+        }
 
         // adding 1 unit of safety margin to everything to make it look less suspect
         var move0 = state.PendingMoves[0];

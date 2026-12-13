@@ -22,18 +22,24 @@ class Replication2Staging(BossModule module)
 
         var p = PlayersBySlot[pcSlot];
         if (p == null || WurmsAssigned)
+        {
             return;
+        }
 
         for (var i = 0; i < WurmClones.Count; ++i)
         {
             var w = WurmClones[i];
             if (w.Locked || w.Target == null)
+            {
                 continue;
+            }
 
             var correct = RoleEq(p.WantedRole, w.AssignedRole);
 
             if (correct)
+            {
                 Arena.ZoneCircleOutline(w.Actor.Position, 1.25f, Colors.Safe);
+            }
         }
     }
 
@@ -72,7 +78,9 @@ class Replication2Staging(BossModule module)
             }
 
             if (maxIdx != i)
+            {
                 (span[i], span[maxIdx]) = (span[maxIdx], span[i]);
+            }
         }
 
         Replication2Role[] roles =
@@ -89,7 +97,9 @@ class Replication2Staging(BossModule module)
             var idx = (int)c.Shape!;
             var role = roles[idx]++;
             if (c.Actor == w.Actor)
+            {
                 return role;
+            }
         }
 
         return Replication2Role.None;
@@ -117,7 +127,9 @@ class Replication2FirefallSplash : Components.UniformStackSpread
 
             var worm = tethers.WurmsBySlot[slot];
             if (worm != null && worm.AssignedRole == Replication2Role.Boss)
+            {
                 AddSpread(player, activation);
+            }
         }
     }
 
@@ -131,7 +143,9 @@ class Replication2FirefallSplash : Components.UniformStackSpread
             for (var i = Spreads.Count - 1; i >= 0; --i)
             {
                 if (Spreads[i].Radius == 5)
+                {
                     Spreads.RemoveAt(i);
+                }
             }
         }
     }
@@ -176,7 +190,9 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor == _source)
+        {
             return;
+        }
 
         base.AddHints(slot, actor, hints);
     }
@@ -184,7 +200,9 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor == _source)
+        {
             return;
+        }
 
         base.AddAIHints(slot, actor, assignment, hints);
     }
@@ -195,11 +213,15 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
 
         var clone = _staging.WurmsBySlot[pcSlot];
         if (clone == null || _source == null)
+        {
             return;
+        }
 
         var role = clone.AssignedRole;
         if (!role.IsCone && !role.IsStack)
+        {
             return;
+        }
 
         // Calculate bait position behind boss tether player
         var config = Service.Config.Get<M12S2LindwurmConfig>();
@@ -221,29 +243,49 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
         {
             // DN positioning
             if (role == Replication2Role.Stack1)
+            {
                 targetPos = bossPos + 6f * perpDir; // Leftmost
+            }
             else if (role == Replication2Role.Cone1)
+            {
                 targetPos = bossPos + 2f * perpDir; // Left-center
+            }
             else if (role == Replication2Role.Cone2)
+            {
                 targetPos = bossPos - 2f * perpDir; // Right-center
+            }
             else if (role == Replication2Role.Stack2)
+            {
                 targetPos = bossPos - 6f * perpDir; // Rightmost
+            }
             else
+            {
                 return; // Not a cone or stack role
+            }
         }
         else
         {
             // BC positioning
             if (role == Replication2Role.Cone2)
+            {
                 targetPos = bossPos + 6f * perpDir; // Leftmost
+            }
             else if (role == Replication2Role.Stack2)
+            {
                 targetPos = bossPos + 2f * perpDir; // Left-center
+            }
             else if (role == Replication2Role.Stack1)
+            {
                 targetPos = bossPos - 2f * perpDir; // Right-center
+            }
             else if (role == Replication2Role.Cone1)
+            {
                 targetPos = bossPos - 6f * perpDir; // Rightmost
+            }
             else
+            {
                 return; // Not a cone or stack role
+            }
         }
 
         // Draw positioning hint
@@ -279,7 +321,9 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
                 var player = entry.Item2;
 
                 if (Targets[slot])
+                {
                     continue;
+                }
 
                 var angle = (player.Position - caster.Position).ToAngle();
                 var diff = Math.Abs(angle.Rad - spell.Rotation.Rad);
@@ -292,7 +336,9 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
             }
 
             if (bestSlot >= 0)
+            {
                 Targets.Set(bestSlot);
+            }
         }
     }
 
@@ -302,7 +348,9 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
 
         var pos = _sourcePos ?? _source?.Position;
         if (pos == null)
+        {
             return;
+        }
 
         // select 4 nearest players excluding source
         CurrentBaits.Add(new Bait(
@@ -336,7 +384,9 @@ class Replication2ManaBurst : Components.UniformStackSpread
 
             var clone = _staging.WurmsBySlot[slot];
             if (clone == null || clone.AssignedRole.IsDefam)
+            {
                 AddSpread(player, WorldState.FutureTime(8));
+            }
         }
     }
 
@@ -346,13 +396,17 @@ class Replication2ManaBurst : Components.UniformStackSpread
 
         var clone = _staging.WurmsBySlot[pcSlot];
         if (clone == null)
+        {
             return;
+        }
 
         var role = clone.AssignedRole;
 
         // Only show hints for players with no tether (Boss role) and defamation players
         if (!role.IsDefam)
+        {
             return;
+        }
 
         // Calculate safe spread positions for no-tether and defamation players
         var config = Service.Config.Get<M12S2LindwurmConfig>();
@@ -390,7 +444,9 @@ class Replication2ManaBurst : Components.UniformStackSpread
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.ManaBurstAOE)
+        {
             return;
+        }
 
         // find closest spread target to explosion location
         var spreads = CollectionsMarshal.AsSpan(Spreads);
@@ -412,7 +468,9 @@ class Replication2ManaBurst : Components.UniformStackSpread
         }
 
         if (bestIndex >= 0)
+        {
             Spreads.RemoveAt(bestIndex);
+        }
 
         ++NumCasts;
     }
@@ -439,7 +497,9 @@ class Replication2HeavySlam : Components.UniformStackSpread
 
             var clone = _staging.WurmsBySlot[slot];
             if (clone != null && clone.AssignedRole.IsStack)
+            {
                 AddStack(player, WorldState.FutureTime(7));
+            }
         }
     }
 
@@ -466,7 +526,9 @@ class Replication2HeavySlam : Components.UniformStackSpread
         {
             // Cone and Stack players should NOT see stack indicators after Netherwrath
             if (playerRole.IsCone || playerRole.IsStack)
+            {
                 return;
+            }
         }
 
         // Determine which light party the player belongs to
@@ -484,11 +546,15 @@ class Replication2HeavySlam : Components.UniformStackSpread
             // Find the role of the stack target
             var stackSlot = Raid.FindSlot(stackTarget.InstanceID);
             if (stackSlot < 0)
+            {
                 continue;
+            }
 
             var stackClone = _staging.WurmsBySlot[stackSlot];
             if (stackClone == null)
+            {
                 continue;
+            }
 
             var stackRole = stackClone.AssignedRole;
 
@@ -524,7 +590,9 @@ class Replication2HeavySlam : Components.UniformStackSpread
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.HeavySlam)
+        {
             return;
+        }
 
         var stacks = CollectionsMarshal.AsSpan(Stacks);
         var count = stacks.Length;
@@ -545,7 +613,9 @@ class Replication2HeavySlam : Components.UniformStackSpread
         }
 
         if (bestIndex >= 0)
+        {
             Stacks.RemoveAt(bestIndex);
+        }
 
         ++NumCasts;
     }
@@ -574,7 +644,9 @@ sealed class Replication2HemorrhagicProjection : Components.GenericBaitAway
 
             var clone = staging.WurmsBySlot[slot];
             if (clone != null && clone.AssignedRole.IsCone)
+            {
                 _targets.Set(slot);
+            }
         }
     }
 
@@ -588,11 +660,15 @@ sealed class Replication2HemorrhagicProjection : Components.GenericBaitAway
         for (var i = 0; i < len; ++i)
         {
             if (!_targets[i])
+            {
                 continue;
+            }
 
             var target = Raid[i];
             if (target == null)
+            {
                 continue;
+            }
 
             CurrentBaits.Add(new Bait(
                 Module.PrimaryActor,
@@ -622,7 +698,9 @@ sealed class Replication2HemorrhagicProjection : Components.GenericBaitAway
         }
 
         if (!isTarget)
+        {
             return;
+        }
 
         var forbidden = new ArcList(actor.Position, 60);
 
@@ -633,7 +711,9 @@ sealed class Replication2HemorrhagicProjection : Components.GenericBaitAway
         {
             var ally = raid[i];
             if (ally == actor)
+            {
                 continue;
+            }
 
             var angle = actor.AngleTo(ally);
             forbidden.ForbidInfiniteCone(actor.Position, angle, 28f.Degrees());
@@ -655,7 +735,9 @@ sealed class Replication2HemorrhagicProjection : Components.GenericBaitAway
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.HemorrhagicProjection)
+        {
             return;
+        }
 
         ++NumCasts;
         _targets.Reset();
@@ -669,7 +751,9 @@ sealed class Replication2ReenactmentOrder(BossModule module) : BossComponent(mod
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Reenactment)
+        {
             return;
+        }
 
         Replay.Clear();
 
@@ -732,7 +816,9 @@ sealed class Replication2ReenactmentAOEs(BossModule module) : Components.Generic
     {
         var count = _predicted.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var span = CollectionsMarshal.AsSpan(_predicted);
 
@@ -743,7 +829,9 @@ sealed class Replication2ReenactmentAOEs(BossModule module) : Components.Generic
         {
             var p = span[i];
             if (p == null)
+            {
                 continue;
+            }
 
             var inst = p.Value;
 
@@ -760,7 +848,9 @@ sealed class Replication2ReenactmentAOEs(BossModule module) : Components.Generic
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Reenactment)
+        {
             return;
+        }
 
         var mechStart = Module.CastFinishAt(spell, 8.2d);
         var order = Module.FindComponent<Replication2ReenactmentOrder>()!.Replay;
@@ -813,11 +903,20 @@ sealed class Replication2ReenactmentAOEs(BossModule module) : Components.Generic
         _predicted.Sort(static (a, b) =>
         {
             if (a == null && b == null)
+            {
                 return 0;
+            }
+
             if (a == null)
+            {
                 return 1;
+            }
+
             if (b == null)
+            {
                 return -1;
+            }
+
             return a.Value.Activation.CompareTo(b.Value.Activation);
         });
     }
@@ -838,7 +937,10 @@ sealed class Replication2ReenactmentAOEs(BossModule module) : Components.Generic
 
             case (uint)AID.HeavySlamReplay:
                 if (_predicted.Count > 0)
+                {
                     _predicted.RemoveAt(0);
+                }
+
                 break;
         }
     }
@@ -850,7 +952,9 @@ sealed class Replication2ReenactmentTowers(BossModule module) : Components.Gener
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Reenactment)
+        {
             return;
+        }
 
         var mechStart = Module.CastFinishAt(spell, 8.2f);
         var replay = Module.FindComponent<Replication2ReenactmentOrder>()!.Replay;
@@ -886,7 +990,9 @@ sealed class Replication2ReenactmentTowers(BossModule module) : Components.Gener
 
         var count = _predicted.Count;
         if (count == 0)
+        {
             return;
+        }
 
         var span = CollectionsMarshal.AsSpan(_predicted);
         var limit = Math.Min(4, count);
@@ -895,7 +1001,9 @@ sealed class Replication2ReenactmentTowers(BossModule module) : Components.Gener
         {
             var (pos, activation) = span[i];
             if (pos == null)
+            {
                 continue;
+            }
 
             // First two = safe color (0), later = danger color
             var color = i >= 2 ? Colors.Danger : default;
@@ -920,7 +1028,10 @@ sealed class Replication2ReenactmentTowers(BossModule module) : Components.Gener
             case (uint)AID.ManaBurstReplay:
             case (uint)AID.HemorrhagicProjectionReplay:
                 if (_predicted.Count > 0)
+                {
                     _predicted.RemoveAt(0);
+                }
+
                 break;
 
             case (uint)AID.HeavySlamReplay:
@@ -942,7 +1053,9 @@ sealed class Replication2ReenactmentScaldingWaves(BossModule module) : Component
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Reenactment)
+        {
             return;
+        }
 
         _targets = Module.FindComponent<Replication2ScaldingWaves>()!.Targets;
 
@@ -980,7 +1093,9 @@ sealed class Replication2ReenactmentScaldingWaves(BossModule module) : Component
 
         var count = _predicted.Count;
         if (count == 0)
+        {
             return;
+        }
 
         var span = CollectionsMarshal.AsSpan(_predicted);
         var limit = Math.Min(2, count);
@@ -989,7 +1104,9 @@ sealed class Replication2ReenactmentScaldingWaves(BossModule module) : Component
         {
             var (source, activation) = span[i];
             if (source == null)
+            {
                 continue;
+            }
 
             var raid = Raid.WithSlot(true, true, true);
             var raidLen = raid.Length;
@@ -1000,7 +1117,9 @@ sealed class Replication2ReenactmentScaldingWaves(BossModule module) : Component
                 var slot = entry.Item1;
 
                 if (!_targets[slot])
+                {
                     continue;
+                }
 
                 CurrentBaits.Add(new Bait(
                     source,
@@ -1020,7 +1139,10 @@ sealed class Replication2ReenactmentScaldingWaves(BossModule module) : Component
             case (uint)AID.HemorrhagicProjectionReplay:
             case (uint)AID.HeavySlamReplay:
                 if (_predicted.Count > 0)
+                {
                     _predicted.RemoveAt(0);
+                }
+
                 break;
 
             case (uint)AID.ScaldingWavesReplay:
@@ -1044,13 +1166,17 @@ sealed class Replication2TimelessSpite(BossModule module) : Components.UniformSt
         Stacks.Clear();
 
         if (_activation == default)
+        {
             return;
+        }
 
         var raid = Raid.WithoutSlot(true, true, true);
         var len = raid.Length;
 
         if (len == 0)
+        {
             return;
+        }
 
         var bossPos = Module.PrimaryActor.Position;
 
@@ -1105,10 +1231,14 @@ sealed class Replication2TimelessSpite(BossModule module) : Components.UniformSt
         }
 
         if (first >= 0)
+        {
             AddStack(raid[first], _activation);
+        }
 
         if (second >= 0)
+        {
             AddStack(raid[second], _activation);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -1141,9 +1271,13 @@ sealed class Replication2TimelessSpite(BossModule module) : Components.UniformSt
             {
                 // Cone players stand near clones to either side of boss
                 if (role == Replication2Role.Cone1)
+                {
                     targetPos = bossPos - 7f * perpDir; // Right side near clone
+                }
                 else // Cone2
+                {
                     targetPos = bossPos + 7f * perpDir; // Left side near clone
+                }
 
                 var isInPosition = pc.Position.InCircle(targetPos, 2f);
                 Arena.ZoneCircleOutline(targetPos, 1f, isInPosition ? Colors.Safe : Colors.Vulnerable);
@@ -1153,9 +1287,13 @@ sealed class Replication2TimelessSpite(BossModule module) : Components.UniformSt
             {
                 // Stack players stand between cone players and in boss hitbox
                 if (role == Replication2Role.Stack1)
+                {
                     targetPos = bossPos - 2f * perpDir; // Between Cone1 and boss
+                }
                 else // Stack2
+                {
                     targetPos = bossPos + 2f * perpDir; // Between Cone2 and boss
+                }
             }
             else
             {

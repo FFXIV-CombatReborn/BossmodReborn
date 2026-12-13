@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    Boss = 0x290C,
-    Helper = 0x233C,
+    Boss = 0x290C, // R=4.940
+    Helper = 0x233C, // R=0.500
     VoidwalkerPart = 0x2912, // R0.520, x1, Part type
     Nyx = 0x290D, // R1.503, x0 untargettable adds, don't touch
     TheHandOfErebos = 0x290E, // R24.000, x0 (spawn during fight)
@@ -185,7 +185,9 @@ sealed class BleedTower(BossModule module) : Components.GenericTowers(module)
             for (var i = 0; i < futureTowers.Count; ++i)
             {
                 if (futureTowers[i].Activation < activationTime)
+                {
                     activationTime = futureTowers[i].Activation;
+                }
             }
         }
     }
@@ -197,7 +199,9 @@ sealed class BleedTower(BossModule module) : Components.GenericTowers(module)
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position.AlmostEqual(actor.Position, 1f))
+                {
                     Towers.RemoveAt(i);
+                }
             }
             if (Towers.Count == 0)
             {
@@ -227,7 +231,9 @@ sealed class BleedTower(BossModule module) : Components.GenericTowers(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Towers.Count == 0 || !EnableHints)
+        {
             return;
+        }
 
         var assignmentTower = 5; //towers 0-4 are assigned for role responsibility, the other 3 players can try to fill in any gaps.
         switch (assignment)
@@ -246,7 +252,9 @@ sealed class BleedTower(BossModule module) : Components.GenericTowers(module)
         for (var i = 0; i < count; ++i)
         {
             if (Towers[i].Activation < firstActivation)
+            {
                 firstActivation = Towers[i].Activation;
+            }
         }
         var deadline = firstActivation.AddSeconds(0.5d);
 
@@ -263,13 +271,18 @@ sealed class BleedTower(BossModule module) : Components.GenericTowers(module)
         {
             var t = Towers[ti];
             if (t.Activation > deadline)
+            {
                 continue;
+            }
+
             if (ti == assignmentTower || assignmentTower == 5) // should be 5 towers, 3 players should remain to flex soak
             {
                 for (var p = 0; p < party.Length; ++p)
                 {
                     if (t.IsInside(party[p].Item2))
+                    {
                         soakingPlayers.Set(party[p].Item1);
+                    }
                 }
 
                 var effNumSoakers = t.ForbiddenSoakers[slot] ? int.MaxValue : t.NumInside(Module);
@@ -289,7 +302,9 @@ sealed class BleedTower(BossModule module) : Components.GenericTowers(module)
                     zones.Add(new SDCircle(t.Position, 2f));
                 }
                 else if (t.ForbiddenSoakers[slot])
+                {
                     forbiddenZones.Add(new SDCircle(t.Position, 2f));
+                }
             }
         }
         if (zones.Count > 0)
@@ -301,7 +316,9 @@ sealed class BleedTower(BossModule module) : Components.GenericTowers(module)
             hints.AddForbiddenZone(new SDUnion([.. forbiddenZones]), firstActivation);
         }
         if (soakingPlayers.Any() && DamageType != AIHints.PredictedDamageType.None)
+        {
             hints.AddPredictedDamage(soakingPlayers, firstActivation, DamageType);
+        }
     }
 }
 sealed class BleedTowerDanger(BossModule module) : Components.GenericAOEs(module)
@@ -337,7 +354,9 @@ sealed class BleedTowerDanger(BossModule module) : Components.GenericAOEs(module
                 for (var i = 0; i < TowerPositions.Count; ++i)
                 {
                     if (TowerPositions[i].Activation < Activation)
+                    {
                         Activation = TowerPositions[i].Activation;
+                    }
                 }
             }
         }
@@ -356,7 +375,9 @@ sealed class BleedTowerDanger(BossModule module) : Components.GenericAOEs(module
         for (var i = 0; i < TowerPositions.Count; ++i)
         {
             if (now < TowerPositions[i].Activation)
+            {
                 _aoes.Add(new(Shape, TowerPositions[i].Position));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -425,5 +446,5 @@ sealed class E02VoidwalkerStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "AndMyAxe (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 684, NameID = 8382)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "AndMyAxe (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 684, NameID = 8382)]
 public sealed class E02Voidwalker(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsRect(15f, 20f));

@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    Susano = 0x1AF7,
+    Susano = 0x1AF7, // R=3.500
     Helper = 0x233C,
     AmaNoIwato = 0x1BA1, // R0.500, x?, mixed types
     SusanoBig = 0x1AF8, // R0.000, x?

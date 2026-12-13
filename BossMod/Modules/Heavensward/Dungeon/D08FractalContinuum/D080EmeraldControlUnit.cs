@@ -34,7 +34,9 @@ sealed class ClockworkReservoir(BossModule module) : Components.Voidzone(module,
         var enemies = module.Enemies((uint)OID.ClockworkReservoir);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -42,7 +44,9 @@ sealed class ClockworkReservoir(BossModule module) : Components.Voidzone(module,
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

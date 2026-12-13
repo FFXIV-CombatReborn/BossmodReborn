@@ -21,6 +21,16 @@ public enum AID : uint
     SphereShatter = 25252 // BerserkerSphere->self, 2.0s cast, range 15 circle
 }
 
+public enum SID : uint
+{
+    ManusyaBerserk = 2651, // Boss->player, extra=0x0
+    ManusyaStop = 2653, // none->player, extra=0x0
+    TemporalDisplacement = 900, // none->player, extra=0x0
+    ManusyaConfuse = 2652, // Boss->player, extra=0x1C6
+    WhoIsShe = 2655, // none->Boss, extra=0x0
+    WhoIsShe2 = 2654, // none->BerserkerSphere, extra=0x1A8
+}
+
 sealed class IsitvaSiddhi(BossModule module) : Components.SingleTargetCast(module, (uint)AID.IsitvaSiddhi);
 
 sealed class SphereShatter(BossModule module) : Components.GenericAOEs(module)

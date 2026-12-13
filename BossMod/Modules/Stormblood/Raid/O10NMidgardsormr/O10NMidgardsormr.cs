@@ -86,13 +86,21 @@ sealed class AmbientAether(BossModule module) : Components.GenericAOEs(module)
                 break;
             case (uint)AID.HorizontalSpin2:
                 if (_first == Spin.Horizontal)
+                {
                     _aoe = new(Out, Arena.Center, default, WorldState.FutureTime(3.4f));
+                }
+
                 break;
             case (uint)AID.VerticalSpin2:
                 if (_first == Spin.Horizontal)
+                {
                     _aoe = new(In, Arena.Center, default, WorldState.FutureTime(3.4f));
+                }
                 else if (_first == Spin.Vertical)
+                {
                     _aoe = new(Cross, Arena.Center, caster.Rotation, WorldState.FutureTime(3.9f));
+                }
+
                 break;
             case (uint)AID.AzureWingsOut:
             case (uint)AID.StygianMawIn:
@@ -118,7 +126,10 @@ sealed class AkhMorn(BossModule module) : Components.StackWithCastTargets(module
                 break;
             case (uint)AID.AkhMornRepeat:
                 if (--_left > 0)
+                {
                     break;
+                }
+
                 Stacks.Clear();
                 return;
             default:
@@ -129,7 +140,9 @@ sealed class AkhMorn(BossModule module) : Components.StackWithCastTargets(module
         var stacks = CollectionsMarshal.AsSpan(Stacks);
         var next = WorldState.FutureTime(1.1d);
         for (var i = 0; i < stacks.Length; ++i)
+        {
             stacks[i].Activation = next;
+        }
     }
 }
 sealed class Thunderstorm(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.Thunderstorm, 5);
@@ -147,7 +160,9 @@ sealed class DryIceBait(BossModule module) : Components.BaitAwayIcon(module, new
     {
         base.AddHints(slot, actor, hints);
         if (ActiveBaitsOn(actor).Count != 0 && (actor.Position - Arena.Center).LengthSq() < 16 * 16)
+        {
             hints.Add("Drop ice at the edge!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -155,7 +170,9 @@ sealed class DryIceBait(BossModule module) : Components.BaitAwayIcon(module, new
         base.AddAIHints(slot, actor, assignment, hints);
         var baits = ActiveBaitsOn(actor);
         for (var i = 0; i < baits.Count; ++i)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 16f), baits[i].Activation);
+        }
     }
 }
 
@@ -200,7 +217,9 @@ sealed class DryIce(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (shape == null)
+        {
             return;
+        }
 
         var puddles = CollectionsMarshal.AsSpan(_puddles);
         for (var i = 0; i < puddles.Length; ++i)
@@ -219,7 +238,9 @@ sealed class DryIce(BossModule module) : Components.GenericAOEs(module)
         for (var i = _puddles.Count - 1; i >= 0; --i)
         {
             if (now >= _puddles[i].Expire)
+            {
                 _puddles.RemoveAt(i);
+            }
         }
     }
 }
@@ -229,7 +250,9 @@ sealed class Exaflare(BossModule module) : Components.Exaflare(module, 6, (uint)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
 
         Lines.Add(new(spell.LocXZ, 8f * spell.Rotation.ToDirection(), Module.CastFinishAt(spell), 1.5d, 5, 5, spell.Rotation));
     }
@@ -237,7 +260,9 @@ sealed class Exaflare(BossModule module) : Components.Exaflare(module, 6, (uint)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.ExaflareFirst or (uint)AID.ExaflareMove))
+        {
             return;
+        }
 
         var pos = caster.Position;
         for (var i = 0; i < Lines.Count; ++i)
@@ -247,7 +272,10 @@ sealed class Exaflare(BossModule module) : Components.Exaflare(module, 6, (uint)
             {
                 AdvanceLine(line, pos);
                 if (line.ExplosionsLeft == 0)
+                {
                     Lines.RemoveAt(i);
+                }
+
                 return;
             }
         }
@@ -265,14 +293,19 @@ sealed class AkhRhai(BossModule module) : Components.GenericAOEs(module)
         _aoes.Clear();
         var now = WorldState.CurrentTime;
         for (var i = 0; i < _circles.Count; ++i)
+        {
             _aoes.Add(new(Shape, _circles[i].Position, default, now));
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.AkhRhaiFirst)
+        {
             _circles.Add((caster.Position, WorldState.FutureTime(5.2f)));
+        }
     }
 
     public override void Update()
@@ -281,7 +314,9 @@ sealed class AkhRhai(BossModule module) : Components.GenericAOEs(module)
         for (var i = _circles.Count - 1; i >= 0; --i)
         {
             if (now >= _circles[i].Expire)
+            {
                 _circles.RemoveAt(i);
+            }
         }
     }
 }
@@ -301,7 +336,10 @@ sealed class ThinIce(BossModule module) : Components.GenericKnockback(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (SlideDistance(actor) <= 0)
+        {
             return;
+        }
+
         hints.Add("Slippery floor", false);
         base.AddHints(slot, actor, hints);
     }
@@ -331,5 +369,5 @@ sealed class O10NMidgardsormrStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 588, NameID = 7641)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 588, NameID = 7641)]
 public sealed class O10NMidgardsormr(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20));

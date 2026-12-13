@@ -19,6 +19,13 @@ public enum AID : uint
     VoidWaterIII = 8040 // Lorelei->location, 3.5s cast, range 8 circle
 }
 
+public enum SID : uint
+{
+    ForcedMarchBackwards = 3629, // Boss->player, extra=0x1/0x2
+    ForcedMarchForwards = 1257, // Boss->player, extra=0x1/0x2
+    Bleeding = 320, // none->player, extra=0x0
+}
+
 sealed class VirginTearsArenaChange(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly AOEShapeDonut donut = new(15.75f, 22f);
@@ -171,7 +178,9 @@ sealed class Voidzone(BossModule module) : Components.Voidzone(module, 7f, GetVo
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -179,7 +188,9 @@ sealed class Voidzone(BossModule module) : Components.Voidzone(module, 7f, GetVo
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

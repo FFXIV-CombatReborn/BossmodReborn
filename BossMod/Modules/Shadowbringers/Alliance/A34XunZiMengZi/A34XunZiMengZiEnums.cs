@@ -7,7 +7,7 @@ public enum OID : uint
     Energy = 0x3197, // R1.0
     SerialJointedModel = 0x3199, // R2.4
     SmallFlyer = 0x3198, // R1.32
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -31,4 +31,9 @@ public enum AID : uint
 public enum SID : uint
 {
     Tracking = 2056, // none->SerialJointedModel, extra=0x87
+}
+
+public enum IconID : uint
+{
+    LockOn = 164, // player->self
 }

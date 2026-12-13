@@ -68,7 +68,9 @@ class Meteor(BossModule module) : Components.GenericLineOfSightAOE(module, defau
             Refresh();
         }
         else if (actor.OID == (uint)OID.Meteorite)
+        {
             meteors.Add(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -87,12 +89,14 @@ class Meteor(BossModule module) : Components.GenericLineOfSightAOE(module, defau
             casters.RemoveAt(0);
             Refresh();
             if (casters.Count == 0)
+            {
                 Safezones.Clear();
+            }
         }
     }
 }
 
-class AutoAlisaie(BossModule module) : QuestBattle.RotationModule<AlisaieAI>(module);
+class AutoAlisaie(BossModule module) : QuestBattle.UnmanagedRotationComponent<AlisaieAI>(module);
 
 class TerminusLaceratorStates : StateMachineBuilder
 {
@@ -111,7 +115,7 @@ class TerminusLaceratorStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 804, NameID = 10933)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 804, NameID = 10933)]
 public class TerminusLacerator(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaBounds.Center, ArenaBounds)
 {
     public static readonly ArenaBoundsCustom ArenaBounds = new([new Polygon(new(-260.28f, 80.73f), 19.5f, 20)]);

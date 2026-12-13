@@ -2,44 +2,44 @@ namespace BossMod.Heavensward.Dungeon.D14HullbreakerIsleHard.D143Slafyrsyn;
 
 public enum OID : uint
 {
-    Boss = 0x1646,
-    Mistbeard = 0x1647,
-    FiresandKeg = 0x1649,
-    TreasureCoffer = 0x167A,
-    PotionChest = 0x1EA0D9,
-    BombChest = 0x1EA0DA
+    Boss = 0x1646, // R=0.600
+    Mistbeard = 0x1647, // R=0.600
+    FiresandKeg = 0x1649, // R=0.650
+    TreasureCoffer = 0x167A, // R=0.500
+    PotionChest = 0x1EA0D9, // R=0.500
+    BombChest = 0x1EA0DA // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttackSlafyrsyn = 870,
-    AutoAttackMistbeard = 873,
+    AutoAttackSlafyrsyn = 870, // Boss->player, no cast, single-target
+    AutoAttackMistbeard = 873, // Mistbeard->player, no cast, single-target
 
-    GaladionRam = 6129,
-    Maelstrike = 6130,
-    GhomoroSplitterVisual = 6131,
-    GhomoroSplitter = 6132,
-    SpreadShot = 6133,
-    LegGraze = 6134,
-    GrenadoShot = 6135,
-    PoisonMist = 6136,
-    BulletHell = 6137,
-    Theriac = 6138,
-    BlastTrap = 6139,
-    FiresandKegs = 6140,
-    Explosion = 6141,
-    LeadShot = 6142
+    GaladionRam = 6129, // Boss->self, no cast, range 20+R ?-degree cone
+    Maelstrike = 6130, // Boss->self, no cast, range 40 circle
+    GhomoroSplitterVisual = 6131, // Boss->self, 3.0s cast, single-target
+    GhomoroSplitter = 6132, // TreasureCoffer->self, 3.0s cast, range 4 circle
+    SpreadShot = 6133, // Mistbeard->self, no cast, range 8+R ?-degree cone
+    LegGraze = 6134, // Mistbeard->player, no cast, single-target
+    GrenadoShot = 6135, // Mistbeard->location, 5.0s cast, range 5 circle
+    PoisonMist = 6136, // Mistbeard->self, no cast, range 50 circle
+    BulletHell = 6137, // Mistbeard->self, 13.0s cast, range 50 circle
+    Theriac = 6138, // TreasureCoffer->player, no cast, single-target
+    BlastTrap = 6139, // TreasureCoffer->player, no cast, single-target
+    FiresandKegs = 6140, // Mistbeard->self, no cast, single-target
+    Explosion = 6141, // FiresandKeg->self, no cast, range 10 circle
+    LeadShot = 6142 // Mistbeard->FiresandKeg, no cast, single-target
 }
 
 public enum SID : uint
 {
-    DirtyVenom = 1067,
-    Heavy = 1107
+    DirtyVenom = 1067, // Dark poisons course through your veins, reducing damage dealt and maximum HP.
+    Heavy = 1107 // Mistbeard->player, extra=0x5F
 }
 
 public enum IconID : uint
 {
-    Target = 1
+    Target = 1 // FiresandKeg/player->self
 }
 
 sealed class GaladionRam(BossModule module) : Components.Cleave(module, (uint)AID.GaladionRam, new AOEShapeCone(20.6f, 45f.Degrees()));

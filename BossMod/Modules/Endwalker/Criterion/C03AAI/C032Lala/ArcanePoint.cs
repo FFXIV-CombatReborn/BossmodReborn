@@ -13,10 +13,16 @@ sealed class ArcanePoint(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (NumCasts > 0)
+        {
             return;
+        }
+
         var spot = CurrentSafeSpot(actor.Position);
         if (spot == null)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot(false, true, true);
         for (var i = 0; i < party.Length; ++i)
         {
@@ -36,10 +42,15 @@ sealed class ArcanePoint(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (NumCasts > 0)
+        {
             return;
+        }
+
         var spot = CurrentSafeSpot(pc.Position);
         if (spot != null)
+        {
             ArcaneArrayPlot.Shape.Draw(Arena, spot.Value, default, Colors.SafeFromAOE);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -54,7 +65,10 @@ sealed class ArcanePoint(BossModule module) : BossComponent(module)
     public WPos? CurrentSafeSpot(WPos pos)
     {
         if (_plot == null)
+        {
             return null;
+        }
+
         var index = _plot.SafeZoneCenters.FindIndex(p => ArcaneArrayPlot.Shape.Check(pos, p, default));
         return index >= 0 ? _plot.SafeZoneCenters[index] : null;
     }

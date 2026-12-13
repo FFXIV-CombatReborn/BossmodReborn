@@ -9,7 +9,7 @@ public enum OID : uint
     Clawmarks2 = 0x46C7, // R1.0
     Clawmarks3 = 0x46C8, // R1.0
     ClawsOnFloor = 0x1EBCF0, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x12, Helper type
 }
 
 public enum AID : uint
@@ -52,7 +52,10 @@ sealed class Clawmarks(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         var deadline = aoes[0].Activation.AddSeconds(1d);
 

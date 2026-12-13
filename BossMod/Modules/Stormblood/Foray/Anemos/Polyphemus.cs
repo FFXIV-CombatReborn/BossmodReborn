@@ -7,12 +7,12 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10861,
+    AutoAttack = 10861, // attack, single-target
 
-    TenThousandTonzeSwing = 10862,
-    PredatorialInstinct = 10863,
-    OneHundredTonzeSwipe = 10865,
-    Glower = 10866
+    TenThousandTonzeSwing = 10862, // 26y circle
+    PredatorialInstinct = 10863, // Predatorial Instinct, 40y circle + hitbox
+    OneHundredTonzeSwipe = 10865, // 15y 120° cone
+    Glower = 10866 // 19y line, 7y wide
 }
 
 sealed class TenThousandTonzeSwing(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TenThousandTonzeSwing, 26f);

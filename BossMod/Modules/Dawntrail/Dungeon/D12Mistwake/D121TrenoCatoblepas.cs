@@ -6,7 +6,7 @@ public enum OID : uint
     BigRock = 0x4851, // R2.0
     MediumRock = 0x4843, // R1.5
     SmallRock = 0x4842, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x15, Helper type
 }
 
 public enum AID : uint

@@ -8,10 +8,14 @@ sealed class MistralSongVulcanBurst(BossModule module) : Components.GenericAOEs(
     private bool _burstImminent;
     private readonly AOEShapeCone _shape = new(23.4f, 75f.Degrees());
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Active)
-            return new AOEInstance[1] { new(_shape, _garuda!.Position, _garuda!.Rotation, _resolve) };
+        {
+            _oneAOEInstance[0] = new(_shape, _garuda!.Position, _garuda!.Rotation, _resolve);
+            return _oneAOEInstance;
+        }
         return [];
     }
 
@@ -23,7 +27,9 @@ sealed class MistralSongVulcanBurst(BossModule module) : Components.GenericAOEs(
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!Active)
+        {
             return;
+        }
 
         // we have custom shape before burst - we try to make it so that post-knockback position is safe
         if (_burstImminent)
@@ -33,7 +39,10 @@ sealed class MistralSongVulcanBurst(BossModule module) : Components.GenericAOEs(
             var a1 = Angle.FromDirection(p1 - Module.PrimaryActor.Position);
             var a2 = Angle.FromDirection(p2 - Module.PrimaryActor.Position);
             if (a2.Rad > a1.Rad)
+            {
                 a2 -= 360f.Degrees();
+            }
+
             hints.AddForbiddenZone(new SDCone(Module.PrimaryActor.Position, 40f, (a1 + a2) / 2, (a1 - a2) / 2), _resolve);
         }
         else
@@ -63,14 +72,18 @@ sealed class MistralSongVulcanBurst(BossModule module) : Components.GenericAOEs(
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _garuda = null;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.VulcanBurst)
+        {
             _burstImminent = false;
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)

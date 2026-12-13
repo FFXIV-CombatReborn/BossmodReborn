@@ -10,7 +10,10 @@ sealed class FinalFusedownSelfDestruct(BossModule module) : Components.GenericAO
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 4 ? 4 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -36,7 +39,9 @@ sealed class FinalFusedownSelfDestruct(BossModule module) : Components.GenericAO
         {
             ++NumCasts;
             if (_aoes.Count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }

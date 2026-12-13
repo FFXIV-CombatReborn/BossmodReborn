@@ -316,7 +316,10 @@ sealed class ThermalDivideSides(BossModule module) : Components.GenericAOEs(modu
             var check = condition ? 1f : -1f;
             var aoesLen = 2;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             aoes[0] = new(cone, condition ? pos1 : pos2, rotation + check * a90, activation);
             aoes[1] = new(coneInv, condition ? pos2 : pos1, rotation - check * a90, activation, Colors.SafeFromAOE);
@@ -364,13 +367,18 @@ sealed class ThermalDivideSides(BossModule module) : Components.GenericAOEs(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.ThermalDivide2)
+        {
             pattern = null;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (pattern == null)
+        {
             return;
+        }
+
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         var isRisky = true;

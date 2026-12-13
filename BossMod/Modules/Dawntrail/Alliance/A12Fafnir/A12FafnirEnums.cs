@@ -7,7 +7,7 @@ public enum OID : uint
     RavagingWind = 0x41E7, // R3.0
     BitingWind = 0x41E8, // R1.0
     Darter = 0x41E9, // R2.25
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

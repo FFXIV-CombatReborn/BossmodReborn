@@ -23,7 +23,9 @@ sealed class SerpentineScourge(BossModule module) : Components.GenericAOEs(modul
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_aoes.Count == 0)
+        {
             return [];
+        }
 
         var now = WorldState.CurrentTime;
 
@@ -38,7 +40,9 @@ sealed class SerpentineScourge(BossModule module) : Components.GenericAOEs(modul
 
             // ignore far-future AOEs
             if (dt > Preview)
+            {
                 continue;
+            }
 
             if (dt < bestTime)
             {
@@ -70,7 +74,9 @@ sealed class SerpentineScourge(BossModule module) : Components.GenericAOEs(modul
 
             case (uint)AID.SerpentineScourge2:
                 if (_aoes.Count > 0)
+                {
                     _aoes.RemoveAt(0);
+                }
 
                 _hintText = null;
                 return;
@@ -87,7 +93,9 @@ sealed class SerpentineScourge(BossModule module) : Components.GenericAOEs(modul
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_hintText != null)
+        {
             hints.Add(_hintText);
+        }
     }
 }
 
@@ -111,7 +119,9 @@ sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(mod
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_kbs.Count == 0)
+        {
             return [];
+        }
 
         var now = WorldState.CurrentTime;
         var span = CollectionsMarshal.AsSpan(_kbs);
@@ -124,7 +134,9 @@ sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(mod
             var dt = (span[i].Activation - now).TotalSeconds;
 
             if (dt > Preview)
+            {
                 continue;
+            }
 
             if (dt < bestTime)
             {
@@ -158,7 +170,9 @@ sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(mod
             // Actual knockback execution (helper)
             case (uint)AID.RaptorKnuckles2:
                 if (_kbs.Count > 0)
+                {
                     _kbs.RemoveAt(0);
+                }
 
                 ++NumCasts;
                 _hintText = null;
@@ -176,7 +190,9 @@ sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(mod
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_hintText != null)
+        {
             hints.Add(_hintText);
+        }
     }
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -184,7 +200,9 @@ sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(mod
         base.DrawArenaForeground(pcSlot, pc);
 
         if (_kbs.Count == 0)
+        {
             return;
+        }
 
         var now = WorldState.CurrentTime;
         var span = CollectionsMarshal.AsSpan(_kbs);
@@ -192,7 +210,9 @@ sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(mod
         var dt = (span[0].Activation - now).TotalSeconds;
 
         if (dt > Preview)
+        {
             return;
+        }
 
         ref var kb = ref span[0];
 

@@ -9,7 +9,10 @@ abstract class GigaTempest(BossModule module, AOEShapeRect shape, uint aidFirst,
         {
             var advance = GetExaDirection(caster);
             if (advance == null)
+            {
                 return;
+            }
+
             Lines.Add(new(caster.Position, advance.Value, Module.CastFinishAt(caster.CastInfo!), 0.9d, 5, 5, caster.Rotation));
         }
     }
@@ -27,7 +30,10 @@ abstract class GigaTempest(BossModule module, AOEShapeRect shape, uint aidFirst,
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -41,16 +47,26 @@ abstract class GigaTempest(BossModule module, AOEShapeRect shape, uint aidFirst,
         Angle? forwardAngle = null;
         var pos = caster.Position;
         if (pos.Z == 536f)
+        {
             forwardAngle = 180f.Degrees();
+        }
         else if (pos.Z == 504f)
+        {
             forwardAngle = default;
+        }
         else if (pos.X == -82f)
+        {
             forwardAngle = 90f.Degrees();
+        }
         else if (pos.X == -794f)
+        {
             forwardAngle = 270f.Degrees();
+        }
 
         if (forwardAngle == null)
+        {
             return null;
+        }
 
         return 8f * forwardAngle.Value.ToDirection();
     }

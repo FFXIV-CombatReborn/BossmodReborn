@@ -18,7 +18,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Heavy = 14
+    Heavy = 14 // Boss->player, extra=0x46
 }
 
 class Douse(BossModule module) : Components.VoidzoneAtCastTarget(module, 8f, (uint)AID.Douse, GetVoidzones, 0.8d)
@@ -28,7 +28,9 @@ class Douse(BossModule module) : Components.VoidzoneAtCastTarget(module, 8f, (ui
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -36,7 +38,9 @@ class Douse(BossModule module) : Components.VoidzoneAtCastTarget(module, 8f, (ui
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -54,7 +58,9 @@ class DousePuddle(BossModule module) : BossComponent(module)
             for (var i = 0; i < len; ++i)
             {
                 if (Module.PrimaryActor.Position.InCircle(puddles[i].Position, 8f + Module.PrimaryActor.HitboxRadius))
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -64,13 +70,17 @@ class DousePuddle(BossModule module) : BossComponent(module)
     {
         // indicate on minimap how far boss needs to be pulled
         if (BossInPuddle)
+        {
             Arena.ZoneCircleOutline(Module.PrimaryActor.Position, Module.PrimaryActor.HitboxRadius, Colors.Danger);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Module.PrimaryActor.TargetID == actor.InstanceID && BossInPuddle)
+        {
             hints.Add("Pull boss out of puddle!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -108,17 +118,23 @@ class FangsEnd(BossModule module) : BossComponent(module)
         {
             var player = Raid[i];
             if (player == null)
+            {
                 continue;
+            }
 
             if (player.FindStatus((uint)SID.Heavy) is ActorStatus st && (st.ExpireAt - WorldState.CurrentTime).TotalSeconds > 8d)
+            {
                 _heavy.Set(i);
+            }
         }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Heavy)
+        {
             _heavy.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

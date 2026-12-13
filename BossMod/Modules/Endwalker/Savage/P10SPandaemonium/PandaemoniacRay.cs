@@ -13,7 +13,9 @@ sealed class JadePassage(BossModule module) : Components.GenericAOEs(module, (ui
         var enemies = module.Enemies((uint)OID.ArcaneSphere);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -21,7 +23,9 @@ sealed class JadePassage(BossModule module) : Components.GenericAOEs(module, (ui
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -32,10 +36,16 @@ sealed class JadePassage(BossModule module) : Components.GenericAOEs(module, (ui
         var spheres = GetSpheres(Module);
         var count = spheres.Length;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {

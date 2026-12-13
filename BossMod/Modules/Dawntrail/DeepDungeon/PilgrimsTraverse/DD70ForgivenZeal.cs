@@ -4,7 +4,7 @@ public enum OID : uint
 {
     ForgivenZeal = 0x484C, // R7.0
     HolySphere = 0x484D, // R0.7
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

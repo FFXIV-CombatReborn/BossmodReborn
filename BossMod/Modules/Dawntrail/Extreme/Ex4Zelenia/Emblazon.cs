@@ -79,7 +79,10 @@ sealed class Emblazon(BossModule module) : Components.GenericTowers(module, (uin
         {
             Allowed.Set(Raid.FindSlot(targetID));
             if (Mechanic == true)
+            {
                 return;
+            }
+
             if (++emblazoncounter == 4)
             {
                 var towers = CollectionsMarshal.AsSpan(Towers);

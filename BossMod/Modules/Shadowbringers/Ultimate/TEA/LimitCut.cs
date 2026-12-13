@@ -27,7 +27,10 @@ abstract class LimitCut(BossModule module, double alphaDelay) : Components.Gener
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (PlayerOrder[slot] > 0)
+        {
             hints.Add($"Order: {PlayerOrder[slot]}", false);
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
@@ -56,7 +59,9 @@ abstract class LimitCut(BossModule module, double alphaDelay) : Components.Gener
         {
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 PlayerOrder[slot] = (int)iconID - 78;
+            }
 
             if (_chaser == null)
             {
@@ -94,6 +99,8 @@ abstract class LimitCut(BossModule module, double alphaDelay) : Components.Gener
         CurrentBaits.Clear();
         var target = Raid[Array.IndexOf(PlayerOrder, order)];
         if (_chaser != null && target != null)
+        {
             CurrentBaits.Add(new(_chaser, target, shape));
+        }
     }
 }

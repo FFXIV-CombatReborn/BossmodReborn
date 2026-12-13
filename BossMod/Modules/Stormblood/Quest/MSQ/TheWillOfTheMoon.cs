@@ -1,4 +1,4 @@
-﻿using RPID = BossMod.Roleplay.AID;
+using RPID = BossMod.Roleplay.AID;
 
 namespace BossMod.Stormblood.Quest.MSQ.TheWillOfTheMoon;
 
@@ -10,6 +10,8 @@ public enum OID : uint
     Hien = 0x24A3,
     Daidukul = 0x24A2, // R0.5
     TheScaleOfTheFather = 0x2532, // R1.0
+    SafeSpot = 0x1EA1A1,
+    InvincibleScale = 0x249F, // R1.000, x0 (spawn during fight)
     Helper = 0x233C
 }
 
@@ -46,61 +48,114 @@ public class FlatlandFury(BossModule module) : Components.SimpleAOEs(module, (ui
     {
         // if all 9 adds are alive, instead of drawing forbidden zones (which would fill the whole arena), force AI to target nearest one to kill it
         if (ActiveCasters.Length == 9)
-            hints.ForcedTarget = Module.Enemies((uint)OID.TheScaleOfTheFather).MinBy(actor.DistanceToHitbox);
+        {
+            Actor? closest = null;
+            var nearest = float.MaxValue;
+            foreach (var aoe in ActiveCasters)
+            {
+                if (WorldState.Actors.Find(aoe.ActorID) is not { IsTargetable: true, IsDead: false } scale)
+                {
+                    continue;
+                }
+
+                var distance = actor.DistanceToHitbox(scale);
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    closest = scale;
+                }
+            }
+            hints.SetPriority(closest, 2);
+        }
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
-public class FlatlandFuryEnrage(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FlatlandFuryEnrage, 10f)
+class FollowHien(BossModule module) : BossComponent(module)
 {
+    private WPos? _destination;
+
+    public override void OnActorEAnim(Actor actor, uint state)
+    {
+        if (actor.OID == (uint)OID.SafeSpot && state == 0x00010002)
+        {
+            _destination = actor.Position;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.FlatlandFuryEnrage)
+        {
+            _destination = null;
+        }
+    }
+
+    public override void DrawArenaBackground(int pcSlot, Actor pc)
+    {
+        if (_destination is { } safe)
+        {
+            Arena.ZoneCircle(safe, 2f, Colors.SafeFromAOE);
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (_destination is { } safe)
+        {
+            hints.Add("Stand with Hien!", !actor.Position.InCircle(safe, 2f));
+        }
+    }
+
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (ActiveCasters.Length < 9)
-            base.AddAIHints(slot, actor, assignment, hints);
+        if (_destination is { } safe)
+        {
+            var scale = Module.Enemies((uint)OID.InvincibleScale).Find(s => s.CastInfo?.Action.ID == (uint)AID.FlatlandFuryEnrage);
+            hints.AddForbiddenZone(new SDInvertedCircle(safe, 2f), Module.CastFinishAt(scale?.CastInfo));
+        }
     }
 }
 
 public class ViolentEarth(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ViolentEarth, 6f);
 public class WindChisel(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WindChisel, new AOEShapeCone(34f, 10f.Degrees()));
 
-public class Scales(BossModule module) : Components.Adds(module, (uint)OID.TheScaleOfTheFather);
+public class Scales(BossModule module) : Components.AddsMulti(module, [(uint)OID.TheScaleOfTheFather, (uint)OID.InvincibleScale]);
 
-class AutoYshtola(BossModule module, WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
+class AutoYshtola(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
 {
-    private Actor Magnai => module.Enemies((uint)OID.Magnai)[0];
-    private Actor Hien => module.Enemies((uint)OID.Hien)[0];
-    private Actor? Daidukul => module.GetActor((uint)OID.Daidukul);
-
     protected override void Exec(Actor? primaryTarget)
     {
-        var hienMinHP = Daidukul?.CastInfo?.Action.ID == (uint)AID.TranquilAnnihilation
+        var hien = World.Actors.FindByOID((uint)OID.Hien);
+        var magnai = World.Actors.FindByOID((uint)OID.Magnai);
+        var hienMinHP = World.Actors.FindByOID((uint)OID.Daidukul)?.CastInfo?.Action.ID == (uint)AID.TranquilAnnihilation
             ? 28000
             : 10000;
 
-        if (Hien.PendingHPRaw < hienMinHP)
+        if (hien is { IsDead: false } && hien.PendingHPRaw < hienMinHP)
         {
-            if (Player.DistanceToHitbox(Hien) > 25f)
-                Hints.ForcedMovement = Player.DirectionTo(Hien).ToVec3();
-
-            UseAction(RPID.CureIISeventhDawn, Hien);
+            Hints.GoalZones.Add(AIHints.GoalSingleTarget(hien, 25f, 0.5f));
+            UseAction(RPID.CureIISeventhDawn, hien, 2);
         }
 
-        if (Hien.CastInfo?.Action.ID == 13234)
-            Hints.GoalZones.Add(AIHints.GoalSingleTarget(Hien.Position, 2f, 5f));
-
-        var aero = StatusDetails(Magnai, (uint)WHM.SID.AeroII, Player.InstanceID);
-        if (aero.Left < 4.6f)
-            UseAction(RPID.AeroIISeventhDawn, Magnai);
+        if (magnai is { IsTargetable: true } && primaryTarget == magnai && StatusDetails(magnai, (uint)WHM.SID.AeroII, Player.InstanceID).Left < 4.6f)
+        {
+            UseAction(RPID.AeroIISeventhDawn, magnai, 1);
+        }
 
         UseAction(RPID.StoneIVSeventhDawn, primaryTarget);
 
         if (Player.HPMP.CurMP < 5000)
+        {
             UseAction(RPID.Aetherwell, Player);
+        }
     }
 }
 
-class YshtolaAI(BossModule module) : QuestBattle.RotationModule<AutoYshtola>(module);
+class YshtolaAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<AutoYshtola>(module);
 
 class P1Hints(BossModule module) : BossComponent(module)
 {
@@ -111,11 +166,15 @@ class P1Hints(BossModule module) : BossComponent(module)
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.FindStatus((uint)SID.Invincibility) != null)
+            {
                 e.Priority = AIHints.Enemy.PriorityInvincible;
+            }
 
             // they do very little damage and sadu will raise them after a short delay, no point in attacking
             if (e.Actor.OID == (uint)OID.KhunShavar)
+            {
                 e.Priority = AIHints.Enemy.PriorityPointless;
+            }
         }
     }
 }
@@ -124,12 +183,8 @@ class P2Hints(BossModule module) : BossComponent(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var count = hints.PotentialTargets.Count;
-        for (var i = 0; i < count; ++i)
-        {
-            var e = hints.PotentialTargets[i];
-            e.Priority = e.Actor.OID == (uint)OID.Magnai ? 1 : 0;
-        }
+        hints.PrioritizeTargetsByOID((uint)OID.Magnai, 1);
+        hints.PrioritizeTargetsByOID((uint)OID.Daidukul, AIHints.Enemy.PriorityPointless);
     }
 }
 
@@ -146,23 +201,10 @@ class SaduHeavensflameStates : StateMachineBuilder
             .ActivateOnEnter<Tornado>()
             .ActivateOnEnter<Epigraph1>()
             .Raw.Update = () => module.Enemies((uint)OID.Magnai).Count != 0;
-        TrivialPhase(1)
-            .ActivateOnEnter<P2Hints>()
-            .ActivateOnEnter<YshtolaAI>()
-            .ActivateOnEnter<Scales>()
-            .ActivateOnEnter<FlatlandFury>()
-            .ActivateOnEnter<FlatlandFuryEnrage>()
-            .ActivateOnEnter<ViolentEarth>()
-            .ActivateOnEnter<WindChisel>()
-            .OnEnter(() =>
-            {
-                module.Arena.Center = new(-186.5f, 550.5f);
-            })
-            .Raw.Update = () => module.Raid.Player()?.IsDeadOrDestroyed ?? true;
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68683u, NameID = 6152u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68683u, NameID = 6152u)]
 public class SaduHeavensflame(WorldState ws, Actor primary) : BossModule(ws, primary, new(-223f, 519f), new ArenaBoundsCircle(20u))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -170,7 +212,27 @@ public class SaduHeavensflame(WorldState ws, Actor primary) : BossModule(ws, pri
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }
+
+class MagnaiTheOlderStates : StateMachineBuilder
+{
+    public MagnaiTheOlderStates(BossModule module) : base(module)
+    {
+        TrivialPhase()
+            .ActivateOnEnter<P2Hints>()
+            .ActivateOnEnter<Scales>()
+            .ActivateOnEnter<FlatlandFury>()
+            .ActivateOnEnter<FollowHien>()
+            .ActivateOnEnter<ViolentEarth>()
+            .ActivateOnEnter<WindChisel>()
+            .ActivateOnEnter<YshtolaAI>();
+    }
+}
+
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68683, NameID = 6153, PrimaryActorOID = (uint)OID.Magnai)]
+public sealed class MagnaiTheOlder(WorldState ws, Actor primary) : BossModule(ws, primary, new(-186.572f, 550.737f), new ArenaBoundsCircle(19.5f));

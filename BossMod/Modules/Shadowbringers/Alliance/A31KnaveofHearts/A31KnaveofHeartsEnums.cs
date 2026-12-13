@@ -7,7 +7,7 @@ public enum OID : uint
     CopiedKnave = 0x322C, // R30.0
     Energy = 0x322E, // R1.0
     ArenaFeatures = 0x1EA1A1, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

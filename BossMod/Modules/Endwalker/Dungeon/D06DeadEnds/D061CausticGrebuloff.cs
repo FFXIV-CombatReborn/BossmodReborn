@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x34C4, // R=6.65
     WeepingMiasma = 0x34C5, // R=1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x12 (spawn during fight), Helper type
 }
 
 public enum AID : uint

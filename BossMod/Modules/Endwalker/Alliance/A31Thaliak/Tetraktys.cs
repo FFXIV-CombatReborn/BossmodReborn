@@ -96,7 +96,9 @@ sealed class Tetraktys(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (AOEs.Count != 0)
+            {
                 AOEs.RemoveAt(0);
+            }
         }
     }
 }
@@ -167,13 +169,20 @@ sealed class TetraktuosKosmos(BossModule module) : Components.GenericAOEs(module
         // 13 14 XX 15 16
 
         if (state != 0x00020001)
+        {
             return;
+        }
+
         var tutorialDone = Module.FindComponent<TetraktuosKosmosCounter>()?.NumCasts != 0;
 
         if (!tutorialDone)
+        {
             HandleTutorial(index);
+        }
         else
+        {
             HandleRest(index);
+        }
     }
 
     private void HandleTutorial(byte index)

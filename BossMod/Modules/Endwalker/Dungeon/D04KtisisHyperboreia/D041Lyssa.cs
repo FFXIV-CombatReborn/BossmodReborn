@@ -84,7 +84,10 @@ sealed class HeavySmash(BossModule module) : Components.StackWithCastTargets(mod
     {
         var count = Stacks.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot(false, true, true);
         var len = party.Length;
 

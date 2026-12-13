@@ -7,7 +7,7 @@ public enum OID : uint
     YorhaCloseCombatUnitSpear = 0x2EE5, // R0.5, x3
     YorhaCloseCombatUnitMartial = 0x2EE6, // R0.5, x3
     FireVoidzone = 0x1E8D9B, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -57,7 +57,9 @@ sealed class FireVoidzone(BossModule module) : Components.Voidzone(module, 6f, G
         var enemies = module.Enemies((uint)OID.FireVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -65,7 +67,9 @@ sealed class FireVoidzone(BossModule module) : Components.Voidzone(module, 6f, G
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

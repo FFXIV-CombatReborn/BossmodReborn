@@ -55,7 +55,9 @@ sealed class RightArmRayBuffed(BossModule module) : Components.GenericRotatingAO
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.RightArmRayAOEFirst)
+        {
             _activation = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -72,7 +74,10 @@ sealed class RightArmRayBuffed(BossModule module) : Components.GenericRotatingAO
                     var sphere = _spheres[i];
                     sphere.RotNext += sphere.RotIncrement;
                     if (--sphere.NumCastsLeft == 0)
+                    {
                         _spheres.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -102,7 +107,9 @@ sealed class RightArmRayVoidzone(BossModule module) : Components.VoidzoneAtCastT
         var enemies = module.Enemies((uint)OID.AtomicSphereVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -110,7 +117,9 @@ sealed class RightArmRayVoidzone(BossModule module) : Components.VoidzoneAtCastT
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

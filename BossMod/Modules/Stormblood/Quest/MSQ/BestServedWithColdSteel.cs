@@ -56,7 +56,10 @@ class MagitekTurret(BossModule module) : Components.GenericAOEs(module, (uint)AI
     {
         var count = Mines.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = _aoesBuffer;
         aoes.Clear();
         for (var i = 0; i < count; ++i)
@@ -80,7 +83,9 @@ class MagitekTurret(BossModule module) : Components.GenericAOEs(module, (uint)AI
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Mine && WorldState.Actors.Find(tether.Target) is Actor target)
+        {
             Mines.Add(new(source, target, source.Position, WorldState.CurrentTime));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -118,7 +123,10 @@ class MagitekTurret(BossModule module) : Components.GenericAOEs(module, (uint)AI
     {
         var count = Mines.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var m = Mines[i];
@@ -136,7 +144,9 @@ class MagitekSelfDetonate(BossModule module) : Components.CastCounter(module, (u
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -170,7 +180,7 @@ class MagitekVanguardIPrototypeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67989, NameID = 5650)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67989, NameID = 5650)]
 public class MagitekVanguardIPrototype(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos[] vertices = [new(-487.40f, -230.79f), new(-487.56f, -188.08f), new(-478.75f, -181.25f), new(-439.37f, -183.46f), new(-457.85f, -211.90f), new(-461.13f, -228.75f)];
@@ -181,7 +191,9 @@ public class MagitekVanguardIPrototype(WorldState ws, Actor primary) : BossModul
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 
@@ -192,11 +204,17 @@ public class MagitekVanguardIPrototype(WorldState ws, Actor primary) : BossModul
         {
             var h = hints.PotentialTargets[i];
             if (h.Actor.OID == 0x1A52)
+            {
                 h.Priority = 1;
+            }
             else if (h.Actor.TargetID == actor.InstanceID)
+            {
                 h.Priority = 2;
+            }
             else
+            {
                 h.Priority = 0;
+            }
         }
     }
 }

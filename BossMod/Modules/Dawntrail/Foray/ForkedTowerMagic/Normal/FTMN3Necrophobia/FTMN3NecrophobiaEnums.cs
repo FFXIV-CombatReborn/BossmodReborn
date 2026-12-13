@@ -9,7 +9,7 @@ public enum OID : uint
     Actor1e8fb8 = 0x1E8FB8, // R2.000, x2, EventObj type
     Actor1e8f2f = 0x1E8F2F, // R0.500, x1, EventObj type
     Actor1ebfaa = 0x1EBFAA, // R0.500, x0 (spawn during fight), EventObj type
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x25, Helper type
 }
 
 public enum AID : uint

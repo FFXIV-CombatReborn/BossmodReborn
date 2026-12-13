@@ -28,7 +28,9 @@ class SelfDetonate(BossModule module) : Components.CastHint(module, (uint)AID.Se
         {
             var h = hints.PotentialTargets[i];
             if (h.Actor.CastInfo?.Action.ID == WatchedAction)
+            {
                 h.Priority = 5;
+            }
         }
     }
 }
@@ -46,7 +48,7 @@ class RegulaVanHydrusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 173, NameID = 3818)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 173, NameID = 3818)]
 public class RegulaVanHydrus(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(230f, 79f), 20.256f, 24)]);

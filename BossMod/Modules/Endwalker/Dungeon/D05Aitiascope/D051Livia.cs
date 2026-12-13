@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x3469, // R7.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -30,6 +30,17 @@ public enum AID : uint
     OdiEtAmo = 25675 // Boss->self, 3.0s cast, single-target
 }
 
+public enum IconID : uint
+{
+    Icon218 = 218, // player->self
+    Icon161 = 161, // player->self
+}
+
+public enum SID : uint
+{
+    VulnerabilityUp = 1789, // Helper/346A->player, extra=0x1
+}
+
 class AglaeaBite(BossModule module) : Components.BaitAwayCast(module, (uint)AID.AglaeaBite, new AOEShapeCone(9f, 60f.Degrees()), endsOnCastEvent: true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 
 class AglaeaShot(BossModule module) : Components.GenericAOEs(module)
@@ -43,13 +54,19 @@ class AglaeaShot(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_aoes.Count != 0)
+        {
             return CollectionsMarshal.AsSpan(_aoes);
+        }
+
         if ((activation - WorldState.CurrentTime).TotalSeconds < 5d)
         {
             var count = casters.Count;
             var aoesLen = count;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             for (var i = 0; i < count; ++i)
             {
@@ -81,7 +98,9 @@ class AglaeaShot(BossModule module) : Components.GenericAOEs(module)
                 casters.Add(caster);
             }
             else if (spell.Action.ID == (uint)AID.AglaeaShot2)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }

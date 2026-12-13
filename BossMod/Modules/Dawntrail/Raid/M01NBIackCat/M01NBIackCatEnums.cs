@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x429C, // R3.993
     CopyCat = 0x429D, // R3.993
     LeapingAttacks = 0x429E, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x40, Helper type
 }
 
 public enum AID : uint
@@ -103,4 +103,11 @@ public enum TetherID : uint
     ElevateAndEviscerateGood = 267, // Boss/CopyCat->player
     ElevateAndEviscerateBad = 268, // Boss/CopyCat->player
     LeapingAttacks = 12, // Boss->LeapingAttacks
+}
+
+public enum IconID : uint
+{
+    BiscuitMaker = 218, // player
+    Clawful = 93, // player
+    GrimalkinGale = 376, // player
 }

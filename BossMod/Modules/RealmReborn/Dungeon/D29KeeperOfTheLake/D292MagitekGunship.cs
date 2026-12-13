@@ -9,7 +9,7 @@ public enum OID : uint
     SixthCohortLaquearius = 0xE6F, // R0.5
     SixthCohortEques = 0xE70, // R0.5
     SixthCohortVanguard = 0xE69, // R2.8
-    Helper = 0xE7B
+    Helper = 0xE7B // R0.500, x1
 }
 
 public enum AID : uint
@@ -36,7 +36,9 @@ class GarleanFire(BossModule module) : Components.VoidzoneAtCastTarget(module, 8
         var enemies = module.Enemies((uint)OID.FireVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -44,7 +46,9 @@ class GarleanFire(BossModule module) : Components.VoidzoneAtCastTarget(module, 8
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

@@ -24,11 +24,20 @@ sealed class Paradeigma(BossModule module) : BossComponent(module)
         var pos = actor.Position;
         var inBirdBehemoth = false;
         for (var i = 0; i < _birds.Count && !inBirdBehemoth; ++i)
+        {
             inBirdBehemoth = _birdAOE.Check(pos, RotatedPosition(_birds[i]));
+        }
+
         for (var i = 0; i < _behemoths.Count && !inBirdBehemoth; ++i)
+        {
             inBirdBehemoth = _behemothAOE.Check(pos, RotatedPosition(_behemoths[i]));
+        }
+
         if (inBirdBehemoth)
+        {
             hints.Add("GTFO from bird/behemoth aoe!");
+        }
+
         for (var i = 0; i < _snakes.Count; ++i)
         {
             var (p, r) = RotatedPosRot(_snakes[i]);
@@ -51,22 +60,32 @@ sealed class Paradeigma(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         for (var i = 0; i < _birds.Count; ++i)
+        {
             _birdAOE.Draw(Arena, RotatedPosition(_birds[i]));
+        }
+
         for (var i = 0; i < _behemoths.Count; ++i)
+        {
             _behemothAOE.Draw(Arena, RotatedPosition(_behemoths[i]));
+        }
+
         for (var i = 0; i < _snakes.Count; ++i)
         {
             var (p, r) = RotatedPosRot(_snakes[i]);
             _snakeAOE.Draw(Arena, p, r);
         }
         foreach (var c in _fireLine)
+        {
             Arena.ZoneTri(Arena.Center + c, RotatedPosition(c), Arena.Center, Colors.AOE);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_fireLine.Count == 2)
+        {
             Arena.AddLine(Arena.Center + _fireLine[0], Arena.Center + _fireLine[1], Colors.Danger);
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
@@ -78,9 +97,13 @@ sealed class Paradeigma(BossModule module) : BossComponent(module)
         {
             // flow rotation arrows (note that we could also rely on cast id for them...)
             if (state == 0x00020001u)
+            {
                 _flow = FlowDirection.CW;
+            }
             else if (state == 0x00200010u)
+            {
                 _flow = FlowDirection.CCW;
+            }
             // other states: 00080004, 00400004 - deactivation
         }
         else if (index == 5)

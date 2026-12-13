@@ -204,6 +204,8 @@ sealed class P5ViscousAetheroplasmTriple(BossModule module) : Components.Uniform
     {
         Stacks.Clear();
         if (_aetheroplasms.Count != 0)
+        {
             AddStack(_aetheroplasms[0].target, _aetheroplasms[0].resolve);
+        }
     }
 }

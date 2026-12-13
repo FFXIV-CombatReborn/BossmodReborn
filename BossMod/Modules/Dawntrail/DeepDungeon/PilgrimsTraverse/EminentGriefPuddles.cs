@@ -11,6 +11,7 @@ abstract class LightAndDarkBase(BossModule module) : Components.GenericAOEs(modu
     protected readonly bool[] wantLight = new bool[2];
     protected readonly DateTime[] activations = new DateTime[2];
     protected bool aetherdrainActive;
+    protected DateTime forceLightBy;
     protected float hpDifference;
     protected uint griefHP, eaterHP;
     protected const string either = "Get light or dark buff!";
@@ -117,7 +118,15 @@ abstract class LightAndDarkBase(BossModule module) : Components.GenericAOEs(modu
         ref var aoeDark = ref aoes[1];
         aoeDark.Risky = false;
         aoeLight.Risky = false;
-        if (!aetherdrainActive)
+        if (forceLightBy != default)
+        {
+            if (!lightBuff[slot])
+            {
+                aoeLight.Risky = true;
+                aoeLight.Activation = forceLightBy;
+            }
+        }
+        else if (!aetherdrainActive)
         {
             if (eaterHP <= 1u && !lightBuff[slot])
             {

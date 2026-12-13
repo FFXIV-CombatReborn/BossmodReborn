@@ -11,15 +11,22 @@ sealed class DaemoniacBonds(BossModule module) : Components.UniformStackSpread(m
     public void Show()
     {
         if (_spreadResolve < _stackResolve)
+        {
             AddSpreads(_spreadTargets, _spreadResolve);
+        }
         else
+        {
             AddStacks(_stackTargets, _stackResolve);
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_spreadResolve == default || _stackResolve == default)
+        {
             return;
+        }
+
         var stackHint = MinStackSize == 2 ? "Pairs" : "Groups";
         var orderHint = _spreadResolve > _stackResolve ? $"{stackHint} -> Spread" : $"Spread -> {stackHint}";
         hints.Add($"Debuff order: {orderHint}");
@@ -50,14 +57,20 @@ sealed class DaemoniacBonds(BossModule module) : Components.UniformStackSpread(m
                 Spreads.Clear();
                 NumMechanics = _spreadResolve < _stackResolve ? 1 : 2;
                 if (NumMechanics == 1 && Stacks.Count == 0)
+                {
                     AddStacks(_stackTargets, _stackResolve);
+                }
+
                 break;
             case (uint)AID.DuodaemoniacBonds:
             case (uint)AID.TetradaemoniacBonds:
                 Stacks.Clear();
                 NumMechanics = _stackResolve < _spreadResolve ? 1 : 2;
                 if (NumMechanics == 1 && Spreads.Count == 0)
+                {
                     AddSpreads(_spreadTargets, _spreadResolve);
+                }
+
                 break;
         }
     }

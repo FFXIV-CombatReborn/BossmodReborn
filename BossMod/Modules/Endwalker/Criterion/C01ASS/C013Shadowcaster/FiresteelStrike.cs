@@ -23,20 +23,30 @@ sealed class FiresteelStrike : Components.UniformStackSpread
         else if (NumCleaves < _jumpTargets.Count)
         {
             if (_jumpTargets[NumCleaves] == actor)
+            {
                 hints.Add("Hide behind someone!", !TargetIntercepted());
+            }
             else if (_interceptors.Contains(actor))
+            {
                 hints.Add("Intercept next cleave!", !TargetIntercepted());
+            }
         }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
     {
         if (NumJumps < 2)
+        {
             return base.CalcPriority(pcSlot, pc, playerSlot, player, ref customColor);
+        }
         else if (NumCleaves < _jumpTargets.Count)
+        {
             return player == _jumpTargets[NumCleaves] ? PlayerPriority.Danger : PlayerPriority.Normal;
+        }
         else
+        {
             return PlayerPriority.Irrelevant;
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
@@ -65,7 +75,10 @@ sealed class FiresteelStrike : Components.UniformStackSpread
                 {
                     // players that were not jumped on are now interceptors
                     for (var i = 0; i < Spreads.Count; ++i)
+                    {
                         _interceptors.Add(Spreads[i].Target);
+                    }
+
                     Spreads.Clear();
                 }
                 break;
@@ -86,7 +99,9 @@ sealed class FiresteelStrike : Components.UniformStackSpread
     {
         var target = NumCleaves < _jumpTargets.Count ? _jumpTargets[NumCleaves] : null;
         if (target == null)
+        {
             return true;
+        }
 
         var toTarget = target.Position - Module.PrimaryActor.Position;
         var angle = Angle.FromDirection(toTarget);
@@ -96,7 +111,9 @@ sealed class FiresteelStrike : Components.UniformStackSpread
         {
             var a = _interceptors[i];
             if ((a.Position - origin).LengthSq() < distSq && _cleaveShape.Check(a.Position, origin, angle))
+            {
                 return true;
+            }
         }
         return false;
     }

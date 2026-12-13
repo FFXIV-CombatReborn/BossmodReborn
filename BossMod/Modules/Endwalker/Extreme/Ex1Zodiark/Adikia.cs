@@ -24,18 +24,24 @@ sealed class Adikia(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var c in _casters)
+        {
             _shape.Draw(Arena, c);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.AdikiaL or (uint)AID.AdikiaR)
+        {
             _casters.Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.AdikiaL or (uint)AID.AdikiaR)
+        {
             _casters.Remove(caster);
+        }
     }
 }

@@ -17,7 +17,10 @@ sealed class HallowedBolt(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var deadline = aoes[0].Activation.AddSeconds(1d);
         var hasLater = aoes[count - 1].Activation > deadline;
@@ -82,7 +85,10 @@ class DivineRuination(BossModule module) : Components.BaitAwayTethers(module, ne
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (IsBaitTarget(actor) && (actor.FindStatus((uint)SID.Shieldbearer) == null || actor.FindStatus((uint)SID.HeavenlyShield) != null))
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
     }
 }
@@ -106,11 +112,18 @@ sealed class HeavenlyShield(BossModule module) : BossComponent(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.BearerPillar || !actor.Position.InCircle(_pillars[0], 1f) && !actor.Position.InCircle(_pillars[1], 1f))
+        {
             return;
+        }
+
         if (state == 0x00010002u)
+        {
             _pillarsActive = true;
+        }
         else if (state == 0x00040008u)
+        {
             _pillarsActive = false;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -137,7 +150,9 @@ sealed class HeavenlyShield(BossModule module) : BossComponent(module)
             for (var i = _threats.Count - 1; i >= 0; --i)
             {
                 if (_threats[i].source == caster)
+                {
                     _threats.RemoveAt(i);
+                }
             }
         }
     }
@@ -167,10 +182,15 @@ sealed class HeavenlyShield(BossModule module) : BossComponent(module)
         if (tether.ID == (uint)TetherID.Tether2)
         {
             if (!_ruinationTargets.Contains(source))
+            {
                 _ruinationTargets.Add(source);
+            }
+
             _ruinationSource ??= WorldState.Actors.Find(tether.Target);
             if (_ruinationActivation == default)
+            {
                 _ruinationActivation = WorldState.FutureTime(8.1d);
+            }
         }
     }
 
@@ -182,47 +202,74 @@ sealed class HeavenlyShield(BossModule module) : BossComponent(module)
         {
             var (source, activation, range) = _threats[i];
             if ((range == float.MaxValue || actor.Position.InCircle(source.Position, range)) && (best == null || activation < best.Value.activation))
+            {
                 best = (source, activation);
+            }
         }
         if (_ruinationSource != null && _ruinationTargets.Contains(actor) && (best == null || _ruinationActivation < best.Value.activation))
+        {
             best = (_ruinationSource, _ruinationActivation);
+        }
+
         return best;
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (NextThreat(actor) == null)
+        {
             return;
+        }
+
         if (actor.FindStatus((uint)SID.Shieldbearer) == null)
+        {
             hints.Add("Get Shieldbearer from a gold pillar!");
+        }
         else if (actor.FindStatus((uint)SID.HeavenlyShield) == null)
+        {
             hints.Add("Face the attack and use Heavenly Shield!", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (NextThreat(actor) is not var (source, activation))
+        {
             return;
+        }
+
         if (actor.FindStatus((uint)SID.Shieldbearer) == null)
         {
             if (_pillarsActive)
+            {
                 hints.AddForbiddenZone(new SDInvertedUnion([new SDCircle(_pillars[0], PillarRadius), new SDCircle(_pillars[1], PillarRadius)]), activation.AddSeconds(-2.5d));
+            }
+
             return;
         }
         var dir = Angle.FromDirection(source.Position - actor.Position);
         hints.ForbiddenDirections.Add((dir + 180f.Degrees(), 135f.Degrees(), activation));
         if (actor.FindStatus((uint)SID.HeavenlyShield) != null)
+        {
             hints.AddSpecialMode(AIHints.SpecialMode.Pyretic, WorldState.CurrentTime, activation);
+        }
         else if (activation <= WorldState.FutureTime(2.5d))
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(AID.HeavenlyShield), actor, ActionQueue.Priority.High, facingAngle: dir);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!_pillarsActive || pc.FindStatus((uint)SID.Shieldbearer) != null || NextThreat(pc) == null)
+        {
             return;
+        }
+
         for (var i = 0; i < 2; ++i)
+        {
             Arena.AddCircleUnfilled(_pillars[i], PillarRadius, Colors.Safe);
+        }
     }
 }
 
@@ -236,11 +283,18 @@ sealed class HeavenlySword(BossModule module) : BossComponent(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.BearerPillar || !actor.Position.InCircle(_pillars[0], 1f) && !actor.Position.InCircle(_pillars[1], 1f))
+        {
             return;
+        }
+
         if (state == 0x00010002u)
+        {
             _pillarsActive = true;
+        }
         else if (state == 0x00040008u)
+        {
             _pillarsActive = false;
+        }
     }
 
     private Actor? NearestTarget(Actor actor)
@@ -255,7 +309,10 @@ sealed class HeavenlySword(BossModule module) : BossComponent(module)
             {
                 var e = enemies[j];
                 if (e.IsDead || !e.IsTargetable)
+                {
                     continue;
+                }
+
                 var distSq = (e.Position - actor.Position).LengthSq();
                 if (distSq < bestDistSq)
                 {
@@ -270,13 +327,18 @@ sealed class HeavenlySword(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.FindStatus((uint)SID.Swordbearer) != null && NearestTarget(actor) != null)
+        {
             hints.Add("Use Heavenly Sword on the traps and shields!", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor.FindStatus((uint)SID.Fetters) != null || NearestTarget(actor) is not Actor target)
+        {
             return;
+        }
+
         if (actor.FindStatus((uint)SID.Swordbearer) == null)
         {
             if (_pillarsActive)
@@ -289,7 +351,9 @@ sealed class HeavenlySword(BossModule module) : BossComponent(module)
         var reach = target.HitboxRadius + SwordRange - 1f;
         hints.GoalZones.Add(AIHints.GoalSingleTarget(target.Position, reach, 5f));
         if (actor.Position.InCircle(target.Position, reach + 0.5f))
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(AID.HeavenlySword), actor, ActionQueue.Priority.High, facingAngle: Angle.FromDirection(target.Position - actor.Position));
+        }
     }
 }
 

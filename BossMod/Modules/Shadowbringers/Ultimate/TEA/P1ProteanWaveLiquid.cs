@@ -28,6 +28,8 @@ sealed class P1ProteanWaveLiquidInvisBaited(BossModule module) : Components.Gene
         List<Actor> sorted = [];
         Raid.WithoutSlot(false, true, true).SortedByRange(Module.PrimaryActor.Position, sorted);
         for (var i = 0; i < sorted.Count && i < 4; ++i)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, sorted[i], cone));
+        }
     }
 }

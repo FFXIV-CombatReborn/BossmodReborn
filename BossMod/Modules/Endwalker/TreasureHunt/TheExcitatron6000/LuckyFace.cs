@@ -8,7 +8,7 @@ public enum OID : uint
     ExcitingGarlic = 0x380A, // R0.84, icon 3, needs to be killed in order from 1 to 5 for maximum rewards
     ExcitingEgg = 0x3809, // R0.84, icon 2, needs to be killed in order from 1 to 5 for maximum rewards
     ExcitingOnion = 0x3808, // R0.84, icon 1, needs to be killed in order from 1 to 5 for maximum rewards
-    Helper = 0x233C
+    Helper = 0x233C // R0.500
 }
 
 public enum AID : uint
@@ -56,6 +56,12 @@ public enum AID : uint
     PungentPirouette = 6450, // ExcitingGarlic->self, 3.5s cast, range 6+R circle
     Pollen = 6452, // ExcitingQueen->self, 3.5s cast, range 6+R circle
     Telega = 9630 // Mandragoras->self, no cast, single-target, mandragoras disappear
+}
+
+public enum IconID : uint
+{
+    tankbuster = 218,
+    spreadmarker = 194,
 }
 
 abstract class InTheDark(BossModule module, uint aid) : Components.SimpleAOEs(module, aid, new AOEShapeCone(20f, 90f.Degrees()));

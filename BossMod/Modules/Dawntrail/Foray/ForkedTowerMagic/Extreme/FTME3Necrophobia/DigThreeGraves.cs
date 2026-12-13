@@ -141,7 +141,7 @@ sealed class DigThreeGraves(BossModule module) : Components.GenericAOEs(module)
     {
         if (_aoes.Count != 0)
         {
-            Mechanic extra = spell.Action.ID switch
+            var extra = spell.Action.ID switch
             {
                 (uint)AID.AncientFireShort => Mechanic.Circle,
                 (uint)AID.AncientBlizzardShort => Mechanic.Cross,
@@ -221,10 +221,14 @@ sealed class SeveredDarkCurrent(BossModule module) : Components.GenericAOEs(modu
             var shouldBeRisky = shouldBeDanger || max == 2 && i < 2;
 
             if (shouldBeDanger)
+            {
                 aoe.Color = Colors.Danger;
+            }
 
             if (shouldBeRisky)
+            {
                 aoe.Risky = true;
+            }
         }
 
         return aoes;

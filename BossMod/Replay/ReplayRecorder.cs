@@ -694,19 +694,39 @@ public sealed class ReplayRecorder : IDisposable
             var absQpc = !_hasFirstFrame || qpc < _lastQpc;
             byte flags = 0;
             if (pf.GaugePayload.Low != _lastGauge.Low)
+            {
                 flags |= 1 << 0;
+            }
+
             if (pf.GaugePayload.High != _lastGauge.High)
+            {
                 flags |= 1 << 1;
+            }
+
             if (!_hasFirstFrame || pf.Frame.Index != _lastFrameIndex + 1)
+            {
                 flags |= 1 << 2;
+            }
+
             if (durRaw != dur)
+            {
                 flags |= 1 << 3;
+            }
+
             if (pf.Frame.TickSpeedMultiplier != 1f)
+            {
                 flags |= 1 << 4;
+            }
+
             if (pf.CameraAzimuth != _lastAzimuth)
+            {
                 flags |= 1 << 5;
+            }
+
             if (absQpc)
+            {
                 flags |= 1 << 6;
+            }
 
             _dest.Write((byte)ReplayOpCode.FrameStart);
             _dest.Write(flags);
@@ -720,17 +740,34 @@ public sealed class ReplayRecorder : IDisposable
             }
             _dest.Write(dur);
             if ((flags & (1 << 0)) != 0)
+            {
                 _dest.Write(pf.GaugePayload.Low);
+            }
+
             if ((flags & (1 << 1)) != 0)
+            {
                 _dest.Write(pf.GaugePayload.High);
+            }
+
             if ((flags & (1 << 2)) != 0)
+            {
                 ReplayBinaryCodec.WriteVarUInt(_dest, pf.Frame.Index);
+            }
+
             if ((flags & (1 << 3)) != 0)
+            {
                 _dest.Write(durRaw);
+            }
+
             if ((flags & (1 << 4)) != 0)
+            {
                 _dest.Write(pf.Frame.TickSpeedMultiplier);
+            }
+
             if ((flags & (1 << 5)) != 0)
+            {
                 _dest.Write(pf.CameraAzimuth.Rad);
+            }
 
             if (!_hasFirstFrame)
             {
@@ -784,9 +821,14 @@ public sealed class ReplayRecorder : IDisposable
                 var distSqMm = (long)dx * dx + (long)dy * dy + (long)dz * dz;
                 var drWrap = dr;
                 if (drWrap > 3142)
+                {
                     drWrap -= 6283;
+                }
                 else if (drWrap < -3142)
+                {
                     drWrap += 6283;
+                }
+
                 if (distSqMm < 10_000 && Math.Abs(drWrap) < 50)
                 {
                     _deferredMove[id] = pos;
@@ -849,24 +891,47 @@ public sealed class ReplayRecorder : IDisposable
         {
             byte mask = 0;
             if (dx != 0)
+            {
                 mask |= 1 << 0;
+            }
+
             if (dy != 0)
+            {
                 mask |= 1 << 1;
+            }
+
             if (dz != 0)
+            {
                 mask |= 1 << 2;
+            }
+
             if (dr != 0)
+            {
                 mask |= 1 << 3;
+            }
+
             _dest.Write((byte)ReplayOpCode.ActorMove);
             ReplayBinaryCodec.WriteCompactActorId(_dest, id);
             _dest.Write(mask);
             if (dx != 0)
+            {
                 ReplayBinaryCodec.WriteVarSInt(_dest, dx);
+            }
+
             if (dy != 0)
+            {
                 ReplayBinaryCodec.WriteVarSInt(_dest, dy);
+            }
+
             if (dz != 0)
+            {
                 ReplayBinaryCodec.WriteVarSInt(_dest, dz);
+            }
+
             if (dr != 0)
+            {
                 ReplayBinaryCodec.WriteVarSInt(_dest, dr);
+            }
         }
 
         private void WriteHPMP(ActorState.OpHPMP op)
@@ -875,29 +940,58 @@ public sealed class ReplayRecorder : IDisposable
             ref readonly var cur = ref op.HPMP;
             byte mask = 0;
             if (cur.CurHP != prev.CurHP)
+            {
                 mask |= 1 << 0;
+            }
+
             if (cur.MaxHP != prev.MaxHP)
+            {
                 mask |= 1 << 1;
+            }
+
             if (cur.Shield != prev.Shield)
+            {
                 mask |= 1 << 2;
+            }
+
             if (cur.CurMP != prev.CurMP)
+            {
                 mask |= 1 << 3;
+            }
+
             if (cur.MaxMP != prev.MaxMP)
+            {
                 mask |= 1 << 4;
+            }
 
             _dest.Write((byte)ReplayOpCode.ActorHPMP);
             ReplayBinaryCodec.WriteCompactActorId(_dest, op.InstanceID);
             _dest.Write(mask);
             if ((mask & (1 << 0)) != 0)
+            {
                 ReplayBinaryCodec.WriteVarUInt(_dest, cur.CurHP);
+            }
+
             if ((mask & (1 << 1)) != 0)
+            {
                 ReplayBinaryCodec.WriteVarUInt(_dest, cur.MaxHP);
+            }
+
             if ((mask & (1 << 2)) != 0)
+            {
                 ReplayBinaryCodec.WriteVarUInt(_dest, cur.Shield);
+            }
+
             if ((mask & (1 << 3)) != 0)
+            {
                 ReplayBinaryCodec.WriteVarUInt(_dest, cur.CurMP);
+            }
+
             if ((mask & (1 << 4)) != 0)
+            {
                 ReplayBinaryCodec.WriteVarUInt(_dest, cur.MaxMP);
+            }
+
             _lastHPMP[op.InstanceID] = cur;
         }
 

@@ -54,8 +54,8 @@ abstract class C030WoodGolemStates : StateMachineBuilder
 sealed class C030NWoodGolemStates(BossModule module) : C030WoodGolemStates(module, false);
 sealed class C030SWoodGolemStates(BossModule module) : C030WoodGolemStates(module, true);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.NWoodGolem, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12560u, SortOrder = 6)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NWoodGolem, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12560u, SortOrder = 6)]
 public sealed class C030NWoodGolem(WorldState ws, Actor primary) : C030Trash2(ws, primary);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SWoodGolem, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12560u, SortOrder = 6)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SWoodGolem, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12560u, SortOrder = 6)]
 public sealed class C030SWoodGolem(WorldState ws, Actor primary) : C030Trash2(ws, primary);

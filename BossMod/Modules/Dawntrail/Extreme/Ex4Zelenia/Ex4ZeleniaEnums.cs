@@ -8,7 +8,7 @@ public enum OID : uint
     RosebloodDrop2 = 0x47C2, // R1.0
     BriarThorn = 0x47C7, // R1.0
     Helper2 = 0x47C8, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

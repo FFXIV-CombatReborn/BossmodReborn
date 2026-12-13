@@ -13,7 +13,7 @@ public enum OID : uint
     LeviathanUnk2 = 0xACD, // R0.500, x4
     ElementalConverter = 0xB84, // R0.5
     SpinningDiveHelper = 0xA87, // R4.5
-    Helper = 0xA88
+    Helper = 0xA88 // R0.500, x14, 523 type
 }
 
 public enum AID : uint
