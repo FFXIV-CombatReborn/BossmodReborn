@@ -21,7 +21,9 @@ class JudgmentBlade(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.JudgmentBladeTile)
+        {
             return;
+        }
 
         if (state == 0x00040008u)
         {
@@ -30,7 +32,9 @@ class JudgmentBlade(BossModule module) : Components.GenericAOEs(module)
             for (var i = 0; i < count; ++i)
             {
                 if (_aoes[i].Origin.AlmostEqual(pos, 1f))
+                {
                     return;
+                }
             }
             _aoes.Add(new(_shape, pos, default, WorldState.CurrentTime));
         }
@@ -39,7 +43,9 @@ class JudgmentBlade(BossModule module) : Components.GenericAOEs(module)
             for (var i = _aoes.Count - 1; i >= 0; --i)
             {
                 if (_aoes[i].Origin.AlmostEqual(actor.Position, 1f))
+                {
                     _aoes.RemoveAt(i);
+                }
             }
         }
     }
@@ -50,14 +56,18 @@ class Trepidation(BossModule module) : Components.GenericTowers(module)
     public override void OnActorEState(Actor actor, ushort state)
     {
         if (actor.OID != (uint)OID.TrepidationTower || state is not (0x000C or 0x0014))
+        {
             return;
+        }
 
         var pos = actor.Position.Quantized();
         var count = Towers.Count;
         for (var i = 0; i < count; ++i)
         {
             if (Towers[i].Position.AlmostEqual(pos, 1f))
+            {
                 return;
+            }
         }
         Towers.Add(new(pos, 5f, 1, 1, default, WorldState.FutureTime(9.7d)));
     }
@@ -84,7 +94,9 @@ class Trepidation(BossModule module) : Components.GenericTowers(module)
         for (var i = Towers.Count - 1; i >= 0; --i)
         {
             if (now > Towers[i].Activation.AddSeconds(2d))
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 }
@@ -96,17 +108,24 @@ class ShadeTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID != (uint)OID.Shade || tether.ID is not ((uint)TetherID.Tether1 or (uint)TetherID.Tether17))
+        {
             return;
+        }
+
         if (WorldState.Actors.Find(tether.Target) is not { } target)
+        {
             return;
+        }
 
         var enemyPair = tether.ID == (uint)TetherID.Tether1;
         var count = _tethers.Count;
         for (var i = 0; i < count; ++i)
         {
             var (s, t, ep) = _tethers[i];
-            if (ep == enemyPair && ((s == source && t == target) || (enemyPair && s == target && t == source)))
+            if (ep == enemyPair && (s == source && t == target || enemyPair && s == target && t == source))
+            {
                 return;
+            }
         }
         _tethers.Add((source, target, enemyPair));
     }
@@ -114,14 +133,18 @@ class ShadeTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID is not ((uint)TetherID.Tether1 or (uint)TetherID.Tether17))
+        {
             return;
+        }
 
         var enemyPair = tether.ID == (uint)TetherID.Tether1;
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var (s, t, ep) = _tethers[i];
-            if (ep == enemyPair && (s == source || (enemyPair && t == source)))
+            if (ep == enemyPair && (s == source || enemyPair && t == source))
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -131,7 +154,9 @@ class ShadeTether(BossModule module) : BossComponent(module)
         {
             var (source, target, _) = _tethers[i];
             if (source.IsDeadOrDestroyed || target.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -156,7 +181,9 @@ class ShadeTether(BossModule module) : BossComponent(module)
             if (enemyPair)
             {
                 if (source.TargetID == actor.InstanceID || target.TargetID == actor.InstanceID)
+                {
                     separateWarn = true;
+                }
             }
             else if (target == actor)
             {
@@ -164,9 +191,14 @@ class ShadeTether(BossModule module) : BossComponent(module)
             }
         }
         if (separateWarn)
+        {
             hints.Add("Separate tethered Shades!");
+        }
+
         if (playerWarn)
+        {
             hints.Add("Shade tethered to you!", false);
+        }
     }
 }
 
@@ -177,21 +209,29 @@ class DivineCommandmentFlee(BossModule module) : Components.StayMove(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MaskOfTruth)
+        {
             _truth = true;
+        }
         else if (spell.Action.ID == (uint)AID.MaskOfLies)
+        {
             _truth = false;
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DivineCommandmentFlee && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < PlayerStates.Length)
+        {
             PlayerStates[slot] = new(_truth ? Requirement.Move : Requirement.Stay, status.ExpireAt);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DivineCommandmentFlee && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < PlayerStates.Length)
+        {
             PlayerStates[slot] = default;
+        }
     }
 }
 
@@ -204,7 +244,10 @@ class DivineCommandmentTurn(BossModule module) : Components.GenericGaze(module)
     public override ReadOnlySpan<Eye> ActiveEyes(int slot, Actor actor)
     {
         if (slot < 0 || slot >= _activations.Length || _activations[slot] == default)
+        {
             return [];
+        }
+
         _eyes[0] = new(Module.PrimaryActor.Position, _activations[slot], inverted: !_truth);
         return _eyes;
     }
@@ -212,21 +255,29 @@ class DivineCommandmentTurn(BossModule module) : Components.GenericGaze(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MaskOfTruth)
+        {
             _truth = true;
+        }
         else if (spell.Action.ID == (uint)AID.MaskOfLies)
+        {
             _truth = false;
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DivineCommandmentTurn && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _activations.Length)
+        {
             _activations[slot] = status.ExpireAt;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DivineCommandmentTurn && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _activations.Length)
+        {
             _activations[slot] = default;
+        }
     }
 }
 

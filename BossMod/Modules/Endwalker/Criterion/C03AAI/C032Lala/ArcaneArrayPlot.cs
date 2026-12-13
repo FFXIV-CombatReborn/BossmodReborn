@@ -10,8 +10,12 @@ class ArcaneArrayPlot : Components.GenericAOEs
     public ArcaneArrayPlot(BossModule module) : base(module)
     {
         for (var z = -16; z <= 16; z += 8)
+        {
             for (var x = -16; x <= 16; x += 8)
+            {
                 SafeZoneCenters.Add(Arena.Center + new WDir(x, z));
+            }
+        }
     }
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(AOEs);
@@ -19,7 +23,9 @@ class ArcaneArrayPlot : Components.GenericAOEs
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.NBrightPulseFirst or (uint)AID.NBrightPulseRest or (uint)AID.SBrightPulseFirst or (uint)AID.SBrightPulseRest)
+        {
             ++NumCasts;
+        }
     }
 
     public void AddAOE(WPos pos, DateTime activation)
@@ -57,7 +63,9 @@ sealed class ArcaneArray(BossModule module) : ArcaneArrayPlot(module)
             }
 
             if (AOEs.Count > 10)
+            {
                 SortHelpers.SortAOEByActivation(AOEs);
+            }
         }
     }
 }
@@ -82,7 +90,9 @@ sealed class ArcanePlot(BossModule module) : ArcaneArrayPlot(module)
         var pos = actor.Position;
         var offset = 8f * actor.Rotation.ToDirection();
         if (preAdvance)
+        {
             pos += offset;
+        }
 
         do
         {

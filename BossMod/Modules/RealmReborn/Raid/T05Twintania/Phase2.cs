@@ -12,13 +12,17 @@ class P2Fireball(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Target == null)
+        {
             hints.Add($"Next fireball in ~{(NextAt - WorldState.CurrentTime).TotalSeconds:f1}s");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Target != null)
+        {
             Arena.ZoneCircleOutline(Target.Position, Radius, Colors.Safe);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -46,7 +50,9 @@ class P2Conflagrate(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Target == null)
+        {
             hints.Add($"Next conflagrate in ~{(NextAt - WorldState.CurrentTime).TotalSeconds:f1}s");
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -64,7 +70,9 @@ class P2Conflagrate(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor == Target && (SID)status.ID == SID.Fetters)
+        {
             Target = null;
+        }
     }
 }
 
@@ -83,7 +91,10 @@ class P2AI(BossModule module) : BossComponent(module)
                 case OID.Boss:
                     e.Priority = 1;
                     if (_fireball?.Target == null && (_fireball!.NextAt - WorldState.CurrentTime).TotalSeconds > 5 && _conflagrate?.Target == null && (_conflagrate!.NextAt - WorldState.CurrentTime).TotalSeconds > 5)
+                    {
                         e.DesiredPosition = new(-14, 5); // don't move boss while other mechanics are active or imminent
+                    }
+
                     e.DesiredRotation = -90.Degrees();
                     break;
                 case OID.Conflagration:

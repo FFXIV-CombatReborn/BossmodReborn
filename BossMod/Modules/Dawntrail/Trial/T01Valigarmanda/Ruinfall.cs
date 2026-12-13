@@ -18,7 +18,22 @@ sealed class RuinfallKB(BossModule module) : Components.SimpleKnockbacks(module,
         {
             if (actor.Role != Role.Tank)
             {
-                hints.AddForbiddenZone(new SDKnockbackInAABBRectFixedDirection(Arena.Center, 21f * c.Direction.ToDirection(), 19f, 14f), act); // rect intentionally slightly smaller to prevent sus knockback
+                var dir = 21f * c.Direction.ToDirection();
+                var aoes = Module.FindComponent<RuinfallAOE>()?.Casters;
+                var len = aoes?.Count ?? 0;
+                if (len != 0)
+                {
+                    var origins = new WPos[len];
+                    for (var i = 0; i < len; ++i)
+                    {
+                        origins[i] = aoes![i].Origin;
+                    }
+                    hints.AddForbiddenZone(new SDKnockbackInAABBRectFixedDirectionPlusAOECircles(Arena.Center, dir, 19f, 14f, origins, 6.5f, len), act);
+                }
+                else
+                {
+                    hints.AddForbiddenZone(new SDKnockbackInAABBRectFixedDirection(Arena.Center, dir, 19f, 14f), act); // rect intentionally slightly smaller to prevent sus knockback
+                }
                 return;
             }
             var towers = _tower.Towers;

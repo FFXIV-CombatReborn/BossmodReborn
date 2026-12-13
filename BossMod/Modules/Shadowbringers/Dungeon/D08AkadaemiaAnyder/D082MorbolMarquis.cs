@@ -32,7 +32,9 @@ abstract class Leash(BossModule module, uint aid) : Components.SingleTargetEvent
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (Targets.Count != 0 && spell.Action.ID != ActionVisual && spell.Action.ID != ActionVisual)  // it seems like sometimes the tankbuster gets skipped and it does it twice next time
+        {
             Targets.Clear();
+        }
     }
 }
 

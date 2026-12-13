@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x2DBD, // R8.000, x1
     MagitekBit = 0x2F58, // R0.660, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -56,7 +56,7 @@ sealed class CE14VigilForLostStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 3)] // bnpcname=9396
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 3)] // bnpcname=9396
 public sealed class CE14VigilForLost(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(451f, 830f), 29.5f, 32)]);

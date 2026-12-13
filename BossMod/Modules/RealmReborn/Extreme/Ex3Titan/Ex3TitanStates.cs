@@ -126,7 +126,7 @@ sealed class Ex3TitanStates : StateMachineBuilder
 
     private void Phase4Repeat(uint id, float delay)
     {
-        Condition(id, delay, () => _module.Gaolers.Any(a => a.IsTargetable), "Adds");
+        Condition(id, delay, () => Ex3Titan.AnyTargetable(_module.Gaolers), "Adds");
         MountainBuster(id + 0x10000u, 3.6f);
         BombsLandslidePhase4Pattern1(id + 0x20000u, 11.8f);
         MountainBuster(id + 0x30000u, 3.0f);
@@ -269,7 +269,7 @@ sealed class Ex3TitanStates : StateMachineBuilder
 
     private void BombsTumultWeightOfTheLand(uint id, float delay)
     {
-        Condition(id, delay, () => _module.Bombs.Any(a => a.IsTargetable), "Bombs to kill")
+        Condition(id, delay, () => Ex3Titan.AnyTargetable(_module.Bombs), "Bombs to kill")
             .ExecOnExit<Ex3TitanAI>(static comp => comp.KillNextBomb = true);
         Tumult(id + 0x100u, 4.2f);
         WeightOfTheLand(id + 0x200u, 3.1f);

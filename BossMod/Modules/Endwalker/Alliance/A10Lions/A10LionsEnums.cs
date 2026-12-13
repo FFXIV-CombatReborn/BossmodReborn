@@ -5,7 +5,7 @@ public enum OID : uint
     Lion = 0x38DA, // R5.6
     Lioness = 0x38DB, // R5.6
     Lions = 0x38DC, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x2
 }
 
 public enum AID : uint

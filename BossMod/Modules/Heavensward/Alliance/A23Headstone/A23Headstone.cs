@@ -16,7 +16,9 @@ class FlaringEpigraphShield(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FlaringEpigraph)
+        {
             _resolveAt = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -37,9 +39,14 @@ class FlaringEpigraphShield(BossModule module) : BossComponent(module)
             case (uint)OID.ButtonMid:
             case (uint)OID.ButtonSE:
                 if (state == 0x00040008 && !_unpressedPads.Contains(actor))
+                {
                     _unpressedPads.Add(actor);
+                }
                 else if (state is 0x00200040 or 0x01000200)
+                {
                     _unpressedPads.Remove(actor);
+                }
+
                 break;
             case (uint)OID.ProtectiveDome:
                 if (state == 0x00100020)
@@ -65,7 +72,9 @@ class FlaringEpigraphShield(BossModule module) : BossComponent(module)
         {
             var count = _unpressedPads.Count;
             for (var i = 0; i < count; ++i)
+            {
                 Arena.ZoneCircle(_unpressedPads[i].Position, 2f, Colors.SafeFromAOE);
+            }
         }
     }
 
@@ -79,7 +88,9 @@ class FlaringEpigraphShield(BossModule module) : BossComponent(module)
         {
             var count = _unpressedPads.Count;
             for (var i = 0; i < count; ++i)
+            {
                 Arena.AddCircleUnfilled(_unpressedPads[i].Position, 2f, Colors.Safe);
+            }
         }
     }
 
@@ -95,13 +106,17 @@ class FlaringEpigraphShield(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_domePos == null && _unpressedPads.Count > 0)
+        {
             hints.Add("Stand on glowing pads to activate barrier!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_domePos is WPos dome)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(dome, 8.5f), _resolveAt != default ? _resolveAt : WorldState.FutureTime(10d));
+        }
     }
 }
 

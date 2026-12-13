@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    Boss = 0x4643,
-    Helper = 0x233C
+    Boss = 0x4643, // R=1.600
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

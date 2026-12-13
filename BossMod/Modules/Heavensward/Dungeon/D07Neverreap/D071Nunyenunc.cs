@@ -2,29 +2,29 @@ namespace BossMod.Heavensward.Dungeon.D07Neverreap.D071Nunyenunc;
 
 public enum OID : uint
 {
-    Boss = 0xF6B,
-    NunyenuncsShadow = 0xF80,
-    NunyenuncsFeather = 0xF81,
-    Helper = 0x19A
+    Boss = 0xF6B, // R=2.800
+    NunyenuncsShadow = 0xF80, // R=2.800
+    NunyenuncsFeather = 0xF81, // R=0.500
+    Helper = 0x19A // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 871,
+    AutoAttack = 871, // Boss/NunyenuncsShadow->player, no cast, single-target
 
-    Countershade = 3882,
-    Filoplumes = 3883,
-    FeatherSquallVisual = 3884,
-    FeatherSquall = 3885,
-    Sideslip = 3886,
-    Pellet = 4181,
-    Mist = 4652
+    Countershade = 3882, // Boss->self, no cast, range 40 circle
+    Filoplumes = 3883, // Boss->self, no cast, range 6+R width 3 rect
+    FeatherSquallVisual = 3884, // Boss->self, 2.0s cast, single-target
+    FeatherSquall = 3885, // Helper->location, 3.0s cast, range 6 circle
+    Sideslip = 3886, // Boss->self, no cast, range 40 circle
+    Pellet = 4181, // NunyenuncsFeather->self, no cast, range 40 circle
+    Mist = 4652 // Helper->self, no cast, range 40 circle
 }
 
 public enum SID : uint
 {
-    Dropsy = 531,
-    Concealed = 676
+    Dropsy = 531, // Sustaining water damage over time.
+    Concealed = 676 // none->NunyenuncsShadow, extra=0x3
 }
 
 sealed class Filoplumes(BossModule module) : Components.Cleave(module, (uint)AID.Filoplumes, new AOEShapeRect(8.8f, 1.5f));

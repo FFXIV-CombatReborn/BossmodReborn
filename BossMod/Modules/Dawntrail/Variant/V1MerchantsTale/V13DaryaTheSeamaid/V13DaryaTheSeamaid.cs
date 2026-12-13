@@ -45,7 +45,9 @@ sealed class BigWave(BossModule module) : Components.SimpleKnockbacks(module, (u
     {
         var kbs = ActiveKnockbacks(slot, actor);
         if (kbs.Length == 0)
+        {
             return;
+        }
 
         var kb = kbs[0];
         var dir = kb.Direction.ToDirection() * kb.Distance;
@@ -58,12 +60,16 @@ sealed class BigWave(BossModule module) : Components.SimpleKnockbacks(module, (u
     {
         var kbs = ActiveKnockbacks(slot, actor);
         if (kbs.Length == 0)
+        {
             return false;
+        }
 
         var aquaballs = CollectionsMarshal.AsSpan(_aquaballs);
         var len = aquaballs.Length;
         if (len == 0)
+        {
             return false;
+        }
 
         var kb = kbs[0];
         var dir = kb.Direction.ToDirection() * kb.Distance;
@@ -72,7 +78,9 @@ sealed class BigWave(BossModule module) : Components.SimpleKnockbacks(module, (u
         for (var i = 0; i < len; ++i)
         {
             if (aquaballs[i].Contains(est))
+            {
                 return true;
+            }
         }
 
         return false;
@@ -86,7 +94,9 @@ sealed class SirenSphere(BossModule module) : Components.Voidzone(module, 2f, Ge
         var enemies = module.Enemies((uint)OID.SirenSphere);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -94,7 +104,9 @@ sealed class SirenSphere(BossModule module) : Components.Voidzone(module, 2f, Ge
         {
             var z = enemies[i];
             if (z.Renderflags == 0 && z.EventState != 7 && !z.IsDeadOrDestroyed)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -209,7 +221,9 @@ sealed class EchoedSerenade(BossModule module) : Components.GenericAOEs(module)
         var len = aoes.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         var upcoming = _upcomingBuffer;
         upcoming.Clear();
@@ -240,7 +254,9 @@ sealed class EchoedSerenade(BossModule module) : Components.GenericAOEs(module)
             var actorlen = actors.Length;
 
             if (actorlen == 0)
+            {
                 return;
+            }
 
             for (var i = 0; i < actorlen; ++i)
             {
@@ -308,7 +324,9 @@ sealed class SunkenTreasure(BossModule module) : Components.GenericAOEs(module)
         var len = aoes.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         var upcoming = _upcomingBuffer;
         upcoming.Clear();
@@ -353,7 +371,9 @@ sealed class NearFarTide(BossModule module) : Components.GenericAOEs(module)
         var len = aoes.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         return aoes[..1];
     }

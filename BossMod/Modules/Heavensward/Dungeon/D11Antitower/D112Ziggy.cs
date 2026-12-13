@@ -26,6 +26,11 @@ public enum TetherID : uint
     JitteringJounce = 2 // Boss->player/Stardust
 }
 
+public enum IconID : uint
+{
+    JitteringJounce = 2, // player
+}
+
 sealed class GyratingGlare(BossModule module) : Components.RaidwideCast(module, (uint)AID.GyratingGlare);
 sealed class MysticLight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MysticLight, 12f);
 sealed class DeepFracture(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DeepFracture, 11f);
@@ -143,7 +148,7 @@ sealed class D112ZiggyStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 141, NameID = 4808)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 141, NameID = 4808)]
 public sealed class D112Ziggy : BossModule
 {
     public D112Ziggy(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

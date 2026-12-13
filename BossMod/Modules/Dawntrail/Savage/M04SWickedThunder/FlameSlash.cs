@@ -47,7 +47,10 @@ sealed class ChainLightning(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 6 ? 6 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -66,7 +69,9 @@ sealed class ChainLightning(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (_aoes.Count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }

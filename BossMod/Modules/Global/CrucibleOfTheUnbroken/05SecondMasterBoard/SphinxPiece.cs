@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    SphinxPiece = 0x4CFE,
+    SphinxPiece = 0x4CFE, // R=5.300
     SquareNumber1 = 0x1EC105, // R0.500, x0 (spawn during fight), EventObj type
     SquareNumber2 = 0x1EC106, // R0.500, x0 (spawn during fight), EventObj type
     SquareNumber3 = 0x1EC107, // R0.500, x0 (spawn during fight), EventObj type
@@ -17,7 +17,7 @@ public enum OID : uint
     PukPiece = 0x4D02, // R0.600-1.500, x0 (spawn during fight)
     OpoOpoPiece = 0x4D01, // R0.600-1.400, x0 (spawn during fight)
     ThisBeast = 0x1EC0E3, // R0.500, x0 (spawn during fight), EventObj type
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

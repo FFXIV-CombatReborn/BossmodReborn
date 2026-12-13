@@ -24,7 +24,9 @@ abstract class Tilt(BossModule module) : Components.GenericKnockback(module, (ui
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             Distance = 0;
+        }
     }
 }
 
@@ -75,9 +77,13 @@ sealed class Quasar(BossModule module) : Tilt(module)
         if (weight != 0)
         {
             if (caster.PosRot.X < 0)
+            {
                 WeightLeft += weight;
+            }
             else
+            {
                 WeightRight += weight;
+            }
 
             Distance = (WeightLeft - WeightRight) switch
             {

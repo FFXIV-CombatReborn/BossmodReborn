@@ -9,7 +9,7 @@ sealed class DevastatingBoltInner(BossModule module) : Components.SimpleAOEs(mod
 sealed class Electrocution(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Electrocution, 3f);
 
 // TODO: ManaFlame component - show reflect hints
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 761u, NameID = 9759u, PlanLevel = 80)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 761u, NameID = 9759u, PlanLevel = 80)]
 public sealed class DRS7StygimolochLord : BossModule
 {
     public DRS7StygimolochLord(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

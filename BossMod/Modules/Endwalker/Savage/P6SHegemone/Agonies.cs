@@ -10,13 +10,19 @@ sealed class Agonies(BossModule module) : Components.UniformStackSpread(module, 
             case (uint)AID.AgoniesDarkburst2:
             case (uint)AID.AgoniesDarkburst3:
                 if (WorldState.Actors.Find(spell.TargetID) is var spreadTarget && spreadTarget != null)
+                {
                     AddSpread(spreadTarget);
+                }
+
                 break;
             case (uint)AID.AgoniesUnholyDarkness1:
             case (uint)AID.AgoniesUnholyDarkness2:
             case (uint)AID.AgoniesUnholyDarkness3:
                 if (WorldState.Actors.Find(spell.TargetID) is var stackTarget && stackTarget != null)
+                {
                     AddStack(stackTarget);
+                }
+
                 break;
             case (uint)AID.AgoniesDarkPerimeter1:
             case (uint)AID.AgoniesDarkPerimeter2:

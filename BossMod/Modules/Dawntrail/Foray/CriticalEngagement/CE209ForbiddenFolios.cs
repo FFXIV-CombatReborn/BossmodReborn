@@ -2,12 +2,12 @@
 
 public enum OID : uint
 {
-    Arbatel = 0x4BD3,
+    Arbatel = 0x4BD3, // R3.060, x1
     Page8 = 0x4BD6, // R1.5
     Page16 = 0x4BD5, // R3.22
     Page64 = 0x4BD4, // R2.4
     Page512 = 0x4BD7, // R1.95
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x40, Helper type
 }
 
 public enum AID : uint
@@ -73,6 +73,16 @@ public enum SID : uint
     Correction3 = 5016, // none->player, extra=0x0
     Correction4 = 5017, // none->player, extra=0x0
     Correction5 = 5018 // none->player, extra=0x0
+}
+
+public enum TetherID : uint
+{
+    Tether = 245, // 4BD7/4BD4/4BD6/4BD5->Boss
+}
+
+public enum IconID : uint
+{
+    Checkmark = 136, // player->self
 }
 
 sealed class KnowledgeLevelCorrection(BossModule module) : Components.RaidwideCast(module, (uint)AID.KnowledgeLevelCorrectionCast);

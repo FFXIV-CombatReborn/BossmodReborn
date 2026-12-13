@@ -2,31 +2,31 @@ namespace BossMod.Heavensward.Dungeon.D18SohmAlHard.D182Gowrow;
 
 public enum OID : uint
 {
-    Boss = 0x1916,
-    SlashingWind = 0x1917,
-    Helper = 0x19A
+    Boss = 0x1916, // R=4.600
+    SlashingWind = 0x1917, // R=1.000
+    Helper = 0x19A // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss->player, no cast, single-target
 
-    VolcanicHowl = 7220,
-    TailSmash = 7221,
-    TailSwing = 7222,
-    RipperClaw = 7223,
-    WindSlash = 7224,
-    WildCharge = 7225,
-    HotCharge = 7226,
-    Fireball = 7227,
-    LavaFlowVisual = 7228,
-    LavaFlow = 7229
+    VolcanicHowl = 7220, // Boss->self, no cast, range 50 circle
+    TailSmash = 7221, // Boss->self, 3.0s cast, range 12+R ?-degree cone
+    TailSwing = 7222, // Boss->self, 3.0s cast, range 10 circle
+    RipperClaw = 7223, // Boss->self, 3.0s cast, range 5+R ?-degree cone
+    WindSlash = 7224, // SlashingWind->self, 3.0s cast, range 6 circle
+    WildCharge = 7225, // Boss->Helper, 3.5s cast, width 8 rect charge
+    HotCharge = 7226, // Boss->Helper, 3.5s cast, width 12 rect charge
+    Fireball = 7227, // Boss->location, 3.5s cast, range 6 circle
+    LavaFlowVisual = 7228, // Boss->self, 4.0s cast, range 24+R ?-degree cone
+    LavaFlow = 7229 // Helper->self, no cast, range 24+R ?-degree cone
 }
 
 public enum SID : uint
 {
-    Infirmity = 172,
-    DamageUp = 290
+    Infirmity = 172, // HP recovery via healing magic is reduced.
+    DamageUp = 290 // none->Boss, extra=0x0
 }
 
 sealed class TailSmash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailSmash, new AOEShapeCone(16.6f, 45f.Degrees()));

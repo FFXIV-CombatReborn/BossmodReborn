@@ -2,13 +2,13 @@
 
 public enum OID : uint
 {
-    GigantisPiece = 0x4D03,
+    GigantisPiece = 0x4D03, // R=4.000
     CyclopsPiece = 0x4D04, // R2.000, x0 (spawn during fight)
     CongealedLightning = 0x4D05, // R2.500-5.000, x0 (spawn during fight)
     CongealedLightningSmall = 0x4D06, // R0.500, x0 (spawn during fight)
     CongealedKindling = 0x4D07, // R2.500, x0 (spawn during fight)
     CongealedKindlingSmall = 0x4D08, // R0.500, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -276,7 +276,9 @@ sealed class GiganticRageType(BossModule module) : Components.GenericBaitAway(mo
         }
 
         if (Raid.Player() is not Actor player)
+        {
             return;
+        }
 
         switch (smashingStampBait.weaponElement)
         {

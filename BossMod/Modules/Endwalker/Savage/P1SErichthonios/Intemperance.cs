@@ -20,6 +20,7 @@ sealed class Intemperance(BossModule module) : BossComponent(module)
     private bool _patternModified;
     private readonly Cube[] _cubes = new Cube[24]; // [3*i+j] corresponds to cell i [NW N NE E SE S SW W], cube j [bottom center top]
     private int[]? _playerAssignment; // cell index assigned to player, null if not assigned yet
+    private DateTime _nextExplosion;
 
     private readonly AOEShapeRect _delimiterAOE = new(20f, 1f, 20f);
     private readonly (WPos, Angle)[] _delimiterCenters = [(new(93f, 100f), default), (new(107f, 100f), default), (new(100f, 93f), 90f.Degrees()), (new(100f, 107f), 90f.Degrees())];
@@ -61,7 +62,9 @@ sealed class Intemperance(BossModule module) : BossComponent(module)
         for (var i = 0; i < party.Length; ++i)
         {
             if (party[i] != actor && PositionFromCoords(party[i].Position) == cell)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -102,8 +105,12 @@ sealed class Intemperance(BossModule module) : BossComponent(module)
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (_playerAssignment != null)
+        {
             foreach (var (from, to, color) in EnumMovementHints(actor.Position, _playerAssignment[slot]))
+            {
                 movementHints.Add(from, to, color);
+            }
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
@@ -111,23 +118,66 @@ sealed class Intemperance(BossModule module) : BossComponent(module)
         hints.Add($"Order: {_curState}, pattern: {_pattern}.");
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        for (var i = 0; i < _delimiterCenters.Length; ++i)
+        {
+            var (center, rot) = _delimiterCenters[i];
+            hints.AddForbiddenZone(new SDRect(center, rot, 20f, 20f, 1.5f));
+        }
+
+        if (NumExplosions > 2 || _curState == State.Unknown)
+        {
+            return;
+        }
+
+        if (_playerAssignment != null)
+        {
+            var expected = NumExplosions == 1 ? Position2(_playerAssignment[slot]) : Position3(_playerAssignment[slot]);
+            var halfSize = expected == 8 ? 5f : 5.5f;
+            var center = expected == 8 ? Arena.Center : Arena.Center + 13.5f * _offsets[expected];
+            hints.AddForbiddenZone(new SDInvertedRect(center, new WDir(default, 1f), halfSize, halfSize, halfSize), _nextExplosion);
+            return;
+        }
+
+        var cubeIndex = _curState == State.BottomToTop ? NumExplosions : 2 - NumExplosions;
+        var avoid = actor.FindStatus((uint)SID.HotSpell) != null ? Cube.R : actor.FindStatus((uint)SID.ColdSpell) != null ? Cube.B : Cube.None;
+        for (var i = 0; i < 8; ++i)
+        {
+            var cube = _cubes[3 * i + cubeIndex];
+            if (cube == Cube.P || (cube != Cube.None && cube == avoid))
+            {
+                hints.AddForbiddenZone(new SDRect(Arena.Center + 13.5f * _offsets[i], new WDir(default, 1f), 6.5f, 6.5f, 6.5f), _nextExplosion);
+            }
+        }
+    }
+
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var c in _delimiterCenters)
+        {
             _delimiterAOE.Draw(Arena, c.Item1, c.Item2);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_playerAssignment != null)
+        {
             foreach (var (from, to, color) in EnumMovementHints(pc.Position, _playerAssignment[pcSlot]))
+            {
                 Arena.AddLine(from, to, color);
+            }
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (caster != Module.PrimaryActor)
+        {
             return;
+        }
+
         var state = spell.Action.ID switch
         {
             (uint)AID.IntemperateTormentUp => State.BottomToTop,
@@ -135,14 +185,18 @@ sealed class Intemperance(BossModule module) : BossComponent(module)
             _ => State.Unknown
         };
         if (state != State.Unknown)
+        {
             _curState = state;
+            _nextExplosion = Module.CastFinishAt(spell, 1.1d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.PainfulFlux) // this is convenient to rely on, since exactly 1 cast happens right after every explosion
         {
-            if (++NumExplosions == 0 && _pattern != Pattern.Unknown && _curState != State.Unknown)
+            _nextExplosion = WorldState.FutureTime(11d);
+            if (++NumExplosions == 1 && _pattern != Pattern.Unknown && _curState != State.Unknown && Raid.WithoutSlot(true, true, true).Length == PartyState.MaxPartySize)
             {
                 // on first explosion, assign players to cubes
                 _playerAssignment = new int[PartyState.MaxPartySize];
@@ -230,7 +284,9 @@ sealed class Intemperance(BossModule module) : BossComponent(module)
         }
 
         if (pos1 == SwapCorner())
+        {
             return _curState == State.TopToBottom ? 5 : 1; // swap-corner goes N or S
+        }
 
         return pos1 switch
         {
@@ -244,15 +300,23 @@ sealed class Intemperance(BossModule module) : BossComponent(module)
     private int Position3(int pos1)
     {
         if (_pattern == Pattern.Symmetrical)
+        {
             return pos1; // everyone returns to initial spot
+        }
 
         var swapCorner = SwapCorner();
         if (pos1 == swapCorner)
+        {
             return 1; // swap-corner goes N
+        }
         else if (pos1 == 1)
+        {
             return swapCorner; // N goes to swap-corner
+        }
         else
+        {
             return pos1; // others return to initial spot
+        }
     }
 
     private IEnumerable<(WPos, WPos, uint)> EnumMovementHints(WPos startingPosition, int assignment)

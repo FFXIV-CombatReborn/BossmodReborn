@@ -6,7 +6,9 @@ sealed class MeteorStack(BossModule module) : Components.StackWithIcon(module, (
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Meteor) // for some reason the stack is location targeted and not player targeted
+        {
             Stacks.Clear();
+        }
     }
 }
 
@@ -15,7 +17,9 @@ sealed class MeteorBait(BossModule module) : Components.SpreadFromIcon(module, (
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MeteorImpact)
+        {
             Spreads.Clear();
+        }
     }
 }
 sealed class MeteorImpact(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MeteorImpact, 18f);
@@ -25,13 +29,17 @@ sealed class AccelerationBomb(BossModule module) : Components.StayMove(module, 3
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = new(Requirement.Stay, status.ExpireAt);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = default;
+        }
     }
 }
 

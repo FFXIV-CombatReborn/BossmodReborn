@@ -9,7 +9,10 @@ sealed class DoubleEdgedSwords(BossModule module) : Components.GenericAOEs(modul
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         aoes[0].Risky = true;
         return aoes;
@@ -18,12 +21,16 @@ sealed class DoubleEdgedSwords(BossModule module) : Components.GenericAOEs(modul
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DoubleEdgedSwords)
+        {
             _aoes.Add(new(cone, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), _aoes.Count == 0 ? Colors.Danger : default, false));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.DoubleEdgedSwords)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

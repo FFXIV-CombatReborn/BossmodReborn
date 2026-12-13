@@ -6,7 +6,7 @@ public enum OID : uint
     Orlasrach = 0x265B, // R2.7
     Owain = 0x2662, // R2.7
     ShadowLinksHelper = 0x1EA1A1, // R2.0 (if pos -134.917, 750.44)
-    Helper = 0x265C
+    Helper = 0x265C // R0.500, x20, mixed types
 }
 
 public enum AID : uint

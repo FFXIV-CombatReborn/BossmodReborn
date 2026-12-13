@@ -23,7 +23,9 @@ abstract class LightwaveCommon(BossModule module) : Components.CastCounter(modul
         var toCheck = position - origin;
         var dist = toBlock.Length();
         if (dist > toCheck.Length())
+        {
             return false;
+        }
 
         var center = Angle.FromDirection(toBlock);
         var halfAngle = Angle.Asin(_losRadius / dist);

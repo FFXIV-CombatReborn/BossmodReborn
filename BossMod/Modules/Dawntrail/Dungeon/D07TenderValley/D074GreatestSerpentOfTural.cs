@@ -8,7 +8,7 @@ public enum OID : uint
     SludgeVoidzone1 = 0x1EBA86, // R0.5
     SludgeVoidzone2 = 0x1EBA87, // R0.5
     SludgeVoidzone3 = 0x1EBA88, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -51,6 +51,12 @@ public enum IconID : uint
     MightyBlorp2 = 542, // player
     MightyBlorp3 = 543, // player
     GreatTorrent = 139 // player
+}
+
+public enum SID : uint
+{
+    Bind = 2518, // Boss->player, extra=0x0
+    GreatestCurse = 3825, // Boss->player, extra=0x0
 }
 
 sealed class DubiousTulidisasterArenaChange(BossModule module) : Components.GenericAOEs(module)
@@ -160,7 +166,10 @@ abstract class SludgeVoidzone(BossModule module, float radius, uint oid) : Compo
     {
         var enemies = module.Enemies(oid);
         if (enemies.Count != 0 && enemies[0].EventState != 7)
+        {
             return [enemies[0]];
+        }
+
         return [];
     }
 }

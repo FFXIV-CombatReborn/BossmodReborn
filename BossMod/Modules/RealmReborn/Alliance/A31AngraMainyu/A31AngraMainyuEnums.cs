@@ -7,6 +7,14 @@ public enum OID : uint
     FinalHourglass = 0xE02, // R1.500, x?
     GrimReaper = 0xE01, // R2.000, x?
     AngraMainyusDaewa = 0xE4E, // R1.800, x?
+    RoulettePointerNE = 0x1E9727, // R=2.000
+    RoulettePointerSE = 0x1E9726, // R=2.000
+    RoulettePointerSW = 0x1E970C, // R=2.000
+    RoulettePointerNW = 0x1E9728, // R=2.000
+    DoomPlatformNE = 0x1E9712, // R=2.000
+    DoomPlatformNW = 0x1E9711, // R=2.000
+    DoomPlatformSE = 0x1E9713, // R=2.000
+    DoomPlatformSW = 0x1E9714 // R=2.000
 }
 
 public enum AID : uint

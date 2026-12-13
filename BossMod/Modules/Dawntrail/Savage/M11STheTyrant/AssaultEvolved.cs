@@ -55,7 +55,9 @@ abstract class SequencedPreviewAOEs<TEntry>(BossModule module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (!_active)
+        {
             return;
+        }
 
         if (IsExecutionCast(spell.Action.ID))
         {
@@ -73,11 +75,15 @@ abstract class SequencedPreviewAOEs<TEntry>(BossModule module)
         _aoes.Clear();
 
         if (!_active)
+        {
             return;
+        }
 
         var seq = Sequence;
         if (seq.Length == 0)
+        {
             return;
+        }
 
         if (_cursor >= seq.Length)
         {
@@ -195,7 +201,9 @@ sealed class AssaultWeaponTimeline(BossModule module) : BossComponent(module)
 
             // Apex builds sequence live in order
             if (_mode == SequenceMode.Timeline)
+            {
                 _sequence.Add(entry);
+            }
         }
     }
 
@@ -205,7 +213,9 @@ sealed class AssaultWeaponTimeline(BossModule module) : BossComponent(module)
     {
         _sequence.Clear();
         if (_discovered.Count == 0)
+        {
             return;
+        }
 
         var firstIndex = 0;
         var bestDiff = float.MaxValue;
@@ -221,7 +231,9 @@ sealed class AssaultWeaponTimeline(BossModule module) : BossComponent(module)
         }
 
         if (bestDiff > RotationTolerance)
+        {
             firstIndex = 0;
+        }
 
         var first = _discovered[firstIndex];
         _sequence.Add(first);
@@ -232,7 +244,9 @@ sealed class AssaultWeaponTimeline(BossModule module) : BossComponent(module)
         for (var i = 0; i < _discovered.Count; ++i)
         {
             if (i == firstIndex)
+            {
                 continue;
+            }
 
             var cw = ClockwiseDelta(first.Actor.Rotation, _discovered[i].Actor.Rotation);
             if (cw > 0 && cw < bestCW)
@@ -243,11 +257,17 @@ sealed class AssaultWeaponTimeline(BossModule module) : BossComponent(module)
         }
 
         if (secondIndex >= 0)
+        {
             _sequence.Add(_discovered[secondIndex]);
+        }
 
         for (var i = 0; i < _discovered.Count; ++i)
+        {
             if (i != firstIndex && i != secondIndex)
+            {
                 _sequence.Add(_discovered[i]);
+            }
+        }
     }
 
     private static float ClockwiseDelta(Angle from, Angle to)
@@ -256,7 +276,10 @@ sealed class AssaultWeaponTimeline(BossModule module) : BossComponent(module)
         var twoPi = 2 * MathF.PI;
         diff %= twoPi;
         if (diff < 0)
+        {
             diff += twoPi;
+        }
+
         return diff;
     }
 
@@ -286,7 +309,9 @@ sealed class AssaultFloorPredictor(BossModule module) : GenericAOEs(module)
         _aoes.Clear();
 
         if (!_timeline.Executing)
+        {
             return;
+        }
 
         var seq = _timeline.Sequence;
         var index = _timeline.CurrentIndex;
@@ -348,7 +373,9 @@ sealed class AssaultEvolvedSword(BossModule module) : GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if ((AID)spell.Action.ID == AID.AssaultEvolved_SwordDash)
+        {
             Arm(spell.TargetXZ);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo cast)
@@ -372,7 +399,9 @@ sealed class AssaultEvolvedSword(BossModule module) : GenericAOEs(module)
         foreach (var p in WorldState.Party.WithoutSlot())
         {
             if (!p.IsDead && p.Role == Role.Healer)
+            {
                 _healers.Add(p);
+            }
         }
     }
 
@@ -386,7 +415,9 @@ sealed class AssaultEvolvedSword(BossModule module) : GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_active)
+        {
             return default;
+        }
 
         var origin = _origin;
         _aoes.Clear();
@@ -403,7 +434,9 @@ sealed class AssaultEvolvedSword(BossModule module) : GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!_active)
+        {
             return;
+        }
 
         hints.Add("Stack in light parties");
     }
@@ -451,16 +484,22 @@ sealed class AssaultEvolvedAxeStack(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_target == null)
+        {
             return;
+        }
 
         if (actor == _target)
+        {
             hints.Add("Party stack");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_target != null)
+        {
             Arena.ZoneCircleOutline(_target.Position, Radius, Colors.Safe);
+        }
     }
 }
 
@@ -480,7 +519,9 @@ sealed class AssaultEvolvedScythe(BossModule module) : GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if ((AID)spell.Action.ID == AID.AssaultEvolved_ScytheDash)
+        {
             Arm(spell.TargetXZ);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo cast)
@@ -504,7 +545,9 @@ sealed class AssaultEvolvedScythe(BossModule module) : GenericAOEs(module)
         foreach (var p in WorldState.Party.WithoutSlot())
         {
             if (!p.IsDead)
+            {
                 _players.Add(p);
+            }
         }
     }
 
@@ -518,7 +561,9 @@ sealed class AssaultEvolvedScythe(BossModule module) : GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_active)
+        {
             return default;
+        }
 
         var origin = _origin;
         _aoes.Clear();
@@ -536,7 +581,9 @@ sealed class AssaultEvolvedScythe(BossModule module) : GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!_active)
+        {
             return;
+        }
 
         hints.Add("Spread cones, stay in donut");
     }
@@ -568,7 +615,9 @@ sealed class AssaultWeaponSafeSpots(BossModule module) : BossComponent(module)
         _scythe ??= Module.FindComponent<AssaultEvolvedScythe>();
 
         if (_timeline == null || _sword == null || _axe == null || _scythe == null)
+        {
             return;
+        }
 
         if (!_timeline.Executing)
         {
@@ -588,7 +637,9 @@ sealed class AssaultWeaponSafeSpots(BossModule module) : BossComponent(module)
         }
 
         if (!_initialized || (uint)_activeIndex >= (uint)len)
+        {
             return;
+        }
 
         var entry = seq[_activeIndex];
 
@@ -601,7 +652,9 @@ sealed class AssaultWeaponSafeSpots(BossModule module) : BossComponent(module)
         };
 
         if (mechanicActive)
+        {
             _waitingForResolve = true;
+        }
 
         // advance once mechanic finishes so next preview appears instantly
         if (_waitingForResolve && !mechanicActive)
@@ -614,20 +667,28 @@ sealed class AssaultWeaponSafeSpots(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int slot, Actor pc)
     {
         if (!_initialized || pc == null || _timeline == null)
+        {
             return;
+        }
 
         var seq = _timeline.Sequence;
         if ((uint)_activeIndex >= (uint)seq.Length)
+        {
             return;
+        }
 
         var assignments = _roles.AssignmentsPerSlot(WorldState.Party);
         if (assignments.Length == 0 || (uint)slot >= (uint)assignments.Length)
+        {
             return;
+        }
 
         var entry = seq[_activeIndex];
         var actor = entry.Actor;
         if (actor == null)
+        {
             return;
+        }
 
         var role = assignments[slot];
 
@@ -643,7 +704,9 @@ sealed class AssaultWeaponSafeSpots(BossModule module) : BossComponent(module)
         };
 
         if (spot == default)
+        {
             return;
+        }
 
         Arena.ZoneCircleOutline(spot, Radius, Colors.Safe);
         Arena.AddLine(pc.Position, spot, Colors.Safe);

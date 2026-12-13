@@ -102,7 +102,9 @@ sealed class DiagrammaticDoorway(BossModule module) : Components.GenericAOEs(mod
         {
             NumCasts++;
             if (_predicted.Count > 0)
+            {
                 _predicted.RemoveAt(0);
+            }
         }
     }
 }

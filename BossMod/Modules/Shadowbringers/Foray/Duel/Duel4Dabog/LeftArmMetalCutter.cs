@@ -13,7 +13,9 @@ sealed class LeftArmMetalCutterAOE(BossModule module) : Components.GenericAOEs(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.LeftArmMetalCutterAOE1)
+        {
             _aoes.Add(new(_shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

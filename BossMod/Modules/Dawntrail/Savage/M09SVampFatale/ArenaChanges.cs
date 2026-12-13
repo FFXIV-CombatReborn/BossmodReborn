@@ -47,9 +47,14 @@ sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
         if (index == 0x10)
         {
             if (state == 0x00020001)
+            {
                 Arena.Bounds = new ArenaBoundsCircle(20);
+            }
+
             if (state == 0x00080004)
+            {
                 Arena.Bounds = new ArenaBoundsSquare(20);
+            }
         }
 
         if (index == 0x11)

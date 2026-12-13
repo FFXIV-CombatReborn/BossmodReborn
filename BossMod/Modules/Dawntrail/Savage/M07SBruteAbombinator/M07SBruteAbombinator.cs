@@ -8,17 +8,24 @@ sealed class BrutalImpact(BossModule module) : Components.CastCounter(module, (u
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BrutalImpactVisual)
+        {
             _activation = Module.CastFinishAt(spell, 0.2d);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_activation == default)
+        {
             return;
+        }
+
         BitMask mask = default;
         var party = Raid.WithSlot(false, true, true);
         for (var i = 0; i < party.Length; ++i)
+        {
             mask.Set(party[i].Item1);
+        }
         // once the hits have started, the next one is always imminent
         hints.AddPredictedDamage(mask, NumCasts == 0 ? _activation : WorldState.FutureTime(1d));
     }
@@ -26,7 +33,9 @@ sealed class BrutalImpact(BossModule module) : Components.CastCounter(module, (u
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_activation != default)
+        {
             hints.Add("Raidwide");
+        }
     }
 }
 sealed class RevengeOfTheVines1(BossModule module) : Components.RaidwideCast(module, (uint)AID.RevengeOfTheVines1); // ported from upstream

@@ -67,7 +67,9 @@ class Shadespin(BossModule module) : Components.GenericAOEs(module)
             for (var i = _locked.Count - 1; i >= 0; --i)
             {
                 if (_locked[i].id == caster.InstanceID)
+                {
                     _locked.RemoveAt(i);
+                }
             }
             ++NumCasts;
         }
@@ -84,20 +86,27 @@ class ThirtyThorns(BossModule module) : Components.GenericAOEs(module)
     {
         _aoes.Clear();
         if (_entry is var (_, pos, act))
+        {
             _aoes.Add(new(_shape, pos, default, act));
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ThirtyThorns1)
+        {
             _entry = (0, caster.Position.Quantized(), WorldState.FutureTime(4.4d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ThirtyThorns4)
+        {
             _entry = (caster.InstanceID, spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -120,20 +129,27 @@ class Shadesmite(BossModule module) : Components.GenericAOEs(module)
     {
         _aoes.Clear();
         if (_entry is var (_, pos, act))
+        {
             _aoes.Add(new(_shape, pos, default, act));
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Soar)
+        {
             _entry = (0, spell.TargetXZ, WorldState.FutureTime(5d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Shadesmite1)
+        {
             _entry = (caster.InstanceID, spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -189,7 +205,9 @@ class Nox(BossModule module) : Components.StandardChasingAOEs(module, 10f, (uint
         for (var i = Chasers.Count - 1; i >= 0; --i)
         {
             if (now > Chasers[i].NextActivation.AddSeconds(2.5d))
+            {
                 Chasers.RemoveAt(i);
+            }
         }
         if (Chasers.Count == 0 && Targets.Count > 0 && Activation != default && now > Activation.AddSeconds(5d))
         {
@@ -215,13 +233,17 @@ class ShadowLinks(BossModule module) : Components.StayMove(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ShadowLinks && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = new(Requirement.Stay, status.ExpireAt);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ShadowLinks && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = default;
+        }
     }
 }
 
@@ -237,7 +259,9 @@ class ShadowLimbGaze(BossModule module) : Components.GenericGaze(module)
         {
             var (limb, targetId) = _tethers[i];
             if (targetId == actor.InstanceID)
+            {
                 _eyes.Add(new(limb.Position, WorldState.FutureTime(5d), inverted: true, actorID: limb.InstanceID));
+            }
         }
         return CollectionsMarshal.AsSpan(_eyes);
     }
@@ -265,7 +289,9 @@ class ShadowLimbGaze(BossModule module) : Components.GenericGaze(module)
             for (var i = _tethers.Count - 1; i >= 0; --i)
             {
                 if (_tethers[i].limb == source)
+                {
                     _tethers.RemoveAt(i);
+                }
             }
         }
     }
@@ -276,7 +302,9 @@ class ShadowLimbGaze(BossModule module) : Components.GenericGaze(module)
         {
             var limb = _tethers[i].limb;
             if (limb.IsDead || limb.IsDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -287,7 +315,9 @@ class ShadowLimbGaze(BossModule module) : Components.GenericGaze(module)
         {
             var (limb, targetId) = _tethers[i];
             if (targetId == pc.InstanceID)
+            {
                 Arena.AddLine(limb.Position, pc.Position);
+            }
         }
     }
 }
@@ -297,7 +327,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.MeteorTower)
+        {
             Towers.Add(new(actor.Position, 5f, 1, 24, activation: WorldState.FutureTime(9.8d), actorID: actor.InstanceID));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -307,7 +339,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position.InCircle(spell.TargetXZ, 2f))
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -318,14 +352,19 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
         {
             var a = WorldState.Actors.Find(Towers[i].ActorID);
             if (a == null || a.IsDestroyed || a.IsDead || a.EventState == 7)
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -360,7 +399,7 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
         for (var i = 0; i < towers.Length; ++i)
         {
             ref readonly var t = ref towers[i];
-            var safe = t.IsInside(pc) || (!inTower && t.NumInside(Module) == 0);
+            var safe = t.IsInside(pc) || !inTower && t.NumInside(Module) == 0;
             t.Shape.Outline(Arena, t.Position, t.Rotation, safe ? Colors.Safe : Colors.Object, 2f);
         }
     }
@@ -370,7 +409,10 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -390,7 +432,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
             {
                 ++emptyCount;
                 if (t.Activation < firstActivation)
+                {
                     firstActivation = t.Activation;
+                }
             }
         }
         if (emptyCount > 0)
@@ -401,7 +445,9 @@ class ParticleBeamTowers(BossModule module) : Components.GenericTowers(module)
             {
                 ref readonly var t = ref towers[i];
                 if (t.NumInside(Module) == 0)
+                {
                     shapes[idx++] = new SDCircle(t.Position, 5f);
+                }
             }
             hints.AddForbiddenZone(new SDInvertedUnion(shapes), firstActivation);
         }
@@ -433,7 +479,9 @@ class ConnlaSeparation(BossModule module) : BossComponent(module)
         {
             var c = conns[i];
             if (!c.IsDead && !c.IsDestroyed && c.Position.InCircle(bpos, 15f))
+            {
                 Arena.AddLine(bpos, c.Position, Colors.Danger);
+            }
         }
     }
 }

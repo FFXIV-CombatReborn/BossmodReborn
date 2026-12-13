@@ -11,12 +11,17 @@ sealed class EndOfDays(BossModule module) : Components.GenericAOEs(module, (uint
     {
         var count = Casters.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var max = count > 3 ? 3 : count;
         var aoesLen = max;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
 
         for (var i = 0; i < max; ++i)
@@ -34,12 +39,16 @@ sealed class EndOfDays(BossModule module) : Components.GenericAOEs(module, (uint
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Casters.RemoveAll(c => c.caster == caster);
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID == (uint)OID.IllusoryHephaistosLanes && id == 0x11D3)
+        {
             Casters.Add((actor, WorldState.FutureTime(8))); // ~2s before cast start
+        }
     }
 }

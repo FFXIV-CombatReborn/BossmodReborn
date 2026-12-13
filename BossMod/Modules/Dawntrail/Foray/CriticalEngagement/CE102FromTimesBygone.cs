@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x469B, // R4.6
     MythicMirror = 0x469C, // R2.99
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x55, Helper type
 }
 
 public enum AID : uint

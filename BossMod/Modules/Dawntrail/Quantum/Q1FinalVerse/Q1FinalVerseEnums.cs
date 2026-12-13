@@ -12,7 +12,7 @@ public enum OID : uint
     ArcaneFont = 0x48F4, // R2.0
     Flameborn = 0x48F3, // R2.0-3.9
     EminentGriefHelper = 0x486C, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

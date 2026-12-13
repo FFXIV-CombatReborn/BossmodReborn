@@ -3,7 +3,7 @@ namespace BossMod.Stormblood.Dungeon.D05CastrumAbania.D052SubjectNumberXXIV;
 public enum OID : uint
 {
     Boss = 0x3F3B, // R3.6
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper, x?
 }
 
 public enum AID : uint
@@ -41,6 +41,21 @@ public enum AID : uint
 
     DiscreteMagickSpreadVisual = 33455, // Boss->self, 4.5+0,5s cast, single-target
     BlizzardII = 33461, // Helper->player, 5.0s cast, range 5 circle
+}
+
+public enum IconID : uint
+{
+    Stack = 161,
+    Spread = 376,
+    Huh = 326,
+}
+
+public enum SID : uint
+{
+    FireLoaded = 3626, // Boss->Boss
+    IceLoaded = 3627, // Boss->Boss
+    LightningLoaded = 3628, // Boss->Boss
+    SystemError = 3562, // Boss->Boss, extra=0x255
 }
 
 sealed class SparkingCurrent(BossModule module) : Components.GenericBaitAway(module)

@@ -9,7 +9,7 @@ public enum OID : uint
     BruteDistortion = 0x42CB, // R5.016, x0 (spawn during fight), clone with chains
     TagTeamHelper = 0x43F5, // R0.100, x0 (spawn during fight), chain hand?..
     SinisterSpark = 0x42CA, // R1.000, x0 (spawn during fight), Helper type
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x35 (spawn during fight), Helper type
 }
 
 public enum AID : uint

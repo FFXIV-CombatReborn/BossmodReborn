@@ -9,7 +9,7 @@ sealed class WhiteHerald(BossModule module) : Components.SpreadFromIcon(module, 
 sealed class DistantClap(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DistantClap, new AOEShapeDonut(4f, 25f));
 sealed class SweepTheLegBoss(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SweepTheLegBoss, new AOEShapeCone(28.3f, 135f.Degrees()));
 
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "Malediktus, ported from upstream", GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 1007u, NameID = 7092u, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 1007u, NameID = 7092u, PlanLevel = 100)]
 public sealed class Un1Byakko : BossModule
 {
     public Un1Byakko(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

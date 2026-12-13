@@ -55,7 +55,7 @@
 
   <ItemGroup>
     <PackageReference Include="DalamudPackager" Version="15.0.0" />
-    <PackageReference Include="RebornMaterial" Version="7.5.8.7" />
+    <PackageReference Include="RebornMaterial" Version="7.5.8.16" />
     <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.28000" />
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0">
       <PrivateAssets>all</PrivateAssets>
@@ -105,12 +105,6 @@
     <ProjectReference Include="..\BossMod.SourceGen\BossMod.SourceGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <ItemGroup>
-    <None Update="DefaultRotationPresets.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
 	<ItemGroup>
 		<None Update="RebornPresets.json">
 			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
@@ -118,12 +112,12 @@
 	</ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Framework\Shaders\Compiled\*">
+    <EmbeddedResource Include="Rendering\Shaders\Compiled\*">
     <LogicalName>BossMod.Shaders.Compiled.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Framework\Fonts\Compiled\*">
+    <EmbeddedResource Include="Rendering\Fonts\Compiled\*">
       <LogicalName>BossMod.Fonts.Compiled.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
@@ -131,14 +125,14 @@
     <EmbeddedResource Include="Pathfinding\ObstacleMaps\*" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="RebornUI\Images\*.png">
+    <EmbeddedResource Include="UI\Images\*.png">
       <LogicalName>BossMod.RebornUI.Images.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 
   <Target Name="CleanupOutput" AfterTargets="Build" BeforeTargets="DalamudPackage">
     <ItemGroup>
-      <_ExtraOutputFiles Include="$(OutputPath)*" Exclude="$(OutputPath)BossModReborn.*;$(OutputPath)RebornMaterial.dll;$(OutputPath)DefaultRotationPresets.json;$(OutputPath)RebornPresets.json;" />
+      <_ExtraOutputFiles Include="$(OutputPath)*" Exclude="$(OutputPath)BossModReborn.*;$(OutputPath)RebornMaterial.dll;$(OutputPath)RebornPresets.json;" />
     </ItemGroup>
     <Delete Files="@(_ExtraOutputFiles)" />
   </Target>

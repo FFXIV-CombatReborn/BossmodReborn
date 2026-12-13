@@ -1,6 +1,6 @@
 using System.Buffers;
-using System.Threading;
 using System.Diagnostics;
+using System.Threading;
 
 namespace BossMod.Pathfinding;
 
@@ -515,7 +515,7 @@ public struct NavigationDecision
                             var g0 = goals[0];
                             for (var x = 0; x < width; ++x, leftPos += dx)
                             {
-                                var needed = (hasAbove && pixelMaxG[aboveBase + x] == float.MaxValue) || (hasBelow && pixelMaxG[belowBase + x] == float.MaxValue);
+                                var needed = hasAbove && pixelMaxG[aboveBase + x] == float.MaxValue || hasBelow && pixelMaxG[belowBase + x] == float.MaxValue;
                                 if (!needed)
                                 {
                                     haveLeft = false;
@@ -535,7 +535,7 @@ public struct NavigationDecision
                         {
                             for (var x = 0; x < width; ++x, leftPos += dx)
                             {
-                                var needed = (hasAbove && pixelMaxG[aboveBase + x] == float.MaxValue) || (hasBelow && pixelMaxG[belowBase + x] == float.MaxValue);
+                                var needed = hasAbove && pixelMaxG[aboveBase + x] == float.MaxValue || hasBelow && pixelMaxG[belowBase + x] == float.MaxValue;
                                 if (!needed)
                                 {
                                     haveLeft = false;

@@ -31,6 +31,12 @@ public enum AID : uint
     TortoiseStomp = 50598, // 4E28->self, 3.0s cast, range 8 circle
 }
 
+public enum SID : uint
+{
+    Gen = 2056, // none->4D53/4D52/4D54/4D51, extra=0xE1
+    Petrification = 3007, // 4D52/4D51/4D54/4D53->player, extra=0x0
+}
+
 sealed class CursedSight(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.CursedSight, (uint)AID.CursedSight1], new AOEShapeCone(60f, 30f.Degrees()));
 sealed class LamianLesion(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LamianLesion, new AOEShapeCone(25f, 90f.Degrees()));
 sealed class Dark(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Dark, 6f);

@@ -48,8 +48,12 @@ sealed class WreathOfThorns1(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (CurState is State.FirstAOEs or State.LastAOEs)
+        {
             foreach (var aoe in CurState == State.FirstAOEs ? FirstAOEs : LastAOEs)
+            {
                 Arena.ZoneCircle(aoe.Position, P4S2.WreathAOERadius, Colors.AOE);
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -57,25 +61,38 @@ sealed class WreathOfThorns1(BossModule module) : BossComponent(module)
         if (CurState == State.Towers)
         {
             foreach (var tower in Towers)
+            {
                 Arena.ZoneCircleOutline(tower.Position, P4S2.WreathTowerRadius, Colors.Safe);
+            }
+
             foreach (var player in Raid.WithoutSlot(false, true, true))
+            {
                 Arena.Actor(player, Colors.PlayerGeneric);
+            }
         }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.Helper && tether.ID == (uint)TetherID.WreathOfThorns)
+        {
             _relevantHelpers.Add(source);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (CurState == State.FirstAOEs && spell.Action.ID == (uint)AID.AkanthaiExplodeAOE)
+        {
             CurState = State.Towers;
+        }
         else if (CurState == State.Towers && spell.Action.ID == (uint)AID.AkanthaiExplodeTower)
+        {
             CurState = State.LastAOEs;
+        }
         else if (CurState == State.LastAOEs && spell.Action.ID == (uint)AID.AkanthaiExplodeAOE)
+        {
             CurState = State.Done;
+        }
     }
 }

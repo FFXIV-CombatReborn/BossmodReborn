@@ -9,13 +9,17 @@ sealed class P2CompressedWaterLightning(BossModule module) : Components.GenericS
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (ResolveImminent)
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (ResolveImminent)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor) => ResolveImminent ? base.CalcPriority(pcSlot, pc, playerSlot, player, ref customColor) : PlayerPriority.Irrelevant;
@@ -23,7 +27,9 @@ sealed class P2CompressedWaterLightning(BossModule module) : Components.GenericS
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (ResolveImminent)
+        {
             base.DrawArenaForeground(pcSlot, pc);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -61,7 +67,10 @@ sealed class P2CompressedWaterLightning(BossModule module) : Components.GenericS
     private bool CheckAndRecord(Stack s, int maxSize, ref BitMask mask)
     {
         if (s.MaxSize != maxSize)
+        {
             return false;
+        }
+
         mask.Set(Raid.FindSlot(s.Target.InstanceID));
         return true;
     }

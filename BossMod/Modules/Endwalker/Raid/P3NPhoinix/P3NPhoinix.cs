@@ -148,7 +148,9 @@ sealed class SunbirdSpread(BossModule module) : BossComponent(module)
         {
             var o = _birds[i];
             if (o != bird && o.Position.InCircle(bird.Position, LinkRange))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -159,7 +161,9 @@ sealed class SunbirdSpread(BossModule module) : BossComponent(module)
         {
             var b = _birds[i];
             if (!b.IsDead && (targetID == default || b.TargetID == targetID) && TooClose(b))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -167,27 +171,46 @@ sealed class SunbirdSpread(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (AnyLiveTooClose(actor.InstanceID))
+        {
             hints.Add("Drag bird away from other birds!");
+        }
         else if (AnyLiveTooClose())
+        {
             hints.Add("Kill birds apart!", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         foreach (var bird in _birds)
+        {
             if (!bird.IsDead && bird.TargetID == actor.InstanceID)
+            {
                 foreach (var other in _birds)
+                {
                     if (other != bird && (other.IsDead || other.TargetID != actor.InstanceID))
+                    {
                         hints.AddForbiddenZone(new SDCircle(other.Position, LinkRange + TargetSlack));
+                    }
+                }
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var bird in _birds)
+        {
             Arena.ZoneCircleOutline(bird.Position, LinkRange / 2, TooClose(bird) ? Colors.Danger : Colors.Safe);
+        }
+
         foreach (var b in _birds)
+        {
             if (!b.IsDead)
+            {
                 Arena.Actor(b, Colors.Enemy);
+            }
+        }
     }
 }
 
@@ -205,7 +228,9 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
         for (var i = 0; i < _fires.Count; ++i)
         {
             if (!_fires[i].IsDead)
+            {
                 ++n;
+            }
         }
         return n;
     }
@@ -217,7 +242,9 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
         {
             var f = _fires[i];
             if (!f.IsDead && f.Position.InCircle(pos, Radius + f.HitboxRadius))
+            {
                 ++n;
+            }
         }
         return n;
     }
@@ -228,9 +255,13 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
         {
             var hit = NumHit(actor.Position);
             if (hit == 0)
+            {
                 hints.Add($"Fire #{_order[slot]}: get darkened fires into your circle!");
+            }
             else if (hit == 1 && NumLiveFires() > 1)
+            {
                 hints.Add($"Fire #{_order[slot]}: stand between two darkened fires!", false);
+            }
         }
         var party = Raid.WithSlot();
         for (var i = 0; i < party.Length; ++i)
@@ -247,36 +278,55 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Pending(slot))
+        {
             hints.GoalZones.Add(pos => NumHit(pos)); // the more darkened fires in the circle, the better
+        }
+
         var party = Raid.WithSlot();
         for (var i = 0; i < party.Length; ++i)
         {
             var (s, p) = party[i];
             if (p != actor && Pending(s))
+            {
                 hints.AddForbiddenZone(new SDCircle(p.Position, Radius));
+            }
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (NumCasts >= 4 || Array.FindIndex(_order, static o => o > 0) < 0)
+        {
             return;
+        }
+
         for (var i = 0; i < _fires.Count; ++i)
         {
             if (!_fires[i].IsDead)
+            {
                 Arena.Actor(_fires[i], Colors.Enemy);
+            }
         }
         if (Pending(pcSlot))
+        {
             Arena.ZoneCircleOutline(pc.Position, Radius, NumHit(pc.Position) > 0 ? Colors.Safe : Colors.Danger);
+        }
+
         foreach (var (i, p) in Raid.WithSlot())
+        {
             if (p != pc && Pending(i))
+            {
                 Arena.ZoneCircleOutline(p.Position, Radius, Colors.Danger);
+            }
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID is >= (uint)IconID.BrightenedFire1 and <= (uint)IconID.BrightenedFire4 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             _order[slot] = (int)iconID - (int)IconID.BrightenedFire1 + 1;
+        }
     }
 }
 
@@ -308,5 +358,5 @@ sealed class P3NPhoinixStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 806, NameID = 10720)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 806, NameID = 10720)]
 public sealed class P3NPhoinix(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsCircle(20));

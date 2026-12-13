@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    ElmGigas = 0x4BD9,
-    Helper = 0x233C,
+    ElmGigas = 0x4BD9, // R3.500, x1
+    Helper = 0x233C, // R0.500, x26, Helper type
     ElmGigasPuddle = 0x4BDA, // R4.000, x0 (spawn during fight)
 }
 
@@ -25,6 +25,11 @@ public enum AID : uint
     InspiritedCyclone = 47534, // 4BDA->self, 6.0s cast, range 12 circle
     UnbowedSpiritCast = 47530, // ElmGigas->self, 3.0+1.0s cast, single-target
     UnbowedSpirit = 47531, // Helper->self, no cast, range 4 circle
+}
+
+public enum SID : uint
+{
+    Unk = 2234, // none->4BDA, extra=0xFFE4/0x1E/0xFFAB
 }
 
 sealed class AncientAeroIII(BossModule module) : Components.RaidwideCast(module, (uint)AID.AncientAeroIII);

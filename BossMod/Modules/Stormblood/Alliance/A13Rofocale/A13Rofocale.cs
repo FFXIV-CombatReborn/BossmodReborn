@@ -18,7 +18,9 @@ class ChariotBait(BossModule module) : Components.BaitAwayIcon(module, new AOESh
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Chariot)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -29,19 +31,25 @@ class TrampleHint(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_active)
+        {
             hints.Add("Figure-8 trample - stand in inner loops or outside!");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Trample1)
+        {
             _active = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Trample10)
+        {
             _active = false;
+        }
     }
 }
 
@@ -60,7 +68,10 @@ class ChariotRush(BossModule module) : Components.GenericAOEs(module)
     {
         var boss = Module.PrimaryActor;
         if (!IsActive(boss))
+        {
             return [];
+        }
+
         var pos = boss.Position;
         var ccw = boss.Rotation.ToDirection().OrthoR().Dot(pos - Arena.Center) < 0f;
         _aoe[0] = new(ccw ? _arcCCW : _arcCW, pos, default, WorldState.FutureTime(0.6d));
@@ -71,7 +82,10 @@ class ChariotRush(BossModule module) : Components.GenericAOEs(module)
     {
         var boss = Module.PrimaryActor;
         if (!IsActive(boss))
+        {
             return;
+        }
+
         var pos = boss.Position;
         var center = Arena.Center;
         var mult = boss.Rotation.ToDirection().OrthoR().Dot(pos - center) < 0f ? -1f : 1f;
@@ -91,7 +105,9 @@ class DarkGeas(BossModule module) : Components.GenericTowers(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (!IsDarkCircle(actor.OID))
+        {
             return;
+        }
 
         if (state == 0x00040004u)
         {
@@ -100,7 +116,9 @@ class DarkGeas(BossModule module) : Components.GenericTowers(module)
             for (var i = 0; i < count; ++i)
             {
                 if (Towers[i].Position.AlmostEqual(pos, 1f))
+                {
                     return;
+                }
             }
             Towers.Add(new(pos, 2f, 1, 1, default, WorldState.FutureTime(20d)));
         }
@@ -109,7 +127,9 @@ class DarkGeas(BossModule module) : Components.GenericTowers(module)
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position.AlmostEqual(actor.Position, 1f))
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -120,19 +140,25 @@ class DarkGeas(BossModule module) : Components.GenericTowers(module)
         for (var i = Towers.Count - 1; i >= 0; --i)
         {
             if (now > Towers[i].Activation.AddSeconds(5d))
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (!IsDarkCircle(actor.OID))
+        {
             return;
+        }
 
         for (var i = Towers.Count - 1; i >= 0; --i)
         {
             if (Towers[i].Position.AlmostEqual(actor.Position, 1f))
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 }
@@ -150,14 +176,18 @@ class EmbraceTraps(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (now > _aoes[i].Activation)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Embrace2)
+        {
             _aoes.Add(new(_shape, spell.LocXZ, default, WorldState.FutureTime(18d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -201,7 +231,10 @@ public class A13Rofocale(WorldState ws, Actor primary) : BossModule(ws, primary,
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (!PrimaryActor.IsDeadOrDestroyed)
+        {
             Arena.Actor(PrimaryActor);
+        }
+
         Arena.Actors(Enemies((uint)OID.Archaeodemon));
     }
 }

@@ -70,7 +70,10 @@ sealed class RideTheWaves(BossModule module) : Components.GenericAOEs(module)
                 --exaflaresStarted;
             }
             if (NumCasts is 3 or 7)
+            {
                 safespot = null;
+            }
+
             if (_aoes.Count == 0)
             {
                 NumCasts = 0;
@@ -102,7 +105,10 @@ sealed class RideTheWaves(BossModule module) : Components.GenericAOEs(module)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (safespot is not int index)
+        {
             return;
+        }
+
         var actindex = exaflaresStarted <= 1 ? 0 : 7;
         hints.AddForbiddenZone(new SDInvertedRect(new WPos(82.5f + index * 5f, 80f), dir, 5f, default, 2.5f), _aoes.Ref(actindex).Activation.AddSeconds(1d)); // add 1s so it doesn't get merged with other aoes
     }

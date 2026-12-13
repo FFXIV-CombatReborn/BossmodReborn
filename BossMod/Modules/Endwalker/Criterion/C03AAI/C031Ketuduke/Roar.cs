@@ -18,7 +18,9 @@ sealed class Roar(BossModule module) : Components.GenericBaitAway(module)
             {
                 var target = Raid.WithoutSlot(false, true, true).ClosestTo(s.actor.Position);
                 if (target != null)
+                {
                     CurrentBaits.Add(new(s.actor, target, _shape));
+                }
             }
         }
     }
@@ -30,14 +32,18 @@ sealed class Roar(BossModule module) : Components.GenericBaitAway(module)
         {
             Arena.Actor(s.actor, Colors.Object, true);
             if (_highlightSnakes && s.bubble != _playerBubbles[pcSlot])
+            {
                 Arena.ZoneCircleOutline(s.actor.Position, 1f, Colors.Safe);
+            }
         }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID is (uint)OID.NZaratan or (uint)OID.SZaratan)
+        {
             _snakes.Add((actor, false));
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -47,7 +53,10 @@ sealed class Roar(BossModule module) : Components.GenericBaitAway(module)
             case (uint)SID.Bubble:
                 var index = _snakes.FindIndex(s => s.actor == actor);
                 if (index >= 0)
+                {
                     _snakes[index] = (actor, true);
+                }
+
                 _highlightSnakes = true;
                 break;
             case (uint)SID.BubbleWeave:

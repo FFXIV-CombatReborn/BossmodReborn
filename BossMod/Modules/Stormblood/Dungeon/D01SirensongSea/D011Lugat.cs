@@ -20,7 +20,7 @@ public enum AID : uint
 
 public enum IconID : uint
 {
-    Stackmarker = 62
+    Stackmarker = 62 // player->self
 }
 
 sealed class ConcussiveOscillationBoss(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ConcussiveOscillationBoss, 7f);

@@ -19,13 +19,17 @@ sealed class RuthlessRegalia(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID == (uint)OID.QueenEternal2 && id == 0x11D2)
+        {
             _source = new(actor, WorldState.FutureTime(11.1d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.RuthlessRegalia)
+        {
             _source = null;
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -41,7 +45,9 @@ sealed class RuthlessRegalia(BossModule module) : Components.GenericAOEs(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_source == null)
+        {
             return;
+        }
 
         var count = _tethered.Count;
         var isTethered = false;

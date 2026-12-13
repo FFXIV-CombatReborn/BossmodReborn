@@ -6,7 +6,7 @@ public enum OID : uint
     DemonPiece = 0x4C61, // R1.100, x4
     EvilWeaponPiece = 0x4C62, // R2.200, x0 (spawn during fight)
     DeviletPiece = 0x4C63, // R0.840, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -43,7 +43,10 @@ sealed class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.D
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.OID is not ((uint)OID.DemonPiece or (uint)OID.EvilWeaponPiece or (uint)OID.DeviletPiece))
+            {
                 continue;
+            }
+
             e.Priority = e.Actor.FindStatus((uint)SID.Recharge) != null || e.Actor.FindStatus((uint)SID.DamageUp) != null ? 1 : 0;
         }
     }
@@ -71,7 +74,7 @@ sealed class AethericChargePieceStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.AethericCharge, Contributors = "Ported from upstream by LTS", GroupType = BossModuleInfo.GroupType.CrucibleOfTheUnbroken, GroupID = 1089u, NameID = 14560u, SortOrder = 6)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.AethericCharge, Contributors = "xan (ported from upstream by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CrucibleOfTheUnbroken, GroupID = 1089u, NameID = 14560u, SortOrder = 6)]
 [PreferredKinship(BST.Kinship.Soul, "Interrupt Demon Piece's Void Paralyze")]
 [PreferredKinship(BST.Kinship.Ash, "Cleanse Paralysis from Void Paralyze")]
 public sealed class AethericChargePiece(WorldState ws, Actor primary) : BossModule(ws, primary, new(120f, -420f), new ArenaBoundsCircle(20f))

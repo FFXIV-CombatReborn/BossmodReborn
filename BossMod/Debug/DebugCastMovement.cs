@@ -1,5 +1,4 @@
 using BossMod.AI;
-using BossMod.Autorotation.MiscAI;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 
@@ -22,9 +21,7 @@ sealed class DebugCastMovement(WorldState ws, AIHints hints, ActionManagerEx ame
     private void DrawState()
     {
         var aiActive = AIManager.Instance?.Beh != null;
-        var autorotMovement = NormalMovement.Instance != null;
-        var system = aiActive ? "Automovement (AI)" : autorotMovement ? "Autorotation (Automatic movement module)" : "none";
-        ImGui.TextUnformatted($"Movement system: {system}{(aiActive && autorotMovement ? " - automatic movement module is loaded but idle while automovement is on" : "")}");
+        ImGui.TextUnformatted($"Movement system: {(aiActive ? "Automovement" : "none")}");
 
         var rsrInstalled = rsr.IsInstalled;
         ImGui.TextUnformatted($"RSR: installed={rsrInstalled}, autorotation active={rsrInstalled && rsr.IsAutorotationActive}");

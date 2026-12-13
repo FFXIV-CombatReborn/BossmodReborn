@@ -6,6 +6,7 @@ sealed class DRN1TrinitySeekerStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<ArenaChange>()
+            .ActivateOnEnter<VerdantTempest>()
             .ActivateOnEnter<MercifulBreeze>()
             .ActivateOnEnter<MercifulBlooms>()
             .ActivateOnEnter<MercifulArc>()

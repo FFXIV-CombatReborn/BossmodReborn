@@ -17,7 +17,9 @@ sealed class PredatoryAvarice(BossModule module) : BossComponent(module)
     {
         _playersInTides = _playersInDepths = default;
         if (!Active)
+        {
             return;
+        }
 
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))
         {
@@ -35,7 +37,9 @@ sealed class PredatoryAvarice(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!Active)
+        {
             return;
+        }
 
         if (_playersWithTides[slot])
         {
@@ -64,7 +68,9 @@ sealed class PredatoryAvarice(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!Active)
+        {
             return;
+        }
 
         var pcHasTides = _playersWithTides[pcSlot];
         var pcHasDepths = _playersWithDepths[pcSlot];

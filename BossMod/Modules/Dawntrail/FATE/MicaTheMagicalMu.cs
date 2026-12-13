@@ -12,7 +12,7 @@ public enum OID : uint
     Card4 = 0x43F1, // R1.0
     Card5 = 0x43F2, // R1.0
     Card6 = 0x43F3, // R1.0
-    Helper = 0x43EC
+    Helper = 0x43EC // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint
@@ -284,7 +284,7 @@ sealed class MicaTheMagicalMuStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Fate, GroupID = 1922, NameID = 13049)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Fate, GroupID = 1922, NameID = 13049)]
 public sealed class MicaTheMagicalMu(WorldState ws, Actor primary) : BossModule(ws, primary, new(791f, 593f), new ArenaBoundsRect(20.5f, 19.5f))
 {
     protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && (Center - player.Position).LengthSq() < 420f;

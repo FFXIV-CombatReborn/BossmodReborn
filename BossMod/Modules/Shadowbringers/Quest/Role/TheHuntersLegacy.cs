@@ -34,20 +34,26 @@ class RendaRae(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 20f)
     {
         var dot = StatusDetails(primaryTarget, Roleplay.SID.AcidicBite, Player.InstanceID);
         if (dot.Left < 2.5f)
+        {
             UseAction(Roleplay.AID.AcidicBite, primaryTarget, 10f);
+        }
 
         UseAction(Roleplay.AID.RadiantArrow, primaryTarget, -5f);
         UseAction(Roleplay.AID.HeavyShot, primaryTarget);
 
         if (primaryTarget?.CastInfo?.Interruptible ?? false)
+        {
             UseAction(Roleplay.AID.DullingArrow, primaryTarget, 5f);
+        }
 
         if (Player.HPMP.MaxHP * 0.8f > Player.HPMP.CurHP)
+        {
             UseAction(Roleplay.AID.HuntersPrudence, Player, -15f);
+        }
     }
 }
 
-class RendaRaeAI(BossModule module) : QuestBattle.RotationModule<RendaRae>(module);
+class RendaRaeAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<RendaRae>(module);
 
 class RonkanAura(BossModule module) : BossComponent(module)
 {
@@ -56,13 +62,17 @@ class RonkanAura(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (AuraCenter is Actor a)
+        {
             Arena.ZoneCircle(a.Position, 10f, Colors.SafeFromAOE);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (AuraCenter is Actor a)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(a.Position, 10f), activation: WorldState.FutureTime(5d));
+        }
     }
 }
 
@@ -84,5 +94,5 @@ class BalamQuitzStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68812, NameID = 8397)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68812, NameID = 8397)]
 public class BalamQuitz(WorldState ws, Actor primary) : BossModule(ws, primary, new(-247.11f, 688.33f), new ArenaBoundsCircle(19.5f));

@@ -58,7 +58,9 @@ class Aspect(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.Whorlstorm or (uint)AID.Defibrillate or (uint)AID.EarthenAugur)
+        {
             _imminentAOE = null;
+        }
     }
 }
 
@@ -74,5 +76,5 @@ class StorsieStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10623)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10623)]
 public class Storsie(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

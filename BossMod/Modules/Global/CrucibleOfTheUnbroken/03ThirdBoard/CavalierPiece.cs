@@ -2,11 +2,11 @@
 
 public enum OID : uint
 {
-    CavalierPiece = 0x4C8E,
+    CavalierPiece = 0x4C8E, // R=2.520
     BoneBishop = 0x4C90, // R0.750, x0 (spawn during fight)
     BoneFragmentOrb = 0x4C92, // R1.000, x0 (spawn during fight)
     FeintedCavalierPiece = 0x4C8F, // R2.520, x5
-    Helper = 0x233C,
+    Helper = 0x233C, // R=0.500
 }
 
 public enum AID : uint

@@ -6,7 +6,7 @@ public enum OID : uint
     EigthCohortSignifer = 0x38CC, // R0.5, x2, and more spawn during fight
     EigthCohortLaquearius = 0x38CB, // R0.5, x2, and more spawn during fight
     MagitekColossus = 0x394C, // R2.5, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -43,7 +43,7 @@ class D131BlackEftStates : StateMachineBuilder
 // first wave = 3x signifier + 3x laquearius
 // second wave = 2x colossus
 // third wave = 2x colossus + 2x signifier + 2x laquearius
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 15, NameID = 557)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 15, NameID = 557)]
 public class D131BlackEft(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos[] vertices = [new(12.14f, -73.48f), new(12.44f, -73), new(12.44f, -71.9f), new(12.74f, -71.3f), new(13.13f, -70.8f),

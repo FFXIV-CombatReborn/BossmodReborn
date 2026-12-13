@@ -15,12 +15,18 @@ sealed class BrightDarkAurora(BossModule module) : Components.GenericAOEs(module
             case (uint)AID.DarkAurora1:
             case (uint)AID.DarkAurora2:
                 if (caster.FindStatus((uint)SID.UmbralEssence) != null)
+                {
                     AddAOE();
+                }
+
                 break;
             case (uint)AID.BrightAurora1:
             case (uint)AID.BrightAurora2:
                 if (caster.FindStatus((uint)SID.AstralEssence) != null)
+                {
                     AddAOE();
+                }
+
                 break;
         }
     }
@@ -28,7 +34,9 @@ sealed class BrightDarkAurora(BossModule module) : Components.GenericAOEs(module
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.BrightAurora1 or (uint)AID.BrightAurora2) // bright and dark always happen in a pair and we only add one of them to active AOEs
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -61,6 +69,8 @@ sealed class AstralUmbralRays(BossModule module) : Components.GenericAOEs(module
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.UmbralRays1 or (uint)AID.UmbralRays2 or (uint)AID.AstralRays1 or (uint)AID.AstralRays2)
+        {
             _aoes.Clear();
+        }
     }
 }

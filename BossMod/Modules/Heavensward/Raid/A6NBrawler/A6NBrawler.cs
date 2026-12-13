@@ -37,7 +37,10 @@ sealed class Attachment(BossModule module) : Components.GenericBaitAway(module, 
         {
             case (uint)AID.Attachment:
                 if (WorldState.Actors.Find(caster.TargetID) is { } target)
+                {
                     CurrentBaits.Add(new(caster, target, _shape, WorldState.FutureTime(6.1d)));
+                }
+
                 break;
             case (uint)AID.SingleBuster:
             case (uint)AID.DoubleBuster:

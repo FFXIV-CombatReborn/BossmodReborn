@@ -9,7 +9,9 @@ abstract class SculptorsPassion(BossModule module, uint aid) : Components.Generi
         {
             Source = Module.PrimaryActor;
             foreach (var (slot, player) in Raid.WithSlot(true, true, true))
+            {
                 PlayerRoles[slot] = player.InstanceID == spell.MainTargetID ? PlayerRole.Target : player.Role == Role.Tank ? PlayerRole.Share : PlayerRole.ShareNotFirst;
+            }
         }
     }
 }

@@ -42,22 +42,31 @@ sealed class Exoterikos(BossModule module) : BossComponent(module)
         // tethers appear much earlier than cast start, but not for all sigils
         var target = WorldState.Actors.Find(tether.Target);
         if (source != Module.PrimaryActor || target == null)
+        {
             return;
+        }
 
         var shape = ShapeForSigil(target);
         if (shape != null)
+        {
             _sources.Add((target, shape));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         var shape = ShapeForSigil(caster);
         if (shape == null)
+        {
             return;
+        }
+
         for (var i = 0; i < _sources.Count; ++i)
         {
             if (_sources[i].Item1 == caster)
+            {
                 return;
+            }
         }
         _sources.Add((caster, shape));
     }
@@ -67,7 +76,9 @@ sealed class Exoterikos(BossModule module) : BossComponent(module)
         for (var i = _sources.Count - 1; i >= 0; --i)
         {
             if (_sources[i].Item1 == caster)
+            {
                 _sources.RemoveAt(i);
+            }
         }
     }
 
@@ -92,13 +103,19 @@ sealed class Exoterikos(BossModule module) : BossComponent(module)
             if (shape == _aoeSquare && Math.Abs(actor.PosRot.X - Arena.Center.X) > 10f)
             {
                 if (hadSideSquare)
+                {
                     continue;
+                }
+
                 hadSideSquare = true;
             }
             else if (shape == _aoeRay)
             {
                 if (lastRay != default && (actor.CastInfo == null || (Module.CastFinishAt(actor.CastInfo) - lastRay).TotalSeconds > 2d))
+                {
                     continue;
+                }
+
                 lastRay = Module.CastFinishAt(actor.CastInfo);
             }
             _active.Add((actor, shape));

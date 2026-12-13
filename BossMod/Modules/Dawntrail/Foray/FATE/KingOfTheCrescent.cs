@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x46D7, // R5.75
     GaleSphere = 0x46D8, // R1.0
-    Helper = 0x46D9
+    Helper = 0x46D9 // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint

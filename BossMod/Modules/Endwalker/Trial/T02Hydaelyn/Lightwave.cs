@@ -10,10 +10,16 @@ sealed class Lightwave(BossModule module) : Components.GenericAOEs(module)
     {
         var count = waves.Count;
         if (waves.Count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {

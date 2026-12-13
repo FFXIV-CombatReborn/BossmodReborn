@@ -3,7 +3,7 @@ namespace BossMod.Global.MaskedCarnivale.Stage20.Act2;
 public enum OID : uint
 {
     Boss = 0x272B, //R=5.1
-    Helper = 0x233C
+    Helper = 0x233C // R=0.5
 }
 
 public enum AID : uint

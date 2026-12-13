@@ -53,6 +53,7 @@ class Fracture(BossModule module) : Components.GenericTowers(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (Towers.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.Fracture1:
@@ -73,6 +74,7 @@ class Fracture(BossModule module) : Components.GenericTowers(module)
                     }
                     break;
             }
+        }
     }
 }
 class Bloodstain(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Bloodstain, 5f);
@@ -100,5 +102,5 @@ class DikaiosyneStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68784, NameID = 8922)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68784, NameID = 8922)]
 public class Dikaiosyne(WorldState ws, Actor primary) : BossModule(ws, primary, new(-798.6f, -40.49f), new ArenaBoundsCircle(20f));

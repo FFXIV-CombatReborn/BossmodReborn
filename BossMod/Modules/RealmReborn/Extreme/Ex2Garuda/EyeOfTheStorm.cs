@@ -8,10 +8,14 @@ sealed class EyeOfTheStorm(BossModule module) : Components.GenericAOEs(module, (
 
     public bool Active() => _caster?.CastInfo != null || _nextCastAt > WorldState.CurrentTime;
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_caster != null)
-            return new AOEInstance[1] { new(_shape, _caster.Position.Quantized(), default, _nextCastAt) };
+        {
+            _oneAOEInstance[0] = new(_shape, _caster.Position.Quantized(), default, _nextCastAt);
+            return _oneAOEInstance;
+        }
         return [];
     }
 

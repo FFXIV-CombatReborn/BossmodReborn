@@ -24,13 +24,17 @@ sealed class MountainFire(BossModule module) : Components.GenericTowers(module, 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Towers.Add(new(spell.LocXZ, 3f, forbiddenSoakers: _nonTanks | _lastSoakers));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Towers.Clear();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

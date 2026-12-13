@@ -25,7 +25,7 @@ sealed class AetherlettingCone : Components.SimpleAOEs
             ref readonly var c = ref aoes[i];
             if (c.Risky)
             {
-                hints.AddForbiddenZone(c.ShapeDistance ?? (c.Shape.Distance(c.Origin, c.Rotation)), c.Activation);
+                hints.AddForbiddenZone(c.ShapeDistance ?? c.Shape.Distance(c.Origin, c.Rotation), c.Activation);
             }
         }
     }
@@ -56,7 +56,9 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
         for (var i = 0; i < len; ++i)
         {
             if (spreads[i].Target.InstanceID == actor.InstanceID)
+            {
                 hints.Add("Bait puddle to edge", false);
+            }
         }
     }
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -64,10 +66,14 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
         base.DrawArenaForeground(pcSlot, pc);
 
         if (Spreads.Count == 0)
+        {
             return;
+        }
 
         if (!_config.ShowStaticAetherletting)
+        {
             return;
+        }
 
         var radius = 1.5f;
         var baitPos = GetBaitPosition(pcSlot);
@@ -90,13 +96,19 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
                     inside = actor.InstanceID != pc.InstanceID && actorPos.InCircle(pos, radius);
 
                     if (inside)
+                    {
                         break;
+                    }
                 }
 
                 if (inside)
+                {
                     Arena.ZoneCircle(pos, radius, Colors.AOE);
+                }
                 else
+                {
                     Arena.ZoneCircleOutline(pos, radius, Colors.Safe);
+                }
             }
             return;
         }
@@ -112,11 +124,15 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
             isTarget = s.Target.InstanceID == pc.InstanceID;
 
             if (isTarget)
+            {
                 break;
+            }
         }
 
         if (isTarget)
+        {
             Arena.ZoneCircleOutline(baitPos, radius, Colors.Safe);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -124,10 +140,14 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
         base.AddAIHints(slot, actor, assignment, hints);
 
         if (!_config.EnableStaticAetherlettingPuddle)
+        {
             return;
+        }
 
         if (Spreads.Count == 0)
+        {
             return;
+        }
 
         var spreads = CollectionsMarshal.AsSpan(Spreads);
         var lenSpread = spreads.Length;
@@ -139,11 +159,15 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
             isTarget = s.Target.InstanceID == actor.InstanceID;
 
             if (isTarget)
+            {
                 break;
+            }
         }
 
         if (!isTarget)
+        {
             return;
+        }
 
         var baitPos = GetBaitPosition(slot);
 
@@ -160,7 +184,9 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
     private WPos GetBaitPosition(int pcSlot)
     {
         if (_partyConfig.SlotsPerAssignment(Raid).Length == 0)
+        {
             return default;
+        }
 
         var assignment = _partyConfig[Raid.Members[pcSlot].ContentId];
         var index = assignment switch
@@ -178,7 +204,9 @@ sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastT
 
         // couldn't find index
         if (index == -1)
+        {
             return default;
+        }
 
         return _hectorPos[index];
     }
@@ -190,7 +218,10 @@ sealed class AetherlettingCross(BossModule module) : Components.SimpleAOEs(modul
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_puddles.NumFinishedSpreads < 8)
+        {
             return [];
+        }
+
         return base.ActiveAOEs(slot, actor);
     }
 }

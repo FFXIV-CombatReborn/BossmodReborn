@@ -55,7 +55,10 @@ sealed class RheognosisCrash : Components.Exaflare
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }

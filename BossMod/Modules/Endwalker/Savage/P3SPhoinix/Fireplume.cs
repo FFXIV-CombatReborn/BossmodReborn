@@ -12,20 +12,30 @@ sealed class Fireplume(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 8 ? 8 : count;
         var aoesLen = max;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
 
         for (var i = 0; i < max; ++i)
         {
             var aoe = _aoes[i];
             if (i < 2)
+            {
                 aoes[i] = count > 2 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe with { Risky = false };
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -59,6 +69,7 @@ sealed class Fireplume(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.ExperimentalFireplumeSingleAOE:
@@ -68,5 +79,6 @@ sealed class Fireplume(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }

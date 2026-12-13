@@ -8,9 +8,13 @@ sealed class OminousBubbling(BossModule module) : Components.CastCounter(module,
     {
         var healersInRange = Raid.WithoutSlot(false, true, true).CountInRadius(actor.Position, _radius, Role.Healer);
         if (healersInRange > 1)
+        {
             hints.Add("Hit by two aoes!");
+        }
         else if (healersInRange == 0)
+        {
             hints.Add("Stack with healer!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)

@@ -20,7 +20,9 @@ sealed class NearFarSight : BossComponent
             _ => State.Done
         };
         if (CurState == State.Done)
+        {
             ReportError($"Failed to initialize near/far sight, unexpected cast {Module.PrimaryActor.CastInfo?.Action}");
+        }
     }
 
     private readonly List<(int, Actor)> _sorted = new(PartyState.MaxPartySize);
@@ -29,7 +31,9 @@ sealed class NearFarSight : BossComponent
     {
         _targets = _inAOE = default;
         if (CurState == State.Done)
+        {
             return;
+        }
 
         Raid.WithSlot(false, true, true).SortedByRange(Module.PrimaryActor.Position, _sorted);
         var first = CurState == State.Near ? 0 : Math.Max(0, _sorted.Count - 2);
@@ -44,7 +48,9 @@ sealed class NearFarSight : BossComponent
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_targets.None())
+        {
             return;
+        }
 
         var isTarget = _targets[slot];
         var shouldBeTarget = actor.Role == Role.Tank;
@@ -60,7 +66,9 @@ sealed class NearFarSight : BossComponent
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_targets.None())
+        {
             return;
+        }
 
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))
         {
@@ -80,6 +88,8 @@ sealed class NearFarSight : BossComponent
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.NearsightAOE or (uint)AID.FarsightAOE)
+        {
             CurState = State.Done;
+        }
     }
 }

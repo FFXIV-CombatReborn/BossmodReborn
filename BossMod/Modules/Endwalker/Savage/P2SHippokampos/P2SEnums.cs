@@ -48,7 +48,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Stun = 2656,
+    Stun = 2656, // CorpseFlowerPiece->4CBF, extra=0x0
     MarkOfTides = 2768, // avarice - gtfo (tank+dd)
     MarkOfDepths = 2769, // avarice - stack (healer)
     MarkFlowN = 2770, // 'fore', points north

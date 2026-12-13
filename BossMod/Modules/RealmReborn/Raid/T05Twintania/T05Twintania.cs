@@ -116,7 +116,7 @@ class T05TwintaniaStates : StateMachineBuilder
         Divebomb(id + 0x10, 5.2f, "Divebomb 1");
         Divebomb(id + 0x20, 5.9f, "Divebomb 2");
         Divebomb(id + 0x30, 6.2f, "Divebomb 3");
-        ComponentCondition<P3Adds>(id + 0x100, 2.2f, comp => comp.Asclepius.Any(a => a.IsTargetable), "Adds")
+        ComponentCondition<P3Adds>(id + 0x100, 2.2f, static comp => comp.Asclepius.Exists(a => a.IsTargetable), "Adds")
             .ActivateOnEnter<P3Adds>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
         Divebomb(id + 0x110, 45.5f, "Divebomb 4");
@@ -139,7 +139,7 @@ class T05TwintaniaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 97, NameID = 1482)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 97, NameID = 1482)]
 public class T05Twintania : BossModule
 {
     public const float NeurolinkRadius = 2;

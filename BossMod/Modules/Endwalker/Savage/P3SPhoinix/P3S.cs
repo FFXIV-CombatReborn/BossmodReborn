@@ -37,12 +37,14 @@ sealed class SunBirdLarge(BossModule module) : Components.Adds(module, (uint)OID
     {
         var comp = Module.FindComponent<BirdTether>();
         if (comp != null)
+        {
             FinishedTethers = comp.NumFinishedChains;
+        }
     }
 }
 
 sealed class SunBirdSmall(BossModule module) : Components.Adds(module, (uint)OID.SunbirdSmall);
 sealed class DarkenedFireAdd(BossModule module) : Components.Adds(module, (uint)OID.DarkenedFire);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 807u, NameID = 10720u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 807u, NameID = 10720u, PlanLevel = 90)]
 public sealed class P3S(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f));

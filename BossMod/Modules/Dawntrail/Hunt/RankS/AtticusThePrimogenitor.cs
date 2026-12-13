@@ -22,41 +22,46 @@ public enum AID : uint
     PyricBlast = 39013 // Boss->players, 5.0s cast, range 6 circle, stack
 }
 
+public enum IconID : uint
+{
+    PyricBlast = 161, // player
+}
+
 public enum NPCYell : ushort
 {
-    AttackThreeTimes1 = 16904,
-    AttackSixTimes1 = 16905,
-    Brutality = 16906,
-    FrontHead1 = 16874,
-    FrontHead2 = 16881,
-    FrontHead3 = 16882,
-    FrontHead4 = 16885,
-    FrontHead5 = 16888,
-    FrontHead6 = 16889,
-    FrontHead7 = 16896,
-    FrontHead8 = 16897,
-    FrontHead9 = 16900,
-    FrontHead10 = 16903,
-    RightHead1 = 16875,
-    RightHead2 = 16878,
-    RightHead3 = 16879,
-    RightHead4 = 16886,
-    RightHead5 = 16887,
-    RightHead6 = 16890,
-    RightHead7 = 16893,
-    RightHead8 = 16894,
-    RightHead9 = 16901,
-    RightHead10 = 16902,
-    LeftHead1 = 16876,
-    LeftHead2 = 16877,
-    LeftHead3 = 16880,
-    LeftHead4 = 16883,
-    LeftHead5 = 16884,
-    LeftHead6 = 16891,
-    LeftHead7 = 16892,
-    LeftHead8 = 16895,
-    LeftHead9 = 16898,
-    LeftHead10 = 16899
+    AttackThreeTimes1 = 16904, // Call announcing a three-breath sequence
+    AttackSixTimes1 = 16905, // Call announcing a six-breath sequence
+    Brutality = 16906, // Call announcing Brutality, which applies Haste
+    FrontHead1 = 16874, // Call identifying the front head as the next breath source
+    FrontHead2 = 16881, // Call identifying the front head as the next breath source
+    FrontHead3 = 16882, // Call identifying the front head as the next breath source
+    FrontHead4 = 16885, // Call identifying the front head as the next breath source
+    FrontHead5 = 16888, // Call identifying the front head as the next breath source
+    FrontHead6 = 16889, // Call identifying the front head as the next breath source
+    FrontHead7 = 16896, // Call identifying the front head as the next breath source
+    FrontHead8 = 16897, // Call identifying the front head as the next breath source
+    FrontHead9 = 16900, // Call identifying the front head as the next breath source
+    FrontHead10 = 16903, // Call identifying the front head as the next breath source
+    RightHead1 = 16875, // Call identifying the right head as the next breath source
+    RightHead2 = 16878, // Call identifying the right head as the next breath source
+    RightHead3 = 16879, // Call identifying the right head as the next breath source
+    RightHead4 = 16886, // Call identifying the right head as the next breath source
+    RightHead5 = 16887, // Call identifying the right head as the next breath source
+    RightHead6 = 16890, // Call identifying the right head as the next breath source
+    RightHead7 = 16893, // Call identifying the right head as the next breath source
+    RightHead8 = 16894, // Call identifying the right head as the next breath source
+    RightHead9 = 16901, // Call identifying the right head as the next breath source
+    RightHead10 = 16902, // Call identifying the right head as the next breath source
+    LeftHead1 = 16876, // Call identifying the left head as the next breath source
+    LeftHead2 = 16877, // Call identifying the left head as the next breath source
+    LeftHead3 = 16880, // Call identifying the left head as the next breath source
+    LeftHead4 = 16883, // Call identifying the left head as the next breath source
+    LeftHead5 = 16884, // Call identifying the left head as the next breath source
+    LeftHead6 = 16891, // Call identifying the left head as the next breath source
+    LeftHead7 = 16892, // Call identifying the left head as the next breath source
+    LeftHead8 = 16895, // Call identifying the left head as the next breath source
+    LeftHead9 = 16898, // Call identifying the left head as the next breath source
+    LeftHead10 = 16899 // Call identifying the left head as the next breath source
 }
 
 sealed class PyricBlast(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.PyricBlast, 6f, 8);
@@ -73,7 +78,10 @@ sealed class BreathSequence(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
@@ -87,7 +95,10 @@ sealed class BreathSequence(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorNpcYell(Actor actor, ushort id)
     {
         if (id > 16903)
+        {
             return;
+        }
+
         void AddAOE(Angle offset = default) => _aoes.Add(new(cone, actor.Position, actor.Rotation + offset, WorldState.FutureTime(10.5d))); // activation is a placeholder, gets replaced when sequence starts
         switch (id)
         {

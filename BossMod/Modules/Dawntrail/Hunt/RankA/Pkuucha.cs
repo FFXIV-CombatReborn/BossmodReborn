@@ -33,10 +33,16 @@ sealed class MesmerizingMarchStirringSamba(BossModule module) : Components.Gener
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
@@ -61,7 +67,9 @@ sealed class MesmerizingMarchStirringSamba(BossModule module) : Components.Gener
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.MesmerizingMarch1 or (uint)AID.MesmerizingMarch2 or (uint)AID.StirringSamba1 or (uint)AID.StirringSamba2)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

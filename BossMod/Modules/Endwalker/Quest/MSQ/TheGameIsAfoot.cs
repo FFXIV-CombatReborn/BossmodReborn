@@ -45,9 +45,14 @@ class DeadlySwoop(BossModule module) : Components.ChargeAOEs(module, (uint)AID.D
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         if (Raid.WithoutSlot(true, false).Length == 3) // only targetable allies count towards the party
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -67,7 +72,7 @@ class GiantColibriStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70288, NameID = 12499)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70288, NameID = 12499)]
 public class GiantColibri(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly ArenaBoundsCustom arena = new([new Polygon(new(425, -440), 14.5f, 48),

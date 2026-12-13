@@ -102,20 +102,27 @@ sealed class HiddenMine(BossModule module) : Components.GenericAOEs(module, (uin
     {
         _aoesBuffer.Clear();
         if (_active)
+        {
             _aoesBuffer.Add(new(_shape, Module.Center));
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.Mine)
+        {
             _active = false;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.HiddenMine)
+        {
             _active = false;
+        }
     }
 }
 
@@ -131,10 +138,15 @@ sealed class SurpriseBalloon(BossModule module) : Components.SimpleKnockbacks(mo
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         var activation = Casters[0].Activation;
         if (IsImmune(slot, activation))
+        {
             return;
+        }
 
         var origin = Casters[0].Origin;
         _weightsBuffer.Clear();
@@ -142,7 +154,9 @@ sealed class SurpriseBalloon(BossModule module) : Components.SimpleKnockbacks(mo
         {
             var aoes = _weights.ActiveAOEs(slot, actor);
             for (var i = 0; i < aoes.Length; ++i)
+            {
                 _weightsBuffer.Add(aoes[i].Origin);
+            }
         }
         var dir = SafeAim(origin, CollectionsMarshal.AsSpan(_weightsBuffer));
         var stand = origin + dir * StandOffset;
@@ -160,10 +174,16 @@ sealed class SurpriseBalloon(BossModule module) : Components.SimpleKnockbacks(mo
             var dir = (i * 10).Degrees().ToDirection();
             var dest = origin + dir * (StandOffset + Distance);
             if (!Arena.InBounds(dest))
+            {
                 continue;
+            }
+
             var clear = Module.Bounds.Radius - (dest - Module.Center).Length() - 1.5f;
             foreach (var w in weights)
+            {
                 clear = Math.Min(clear, (dest - w).Length() - WeightRadius);
+            }
+
             if (clear > bestScore)
             {
                 bestScore = clear;
@@ -183,10 +203,16 @@ sealed class TrickReload(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (!_showHint || NumLoads == 0)
+        {
             return;
+        }
+
         Span<char> chars = stackalloc char[Math.Max(NumLoads, 6)];
         for (var i = 0; i < chars.Length; ++i)
+        {
             chars[i] = i >= NumLoads ? '?' : SafeLoads[i] ? 'X' : 'O';
+        }
+
         var pattern = new string(chars);
         hints.Add($"Reload: {pattern} (X = safe)");
     }
@@ -204,7 +230,9 @@ sealed class TrickReload(BossModule module) : BossComponent(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TriggerHappyVisual)
+        {
             _showHint = false;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -253,12 +281,18 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
         foreach (var s in Sequences)
         {
             if (s.RemainingExplosions <= 0)
+            {
                 continue;
+            }
+
             var shape = new AOEShapeRect(s.Length, 2.5f);
             _aoesBuffer.Add(new(shape, s.Origin, s.NextRotation, s.NextActivation, Colors.Danger));
 
             if (_increment == default)
+            {
                 continue;
+            }
+
             var rot = s.NextRotation;
             var act = s.NextActivation;
             var max = Math.Min(s.RemainingExplosions, MaxShown);
@@ -275,7 +309,10 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (actor.OID != (uint)OID.BallOfFire)
+        {
             return;
+        }
+
         var rot = iconID switch
         {
             (uint)IconID.RotateCW => -10.Degrees(),
@@ -283,7 +320,9 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
             _ => default
         };
         if (rot != default)
+        {
             _increment = rot;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -295,14 +334,19 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
             _ => 0f
         };
         if (len == 0)
+        {
             return;
+        }
 
         var pivot = spell.LocXZ;
         var bestDistSq = float.MaxValue;
         foreach (var b in Module.Enemies((uint)OID.BallOfFire))
         {
             if (b.IsDead)
+            {
                 continue;
+            }
+
             var distSq = (b.Position - spell.LocXZ).LengthSq();
             if (distSq < bestDistSq)
             {
@@ -333,13 +377,17 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
             _ => 0f
         };
         if (len == 0)
+        {
             return;
+        }
 
         ++NumCasts;
         var rot = spell.Rotation;
         var index = FindSequence(len, rot);
         if (index < 0)
+        {
             return;
+        }
 
         ref var s = ref Sequences.AsSpan()[index];
 
@@ -347,7 +395,9 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
         {
             var delta = (rot - s.NextRotation).Normalized();
             if (Math.Abs(delta.Deg) is > 5 and < 20)
+            {
                 _increment = delta.Deg > 0 ? 10.Degrees() : -10.Degrees();
+            }
         }
 
         if (--s.RemainingExplosions <= 0)
@@ -363,10 +413,15 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID != (uint)OID.BallOfFire)
+        {
             return;
+        }
+
         Sequences.RemoveAll(s => s.Pivot.AlmostEqual(actor.Position, 3));
         if (!Module.Enemies((uint)OID.BallOfFire).Exists(b => !b.IsDead))
+        {
             Sequences.Clear();
+        }
     }
 
     private int FindSequence(float len, Angle rot)
@@ -376,7 +431,10 @@ sealed class FireSpread(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < Sequences.Count; ++i)
         {
             if (Math.Abs(Sequences[i].Length - len) > 0.1f)
+            {
                 continue;
+            }
+
             var diff = Math.Abs((Sequences[i].NextRotation - rot).Normalized().Rad);
             if (diff < bestDiff)
             {
@@ -396,22 +454,31 @@ sealed class WhoopeeCushion(BossModule module) : Components.GenericTowers(module
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.WhoopeeCushion)
+        {
             Towers.Add(new(actor.Position, 1.5f, maxSoakers: 4));
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.WhoopeeCushion)
+        {
             Towers.RemoveAll(t => t.Position.AlmostEqual(actor.Position, 1));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.FairFlight)
+        {
             return;
+        }
+
         var act = Module.CastFinishAt(spell);
         for (var i = 0; i < Towers.Count; ++i)
+        {
             Towers[i] = Towers[i] with { Activation = act };
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -442,8 +509,13 @@ sealed class SurprisingMissile(BossModule module) : Components.GenericAOEs(modul
         {
             _missiles.Clear();
             foreach (var m in Module.Enemies((uint)OID.SurprisingMissile))
+            {
                 if (!m.IsDead)
+                {
                     _missiles.Add(m);
+                }
+            }
+
             return _missiles;
         }
     }
@@ -453,10 +525,18 @@ sealed class SurprisingMissile(BossModule module) : Components.GenericAOEs(modul
     private Actor? TetherTarget(Actor missile)
     {
         if (missile.Tether.Target != 0 && WorldState.Actors.Find(missile.Tether.Target) is { } t && t.Type is ActorType.Player or ActorType.Buddy)
+        {
             return t;
+        }
+
         foreach (var p in Raid.WithoutSlot(true))
+        {
             if (p.Tether.Target == missile.InstanceID)
+            {
                 return p;
+            }
+        }
+
         return null;
     }
 
@@ -470,7 +550,10 @@ sealed class SurprisingMissile(BossModule module) : Components.GenericAOEs(modul
         foreach (var m in Missiles)
         {
             if (TetherTarget(m) is not { } target)
+            {
                 continue;
+            }
+
             var r = Radius(m);
             var dir = TravelDir(m, target);
             // add a forward rect to account for ping
@@ -484,7 +567,10 @@ sealed class SurprisingMissile(BossModule module) : Components.GenericAOEs(modul
         foreach (var m in Missiles)
         {
             if (TetherTarget(m) is not { } target)
+            {
                 continue;
+            }
+
             var r = Radius(m);
             var dir = TravelDir(m, target);
             if (actor.Position.InRect(m.Position, dir, ForwardExtend + r, r, r))
@@ -500,7 +586,10 @@ sealed class SurprisingMissile(BossModule module) : Components.GenericAOEs(modul
         foreach (var m in Missiles)
         {
             if (TetherTarget(m) is not { } target)
+            {
                 continue;
+            }
+
             var r = Radius(m);
             var dir = TravelDir(m, target);
             hints.AddForbiddenZone(new SDCapsule(m.Position, dir, ForwardExtend, r));
@@ -512,7 +601,10 @@ sealed class SurprisingMissile(BossModule module) : Components.GenericAOEs(modul
         foreach (var m in Missiles)
         {
             if (TetherTarget(m) is not { } target)
+            {
                 continue;
+            }
+
             Arena.Actor(m, Colors.Danger, true);
             Arena.AddLine(m.Position, target.Position, Colors.Danger);
         }
@@ -521,7 +613,9 @@ sealed class SurprisingMissile(BossModule module) : Components.GenericAOEs(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MissileBurst)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -541,11 +635,21 @@ sealed class SurprisingWeapon(BossModule module) : Components.GenericAOEs(module
         {
             _weapons.Clear();
             foreach (var w in Module.Enemies((uint)OID.SurprisingWeapon))
+            {
                 if (!w.IsDead)
+                {
                     _weapons.Add(w);
+                }
+            }
+
             foreach (var w in Module.Enemies((uint)OID.SurprisingWeaponAlt))
+            {
                 if (!w.IsDead)
+                {
                     _weapons.Add(w);
+                }
+            }
+
             return _weapons;
         }
     }
@@ -553,10 +657,18 @@ sealed class SurprisingWeapon(BossModule module) : Components.GenericAOEs(module
     private Actor? TetherTarget(Actor weapon)
     {
         if (weapon.Tether.Target != 0 && WorldState.Actors.Find(weapon.Tether.Target) is { } t && t.Type is ActorType.Player or ActorType.Buddy)
+        {
             return t;
+        }
+
         foreach (var p in Raid.WithoutSlot(true))
+        {
             if (p.Tether.Target == weapon.InstanceID)
+            {
                 return p;
+            }
+        }
+
         return null;
     }
 
@@ -570,7 +682,10 @@ sealed class SurprisingWeapon(BossModule module) : Components.GenericAOEs(module
         foreach (var w in Weapons)
         {
             if (TetherTarget(w) is not { } target)
+            {
                 continue;
+            }
+
             var dir = TravelDir(w, target);
             _aoesBuffer.Add(new(new AOEShapeRect(ForwardExtend + KeepAway, KeepAway, KeepAway), w.Position, Angle.FromDirection(dir)));
         }
@@ -582,7 +697,10 @@ sealed class SurprisingWeapon(BossModule module) : Components.GenericAOEs(module
         foreach (var w in Weapons)
         {
             if (TetherTarget(w) is not { } target || target != actor)
+            {
                 continue;
+            }
+
             var dir = TravelDir(w, target);
             if (actor.Position.InRect(w.Position, dir, ForwardExtend + KeepAway, KeepAway, KeepAway))
             {
@@ -597,9 +715,15 @@ sealed class SurprisingWeapon(BossModule module) : Components.GenericAOEs(module
         foreach (var w in Weapons)
         {
             if (TetherTarget(w) is not { } target)
+            {
                 continue;
+            }
+
             if (target != actor)
+            {
                 continue;
+            }
+
             var dir = TravelDir(w, target);
             hints.AddForbiddenZone(new SDCapsule(w.Position, dir, ForwardExtend, KeepAway));
         }
@@ -610,7 +734,10 @@ sealed class SurprisingWeapon(BossModule module) : Components.GenericAOEs(module
         foreach (var w in Weapons)
         {
             if (TetherTarget(w) is not { } target)
+            {
                 continue;
+            }
+
             Arena.Actor(w, Colors.Object, true);
             Arena.AddLine(w.Position, target.Position, target == pc ? Colors.Danger : Colors.Safe);
         }
@@ -628,44 +755,65 @@ sealed class JackInTheBox(BossModule module) : Components.GenericAOEs(module)
         _aoesBuffer.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
+        {
             _aoesBuffer.Add(new(_shape, _aoes[i].Caster.Position, default, _aoes[i].Activation));
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
     public override void Update()
     {
         foreach (var b in Module.Enemies((uint)OID.TreasureBox))
+        {
             if (b.PosRot != b.PrevPosRot)
+            {
                 Mark(b);
+            }
+        }
     }
 
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (actor.OID == (uint)OID.TreasureBox)
+        {
             Mark(actor);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.TreasureBurst)
+        {
             return;
+        }
+
         var i = _aoes.FindIndex(a => a.Caster == caster);
         if (i >= 0)
+        {
             _aoes[i] = (caster, Module.CastFinishAt(spell));
+        }
         else
+        {
             _aoes.Add((caster, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TreasureBurst)
+        {
             _aoes.RemoveAll(a => a.Caster == caster);
+        }
     }
 
     private void Mark(Actor box)
     {
         if (_aoes.FindIndex(a => a.Caster == box) >= 0)
+        {
             return;
+        }
+
         _aoes.Add((box, WorldState.CurrentTime));
     }
 }
@@ -696,5 +844,5 @@ sealed class V034StaticeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 961, NameID = 12506, Contributors = "croizat, ported from upstream")]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 961, NameID = 12506, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)")]
 public sealed class V034Statice(WorldState ws, Actor primary) : BossModule(ws, primary, new(650, -833), new ArenaBoundsCircle(20));

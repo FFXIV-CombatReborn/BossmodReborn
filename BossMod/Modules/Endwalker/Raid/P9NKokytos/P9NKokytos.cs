@@ -140,7 +140,9 @@ sealed class GluttonousRampageTethers(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_tethers.TryGetValue(actor.InstanceID, out var t))
+        {
             hints.Add(t.stretched ? "Tankbuster on you (tether)" : "Stretch the tether!", !t.stretched);
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
@@ -151,7 +153,10 @@ sealed class GluttonousRampageTethers(BossModule module) : BossComponent(module)
             foreach (var t in _tethers.Values)
             {
                 if (sb.Length > 0)
+                {
                     sb.Append(", ");
+                }
+
                 sb.Append(t.target.Name);
             }
             hints.Add($"Tankbuster on {sb}");
@@ -161,7 +166,9 @@ sealed class GluttonousRampageTethers(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_tethers.ContainsKey(actor.InstanceID))
+        {
             hints.AddForbiddenZone(new SDCircle(Module.PrimaryActor.Position, StretchRadius));
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -176,13 +183,17 @@ sealed class GluttonousRampageTethers(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID is (uint)TetherID.RampageStretched or (uint)TetherID.RampageTooClose)
+        {
             _tethers[source.InstanceID] = (source, tether.ID == (uint)TetherID.RampageStretched);
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID is (uint)TetherID.RampageStretched or (uint)TetherID.RampageTooClose && _tethers.TryGetValue(source.InstanceID, out var t) && t.stretched == (tether.ID == (uint)TetherID.RampageStretched))
+        {
             _tethers.Remove(source.InstanceID);
+        }
     }
 }
 sealed class FireIIISmall(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.FireIIISmall, 6);
@@ -199,7 +210,10 @@ sealed class Shockwave(BossModule module) : Components.GenericKnockback(module, 
     {
         _kbBuffer.Clear();
         if (_activation != default)
+        {
             _kbBuffer.Add(new(Module.Center, 10f, _activation));
+        }
+
         return CollectionsMarshal.AsSpan(_kbBuffer);
     }
 
@@ -214,7 +228,9 @@ sealed class Shockwave(BossModule module) : Components.GenericKnockback(module, 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ArchaicRockbreaker)
+        {
             _activation = Module.CastFinishAt(spell, 1.85f);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -237,14 +253,19 @@ sealed class CharybdisPuddle(BossModule module) : Components.Voidzone(module, 6,
         var enemies = module.Enemies((uint)OID.CharybdisPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var voidzones = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -274,18 +295,25 @@ sealed class ArchaicRockbreakerWaves(BossModule module) : Components.SimpleAOEs(
         _aoesBuffer.Clear();
         var all = base.ActiveAOEs(slot, actor);
         if (all.Length == 0)
+        {
             return [];
+        }
+
         var first = all[0].Activation;
         for (var i = 1; i < all.Length; ++i)
         {
             if (all[i].Activation < first)
+            {
                 first = all[i].Activation;
+            }
         }
         var deadline = first.AddSeconds(1d);
         for (var i = 0; i < all.Length; ++i)
         {
             if (all[i].Activation < deadline)
+            {
                 _aoesBuffer.Add(all[i]);
+            }
         }
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
@@ -339,7 +367,9 @@ sealed class EclipticMeteor(BossModule module) : Components.GenericLineOfSightAO
             {
                 var c = comets[i];
                 if (!c.IsDead && c.ModelState.AnimState2 != 1)
+                {
                     blockers.Add((c.Position, c.HitboxRadius));
+                }
             }
             Modify(Module.Center, blockers, Module.CastFinishAt(spell, 1.9f));
             Safezones.Clear();
@@ -396,5 +426,5 @@ sealed class P9NKokytosStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 936, NameID = 12369)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 936, NameID = 12369)]
 public sealed class P9NKokytos(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsCircle(20));

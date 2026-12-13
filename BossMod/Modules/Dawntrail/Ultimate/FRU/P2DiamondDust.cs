@@ -41,7 +41,9 @@ sealed class P2IcicleImpact(BossModule module) : Components.GenericAOEs(module, 
     private void MarkAsRisky(int start, int end)
     {
         for (var i = start; i < end; ++i)
+        {
             AOEs.Ref(i).Risky = true;
+        }
     }
 }
 
@@ -55,6 +57,8 @@ sealed class P2FrigidStone : Components.BaitAwayIcon
         EnableHints = false;
         IgnoreOtherBaits = true;
     }
+
+    public override Actor? BaitSource(Actor target) => target;
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { }
 }
@@ -94,7 +98,9 @@ sealed class P2DiamondDustHouseOfLight(BossModule module) : Components.GenericBa
             for (var j = i + 1; j < len; ++j)
             {
                 if (distances[j].distSq < distances[selIdx].distSq)
+                {
                     selIdx = j;
+                }
             }
 
             if (selIdx != i)
@@ -112,7 +118,9 @@ sealed class P2DiamondDustHouseOfLight(BossModule module) : Components.GenericBa
         for (var i = 0; i < baits.Length; ++i)
         {
             if (IsClippedBy(actor, ref baits[i]))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -120,24 +128,34 @@ sealed class P2DiamondDustHouseOfLight(BossModule module) : Components.GenericBa
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
 
         var baitIndex = CurrentBaits.FindIndex(b => b.Target == actor);
         if (ForbiddenPlayers[slot])
         {
             if (baitIndex >= 0)
+            {
                 hints.Add("Stay farther away!");
+            }
         }
         else
         {
             if (baitIndex < 0)
+            {
                 hints.Add("Stay closer to bait!");
+            }
             else if (PlayersClippedBy(ref CurrentBaits.Ref(baitIndex)).Count != 0)
+            {
                 hints.Add("Bait cone away from raid!");
+            }
         }
 
         if (IsClippedByOthers(actor))
+        {
             hints.Add("GTFO from baited cone!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { }
@@ -154,7 +172,9 @@ sealed class P2DiamondDustHouseOfLight(BossModule module) : Components.GenericBa
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.FrigidStone)
+        {
             ForbiddenPlayers[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 }
 
@@ -162,6 +182,7 @@ sealed class P2DiamondDustSafespots(BossModule module) : BossComponent(module)
 {
     private readonly FRUConfig _config = Service.Config.Get<FRUConfig>();
     private bool? _out;
+    private bool _kickResolved;
     private bool? _supportsBaitCones;
     private bool? _conesAtCardinals;
     private readonly WDir[] _safeOffs = new WDir[PartyState.MaxPartySize];
@@ -178,7 +199,27 @@ sealed class P2DiamondDustSafespots(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_safeOffs[pcSlot] != default)
+        {
             Arena.ZoneCircleOutline(Arena.Center + _safeOffs[pcSlot], 1f, Colors.Safe);
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (_config.UseNAUR && _safeOffs[slot] != default && _out is { } outFirst)
+        {
+            var baitCone = _supportsBaitCones == actor.Class.IsSupport();
+            var movement = (outFirst, _kickResolved, baitCone) switch
+            {
+                (true, false, _) => "out first",
+                (false, false, _) => "in first",
+                (true, true, true) => "move in",
+                (true, true, false) => "stay out",
+                (false, true, true) => "stay in",
+                (false, true, false) => "move out"
+            };
+            hints.Add($"NAUR: {(baitCone ? "bait cone" : "drop ice")} {FRUNaur.Direction(_safeOffs[slot])}, {movement}", false);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -205,20 +246,10 @@ sealed class P2DiamondDustSafespots(BossModule module) : BossComponent(module)
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
-        switch (spell.Action.ID)
+        if (spell.Action.ID is (uint)AID.AxeKick or (uint)AID.ScytheKick)
         {
-            case (uint)AID.AxeKick:
-                // out done => cone baiters go in, ice baiters stay
-                for (var i = 0; i < _safeOffs.Length; ++i)
-                    if (_safeOffs[i] != default && Raid[i]?.Class.IsSupport() == _supportsBaitCones)
-                        _safeOffs[i] = 4f * _safeOffs[i].Normalized();
-                break;
-            case (uint)AID.ScytheKick:
-                // in done => cone baiters stay, ice baiters go out
-                for (var i = 0; i < _safeOffs.Length; ++i)
-                    if (_safeOffs[i] != default && Raid[i]?.Class.IsSupport() != _supportsBaitCones)
-                        _safeOffs[i] = 8f * _safeOffs[i].Normalized();
-                break;
+            _kickResolved = true;
+            InitIfReady();
         }
     }
 
@@ -234,17 +265,25 @@ sealed class P2DiamondDustSafespots(BossModule module) : BossComponent(module)
     private void InitIfReady()
     {
         if (_out == null || _supportsBaitCones == null || _conesAtCardinals == null)
+        {
             return;
+        }
+
         var supportsAtCardinals = _supportsBaitCones == _conesAtCardinals;
-        var offsetTH = supportsAtCardinals ? default : _config.P2DiamondDustSupportsCCW ? 45f.Degrees() : -45f.Degrees();
-        var offsetDD = !supportsAtCardinals ? default : _config.P2DiamondDustDDCCW ? 45f.Degrees() : -45f.Degrees();
-        foreach (var (slot, group) in _config.P2DiamondDustCardinals.Resolve(Raid))
+        var offsetTH = supportsAtCardinals ? default : _config.DiamondDustSupportsCCW ? 45f.Degrees() : -45f.Degrees();
+        var offsetDD = !supportsAtCardinals ? default : _config.DiamondDustDDCCW ? 45f.Degrees() : -45f.Degrees();
+        foreach (var (slot, group) in _config.DiamondDustCardinals.Resolve(Raid))
         {
             var support = group < 4;
             var baitCone = _supportsBaitCones == support;
             var dir = 180f.Degrees() - (group & 3) * 90f.Degrees();
             dir += support ? offsetTH : offsetDD;
-            var radius = (_out.Value ? 16f : default) + (baitCone ? 1f : 3f);
+            var radius = (_out.Value, _kickResolved, baitCone) switch
+            {
+                (true, true, true) => 4f,
+                (false, true, false) => 8f,
+                _ => (_out.Value ? 16f : default) + (baitCone ? 1f : 3f)
+            };
             _safeOffs[slot] = radius * dir.ToDirection();
         }
     }
@@ -265,14 +304,27 @@ sealed class P2HeavenlyStrike(BossModule module) : Components.GenericKnockback(m
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_safeDirs[slot] != default)
+        {
             hints.AddForbiddenZone(new SDPrecisePosition(Arena.Center + 6f * _safeDirs[slot], new(1f, default), Arena.Bounds.MapResolution, actor.Position, 0.25f), _activation);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (_safeDirs[pcSlot] != default)
+        {
             Arena.ZoneCircleOutline(Arena.Center + 18f * _safeDirs[pcSlot], 1f, Colors.Safe);
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (Service.Config.Get<FRUConfig>().UseNAUR && _safeDirs[slot] != default)
+        {
+            hints.Add($"NAUR: get knocked {FRUNaur.Direction(_safeDirs[slot])} (where the first circles were), then rotate away from Shiva", false);
+        }
     }
 
     private static WDir[] BuildSafeDirs(BossModule module)
@@ -283,9 +335,14 @@ sealed class P2HeavenlyStrike(BossModule module) : Components.GenericKnockback(m
         {
             var safeDir = (icicle.AOEs.Ref(0).Origin - module.Center).Normalized();
             if (safeDir.X > 0.5f || safeDir.Z > 0.8f)
+            {
                 safeDir = -safeDir; // G1
-            foreach (var (slot, group) in Service.Config.Get<FRUConfig>().P2DiamondDustKnockbacks.Resolve(module.Raid))
+            }
+
+            foreach (var (slot, group) in Service.Config.Get<FRUConfig>().DiamondDustKnockbacks.Resolve(module.Raid))
+            {
                 res[slot] = group == 1 ? -safeDir : safeDir;
+            }
         }
         return res;
     }
@@ -306,7 +363,9 @@ sealed class P2SinboundHoly(BossModule module) : Components.UniformStackSpread(m
         var oracles = module.Enemies((uint)OID.OraclesReflection);
         var oracle = oracles.Count != 0 ? oracles[0] : null;
         if (icicles == null || icicles.AOEs.Count == 0 || oracle == null)
+        {
             return default;
+        }
 
         var idealDir = (module.Center - oracle.Position).Normalized(); // ideally we wanna stay as close as possible to across the oracle
         var destDir = (icicles.AOEs[0].Origin - module.Center).Normalized().OrthoL(); // actual destination is one of the last icicles
@@ -337,7 +396,9 @@ sealed class P2SinboundHoly(BossModule module) : Components.UniformStackSpread(m
             }
         }
         if (master != null && ((master.Position - actor.Position).LengthSq() > 100f || (master.Position - Arena.Center).LengthSq() < 196f))
+        {
             master = null; // our closest healer is too far away or too close to center, something is wrong (maybe kb didn't finish yet, or healer fucked up)
+        }
 
         // determine movement speed and direction
         // baseline is towards safety (opposite boss), or CW (arbitrary) if there's no obvious safe direction
@@ -353,7 +414,9 @@ sealed class P2SinboundHoly(BossModule module) : Components.UniformStackSpread(m
             {
                 var masterMovement = preferredDir.Dot(master.Position - _initialSpots[masterSlot]);
                 if (masterMovement < -2)
+                {
                     preferredDir = -preferredDir; // swap movement direction to follow healer
+                }
             }
 
             moveQuickly &= (actor.Position - master.Position).LengthSq() < 25f; // don't move too quickly if healer can't catch up
@@ -385,7 +448,9 @@ sealed class P2SinboundHoly(BossModule module) : Components.UniformStackSpread(m
             {
                 var p = stackParty[i];
                 if (p.Role == Role.Healer)
+                {
                     AddStack(p, Module.CastFinishAt(spell, 0.9d));
+                }
             }
         }
     }
@@ -425,7 +490,9 @@ sealed class P2SinboundHolyVoidzone(BossModule module) : Components.Voidzone(mod
         var enemies = module.Enemies((uint)OID.SinboundHolyVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -433,7 +500,9 @@ sealed class P2SinboundHolyVoidzone(BossModule module) : Components.Voidzone(mod
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -477,16 +546,25 @@ sealed class P2TwinStillnessSilence(BossModule module) : Components.GenericAOEs(
     public override void Update()
     {
         if (AOEs.Count != 2)
+        {
             return;
+        }
+
         foreach (var (i, p) in Raid.WithSlot(false, true, true).IncludedInMask(_thinIce))
+        {
             if (_slideBackPos[i] == default && p.LastFrameMovement != default)
+            {
                 _slideBackPos[i] = p.PrevPosition;
+            }
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_voidzones == null || _source == null)
+        {
             return;
+        }
 
         if (!_thinIce[slot])
         {
@@ -497,7 +575,9 @@ sealed class P2TwinStillnessSilence(BossModule module) : Components.GenericAOEs(
             // first, find a set of allowed angles along the border
             var zoneList = new ArcList(Arena.Center, 17f);
             foreach (var z in _voidzones.Sources(Module))
+            {
                 zoneList.ForbidCircle(z.Position, 6f);
+            }
 
             // now find closest allowed zone
             var actorDir = Angle.FromDirection(actor.Position - Arena.Center);
@@ -535,7 +615,9 @@ sealed class P2TwinStillnessSilence(BossModule module) : Components.GenericAOEs(
             var sourceOffset = _source.Position - Arena.Center;
             var needToMove = AOEs.Count > 0 ? AOEs[0].Check(actor.Position) : NumCasts == 0 && sourceOffset.Dot(actor.Position - Arena.Center) > 0;
             if (!needToMove)
+            {
                 return;
+            }
 
             var zoneList = new ArcList(actor.Position, SlideDistance);
             zoneList.ForbidInverseCircle(Arena.Center, Arena.Bounds.Radius);
@@ -623,14 +705,18 @@ sealed class P2TwinStillnessSilence(BossModule module) : Components.GenericAOEs(
         {
             ++NumCasts;
             if (AOEs.Count != 0)
+            {
                 AOEs.RemoveAt(0);
+            }
         }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ThinIce)
+        {
             _thinIce[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     private static (Angle min, Angle max) WidestAllowed(ArcList zoneList)

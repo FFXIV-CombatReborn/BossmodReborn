@@ -19,7 +19,9 @@ public sealed class EventSubscriptions : IDisposable
     public void Add(params EventSubscription[] a)
     {
         foreach (var s in a)
+        {
             _dispose += s.Dispose;
+        }
     }
 }
 

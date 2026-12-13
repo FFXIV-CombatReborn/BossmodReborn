@@ -14,7 +14,9 @@ sealed class Palladion(BossModule module) : BossComponent(module)
     {
         var order = Array.IndexOf(JumpTargets, actor);
         if (order >= 0)
+        {
             hints.Add($"Order: {order + 1}", false);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -52,7 +54,10 @@ sealed class Palladion(BossModule module) : BossComponent(module)
                     break;
                 case 0x1E39: // add jumping away - staggered, 1s apart, order corresponds to center aoe/bait
                     if (_baitedLight.TryGetValue(actor.InstanceID, out var bait))
+                    {
                         BaitOrder[NumBaitsAssigned++] = bait;
+                    }
+
                     break;
             }
         }
@@ -106,7 +111,9 @@ sealed class PalladionShockwave(BossModule module) : Components.GenericAOEs(modu
     {
         base.AddHints(slot, actor, hints);
         if (_palladion != null && NumCasts < _palladion.JumpTargets.Length && _palladion.JumpTargets[NumCasts] is var target && (target == actor || target == _palladion.Partners[NumCasts]) && actor.Position.InCircle(_origin, 23))
+        {
             hints.Add("Too close!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -156,7 +163,9 @@ sealed class PalladionStack : Components.UniformStackSpread
     {
         Stacks.Clear();
         if (_palladion != null && _numCasts < _palladion.JumpTargets.Length && _palladion.JumpTargets[_numCasts] is var target && target != null)
+        {
             AddStack(target, activation, Raid.WithSlot(true, true, true).Exclude(_palladion.Partners[_numCasts]).Mask());
+        }
     }
 }
 
@@ -167,7 +176,9 @@ sealed class PalladionVoidzone(BossModule module) : Components.VoidzoneAtCastTar
         var enemies = module.Enemies((uint)OID.PalladionVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -175,7 +186,9 @@ sealed class PalladionVoidzone(BossModule module) : Components.VoidzoneAtCastTar
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -221,21 +234,29 @@ sealed class PalladionWhiteFlame : Components.GenericBaitAway
         {
             Raid.WithoutSlot(false, true, true).SortedByRange(Arena.Center, _sorted);
             for (var i = 0; i < _sorted.Count && i < 2; ++i)
+            {
                 CurrentBaits.Add(new(FakeActor, _sorted[i], _shape));
+            }
         }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (NumCasts < 4 && !ForbiddenPlayers[slot])
+        {
             hints.Add("Bait next aoe", CurrentBaits.Count != 0 && !IsBaitTarget(actor));
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (CurrentBaits.Count != 0)
+        {
             Arena.Actor(Arena.Center, default, Colors.Object);
+        }
+
         base.DrawArenaForeground(pcSlot, pc);
     }
 

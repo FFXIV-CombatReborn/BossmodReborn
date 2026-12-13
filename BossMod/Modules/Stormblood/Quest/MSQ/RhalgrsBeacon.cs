@@ -34,10 +34,16 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module, (uint)AID.
     {
         var count = Termini.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -52,7 +58,10 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module, (uint)AID.
         var terminii = Module.Enemies((uint)OID.TerminusEst);
         var count = terminii.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var m = terminii[i];
@@ -66,19 +75,25 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module, (uint)AID.
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.TerminusEst)
+        {
             Termini.Add(actor);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             CastFinish = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.TerminusEst1)
+        {
             Termini.Remove(caster);
+        }
     }
 }
 
@@ -150,7 +165,9 @@ class ChoppingBlock(BossModule module) : Components.VoidzoneAtCastTarget(module,
         var enemies = module.Enemies((uint)OID.ChoppingBlock);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -158,7 +175,9 @@ class ChoppingBlock(BossModule module) : Components.VoidzoneAtCastTarget(module,
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -176,5 +195,5 @@ class FordolaRemLupisStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68064, NameID = 5953)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68064, NameID = 5953)]
 public class FordolaRemLupis(WorldState ws, Actor primary) : BossModule(ws, primary, new(-195.25f, 147.5f), new ArenaBoundsCircle(20f));

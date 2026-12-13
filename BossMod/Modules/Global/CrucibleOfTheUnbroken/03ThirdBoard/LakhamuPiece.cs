@@ -2,10 +2,10 @@
 
 public enum OID : uint
 {
-    LakhamuPiece = 0x4C9E,
+    LakhamuPiece = 0x4C9E, // R=3.400
     GolemPiece = 0x4C9F, // R2.200, x0 (spawn during fight)
     SandSphere = 0x4CA0, // R1.800, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -43,6 +43,8 @@ sealed class Retribute : Components.GenericWildCharge
     {
         Source = module.PrimaryActor;
         foreach (var (i, p) in module.Raid.WithSlot(true, true, true))
+        {
             PlayerRoles[i] = p.Role == Role.Healer ? PlayerRole.Target : PlayerRole.Share;
+        }
     }
 }

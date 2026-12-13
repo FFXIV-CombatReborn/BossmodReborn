@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x3900, // R=6.0
     Aetheroplasm = 0x3902, // R=1.0
     MagitekBit = 0x3901, // R=0.6
-    Helper = 0x233C
+    Helper = 0x233C // x10
 }
 
 public enum AID : uint
@@ -56,7 +56,9 @@ sealed class AethericBoom(BossModule module) : Components.SimpleKnockbacks(modul
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Casters.Count > 0)
+        {
             hints.Add("Prepare to soak the orbs!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -76,7 +78,9 @@ sealed class Aetheroplasm(BossModule module) : BossComponent(module)
         var orbs = module.Enemies((uint)OID.Aetheroplasm);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
         // orbs spawn with rotation 0°, checking for a different angle makes sure the AI doesn't run into the wall trying to catch them
         // since orbs are outside of the arena until they start rotating
         var filteredorbs = new List<Actor>(count);
@@ -84,7 +88,9 @@ sealed class Aetheroplasm(BossModule module) : BossComponent(module)
         {
             var z = orbs[i];
             if (!z.IsDead && !z.Rotation.AlmostEqual(default, Angle.DegToRad))
+            {
                 filteredorbs.Add(z);
+            }
         }
         return filteredorbs;
     }
@@ -92,7 +98,9 @@ sealed class Aetheroplasm(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (GetOrbs(Module).Count != 0)
+        {
             hints.Add("Soak the orbs!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -134,7 +142,9 @@ sealed class Explosion(BossModule module) : Components.SimpleAOEs(module, (uint)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_aoe.Casters.Count == 0)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -159,7 +169,7 @@ sealed class T04PortaDecumana2States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 830u, NameID = 2137u, SortOrder = 2)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 830u, NameID = 2137u, SortOrder = 2)]
 public sealed class T04PortaDecumana2 : BossModule
 {
     public T04PortaDecumana2(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

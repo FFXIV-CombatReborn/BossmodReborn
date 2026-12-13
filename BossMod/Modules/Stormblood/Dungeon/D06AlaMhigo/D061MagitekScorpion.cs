@@ -3,9 +3,9 @@
 public enum OID : uint
 {
     Boss = 0x1BA4, // R6.0
-    Target = 0x1BA5,
-    FireVoidzone = 0x1EA66D,
-    Helper = 0x18D6
+    Target = 0x1BA5, // R=1.000
+    FireVoidzone = 0x1EA66D, // R0.500, x0 (spawn during fight), EventObj type
+    Helper = 0x18D6 // R=0.500
 }
 
 public enum AID : uint
@@ -32,7 +32,9 @@ sealed class TailLaser(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.TailLaserBackFirst or (uint)AID.TailLaserFrontFirst)
+        {
             _aoes.Add(new(rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 1)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -58,7 +60,9 @@ sealed class TargetSearch(BossModule module) : Components.GenericAOEs(module)
         var enemies = Module.Enemies((uint)OID.Target);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = _aoes;
         aoes.Clear();
@@ -66,7 +70,9 @@ sealed class TargetSearch(BossModule module) : Components.GenericAOEs(module)
         {
             var z = enemies[i];
             if (z.EventState == 0)
+            {
                 aoes.Add(new(circle, z.Position));
+            }
         }
 
         return CollectionsMarshal.AsSpan(aoes);
@@ -80,7 +86,9 @@ sealed class LockOn(BossModule module) : Components.VoidzoneAtCastTarget(module,
         var enemies = module.Enemies((uint)OID.FireVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -88,7 +96,9 @@ sealed class LockOn(BossModule module) : Components.VoidzoneAtCastTarget(module,
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

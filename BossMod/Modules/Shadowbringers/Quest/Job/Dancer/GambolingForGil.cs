@@ -86,7 +86,9 @@ class Whirlwind(BossModule module) : Components.Voidzone(module, 6f, GetVoidzone
         var enemies = module.Enemies((uint)OID.Whirlwind);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -94,7 +96,9 @@ class Whirlwind(BossModule module) : Components.Voidzone(module, 6f, GetVoidzone
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -121,7 +125,7 @@ class RanaaMihgoStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68786, NameID = 8489)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68786, NameID = 8489)]
 public class RanaaMihgo(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly ArenaBoundsCustom arena = new([new Ellipse(new(520.47f, 124.99f), 17.5f, 16, 50)]);

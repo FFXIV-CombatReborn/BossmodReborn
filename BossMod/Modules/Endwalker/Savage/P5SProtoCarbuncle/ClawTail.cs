@@ -12,7 +12,10 @@ sealed class ClawTail(BossModule module) : Components.GenericAOEs(module)
     {
         var rotation = Module.PrimaryActor.CastInfo?.Rotation ?? Module.PrimaryActor.Rotation;
         if (_tailFirst ? Progress == 0 : Progress >= 7)
+        {
             rotation += 180f.Degrees();
+        }
+
         {
             _oneAOEInstance[0] = new(_shape, Module.PrimaryActor.Position, rotation, Module.CastFinishAt(Module.PrimaryActor.CastInfo));
             return _oneAOEInstance;
@@ -22,13 +25,17 @@ sealed class ClawTail(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TailToClaw)
+        {
             _tailFirst = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.RagingClawFirst or (uint)AID.RagingClawFirstRest or (uint)AID.RagingTailSecond or (uint)AID.RagingTailFirst
         or (uint)AID.RagingClawSecond or (uint)AID.RagingClawSecondRest)
+        {
             ++Progress;
+        }
     }
 }

@@ -2,45 +2,45 @@ namespace BossMod.Heavensward.Dungeon.D16GreatGubalLibraryHard.D162LiquidFlame;
 
 public enum OID : uint
 {
-    Boss = 0x176B,
-    Helper = 0x1B2,
-    FireRing = 0x1EA1D5,
-    Floor = 0x1EA1D6,
-    FireCenter = 0x1EA1FA
+    Boss = 0x176B, // R=2.200
+    Helper = 0x1B2, // R=0.500
+    FireRing = 0x1EA1D5, // R=2.000
+    Floor = 0x1EA1D6, // R=2.000
+    FireCenter = 0x1EA1FA // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
-    SearingWind1 = 6468,
-    Bibliocide = 6469,
-    SeaOfFlamesVisual = 6470,
-    Slosh = 6471,
-    SearingWind2 = 6472,
-    SealOfNightAndDay = 6473,
-    SealOfNightAndDayFail = 6474,
-    Ferrofluid = 6475,
-    Magnetism = 6476,
-    Repel = 6477,
-    SealOfNightAndDaySuccess = 6483,
-    SeaOfFlames = 6504
+    AutoAttack = 872, // Boss->player, no cast, single-target
+    SearingWind1 = 6468, // Boss->self, no cast, range 8+R ?-degree cone
+    Bibliocide = 6469, // Boss->self, 3.0s cast, range 100 circle
+    SeaOfFlamesVisual = 6470, // Boss->location, 3.0s cast, range 6 circle
+    Slosh = 6471, // Boss->player, 5.0s cast, width 4 rect charge
+    SearingWind2 = 6472, // Boss->self, no cast, range 10+R ?-degree cone
+    SealOfNightAndDay = 6473, // Seal of Night and Day, 6.0s base cast
+    SealOfNightAndDayFail = 6474, // Helper->player, no cast, single-target
+    Ferrofluid = 6475, // Ferrofluid, 6.0s base cast
+    Magnetism = 6476, // Magnetism, single-target
+    Repel = 6477, // Helper->player, no cast, single-target
+    SealOfNightAndDaySuccess = 6483, // Helper->player, no cast, single-target
+    SeaOfFlames = 6504 // Helper->location, 3.0s cast, range 6 circle
 }
 
 public enum SID : uint
 {
-    PositiveCharge = 698,
-    NegativeCharge = 699,
-    Anthropomorph = 766,
-    Chiromorph = 767,
-    Anemomorph = 768,
-    Sunseal = 1135,
-    Moonseal = 1136
+    PositiveCharge = 698, // none->player/Boss, extra=0x0
+    NegativeCharge = 699, // none->player/Boss, extra=0x0
+    Anthropomorph = 766, // none->Boss, extra=0x32
+    Chiromorph = 767, // none->Boss, extra=0x33
+    Anemomorph = 768, // none->Boss, extra=0x34
+    Sunseal = 1135, // none->player, extra=0x0
+    Moonseal = 1136 // none->player, extra=0x0
 }
 
 public enum TetherID : uint
 {
-    Ferrofluid = 28,
-    Slosh = 57
+    Ferrofluid = 28, // player->Boss
+    Slosh = 57 // Boss->player
 }
 
 sealed class SearingWind1(BossModule module) : Components.Cleave(module, (uint)AID.SearingWind1, new AOEShapeCone(11f, 30f.Degrees()));

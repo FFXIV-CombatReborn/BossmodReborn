@@ -6,7 +6,7 @@ public enum OID : uint
     Thunderhead = 0x4B4F, // R1.3
     BallLightning = 0x4B4E, // R1.5
     Spriggan = 0x4B52,
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x28, Helper type
 }
 
 public enum AID : uint
@@ -33,6 +33,18 @@ public enum AID : uint
     EclipticMeteor = 46822 // Boss->self, 57.0s cast, single-target, hide behind the spriggan
 }
 
+public enum TetherID : uint
+{
+    AetherSupply = 146, // 4B2E/4B2D->4B2B
+    Lightning = 17, // 4B4E->4B2B
+}
+
+public enum IconID : uint
+{
+    Stack = 318, // player->self
+    Spread = 139, // player/4B2E/4B2B/4B2D/4B2C->self
+}
+
 sealed class StormingRoar(BossModule module) : Components.RaidwideCast(module, (uint)AID.StormingRoar);
 sealed class LightningBoltFast(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LightningBoltFast, 6f, 11);
 sealed class LightningBoltSlow(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LightningBoltSlow, 6f, 18);
@@ -41,7 +53,7 @@ sealed class HyperconductivePlasma(BossModule module) : Components.StackWithCast
 sealed class ElectrostaticTrouncing(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ElectrostaticTrouncing, new AOEShapeCone(40f, 67.5f.Degrees()));
 sealed class TrounceCone(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.TrounceFast, (uint)AID.TrounceSlow], new AOEShapeCone(20f, 22.5f.Degrees()), 4);
 sealed class LightningBoltSpread(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.LightningBoltSpread, 6f);
-sealed class BallLightning(BossModule module) : Components.Adds(module, (uint)OID.BallLightning, 1, true);
+sealed class BallLightning(BossModule module) : Components.Adds(module, (uint)OID.BallLightning, 1);
 
 sealed class EclipticMeteor(BossModule module) : Components.GenericLineOfSightAOE(module, (uint)AID.EclipticMeteor, 500f)
 {
@@ -82,5 +94,5 @@ sealed class GreaterBehemothStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Ported from upstream and improved by LTS", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70969u, NameID = 14360u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70969u, NameID = 14360u)]
 public sealed class GreaterBehemoth(WorldState ws, Actor primary) : BossModule(ws, primary, new(121f, -428f), new ArenaBoundsCircle(20f));

@@ -13,7 +13,10 @@ sealed class AutoAttacksCube(BossModule module) : Components.GenericBaitAway(mod
         {
             case (uint)AID.AutoAttackSphere:
                 if (targets.Count == 3)
+                {
                     targets.Clear();
+                }
+
                 targets.Add(WorldState.Actors.Find(spell.MainTargetID)!);
                 break;
             case (uint)AID.FlareStarVisual:
@@ -46,7 +49,9 @@ sealed class AutoAttacksCube(BossModule module) : Components.GenericBaitAway(mod
             var count = targets.Count;
             var s = Module.PrimaryActor;
             for (var i = 0; i < count; ++i)
+            {
                 CurrentBaits.Add(new(s, targets[i], rect, activation));
+            }
         }
     }
 }
@@ -71,15 +76,22 @@ sealed class AutoAttacksPyramid(BossModule module) : Components.GenericBaitAway(
             if (countP == 0)
             {
                 foreach (var a in Module.WorldState.Actors.Actors.Values)
+                {
                     if (a.OID == default)
+                    {
                         players.Add(a);
+                    }
+                }
             }
 
             for (var i = 0; i < countP; ++i)
             {
                 var a = players[i];
                 if (a.IsDead)
+                {
                     continue;
+                }
+
                 for (var j = 0; j < 3; ++j)
                 {
                     if (a.Position.InRect(primaryPos, directions[j], 100f, default, 5f))
@@ -120,7 +132,10 @@ sealed class AutoAttacksPyramid(BossModule module) : Components.GenericBaitAway(
         {
             case (uint)AID.ExecrationVisual:
                 if (caster == Module.PrimaryActor)
+                {
                     active = true;
+                }
+
                 break;
             case (uint)AID.TransfigurationSphere1:
             case (uint)AID.TransfigurationSphere2:
@@ -150,15 +165,22 @@ sealed class AutoAttacksStar(BossModule module) : Components.GenericStackSpread(
             if (countP == 0)
             {
                 foreach (var a in Module.WorldState.Actors.Actors.Values)
+                {
                     if (a.OID == default)
+                    {
                         players.Add(a);
+                    }
+                }
             }
 
             for (var i = 0; i < countP; ++i)
             {
                 var a = players[i];
                 if (a.IsDead)
+                {
                     continue;
+                }
+
                 for (var j = 0; j < 3; ++j)
                 {
                     if (a.Position.InRect(primaryPos, directions[j], 100f, default, 5f))
@@ -199,7 +221,10 @@ sealed class AutoAttacksStar(BossModule module) : Components.GenericStackSpread(
         {
             case (uint)AID.MourningStarVisual:
                 if (caster == Module.PrimaryActor)
+                {
                     active = true;
+                }
+
                 break;
             case (uint)AID.TransfigurationSphere1:
             case (uint)AID.TransfigurationSphere2:

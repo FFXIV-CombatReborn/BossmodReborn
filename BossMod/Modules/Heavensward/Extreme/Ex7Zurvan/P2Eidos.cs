@@ -15,6 +15,8 @@ sealed class P2Eidos(BossModule module) : BossComponent(module)
             _ => 0
         };
         if (nextPhase > PhaseIndex)
+        {
             PhaseIndex = nextPhase;
+        }
     }
 }

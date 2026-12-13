@@ -157,7 +157,57 @@ public static class ConfigConverter
             FixColorArrays(j.AsObject());
             return j;
         });
+        res.Converters.Add((j, _, _) =>
+        {
+            ConvertV12Planner(j.AsObject());
+            return j;
+        });
+        res.Converters.Add((j, _, _) =>
+        {
+            ConvertV13InvertAIToggles(j.AsObject());
+            return j;
+        });
         return res;
+    }
+
+    private static void ConvertV13InvertAIToggles(JsonObject payload)
+    {
+        if (payload[typeof(AI.AIConfig).FullName!] is not JsonObject ai)
+        {
+            return;
+        }
+
+        if (ai.TryRemoveNode("DisableObstacleMaps", out var disableMaps) && disableMaps?.GetValueKind() is JsonValueKind.True or JsonValueKind.False)
+        {
+            ai[nameof(AI.AIConfig.UseObstacleMaps)] = !disableMaps.GetValue<bool>();
+        }
+
+        if (ai.TryRemoveNode("ForbidActions2", out var forbidActions) && forbidActions?.GetValueKind() is JsonValueKind.True or JsonValueKind.False)
+        {
+            ai[nameof(AI.AIConfig.AllowActions)] = !forbidActions.GetValue<bool>();
+        }
+    }
+
+    private static void ConvertV12Planner(JsonObject payload)
+    {
+        if (payload[typeof(AI.AIConfig).FullName!] is JsonObject ai)
+        {
+            ai.TryRenameNode("AIAutorotPresetName", nameof(AI.AIConfig.PresetName));
+        }
+
+        payload.TryRenameNode("BossMod.Autorotation.AutorotationConfig", typeof(Autorotation.PlannerConfig).FullName!);
+        if (payload[typeof(Autorotation.PlannerConfig).FullName!] is not JsonObject planner)
+        {
+            return;
+        }
+
+        planner.TryRenameNode("ClearPresetOnDeath", nameof(Autorotation.PlannerConfig.SuspendPlanOnDeath));
+        planner.TryRenameNode("ClearPresetOnLuring", nameof(Autorotation.PlannerConfig.SuspendPlanOnLuring));
+        planner.TryRenameNode("ClearForceDisableOnCombatEnd", nameof(Autorotation.PlannerConfig.ResumePlanOnCombatEnd));
+        planner.Remove("ClearPresetOnCombatEnd");
+        planner.Remove("HideDefaultPresets");
+        planner.Remove("SuggestHealerAI");
+        planner.Remove("FollowRSRDesiredPositional");
     }
 
     private static void FixColorArrays(JsonObject payload)

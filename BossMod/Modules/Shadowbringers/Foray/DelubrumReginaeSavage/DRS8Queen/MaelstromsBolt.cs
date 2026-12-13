@@ -10,12 +10,17 @@ sealed class MaelstromsBolt(BossModule module) : Components.CastCounter(module, 
     {
         foreach (var b in _ballLightnings)
         {
-            if (!(!b.IsDead))
+            if (!!b.IsDead)
+            {
                 continue;
+            }
+
             Arena.Actor(b, Colors.Object, true);
             Arena.ZoneCircleOutline(b.Position, 8, Colors.Object);
         }
         for (var i = 0; i < _domes.Count; ++i)
+        {
             Arena.ZoneCircleOutline(_domes[i].Position, 8, Colors.Safe);
+        }
     }
 }

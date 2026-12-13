@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0xE82, // R7.84
     IceFloor = 0x1E9944, // R0.5
-    Helper = 0xED6
+    Helper = 0xED6 // R=0.500
 }
 
 public enum AID : uint
@@ -72,7 +72,7 @@ class D051DemonTomeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 31, NameID = 3923)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 31, NameID = 3923)]
 public class D051DemonTome(WorldState ws, Actor primary) : BossModule(ws, primary, DefaultArena.Center, DefaultArena)
 {
     private static readonly Rectangle midRect = new(new(-0.182f, 0.014f), 3.475f, 4.5f, 0.02f.Degrees());

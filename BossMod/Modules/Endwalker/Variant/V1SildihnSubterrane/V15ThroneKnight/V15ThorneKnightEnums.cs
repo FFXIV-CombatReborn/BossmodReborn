@@ -6,7 +6,7 @@ public enum OID : uint
     AmaljaaArtilleryCarriage = 0x394A, // R0.5
     BallOfFire = 0x3989, // R1.5
     MagickedPuppet = 0x3949, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 
 public enum AID : uint

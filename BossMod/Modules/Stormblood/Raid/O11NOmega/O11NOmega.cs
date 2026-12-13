@@ -49,7 +49,7 @@ public enum IconID : uint
 
 public enum TetherID : uint
 {
-    Blaster = 84,
+    Blaster = 84, // Boss->player
 }
 
 sealed class AtomicRay(BossModule module) : Components.RaidwideCast(module, (uint)AID.AtomicRay);
@@ -70,7 +70,9 @@ sealed class BallisticImpact(BossModule module) : Components.BaitAwayIcon(module
     {
         base.AddHints(slot, actor, hints);
         if (ActiveBaitsOn(actor).Count != 0 && (actor.Position - Arena.Center).LengthSq() < 16 * 16)
+        {
             hints.Add("Drop fire at the edge!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -78,7 +80,9 @@ sealed class BallisticImpact(BossModule module) : Components.BaitAwayIcon(module
         base.AddAIHints(slot, actor, assignment, hints);
         var baits = ActiveBaitsOn(actor);
         for (var i = 0; i < baits.Count; ++i)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 16f), baits[i].Activation);
+        }
     }
 }
 
@@ -89,14 +93,19 @@ sealed class BallisticPuddle(BossModule module) : Components.Voidzone(module, 6,
         var enemies = module.Enemies((uint)OID.BurnPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var voidzones = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -115,7 +124,9 @@ sealed class RocketPunch(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < punches.Count; ++i)
         {
             if (!punches[i].IsDead)
+            {
                 _aoes.Add(new(Shape, punches[i].Position, default, now));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -132,7 +143,10 @@ sealed class ElectricFloor(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_active)
+        {
             return [];
+        }
+
         var pos = O11NOmega.FirstAlive(Module, (uint)OID.LevelChecker)?.Position ?? Arena.Center;
         var now = WorldState.CurrentTime;
         _aoes[0] = new(Inner, pos, default, now);
@@ -152,11 +166,18 @@ sealed class ElectricFloor(BossModule module) : Components.GenericAOEs(module)
     public override void Update()
     {
         if (!_active)
+        {
             return;
+        }
+
         if (O11NOmega.FirstAlive(Module, (uint)OID.LevelChecker) != null)
+        {
             _seenChecker = true;
+        }
         else if (_seenChecker)
+        {
             _active = false;
+        }
     }
 }
 
@@ -165,13 +186,17 @@ sealed class Loop(BossModule module) : Components.GenericTowers(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.LoopSpot)
+        {
             Towers.Add(new(actor.Position, 3, activation: WorldState.FutureTime(8)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.StorageViolation or (uint)AID.CriticalStorageViolation)
+        {
             Towers.Clear();
+        }
     }
 
     public override void Update()
@@ -179,7 +204,9 @@ sealed class Loop(BossModule module) : Components.GenericTowers(module)
         var max = Towers.Count > 4 ? 1 : 2;
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
+        {
             towers[i].MaxSoakers = max;
+        }
 
         // the level checker's Reset/Reformat take priority over soaking
         var enable = true;
@@ -203,26 +230,37 @@ sealed class OmegaJammer(BossModule module) : BossComponent(module)
     public override void OnEventDirectorUpdate(uint updateID, uint param1, uint param2, uint param3, uint param4)
     {
         if (updateID == 0x8000000C && param1 == 0x1B)
+        {
             _induction = param2 == uint.MaxValue ? 10000 : (int)param2;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Focus() != null)
+        {
             hints.Add($"Jammer the focus!");
+        }
         else if (Punch(actor) != null)
+        {
             hints.Add("Jammer the fists!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var target = Focus() ?? Punch(actor);
         if (target == null)
+        {
             return;
+        }
 
         var reach = 20 + actor.HitboxRadius + target.HitboxRadius;
         if (hints.FindEnemy(target) is AIHints.Enemy enemy)
+        {
             enemy.ShouldBeTargeted = true;
+        }
+
         hints.AddForbiddenZone(new SDInvertedCircle(target.Position, reach - 1), WorldState.CurrentTime);
         if ((actor.Position - target.Position).LengthSq() <= reach * reach)
         {
@@ -251,7 +289,10 @@ sealed class OmegaJammer(BossModule module) : BossComponent(module)
         {
             var p = punches[i];
             if (p.IsDead)
+            {
                 continue;
+            }
+
             var d = (p.Position - actor.Position).LengthSq();
             if (d < bestDist)
             {
@@ -288,7 +329,7 @@ sealed class O11NOmegaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 589, NameID = 7695)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 589, NameID = 7695)]
 public sealed class O11NOmega(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f))
 {
     public static Actor? FirstAlive(BossModule module, uint oid)
@@ -297,7 +338,9 @@ public sealed class O11NOmega(WorldState ws, Actor primary) : BossModule(ws, pri
         for (var i = 0; i < actors.Count; ++i)
         {
             if (!actors[i].IsDead)
+            {
                 return actors[i];
+            }
         }
         return null;
     }

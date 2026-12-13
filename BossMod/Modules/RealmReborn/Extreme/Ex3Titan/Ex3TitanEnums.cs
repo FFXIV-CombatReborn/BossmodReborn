@@ -9,7 +9,7 @@ public enum OID : uint
     GraniteGaoler = 0x8F2, // R1.900, spawn during fight
     TitansHeart = 0x5E5, // R5.250, Part type, spawn during fight
     GaolerVoidzone = 0x1E8F8F, // R0.500, EventObj type, spawn during fight (voidzone left by killed gaolers)
-    Helper = 0x1B2
+    Helper = 0x1B2 // R0.500, x14
 }
 
 public enum AID : uint

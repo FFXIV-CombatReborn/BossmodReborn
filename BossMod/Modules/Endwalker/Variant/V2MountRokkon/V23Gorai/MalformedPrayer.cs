@@ -9,7 +9,10 @@ sealed class MalformedPrayer(BossModule module) : Components.GenericTowers(modul
     public override void OnMapEffect(byte index, uint state)
     {
         if (state != 0x00020001u)
+        {
             return;
+        }
+
         WPos? pos = index switch
         {
             0x1F => new(741f, -201f),
@@ -52,7 +55,10 @@ sealed class MalformedPrayer(BossModule module) : Components.GenericTowers(modul
     {
         var count = Towers.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < count; ++i)
         {

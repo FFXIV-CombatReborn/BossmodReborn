@@ -41,7 +41,10 @@ sealed class EyeThunderVortex(BossModule module) : Components.GenericAOEs(module
             case (uint)AID.SVortexOfTheThunderEyeFirst:
             case (uint)AID.SVortexOfTheThunderEyeSecond:
                 if (_aoes.Count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 ++NumCasts;
                 break;
         }

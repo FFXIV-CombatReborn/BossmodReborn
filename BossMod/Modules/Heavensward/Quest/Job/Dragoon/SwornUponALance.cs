@@ -9,10 +9,10 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    Foreburst = 920,
-    Lunge = 737,
-    ElectricVelitation = 738,
-    BlazingTrail = 4272
+    Foreburst = 920, // Foreburst, single-target
+    Lunge = 737, // Lunge, single-target
+    ElectricVelitation = 738, // 5y circle
+    BlazingTrail = 4272 // 20.4y line, 11y wide
 }
 
 sealed class ElectricVelitation(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ElectricVelitation, 5f);

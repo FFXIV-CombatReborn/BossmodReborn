@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x46BD, // R3.6
     CommonMud = 0x46BE, // R2.5-8.125
     CommonCompost = 0x46BF, // R4.0
-    Helper = 0x46C0
+    Helper = 0x46C0 // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint

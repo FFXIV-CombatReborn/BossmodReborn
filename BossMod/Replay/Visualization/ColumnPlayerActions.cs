@@ -1,6 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
 
-namespace BossMod.ReplayVisualization;
+namespace BossMod.Replays.Visualization;
 
 public sealed class ColumnPlayerActions : Timeline.ColumnGroup
 {
@@ -190,7 +190,7 @@ public sealed class ColumnPlayerActions : Timeline.ColumnGroup
 
     public void DrawConfig(UITree tree)
     {
-        if (ImGui.Button("Show all"))
+        if (UIMisc.M3Button("Show all"))
         {
             foreach (var col in Columns)
             {
@@ -199,7 +199,7 @@ public sealed class ColumnPlayerActions : Timeline.ColumnGroup
         }
 
         ImGui.SameLine();
-        if (ImGui.Button("Hide all"))
+        if (UIMisc.M3Button("Hide all"))
         {
             foreach (var col in Columns)
             {
@@ -210,7 +210,7 @@ public sealed class ColumnPlayerActions : Timeline.ColumnGroup
         foreach (var col in Columns)
         {
             var visible = col.Width > 0;
-            if (ImGui.Checkbox(col.Name, ref visible))
+            if (UIMisc.Checkbox(col.Name, ref visible))
             {
                 col.Width = visible ? ColumnGenericHistory.DefaultWidth : 0;
             }

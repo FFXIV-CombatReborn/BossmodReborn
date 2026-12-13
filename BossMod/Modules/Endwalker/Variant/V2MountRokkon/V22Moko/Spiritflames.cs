@@ -14,10 +14,16 @@ sealed class Spiritflames(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _flames.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -46,7 +52,10 @@ sealed class Spiritflames(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _flames.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var forbiddenImminent = new ShapeDistance[count];
         var forbiddenFuture = new ShapeDistance[count];
         for (var i = 0; i < count; ++i)

@@ -28,7 +28,10 @@ sealed class ElevateAndEviscerate(BossModule module) : Components.GenericKnockba
         {
             var movements = CalculateMovements(0, Tether.target);
             if (movements.Count != 0)
+            {
                 Cache = movements[0].to;
+            }
+
             if (bounds != Arena.Bounds)
             {
                 bounds = Arena.Bounds;

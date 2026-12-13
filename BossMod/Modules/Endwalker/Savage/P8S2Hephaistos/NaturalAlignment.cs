@@ -18,7 +18,9 @@ sealed class NaturalAlignment(BossModule module) : Components.GenericStackSpread
         Stacks.Clear();
         Spreads.Clear();
         if (CurMechanicProgress >= 2 || CurMechanicSource == null)
+        {
             return;
+        }
 
         var firstPart = CurMechanicProgress == (CurMechanicInverted ? 1 : 0);
         var potentialTargets = _potentialTargets;
@@ -26,7 +28,9 @@ sealed class NaturalAlignment(BossModule module) : Components.GenericStackSpread
         foreach (var (s, p) in Raid.WithSlot(false, true, true))
         {
             if (!_targets[s])
+            {
                 potentialTargets.Add(p);
+            }
         }
         // closest to the mechanic source first
         var sourcePos = CurMechanicSource.Position;
@@ -50,24 +54,32 @@ sealed class NaturalAlignment(BossModule module) : Components.GenericStackSpread
                     // no idea how stack target is actually selected, assume it is closest...
                     var stackTarget = potentialTargets.Count != 0 ? potentialTargets[0] : null;
                     if (stackTarget != null)
+                    {
                         Stacks.Add(new(stackTarget, 6, 6, 6, default, _targets));
+                    }
                 }
                 else
                 {
                     foreach (var target in potentialTargets)
+                    {
                         Spreads.Add(new(target, 6));
+                    }
                 }
                 break;
             case Mechanic.FireIce:
                 if (firstPart)
                 {
                     for (var i = Math.Max(0, potentialTargets.Count - 3); i < potentialTargets.Count; ++i)
+                    {
                         Stacks.Add(new(potentialTargets[i], 6, 2, 2));
+                    }
                 }
                 else
                 {
                     for (var i = 0; i < potentialTargets.Count && i < 2; ++i)
+                    {
                         Stacks.Add(new(potentialTargets[i], 5, 3, 3));
+                    }
                 }
                 break;
         }
@@ -77,7 +89,10 @@ sealed class NaturalAlignment(BossModule module) : Components.GenericStackSpread
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (CurMechanicProgress >= 2 || CurMechanicSource == null)
+        {
             return;
+        }
+
         var firstPart = CurMechanicProgress == (CurMechanicInverted ? 1 : 0);
         var hint = CurMechanic switch
         {
@@ -86,7 +101,9 @@ sealed class NaturalAlignment(BossModule module) : Components.GenericStackSpread
             _ => ""
         };
         if (hint.Length > 0)
+        {
             hints.Add($"Next NA: {hint}");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -142,12 +159,18 @@ sealed class NaturalAlignment(BossModule module) : Components.GenericStackSpread
             case (uint)AID.ForcibleTrifire:
             case (uint)AID.ForcibleFireStack:
                 if (CurMechanicProgress == (CurMechanicInverted ? 1 : 0))
+                {
                     ++CurMechanicProgress;
+                }
+
                 break;
             case (uint)AID.ForcibleDifreeze:
             case (uint)AID.ForcibleFireSpread:
                 if (CurMechanicProgress == (CurMechanicInverted ? 0 : 1))
+                {
                     ++CurMechanicProgress;
+                }
+
                 break;
         }
     }

@@ -151,13 +151,17 @@ sealed class WoodsEmbrace(BossModule module) : Components.GenericBaitAway(module
     public override void Update()
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
         // if adds die baits get cancelled
         var roots = Module.Enemies((uint)OID.RootGrowth);
         for (var i = 0; i < roots.Count; ++i)
         {
             if (!roots[i].IsDead)
+            {
                 return;
+            }
         }
         CurrentBaits.Clear();
     }
@@ -198,7 +202,9 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
     {
         base.OnCastFinished(caster, spell);
         if (spell.Action.ID == (uint)AID.FlameRune)
+        {
             _fireCasting = false;
+        }
     }
 
     public static List<Actor> GetPuddles(BossModule module)
@@ -213,14 +219,18 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         // Check if there are WaterPuddlesBurst, if not check if there are WaterPuddles, else count = 0
         var count = burstOrbs.Count > 0 ? burstOrbs.Count : (orbs.Count > 0 ? orbs.Count : 0);
         if (count == 0)
+        {
             return [];
+        }
 
         var filteredWater = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = burstOrbs.Count > 0 ? burstOrbs[i] : orbs[i];
             if (!z.IsDead)
+            {
                 filteredWater.Add(z);
+            }
         }
         return filteredWater;
     }
@@ -231,7 +241,9 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         var count = orbs.Count;
 
         if (count != 0 && _fireCasting)
+        {
             hints.Add("Stand in puddles to get fire resist.");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -248,7 +260,9 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
                 puddlez[i] = new SDInvertedCircle(p.Position, 4.5f);
             }
             if (_fireCasting)
+            {
                 hints.AddForbiddenZone(new SDIntersection(puddlez), _activation);
+            }
         }
         base.AddAIHints(slot, actor, assignment, hints);
     }
@@ -258,8 +272,12 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         var orbs = GetPuddles(Module);
         var count = orbs.Count;
         for (var i = 0; i < count; ++i)
+        {
             if (_fireCasting)
+            {
                 Arena.ZoneCircle(orbs[i].Position, 5f, Colors.SafeFromAOE);
+            }
+        }
     }
 }
 

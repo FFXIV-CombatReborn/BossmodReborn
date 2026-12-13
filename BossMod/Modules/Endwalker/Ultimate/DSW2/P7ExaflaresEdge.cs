@@ -10,7 +10,9 @@ sealed class P7ExaflaresEdge : Components.Exaflare
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var p in SafeSpots())
+        {
             Arena.ZoneCircleOutline(p, 1f, Colors.Safe);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -48,7 +50,9 @@ sealed class P7ExaflaresEdge : Components.Exaflare
     private List<WPos> SafeSpots()
     {
         if (NumCasts > 0 || Lines.Count < 9)
+        {
             return [];
+        }
 
         List<WPos> safespots = [];
         var mainLines = MainLines();
@@ -68,7 +72,9 @@ sealed class P7ExaflaresEdge : Components.Exaflare
                 }
             }
             if (isSafe)
+            {
                 safespots.Add(l.Next);
+            }
         }
         return safespots;
     }
@@ -79,7 +85,10 @@ sealed class P7ExaflaresEdge : Components.Exaflare
         var mainlines = new Line[count / 3];
         var index = 0;
         for (var i = 0; i < count; i += 3)
+        {
             mainlines[index++] = Lines[i];
+        }
+
         return mainlines;
     }
 

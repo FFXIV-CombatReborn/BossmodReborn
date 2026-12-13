@@ -6,7 +6,7 @@ public enum OID : uint
     EggInterceptor = 0x3D24, // R2.3
     SquareInterceptor = 0x3D25, // R2.3
     OrbInterceptor = 0x3D26, // R2.3
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x16, Helper type
 }
 
 public enum AID : uint
@@ -55,7 +55,10 @@ class AetheroChemicalLaserCombo(BossModule module) : Components.GenericAOEs(modu
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         var act0 = aoes[0].Activation;
         var deadline1 = act0.AddSeconds(1d);
@@ -67,15 +70,24 @@ class AetheroChemicalLaserCombo(BossModule module) : Components.GenericAOEs(modu
         {
             ref var aoe = ref aoes[i];
             if (aoe.Activation > deadline2)
+            {
                 break;
+            }
+
             if (aoe.Activation < deadline1)
             {
                 if (isNotLastSet)
+                {
                     aoe.Color = color;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
+
             ++index;
         }
         return aoes[..index];
@@ -92,7 +104,9 @@ class AetheroChemicalLaserCombo(BossModule module) : Components.GenericAOEs(modu
         };
 
         if (shapeIndex == -1)
+        {
             return;
+        }
 
         var delay = iconID switch
         {
@@ -104,7 +118,9 @@ class AetheroChemicalLaserCombo(BossModule module) : Components.GenericAOEs(modu
 
         AOEs.Add(new(_shapes[shapeIndex], actor.Position.Quantized(), actor.OID == (uint)OID.OrbInterceptor ? default : actor.Rotation, WorldState.FutureTime(delay)));
         if (AOEs.Count == 6)
+        {
             SortHelpers.SortAOEByActivation(AOEs);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

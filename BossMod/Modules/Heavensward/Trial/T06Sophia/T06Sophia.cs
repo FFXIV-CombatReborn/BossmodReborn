@@ -2,58 +2,58 @@ namespace BossMod.Heavensward.Trial.T06Sophia;
 
 public enum OID : uint
 {
-    Boss = 0x178A,
-    Barbelo = 0x178B,
-    TheSecondDemiurge = 0x178D,
-    TheThirdDemiurge = 0x178E,
-    TheFirstDemiurge = 0x178F,
-    Helper1 = 0x19A,
-    Helper2 = 0x1B2,
-    ArenaTilt = 0x1EA12C,
-    RingOfPain = 0x1EA199
+    Boss = 0x178A, // R=5.000
+    Barbelo = 0x178B, // R=5.000
+    TheSecondDemiurge = 0x178D, // R=0.750
+    TheThirdDemiurge = 0x178E, // R=0.750
+    TheFirstDemiurge = 0x178F, // R=0.750
+    Helper1 = 0x19A, // R=0.500
+    Helper2 = 0x1B2, // R=0.500
+    ArenaTilt = 0x1EA12C, // R=0.500–2.000 observed
+    RingOfPain = 0x1EA199 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttackBoss = 6534,
-    AutoAttackFirst = 870,
-    AutoAttackThird = 871,
-    AutoAttackSecond = 872,
-    QuasarVisual = 6510,
-    QuasarMeteor = 6511,
-    QuasarKnockbackShort = 6512,
-    QuasarKnockbackLong = 6513,
-    ThunderIII = 6514,
-    AeroIII = 6515,
-    ThunderII = 6516,
-    DischordantDamnation1 = 6517,
-    DischordantCleansing1 = 6518,
-    DischordantDamnation2 = 6519,
-    DischordantCleansing2 = 6520,
-    DivineSpark = 6521,
-    CureII = 6522,
-    GnosticSpear = 6523,
-    RingOfPain = 6524,
-    VerticalKenoma = 6525,
-    HorizontalKenoma = 6526,
-    Revengeance = 6527,
-    CloudyHeavens = 6528,
-    ScalesOfWisdomStart = 6529,
-    LightDew = 6530,
-    BarbeloSeparate = 6531,
-    BarbeloRejoin = 6532,
-    Onrush = 6533,
-    Cintamani = 6535,
-    QuasarKnockbackMicro = 6537,
-    QuasarTilt = 6732,
-    QuasarProximity = 6792,
-    ScalesOfWisdomRaidwide = 6881
+    AutoAttackBoss = 6534, // Boss->player, no cast, single-target
+    AutoAttackFirst = 870, // TheFirstDemiurge->player, no cast, single-target
+    AutoAttackThird = 871, // TheThirdDemiurge->player, no cast, single-target
+    AutoAttackSecond = 872, // TheSecondDemiurge->player, no cast, single-target
+    QuasarVisual = 6510, // Boss->self, 2.7s cast, single-target
+    QuasarMeteor = 6511, // Helper2->location, 5.2s cast, range 1 circle
+    QuasarKnockbackShort = 6512, // Helper1->player, no cast, single-target
+    QuasarKnockbackLong = 6513, // Helper1->player, no cast, single-target
+    ThunderIII = 6514, // Boss->self, 3.0s cast, range 15+R circle
+    AeroIII = 6515, // Boss->self, 3.0s cast, range 5+R circle
+    ThunderII = 6516, // Boss->self, 3.0s cast, range 15+R 90.000-degree cone
+    DischordantDamnation1 = 6517, // Dischordant Damnation, 40y circle
+    DischordantCleansing1 = 6518, // Helper2->player, no cast, single-target
+    DischordantDamnation2 = 6519, // Dischordant Damnation, 40y circle
+    DischordantCleansing2 = 6520, // Helper2->player, no cast, single-target
+    DivineSpark = 6521, // TheSecondDemiurge->self, 4.0s cast, range 50 circle
+    CureII = 6522, // Cure II, 2.0s base cast, single-target
+    GnosticSpear = 6523, // TheThirdDemiurge->self, 3.0s cast, range 20+R width 4 rect
+    RingOfPain = 6524, // TheThirdDemiurge->self, 3.0s cast, range 5 circle
+    VerticalKenoma = 6525, // TheFirstDemiurge->self, 2.0s cast, single-target
+    HorizontalKenoma = 6526, // TheFirstDemiurge->self, 2.0s cast, single-target
+    Revengeance = 6527, // Helper2->player, no cast, single-target
+    CloudyHeavens = 6528, // Boss->self, 3.0s cast, range 50+R circle
+    ScalesOfWisdomStart = 6529, // Boss->self, no cast, range 60 circle
+    LightDew = 6530, // Barbelo->self, 1.0s cast, range 50+R width 18 rect
+    BarbeloSeparate = 6531, // Boss->self, no cast, single-target
+    BarbeloRejoin = 6532, // Boss->self, no cast, single-target
+    Onrush = 6533, // Boss->self, 1.0s cast, range 50+R width 16 rect
+    Cintamani = 6535, // Boss->self, no cast, range 45+R circle
+    QuasarKnockbackMicro = 6537, // Helper1->player, no cast, single-target
+    QuasarTilt = 6732, // Helper2->self, no cast, range 80 circle
+    QuasarProximity = 6792, // Helper2->location, 5.0s cast, range 15 circle
+    ScalesOfWisdomRaidwide = 6881 // Helper2->self, no cast, range 80+R circle
 }
 
 public enum IconID : uint
 {
-    Pairs1 = 77,
-    Pairs2 = 78
+    Pairs1 = 77, // player->self
+    Pairs2 = 78 // player->self
 }
 
 sealed class ThunderIII(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThunderIII, new AOEShapeDonut(5f, 20f));
@@ -71,24 +71,34 @@ sealed class LightDew(BossModule module) : Components.GenericAOEs(module, (uint)
     public override void Update()
     {
         if (_pending != default && _aoe.Length == 0)
+        {
             Predict();
+        }
     }
 
     private void Predict()
     {
         var barbelo = Module.Enemies((uint)OID.Barbelo);
         if (barbelo.Count == 0)
+        {
             return;
+        }
+
         var b = barbelo[0];
         if (Math.Abs(b.Position.Z - Arena.Center.Z) < 12f)
+        {
             return;
+        }
+
         _aoe = [new(_shape, (b.Position - 3.1f * b.Rotation.ToDirection()).Quantized(), b.Rotation, _pending)];
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _aoe = [new(_shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell))];
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -133,7 +143,9 @@ sealed class Onrush(BossModule module) : Components.GenericAOEs(module, (uint)AI
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _aoe = [new(_shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell))];
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -159,8 +171,13 @@ sealed class RingOfPain(BossModule module) : Components.VoidzoneAtCastTarget(mod
         var count = rings.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (rings[i].EventState != 7)
+            {
                 res.Add(rings[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -176,7 +193,9 @@ sealed class Demiurges(BossModule module) : Components.DirectionalParry(module, 
             _ => Side.None
         };
         if (sides != Side.None)
+        {
             PredictParrySide(caster.InstanceID, sides);
+        }
     }
 }
 
@@ -189,9 +208,13 @@ sealed class Pairs(BossModule module) : BossComponent(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Pairs1 && Raid.FindSlot(actor.InstanceID) is var s1 && s1 >= 0)
+        {
             _players1.Set(s1);
+        }
         else if (iconID == (uint)IconID.Pairs2 && Raid.FindSlot(actor.InstanceID) is var s2 && s2 >= 0)
+        {
             _players2.Set(s2);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -214,9 +237,15 @@ sealed class Pairs(BossModule module) : BossComponent(module)
         {
             var (s, p) = party[i];
             if (s == slot || !p.Position.InCircle(actor.Position, _radius))
+            {
                 continue;
+            }
+
             if (same[s])
+            {
                 return true;
+            }
+
             paired |= opposite[s];
         }
         return !paired;
@@ -225,21 +254,28 @@ sealed class Pairs(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if ((_players1 | _players2)[slot] && AtRisk(slot, actor))
+        {
             hints.Add("Stack with opposite color!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         var all = _players1 | _players2;
         if (!all[pcSlot])
+        {
             return;
+        }
+
         var party = Raid.WithSlot();
         var len = party.Length;
         for (var i = 0; i < len; ++i)
         {
             var (s, p) = party[i];
             if (s != pcSlot && all[s])
+            {
                 Arena.AddCircleUnfilled(p.Position, _radius, _players1[s] == _players1[pcSlot] ? Colors.Danger : Colors.Safe);
+            }
         }
     }
 }
@@ -259,14 +295,18 @@ abstract class Tilt(BossModule module, bool walls) : Components.GenericKnockback
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Distance > 0f && !StopAtWall)
+        {
             hints.AddForbiddenZone(new SDKnockbackInAABBRectFixedDirection(Arena.Center, Distance * Direction.ToDirection(), SafeHalfWidth, 15f), Activation);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.QuasarTilt)
+        {
             Distance = 0f;
+        }
     }
 }
 
@@ -310,11 +350,19 @@ sealed class Quasar(BossModule module) : Tilt(module, false)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.QuasarMeteor)
+        {
             return;
+        }
+
         if (spell.LocXZ.X < 0f)
+        {
             ++_left;
+        }
         else
+        {
             ++_right;
+        }
+
         var diff = Math.Abs(_left - _right);
         Distance = diff == 0 ? 0f : diff == 1 ? DistanceShort : DistanceLong;
         Direction = (_left > _right ? -90f : 90f).Degrees();

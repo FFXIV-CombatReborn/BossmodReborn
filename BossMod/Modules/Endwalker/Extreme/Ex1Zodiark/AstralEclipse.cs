@@ -22,7 +22,9 @@ sealed class AstralEclipse(BossModule module) : BossComponent(module)
         for (var i = 0; i < _patterns.Length; ++i)
         {
             if (_patterns[i] != 0)
+            {
                 return _patterns[i];
+            }
         }
         return 0;
     }
@@ -44,27 +46,36 @@ sealed class AstralEclipse(BossModule module) : BossComponent(module)
     {
         var moves = MovementPath(actor.Position);
         for (var i = 0; i < moves.Count; ++i)
+        {
             movementHints.Add(moves[i].From, moves[i].To, Colors.Safe);
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         var spots = PatternSpots(NextPattern());
         for (var i = 0; i < spots.Count; ++i)
+        {
             _aoe.Draw(Arena, spots[i]);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         var moves = MovementPath(pc.Position);
         for (var i = 0; i < moves.Count; ++i)
+        {
             Arena.AddLine(moves[i].From, moves[i].To, Colors.Safe);
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is < 6 or > 8)
+        {
             return;
+        }
+
         var seq = index - 6;
         _patterns[seq] = state switch
         {
@@ -97,9 +108,15 @@ sealed class AstralEclipse(BossModule module) : BossComponent(module)
         {
             var center = Arena.Center;
             for (var z = -1; z <= 1; ++z)
+            {
                 for (var x = -1; x <= 1; ++x)
-                    if ((pattern & (1 << ((z + 1) * 4 + (x + 1)))) != 0)
+                {
+                    if ((pattern & (1 << ((z + 1) * 4 + x + 1))) != 0)
+                    {
                         _spots.Add(center + _centerOffset * new WDir(x, z));
+                    }
+                }
+            }
         }
         return _spots;
     }
@@ -114,13 +131,21 @@ sealed class AstralEclipse(BossModule module) : BossComponent(module)
         {
             var p = _patterns[i];
             if (p == 0)
+            {
                 continue;
+            }
+
             if (p == 0xFFFF)
+            {
                 break;
+            }
 
             var safe = PatternSpots(~p);
             if (safe.Count == 0)
+            {
                 break;
+            }
+
             var next = safe[0];
             var best = float.MaxValue;
             for (var j = 0; j < safe.Count; ++j)

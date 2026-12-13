@@ -12,7 +12,7 @@ public enum OID : uint
     BlazingOrb = 0x30E3, // R1.5 (gives +1 temperature)
     RoaringOrb = 0x30E4, // R1.5 (gives +2 temperature)
     AvowedAvatar = 0x30E5, // R3.4
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x19, and more spawn during fight
 }
 
 public enum AID : uint

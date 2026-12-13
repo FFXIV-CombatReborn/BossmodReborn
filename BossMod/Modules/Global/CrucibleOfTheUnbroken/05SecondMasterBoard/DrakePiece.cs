@@ -2,13 +2,13 @@
 
 public enum OID : uint
 {
-    DrakePiece = 0x4CF0,
+    DrakePiece = 0x4CF0, // R=3.600
     BallOfFire = 0x4CF1, // R1.500, x0 (spawn during fight)
     TwistingBlaze = 0x4CF3, // R1.000, x0 (spawn during fight)
     BarbmolePiece = 0x4CF2, // R1.750, x0 (spawn during fight)
     MorphoPiece = 0x4CF5, // R0.800, x0 (spawn during fight)
     AbaddonPiece = 0x4CF4, // R4.800, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -11,15 +11,22 @@ sealed class LitFuse(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         _visible.Clear();
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i < 4)
+            {
                 _visible.Add(count > 4 ? aoe with { Color = Colors.Danger, Risky = _tower.Towers.Count == 0 } : aoe);
+            }
             else
+            {
                 _visible.Add(aoe with { Risky = false });
+            }
         }
         return CollectionsMarshal.AsSpan(_visible);
     }
@@ -29,7 +36,9 @@ sealed class LitFuse(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FusesOfFury)
+        {
             fusesOfFury = true;
+        }
     }
 
     public override void Update()
@@ -53,7 +62,9 @@ sealed class LitFuse(BossModule module) : Components.GenericAOEs(module)
         {
             _aoes.Add(new(circle, actor.Position, default, activation));
             if (_aoes.Count == 8)
+            {
                 SortHelpers.SortAOEByActivation(_aoes);
+            }
         }
         switch (status.ID)
         {
@@ -69,6 +80,7 @@ sealed class LitFuse(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.SelfDestruct1:
@@ -77,11 +89,14 @@ sealed class LitFuse(BossModule module) : Components.GenericAOEs(module)
                     fusesOfFury = false;
                     break;
             }
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_aoes.Count != 0 && _tower!.Towers.Count != 0)
+        {
             hints.Add("Don't panic! AOEs start resolving 3.8s after towers.");
+        }
     }
 }

@@ -7,7 +7,7 @@ sealed class DemigodDouble(BossModule module) : Components.CastSharedTankbuster(
 // TODO: consider showing some tank swap / invul hint...
 sealed class HeartStake(BossModule module) : Components.CastCounter(module, (uint)AID.HeartStakeSecond);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 801u, NameID = 10744u, SortOrder = 2, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 801u, NameID = 10744u, SortOrder = 2, PlanLevel = 90)]
 public sealed class P4S2(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f))
 {
     // common wreath of thorns constants

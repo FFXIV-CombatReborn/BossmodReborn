@@ -28,7 +28,10 @@ sealed class EkpyrosisExaflare(BossModule module) : Components.Exaflare(module, 
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -42,12 +45,16 @@ sealed class EkpyrosisSpread : Components.UniformStackSpread
     public EkpyrosisSpread(BossModule module) : base(module, default, 6f)
     {
         foreach (var p in Raid.WithoutSlot(true, true, true))
+        {
             AddSpread(p, module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.Raidwide));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.EkpyrosisSpread)
+        {
             Spreads.Clear();
+        }
     }
 }

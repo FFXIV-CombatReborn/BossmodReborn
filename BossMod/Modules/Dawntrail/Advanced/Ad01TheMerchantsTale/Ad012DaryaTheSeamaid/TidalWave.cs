@@ -99,10 +99,14 @@ sealed class TidalWave(BossModule module) : Components.SimpleKnockbacks(module, 
         var puddles = CollectionsMarshal.AsSpan(_puddles);
         var len = puddles.Length;
         if (len == 0)
+        {
             return;
+        }
 
         if (Casters.Count == 0)
+        {
             return;
+        }
 
         // only ever 1 caster at a time
         var kb = ActiveKnockbacks(slot, actor)[0];

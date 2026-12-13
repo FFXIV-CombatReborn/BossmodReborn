@@ -2,19 +2,19 @@ namespace BossMod.Stormblood.Dungeon.D12SwallowsCompass.D121Otengu;
 
 public enum OID : uint
 {
-    Boss = 0x21D6,
-    TenguBi = 0x21D7
+    Boss = 0x21D6, // R=2.700
+    TenguBi = 0x21D7 // R=1.000
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
-    MightOfTheTengu = 11156,
-    CloutOfTheTengu = 11157,
-    YamaKagura = 11158,
-    WileOfTheTengu = 11159,
-    FlamesOfHate = 11160,
-    Conflagrate = 11161
+    AutoAttack = 872, // Boss->player, no cast, single-target
+    MightOfTheTengu = 11156, // Boss->player, 3.5s cast, single-target
+    CloutOfTheTengu = 11157, // Boss->self, 3.0s cast, range 40+R circle
+    YamaKagura = 11158, // Boss->self, 3.0s cast, range 60+R width 6 rect
+    WileOfTheTengu = 11159, // Boss->self, 3.0s cast, range 40+R circle
+    FlamesOfHate = 11160, // TenguBi->self, 6.0s cast, range 6 circle
+    Conflagrate = 11161 // TenguBi->player, no cast, single-target
 }
 
 sealed class MightOfTheTengu(BossModule module) : Components.SingleTargetCast(module, (uint)AID.MightOfTheTengu);
@@ -30,19 +30,25 @@ sealed class TenguBi(BossModule module) : Components.Voidzone(module, 1.5f, GetO
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FlamesOfHate)
+        {
             _detonated.Add(caster.InstanceID);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FlamesOfHate)
+        {
             _detonated.Add(caster.InstanceID);
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.TenguBi)
+        {
             _detonated.Remove(actor.InstanceID);
+        }
     }
 
     private static List<Actor> GetOrbs(BossModule module)
@@ -55,7 +61,9 @@ sealed class TenguBi(BossModule module) : Components.Voidzone(module, 1.5f, GetO
         {
             var o = orbs[i];
             if (!o.IsDeadOrDestroyed && o.CastInfo == null && (comp == null || !comp._detonated.Contains(o.InstanceID)))
+            {
                 res.Add(o);
+            }
         }
         return res;
     }

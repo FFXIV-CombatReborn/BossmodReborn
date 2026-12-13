@@ -9,7 +9,9 @@ sealed class SpellforgeSteelstingHint(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Active)
+        {
             hints.Add(_hint);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -21,12 +23,16 @@ sealed class SpellforgeSteelstingHint(BossModule module) : BossComponent(module)
             _ => ""
         };
         if (hint.Length > 0)
+        {
             _hint = hint;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.PhysicalVulnerabilityDown or (uint)SID.MagicVulnerabilityDown)
+        {
             _hint = "";
+        }
     }
 }

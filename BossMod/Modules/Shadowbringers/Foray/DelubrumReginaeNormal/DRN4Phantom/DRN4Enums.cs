@@ -7,7 +7,7 @@ public enum OID : uint
     MiasmaDonut = 0x1EB0DF, // R0.5
     MiasmaRect = 0x1EB0DD, // R0.5
     ArenaFeatures = 0x1EA1A1, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

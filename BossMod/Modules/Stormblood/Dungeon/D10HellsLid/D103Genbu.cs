@@ -2,36 +2,36 @@ namespace BossMod.Stormblood.Dungeon.D10HellsLid.D103Genbu;
 
 public enum OID : uint
 {
-    Boss = 0x20BF,
-    ChelonianGate = 0x2116,
-    Helper = 0x18D6,
-    ChelonianGateCollision = 0x1EA1A1,
-    SinisterTideEAnim1 = 0x1EA922,
-    SinisterTideEAnim2 = 0x1EA923,
-    SinisterTideEAnim3 = 0x1EA924,
-    SinisterTideEAnim4 = 0x1EA925,
-    SinisterTideEAnim5 = 0x1EA926,
-    ShellShowerEAnim = 0x1EA927
+    Boss = 0x20BF, // R=3.500
+    ChelonianGate = 0x2116, // R=9.000
+    Helper = 0x18D6, // R=0.500
+    ChelonianGateCollision = 0x1EA1A1, // R=2.000
+    SinisterTideEAnim1 = 0x1EA922, // R=0.500
+    SinisterTideEAnim2 = 0x1EA923, // R=0.500
+    SinisterTideEAnim3 = 0x1EA924, // R=0.500
+    SinisterTideEAnim4 = 0x1EA925, // R=0.500
+    SinisterTideEAnim5 = 0x1EA926, // R=0.500
+    ShellShowerEAnim = 0x1EA927 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
-    Caduceus = 10191,
-    HellOfWater = 10192,
-    HellOfWaste = 10193,
-    HellOfWasteAOE = 10194,
-    HellOfWaves = 10195,
-    SinisterTide = 10196,
+    AutoAttack = 870, // attack, single-target
+    Caduceus = 10191, // Boss->player, no cast, single-target
+    HellOfWater = 10192, // Boss->self, 3.0s cast, range 50 width 7 cross
+    HellOfWaste = 10193, // Boss->self, 3.0s cast, single-target
+    HellOfWasteAOE = 10194, // spread marker
+    HellOfWaves = 10195, // Boss->self, 3.0s cast, range 40+R circle
+    SinisterTide = 10196, // Boss->self, 1.0s cast, single-target
     SinisterTideAOE = 10197,
-    DivineCataract = 10199,
+    DivineCataract = 10199, // Boss->self, no cast, range 40+R circle
     ShellShower = 10320,
-    HellOfWavesVisual = 10878
+    HellOfWavesVisual = 10878 // Boss->self, 3.0s cast, range 40+R circle
 }
 
 public enum IconID : uint
 {
-    HellOfWaste = 43
+    HellOfWaste = 43 // player->self
 }
 
 sealed class HellOfWater(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HellOfWater, new AOEShapeCross(50f, 3.5f));
@@ -46,7 +46,9 @@ sealed class ChelonianGateObstacle(BossModule module) : BossComponent(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.ChelonianGateCollision || (actor.Position - D103Genbu.TileCenters[0]).LengthSq() >= 1f)
+        {
             return;
+        }
 
         if (state == 0x00010002u && !_active)
         {
@@ -81,14 +83,20 @@ sealed class SinisterTide(BossModule module) : Components.GenericAOEs(module, (u
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = Math.Min(count, 2);
         var res = new AOEInstance[max];
         for (var i = 0; i < max; ++i)
         {
             var aoe = _aoes[i].AOE;
             if (count > 1 && i == 0)
+            {
                 aoe.Color = Colors.Danger;
+            }
+
             res[i] = aoe;
         }
         return res;
@@ -97,19 +105,33 @@ sealed class SinisterTide(BossModule module) : Components.GenericAOEs(module, (u
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID == (uint)OID.SinisterTideEAnim1 && state == 0x00800010u)
+        {
             QueueTiles([3, 2, 1]);
+        }
         else if (actor.OID == (uint)OID.SinisterTideEAnim2 && state == 0x00800010u)
+        {
             QueueTiles([3, 4, 5]);
+        }
         else if (actor.OID == (uint)OID.SinisterTideEAnim2 && state == 0x00400008u)
+        {
             QueueTiles([2, 0, 5]);
+        }
         else if (actor.OID == (uint)OID.SinisterTideEAnim3 && state == 0x00100004u)
+        {
             QueueTiles([5, 6, 0, 4, 3]);
+        }
         else if (actor.OID == (uint)OID.SinisterTideEAnim3 && state == 0x00200008u)
+        {
             QueueTiles([2, 1, 0, 4, 3]);
+        }
         else if (actor.OID == (uint)OID.SinisterTideEAnim5 && state == 0x00100004u)
+        {
             QueueTiles([1, 2, 0, 5, 6]);
+        }
         else if (actor.OID == (uint)OID.SinisterTideEAnim5 && state == 0x00200008u)
+        {
             QueueTiles([4, 3, 0, 5, 6]);
+        }
     }
 
     private void QueueTiles(ReadOnlySpan<int> tiles)
@@ -124,7 +146,10 @@ sealed class SinisterTide(BossModule module) : Components.GenericAOEs(module, (u
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.SinisterTideAOE || _aoes.Count == 0)
+        {
             return;
+        }
+
         var tile = D103Genbu.NearestTile(caster.Position);
         for (var i = 0; i < _aoes.Count; ++i)
         {
@@ -142,7 +167,9 @@ sealed class SinisterTide(BossModule module) : Components.GenericAOEs(module, (u
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (WorldState.CurrentTime > _aoes[i].AOE.Activation.AddSeconds(2d))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -155,17 +182,26 @@ sealed class ShellShower(BossModule module) : Components.GenericAOEs(module, (ui
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var res = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
+        {
             res[i] = _aoes[i].AOE;
+        }
+
         return res;
     }
 
     public override void OnActorEState(Actor actor, ushort state)
     {
         if (actor.OID != (uint)OID.ShellShowerEAnim)
+        {
             return;
+        }
+
         switch (state)
         {
             case 0x0200:
@@ -199,7 +235,10 @@ sealed class ShellShower(BossModule module) : Components.GenericAOEs(module, (ui
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.ShellShower || _aoes.Count == 0)
+        {
             return;
+        }
+
         var tile = D103Genbu.NearestTile(caster.Position);
         for (var i = 0; i < _aoes.Count; ++i)
         {
@@ -216,7 +255,9 @@ sealed class ShellShower(BossModule module) : Components.GenericAOEs(module, (ui
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (WorldState.CurrentTime > _aoes[i].AOE.Activation.AddSeconds(1.5d))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -236,7 +277,7 @@ sealed class D103GenbuStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 284, NameID = 6996)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LTS", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 284, NameID = 6996)]
 public sealed class D103Genbu(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaBounds.Center, ArenaBounds)
 {
     public const float HexRadius = 7.70f;

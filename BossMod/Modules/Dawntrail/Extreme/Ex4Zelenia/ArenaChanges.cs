@@ -57,7 +57,10 @@ class FloorTiles(BossModule module) : BossComponent(module)
     {
         var tileDirs = new WDir[8];
         for (var i = 0; i < 8; ++i)
+        {
             tileDirs[i] = TileAngles[i].ToDirection();
+        }
+
         return tileDirs;
     }
 
@@ -131,7 +134,9 @@ class FloorTiles(BossModule module) : BossComponent(module)
         var diff = (i2 - i1 + 8) & 7;
 
         if (diff == 6)
+        {
             (i1, i2) = (i2, i1);  // Swap to ensure clockwise
+        }
 
         midTile = (i1 + 1) & 7;
         opp1 = (i1 + 4) & 7;
@@ -179,10 +184,14 @@ class FloorTiles(BossModule module) : BossComponent(module)
             for (var ring = 0; ring < 2; ++ring)
             {
                 if (visited[i, ring])
+                {
                     continue;
+                }
 
                 if (!(ring == 0 ? inner[i] : outer[i]))
+                {
                     continue;
+                }
 
                 var currentInner = new List<int>();
                 var currentOuter = new List<int>();
@@ -193,26 +202,39 @@ class FloorTiles(BossModule module) : BossComponent(module)
                 {
                     var (idx, r) = stack[--sp];
                     if (visited[idx, r])
+                    {
                         continue;
+                    }
+
                     visited[idx, r] = true;
 
                     if (r == 0)
+                    {
                         currentInner.Add(idx);
+                    }
                     else
+                    {
                         currentOuter.Add(idx);
+                    }
 
                     // Cross-ring connection
                     if (!visited[idx, 1 - r] && (1 - r == 0 ? inner[idx] : outer[idx]))
+                    {
                         stack[sp++] = (idx, 1 - r);
+                    }
 
                     // Neighbors
                     var prev = (idx + 7) & 7;
                     if (!visited[prev, r] && (r == 0 ? inner[prev] : outer[prev]))
+                    {
                         stack[sp++] = (prev, r);
+                    }
 
                     var next = (idx + 1) & 7;
                     if (!visited[next, r] && (r == 0 ? inner[next] : outer[next]))
+                    {
                         stack[sp++] = (next, r);
+                    }
                 }
 
                 var total = currentInner.Count + currentOuter.Count;
@@ -263,9 +285,14 @@ class ActiveTiles(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < 8; ++i)
         {
             if (_tiles.InnerActiveTiles[i])
+            {
                 AddAOE(FloorTiles.ConeInner, FloorTiles.TileAngles[i]);
+            }
+
             if (_tiles.OuterActiveTiles[i])
+            {
                 AddAOE(FloorTiles.DonutS, FloorTiles.TileAngles[i]);
+            }
         }
     }
 

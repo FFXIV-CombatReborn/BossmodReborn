@@ -11,7 +11,7 @@ public enum OID : uint
     GymnasticOnion = 0x3D4F, // R0.84, icon 1, needs to be killed in order from 1 to 5 for maximum rewards
     GymnasticTomato = 0x3D52, // R0.84, icon 4, needs to be killed in order from 1 to 5 for maximum rewards
     GymnasiouLampas = 0x3D4D, //R=2.001, bonus loot adds
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -38,7 +38,8 @@ public enum AID : uint
 
 class InfernoBlast(BossModule module) : Components.SimpleAOEs(module, (uint)AID.InfernoBlast, new AOEShapeRect(46f, 10f));
 
-sealed class RoarFlareStar(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.Roar, (uint)AID.FlareStar], 12f);
+sealed class Roar(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Roar, 12f);
+sealed class FlareStar(BossModule module) : Components.ProximityAOEs(module, (uint)AID.FlareStar, 12f);
 
 class MarkOfTheBeast(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MarkOfTheBeast, new AOEShapeCone(8f, 60f.Degrees()));
 class Pounce(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Pounce);
@@ -55,7 +56,8 @@ class GymnasiouLeonStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<InfernoBlast>()
-            .ActivateOnEnter<RoarFlareStar>()
+            .ActivateOnEnter<Roar>()
+            .ActivateOnEnter<FlareStar>()
             .ActivateOnEnter<MarkOfTheBeast>()
             .ActivateOnEnter<Pounce>()
             .ActivateOnEnter<MagmaChamber>()

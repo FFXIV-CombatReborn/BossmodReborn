@@ -35,9 +35,14 @@ sealed class TitanIfrit(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var (a, aoe) in _activeSimpleAOEs)
+        {
             aoe.Draw(Arena, a.CastInfo!.LocXZ);
+        }
+
         foreach (var a in _crimsonCyclone)
+        {
             _aoeCrimsonCyclone.Draw(Arena, a);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

@@ -40,28 +40,39 @@ class VoidAeroIV(BossModule module) : Components.GenericKnockback(module, (uint)
         if (actor.OID is (uint)OID.IceCrystal1 or (uint)OID.IceCrystal2 or (uint)OID.IceCrystal3 or (uint)OID.IceCrystal4 or (uint)OID.IceCrystal5 or (uint)OID.IceCrystal6)
         {
             if (state == 0x00040008 && !_crystals.Contains(actor))
+            {
                 _crystals.Add(actor);
+            }
             else if (state == 0x00010002)
+            {
                 _crystals.Remove(actor);
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _kb = (spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _kb = null;
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         for (var i = 0; i < _crystals.Count; ++i)
+        {
             Arena.AddCircleUnfilled(_crystals[i].Position, 2f, Colors.Safe);
+        }
+
         base.DrawArenaForeground(pcSlot, pc);
     }
 }
@@ -77,7 +88,10 @@ class VoidDeathPull(BossModule module) : Components.GenericKnockback(module, (ui
     {
         _kbs.Clear();
         if (_pullsLeft > 0)
+        {
             _kbs.Add(new(_origin, 10f, _nextPull, kind: Kind.TowardsOrigin));
+        }
+
         return CollectionsMarshal.AsSpan(_kbs);
     }
 
@@ -108,7 +122,9 @@ class VoidDeathPull(BossModule module) : Components.GenericKnockback(module, (ui
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.VoidDeath)
+        {
             _pullsLeft = 0;
+        }
     }
 }
 
@@ -136,13 +152,17 @@ class VoidDeathIV(BossModule module) : Components.GenericAOEs(module)
         if (actor.OID is (uint)OID.DeathSquare1 or (uint)OID.DeathSquare2 or (uint)OID.DeathSquare3 or (uint)OID.DeathSquare4 or (uint)OID.DeathSquare5 or (uint)OID.DeathSquare6 or (uint)OID.DeathSquare7 or (uint)OID.DeathSquare8)
         {
             if (state == 0x00100020)
+            {
                 _squares.Add((actor.InstanceID, actor.Position.Quantized(), WorldState.FutureTime(4.4d)));
+            }
             else if (state is 0x00040010 or 0x00010002)
             {
                 for (var i = _squares.Count - 1; i >= 0; --i)
                 {
                     if (_squares[i].id == actor.InstanceID)
+                    {
                         _squares.RemoveAt(i);
+                    }
                 }
             }
         }
@@ -160,7 +180,9 @@ class FierceWind(BossModule module) : Components.Voidzone(module, 4f, GetWinds)
         {
             var w = winds[i];
             if (!w.IsDead)
+            {
                 active.Add(w);
+            }
         }
         return active;
     }

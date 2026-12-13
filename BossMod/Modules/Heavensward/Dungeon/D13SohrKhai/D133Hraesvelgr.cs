@@ -53,7 +53,9 @@ class AkhMorn(BossModule module) : Components.UniformStackSpread(module, 6f, def
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.AkhMornFirst)
+        {
             AddStack(WorldState.Actors.Find(spell.TargetID)!, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -76,7 +78,9 @@ class HolyOrb(BossModule module) : Components.Exaflare(module, 6f)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HolyOrbFirst)
+        {
             Lines.Add(new(caster.Position, 6.8f * caster.Rotation.ToDirection(), Module.CastFinishAt(spell), 1d, 5, 3));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -92,7 +96,10 @@ class HolyOrb(BossModule module) : Components.Exaflare(module, 6f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -110,7 +117,10 @@ class ThinIce(BossModule module) : Components.ThinIce(module, 11f, true, stopAtW
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
     {
         if (_aoe2.Casters.Count != 0 && _aoe2.Casters[0].Check(pos))
+        {
             return true;
+        }
+
         var count = _aoe1.Casters.Count;
         var aoes = CollectionsMarshal.AsSpan(_aoe1.Casters);
         for (var i = 0; i < count; ++i)
@@ -145,7 +155,7 @@ class D133HraesvelgrStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 171, NameID = 4954, SortOrder = 6)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 171, NameID = 4954, SortOrder = 6)]
 public class D133Hraesvelgr(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(400f, -400f), 19.5f, 36)]);

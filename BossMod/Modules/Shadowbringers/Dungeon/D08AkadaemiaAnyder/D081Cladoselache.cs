@@ -36,7 +36,9 @@ sealed class AquaticLanceVoidzone(BossModule module) : Components.Voidzone(modul
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -44,7 +46,9 @@ sealed class AquaticLanceVoidzone(BossModule module) : Components.Voidzone(modul
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

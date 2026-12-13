@@ -13,7 +13,7 @@ enum OID : uint
     Boss = 0x3376
 }
 
-class AlisaieAI(BossModule module) : QuestBattle.RotationModule<AutoAlisaie>(module);
+class AlisaieAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<AutoAlisaie>(module);
 class AntiPersonnelMissile(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.AntiPersonnelMissile, 6f);
 class MRVMissile(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MRVMissile, 12f, 6);
 
@@ -28,7 +28,7 @@ public class TelotekGammaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69602, NameID = 10189)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69602, NameID = 10189)]
 public class TelotekGamma(WorldState ws, Actor primary) : BossModule(ws, primary, new(default, -180f), new ArenaBoundsCircle(20f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -36,7 +36,9 @@ public class TelotekGamma(WorldState ws, Actor primary) : BossModule(ws, primary
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

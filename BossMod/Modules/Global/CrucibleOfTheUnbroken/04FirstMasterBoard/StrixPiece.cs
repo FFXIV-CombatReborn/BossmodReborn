@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    StrixPiece = 0x4CB6,
-    Helper = 0x233C,
+    StrixPiece = 0x4CB6, // R=2.340
+    Helper = 0x233C, // R=0.500
     TomePiece = 0x4CB7, // R1.050, x8
     Puddle = 0x1EC0E0, // R0.500, x0 (spawn during fight), EventObj type
     Duck = 0x1EC0E1, // R0.500, x0 (spawn during fight), EventObj type
@@ -82,7 +82,9 @@ sealed class OnThePropertiesOfQuakes(BossModule module) : Components.PersistentI
         var enemies = module.Enemies((uint)OID.Gravity);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -90,7 +92,9 @@ sealed class OnThePropertiesOfQuakes(BossModule module) : Components.PersistentI
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -126,7 +130,9 @@ sealed class OnThePropertiesOfFloods(BossModule module) : Components.PersistentI
         var enemies = module.Enemies((uint)OID.Duck);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -134,7 +140,9 @@ sealed class OnThePropertiesOfFloods(BossModule module) : Components.PersistentI
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -179,7 +187,9 @@ sealed class MagicalMalletTheory(BossModule module) : Components.PersistentInver
         var enemies = module.Enemies((uint)OID.Puddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -187,7 +197,9 @@ sealed class MagicalMalletTheory(BossModule module) : Components.PersistentInver
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

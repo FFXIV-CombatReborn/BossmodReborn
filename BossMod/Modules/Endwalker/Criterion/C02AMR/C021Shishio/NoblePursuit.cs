@@ -18,13 +18,18 @@ sealed class NoblePursuit(BossModule module) : Components.GenericAOEs(module)
         var countRings = _rings.Count;
         var total = countCharges + countRings;
         if (total == 0)
+        {
             return [];
+        }
 
         var firstActivation = countCharges > 0 ? _charges[0].Activation : countRings > 0 ? _rings[0].Activation : default;
         var deadline = firstActivation.AddSeconds(2.5d);
 
         if (_buffer.Length < total)
+        {
             _buffer = new AOEInstance[total];
+        }
+
         var aoes = _buffer;
         var index = 0;
         var i = 0;
@@ -32,7 +37,10 @@ sealed class NoblePursuit(BossModule module) : Components.GenericAOEs(module)
         while (i < countCharges)
         {
             if (_charges[i].Activation <= deadline)
+            {
                 aoes[index++] = _charges[i];
+            }
+
             ++i;
         }
 
@@ -40,7 +48,10 @@ sealed class NoblePursuit(BossModule module) : Components.GenericAOEs(module)
         while (i < countRings)
         {
             if (_rings[i].Activation <= deadline)
+            {
                 aoes[index++] = _rings[i];
+            }
+
             ++i;
         }
 
@@ -107,7 +118,10 @@ sealed class NoblePursuit(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.SNoblePursuitFirst:
             case (uint)AID.SNoblePursuitRest:
                 if (_charges.Count != 0)
+                {
                     _charges.RemoveAt(0);
+                }
+
                 ++NumCasts;
                 break;
             case (uint)AID.NLevinburst:

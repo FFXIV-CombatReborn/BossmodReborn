@@ -41,7 +41,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Smackdown = 2068,
+    Smackdown = 2068, // Accuracy and damage dealt are increased.
     DownForTheCount = 783 // 295E->player, extra=0xEC7
 }
 
@@ -54,7 +54,7 @@ class NexusOfThunder(BossModule module) : Components.SimpleAOEs(module, (uint)AI
 class CoiledLevin(BossModule module) : Components.SimpleAOEs(module, (uint)AID.CoiledLevin1, 6f);
 class LightningVoidzone(BossModule module) : Components.Voidzone(module, 6f, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.LightningVoidzone));
 
-class ThancredAI(BossModule module) : QuestBattle.RotationModule<AutoThancred>(module);
+class ThancredAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<AutoThancred>(module);
 
 class AutoThancred(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
 {
@@ -67,7 +67,9 @@ class AutoThancred(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
         }
 
         if (primaryTarget == null)
+        {
             return;
+        }
 
         var distance = Player.DistanceToHitbox(primaryTarget);
 
@@ -76,11 +78,15 @@ class AutoThancred(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
             UseAction(Roleplay.AID.Smackdown, Player, -100f);
 
             if (Player.FindStatus(SID.Smackdown) != null)
+            {
                 UseAction(Roleplay.AID.RoughDivide, primaryTarget, -100f);
+            }
         }
 
         if (Player.HPMP.CurHP * 2 < Player.HPMP.MaxHP)
+        {
             UseAction(Roleplay.AID.SoothingPotion, Player, -100f);
+        }
 
         switch (ComboAction)
         {
@@ -114,7 +120,7 @@ class RanjitStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69155, NameID = 8374)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69155, NameID = 8374)]
 public class Ranjit(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(-203f, 395f), 19.5f, 20)]);

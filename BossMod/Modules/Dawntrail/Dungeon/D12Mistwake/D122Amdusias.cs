@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Amdusias = 0x4A77, // R3.96
     PoisonCloud = 0x4A78, // R1.2
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x15, Helper type
 }
 
 public enum AID : uint
@@ -126,7 +126,10 @@ sealed class Burst(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var deadline = aoes[0].Activation.AddSeconds(1d);
         var isNotLastSet = aoes[^1].Activation > deadline;

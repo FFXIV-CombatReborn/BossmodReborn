@@ -5,7 +5,25 @@ class P4Twisters(BossModule module) : BossComponent(module)
 {
     private readonly List<Actor> _twisters = module.Enemies((uint)OID.Twister);
     private readonly List<WPos> _predictedPositions = [];
-    private IEnumerable<Actor> ActiveTwisters => _twisters.Where(t => t.EventState != 7);
+    private readonly List<Actor> _activeTwisters = [];
+
+    // note: returns a shared buffer, which is overwritten by the next access
+    private List<Actor> ActiveTwisters
+    {
+        get
+        {
+            _activeTwisters.Clear();
+            foreach (var a in _twisters)
+            {
+                if (a.EventState != 7)
+                {
+                    _activeTwisters.Add(a);
+                }
+            }
+
+            return _activeTwisters;
+        }
+    }
 
     private const float PredictBeforeCastFinish = 0; // 0.5f
     private const float PredictAvoidRadius = 2; // 5
@@ -14,29 +32,45 @@ class P4Twisters(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (_predictedPositions.Count == 0 && (Module.PrimaryActor.CastInfo?.IsSpell(AID.Twister) ?? false) && Module.PrimaryActor.CastInfo.NPCRemainingTime <= PredictBeforeCastFinish)
-            _predictedPositions.AddRange(Raid.WithoutSlot(false, true, true).Select(a => a.Position));
+        {
+            foreach (var a in Raid.WithoutSlot(false, true, true))
+            {
+                _predictedPositions.Add(a.Position);
+            }
+        }
         if (_twisters.Count > 0)
+        {
             _predictedPositions.Clear();
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Module.PrimaryActor.CastInfo?.IsSpell(AID.Twister) ?? false)
+        {
             hints.Add("Move!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         foreach (var p in _predictedPositions)
+        {
             hints.AddForbiddenZone(new SDCircle(p, PredictAvoidRadius), Module.CastFinishAt(Module.PrimaryActor.CastInfo));
+        }
+
         foreach (var t in ActiveTwisters)
+        {
             hints.AddForbiddenZone(new SDCircle(t.Position, t.HitboxRadius + TwisterCushion));
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var twister in ActiveTwisters)
+        {
             Arena.ZoneCircleOutline(twister.Position, twister.HitboxRadius, Colors.Danger);
+        }
     }
 }
 
@@ -44,12 +78,32 @@ class P4Dreadknights(BossModule module) : BossComponent(module)
 {
     private Actor? _target;
     private readonly List<Actor> _dreadknights = module.Enemies((uint)OID.Dreadknight);
-    public IEnumerable<Actor> ActiveDreadknights => _dreadknights.Where(a => !a.IsDead);
+    private readonly List<Actor> _activeDreadknights = [];
+
+    // note: returns a shared buffer, which is overwritten by the next access
+    public List<Actor> ActiveDreadknights
+    {
+        get
+        {
+            _activeDreadknights.Clear();
+            foreach (var a in _dreadknights)
+            {
+                if (!a.IsDead)
+                {
+                    _activeDreadknights.Add(a);
+                }
+            }
+
+            return _activeDreadknights;
+        }
+    }
 
     public override void Update()
     {
-        if (!ActiveDreadknights.Any())
+        if (ActiveDreadknights.Count == 0)
+        {
             _target = null;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -80,14 +134,18 @@ class P4Dreadknights(BossModule module) : BossComponent(module)
         {
             Arena.Actor(a);
             if (_target != null)
+            {
                 Arena.AddLine(a.Position, _target.Position, Colors.Danger);
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if ((AID)spell.Action.ID == AID.UnwovenWill)
+        {
             _target = WorldState.Actors.Find(spell.MainTargetID);
+        }
     }
 }
 

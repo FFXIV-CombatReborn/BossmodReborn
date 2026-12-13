@@ -38,6 +38,12 @@ public enum AID : uint
     Condescension = 29602 // Boss->player, 5.0s cast, single-target
 }
 
+public enum IconID : uint
+{
+    AhkMornStack = 305, // player
+    TankBuster = 218, // player // Tank Buster
+}
+
 abstract class TurmoilInner(BossModule module, uint aid) : Components.SimpleAOEs(module, aid, 22f);
 class InnerTurmoil(BossModule module) : TurmoilInner(module, (uint)AID.InnerTurmoil);
 class PhantomInnerTurmoil(BossModule module) : TurmoilInner(module, (uint)AID.PhantomInnerTurmoil);
@@ -61,13 +67,17 @@ class MirageAdmonishment(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (id == 0x11D3 && actor.OID is (uint)OID.MirageDragon1 or (uint)OID.MirageDragon2)
+        {
             _aoes.Add(new(rect, actor.Position.Quantized(), actor.Rotation, WorldState.FutureTime(12d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MirageAdmonishment)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -78,7 +88,9 @@ class Antipathy(BossModule module) : Components.ConcentricAOEs(module, _shapes)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Antipathy1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -104,7 +116,9 @@ class AkhMorn(BossModule module) : Components.UniformStackSpread(module, 6f, def
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.AkhMornFirst)
+        {
             AddStack(WorldState.Actors.Find(spell.TargetID)!, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

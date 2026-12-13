@@ -17,29 +17,46 @@ sealed class AlexandrianBanishIII(BossModule module) : Components.GenericBaitSta
     {
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         if (CurrentBaits.Ref(0).Target != pc)
+        {
             base.DrawArenaBackground(pcSlot, pc);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         if (CurrentBaits.Ref(0).Target == pc)
+        {
             Arena.ZoneCircleOutline(pc.Position, 4f, Colors.Safe);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         if (CurrentBaits.Ref(0).Target == actor)
+        {
             hints.Add("Intersect marked tiles to share damage over distance!");
+        }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     private WPos lastPos;

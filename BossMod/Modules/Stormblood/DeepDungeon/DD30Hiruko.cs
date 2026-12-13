@@ -34,5 +34,5 @@ class DD30HirukoStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus, LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 542, NameID = 7482)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 542, NameID = 7482)]
 public class DD30Hiruko(WorldState ws, Actor primary) : HoHArena1(ws, primary);

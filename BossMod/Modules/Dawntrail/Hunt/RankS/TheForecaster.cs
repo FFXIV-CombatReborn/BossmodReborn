@@ -37,6 +37,18 @@ public enum AID : uint
     ClimateChangeStatusEffect = 39133 // Boss->self, no cast, single-target
 }
 
+public enum SID : uint
+{
+    ChanceOfWildfires = 4011, // Boss->Boss, extra=0x0
+    ChanceOfHyperelectricity = 4012, // Boss->Boss, extra=0x0
+    ChanceOfGaleForceWinds = 4013, // Boss->Boss, extra=0x0
+    ChanceOfBlizzards = 4014, // Boss->Boss, extra=0x0
+    RevisedToWildfires = 4073, // Boss->Boss, extra=0x0
+    RevisedToBlizzards = 4074, // Boss->Boss, extra=0x0
+    RevisedToHyperelectricity = 4075, // Boss->Boss, extra=0x0
+    RevisedToGaleForceWinds = 4076, // Boss->Boss, extra=0x0
+}
+
 sealed class FloodConditions(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FloodConditions, 6f);
 sealed class GaleForceWinds(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GaleForceWinds, new AOEShapeRect(40f, 20f));
 sealed class Hyperelectricity(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Hyperelectricity, 10f);
@@ -56,7 +68,10 @@ sealed class ForecastClimateChange(BossModule module) : Components.GenericAOEs(m
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var aoe0Shape = aoes[0].Shape;
@@ -66,11 +81,16 @@ sealed class ForecastClimateChange(BossModule module) : Components.GenericAOEs(m
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else if ((aoe0Shape == circle || aoe0Shape == donut) && (aoe.Shape == donut || aoe.Shape == circle))
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes[..max];
     }
@@ -108,7 +128,10 @@ sealed class ForecastClimateChange(BossModule module) : Components.GenericAOEs(m
             case (uint)AID.WeatherChannelFirstDonut:
             case (uint)AID.WeatherChannelFirstRect:
                 if (shapes.Length == 0)  // if people join fight late, shapes might be empty
+                {
                     return;
+                }
+
                 AddAOE(shapes[0]);
                 AddAOE(shapes[1], 3.1f);
                 AddAOE(shapes[2], 6.1f);
@@ -118,7 +141,10 @@ sealed class ForecastClimateChange(BossModule module) : Components.GenericAOEs(m
         void AdjustForClimateChange(AOEShape shapeOld, AOEShape shapeNew)
         {
             if (shapes.Length == 0) // if people join fight late, shapes might be empty
+            {
                 return;
+            }
+
             for (var i = 0; i < 3; ++i)
             {
                 if (shapes[i] == shapeOld)
@@ -134,6 +160,7 @@ sealed class ForecastClimateChange(BossModule module) : Components.GenericAOEs(m
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.WeatherChannelFirstCircle:
@@ -147,6 +174,7 @@ sealed class ForecastClimateChange(BossModule module) : Components.GenericAOEs(m
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 

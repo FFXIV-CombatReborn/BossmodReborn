@@ -6,7 +6,7 @@ public enum OID : uint
     BallLightning = 0x2606, // R1.0
     StreakLightning = 0x2607, // R1.2
     Electricwall = 0x1EA1A1, // R2.0
-    Helper = 0x261B
+    Helper = 0x261B // R0.500, x24, Helper type
 }
 
 public enum AID : uint

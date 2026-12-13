@@ -11,13 +11,19 @@ sealed class SidewiseSpark(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var first = _aoes[0];
         var sameTime = count > 1 && first.Activation == _aoes[1].Activation;
         _visible[0] = first with { Color = count == 1 || sameTime ? default : Colors.Danger };
         if (max > 1)
+        {
             _visible[1] = _aoes[1] with { Risky = sameTime };
+        }
+
         return _visible.AsSpan(0, max);
     }
 
@@ -50,7 +56,9 @@ sealed class SidewiseSpark(BossModule module) : Components.GenericAOEs(module)
                 _ => default
             };
             if (offset != default)
+            {
                 AddOrReplace(actor, cone, actor.Position, actor.Rotation + offset, WorldState.FutureTime(8d));
+            }
         }
     }
 
@@ -67,7 +75,10 @@ sealed class SidewiseSpark(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.Burst:
                 var index = IndexOf(caster.InstanceID);
                 if (index >= 0)
+                {
                     _aoes.RemoveAt(index);
+                }
+
                 break;
         }
     }
@@ -78,7 +89,9 @@ sealed class SidewiseSpark(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < count; ++i)
         {
             if (_aoes[i].ActorID == actorID)
+            {
                 return i;
+            }
         }
         return -1;
     }
@@ -88,9 +101,14 @@ sealed class SidewiseSpark(BossModule module) : Components.GenericAOEs(module)
         var aoe = new AOEInstance(shape, origin, rotation, activation, actorID: caster.InstanceID);
         var index = IndexOf(caster.InstanceID);
         if (index >= 0)
+        {
             _aoes[index] = aoe;
+        }
         else
+        {
             _aoes.Add(aoe);
+        }
+
         _aoes.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
     }
 }

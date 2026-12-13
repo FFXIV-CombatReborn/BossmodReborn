@@ -6,7 +6,7 @@ public enum OID : uint
     ArenaFeatures = 0x1EA1A1, // R2.0
     CrackedCrystal1 = 0x48E7, // R1.2
     CrackedCrystal2 = 0x48E6, // R0.7
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x25 (spawn during fight), Helper type
 }
 
 public enum AID : uint

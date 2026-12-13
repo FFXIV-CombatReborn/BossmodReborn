@@ -47,14 +47,18 @@ sealed class Gunberd(BossModule module) : Components.GenericAOEs(module, (uint)A
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_active && !_aoe[0].Check(actor.Position))
+        {
             hints.Add(WarningText);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (_active)
+        {
             hints.AddPredictedDamage(Raid.WithSlot().Mask(), _aoe[0].Activation);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -69,7 +73,9 @@ sealed class Gunberd(BossModule module) : Components.GenericAOEs(module, (uint)A
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Gunberd)
+        {
             _active = false;
+        }
     }
 }
 
@@ -80,13 +86,17 @@ sealed class AetherochemicalGrenado(BossModule module) : Components.GenericBaitA
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.AetherochemicalGrenadoVisual && WorldState.Actors.Find(spell.TargetID) is Actor target)
+        {
             CurrentBaits.Add(new(caster, target, _shape, Module.CastFinishAt(spell, 0.8d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.AetherochemicalGrenado)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -102,15 +112,21 @@ class LockOn(BossModule module) : Components.GenericAOEs(module)
         var countC = _casters.Count;
         var countA = _aoes.Count;
         if (countC == 0 && countA == 0)
+        {
             return [];
+        }
+
         var aoes = _aoesBuffer;
         aoes.Clear();
         if (countC != 0)
+        {
             for (var i = 0; i < countC; ++i)
             {
                 var c = _casters[i];
                 aoes.Add(new(circle, c.Item1.Position, default, c.Item2));
             }
+        }
+
         aoes.AddRange(_aoes);
         return CollectionsMarshal.AsSpan(aoes);
     }
@@ -118,7 +134,9 @@ class LockOn(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.LockOn)
+        {
             _casters.Add((actor, WorldState.FutureTime(6.6d)));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -140,7 +158,9 @@ class LockOn(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.LockOn1 or (uint)AID.LockOn2)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -163,7 +183,7 @@ class VergiliaVanCorculumStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan, Kagekazu (ported from upstream by LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69919, NameID = 10572)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan, Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69919, NameID = 10572)]
 public class VergiliaVanCorculum(WorldState ws, Actor primary) : BossModule(ws, primary, arenaCenter, arena)
 {
     private static readonly WPos arenaCenter = new(-0.07f, -79);
@@ -173,7 +193,9 @@ public class VergiliaVanCorculum(WorldState ws, Actor primary) : BossModule(ws, 
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

@@ -9,7 +9,9 @@ sealed class P4FateCalibrationAlphaStillnessMotion(BossModule module) : Componen
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_first != Requirement.None)
+        {
             hints.Add($"Movement: {_first} -> {(_second != Requirement.None ? _second.ToString() : "???")}");
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -27,7 +29,10 @@ sealed class P4FateCalibrationAlphaStillnessMotion(BossModule module) : Componen
                 break;
             case (uint)AID.FateCalibrationAlphaSacrament: // TODO: this is a hack, I've never seen stilness 2...
                 if (_second == Requirement.None)
+                {
                     _second = Requirement.Stay;
+                }
+
                 break;
             case (uint)AID.FateCalibrationAlphaResolveOrdainedMotion:
             case (uint)AID.FateCalibrationAlphaResolveOrdainedStillness:
@@ -69,7 +74,9 @@ sealed class P4FateCalibrationAlphaDebuffs(BossModule module) : Components.Unifo
                     Debuffs[defamationSlot] = Debuff.Defamation;
                     var defamationTarget = Raid[defamationSlot];
                     if (defamationTarget != null)
+                    {
                         AddSpread(defamationTarget, WorldState.FutureTime(20.1d));
+                    }
                 }
                 break;
             case (uint)AID.FateCalibrationAlphaSharedSentence:
@@ -79,7 +86,9 @@ sealed class P4FateCalibrationAlphaDebuffs(BossModule module) : Components.Unifo
                     Debuffs[sharedSlot] = Debuff.SharedSentence;
                     var sharedTarget = Raid[sharedSlot];
                     if (sharedTarget != null)
+                    {
                         AddStack(sharedTarget, WorldState.FutureTime(20.1d), _avoidMask); // note: avoid mask is typically empty here, since aggravated assaults happen later
+                    }
                 }
                 break;
             case (uint)AID.FateCalibrationAlphaAggravatedAssault:
@@ -89,7 +98,9 @@ sealed class P4FateCalibrationAlphaDebuffs(BossModule module) : Components.Unifo
                     Debuffs[avoidSlot] = Debuff.AggravatedAssault;
                     _avoidMask.Set(avoidSlot);
                     foreach (ref var s in Stacks.AsSpan())
+                    {
                         s.ForbiddenPlayers = _avoidMask;
+                    }
                 }
                 break;
         }
@@ -108,10 +119,16 @@ sealed class P4FateCalibrationAlphaSacrament(BossModule module) : Components.Gen
     {
         var count = _casters.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -124,14 +141,18 @@ sealed class P4FateCalibrationAlphaSacrament(BossModule module) : Components.Gen
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (_safespots != null)
+        {
             movementHints.Add(actor.Position, _safespots[slot], Colors.Safe);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (_safespots != null)
+        {
             Arena.ZoneCircleOutline(_safespots[pcSlot], 1f, Colors.Safe);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -141,7 +162,10 @@ sealed class P4FateCalibrationAlphaSacrament(BossModule module) : Components.Gen
             case (uint)AID.FateCalibrationAlphaSacrament:
                 _casters.Add((caster, WorldState.FutureTime(18.1d)));
                 if (_casters.Count == 3)
+                {
                     InitSafeSpots();
+                }
+
                 break;
             case (uint)AID.FateCalibrationAlphaResolveSacrament:
                 _casters.RemoveAll(c => c.caster == caster);
@@ -155,7 +179,9 @@ sealed class P4FateCalibrationAlphaSacrament(BossModule module) : Components.Gen
         var safeClone = Module.Enemies((uint)OID.PerfectAlexander).Find(a => a != ((TEA)Module).PerfectAlex() && _casters.FindIndex(c => c.caster == a) < 0);
         var debuffs = Module.FindComponent<P4FateCalibrationAlphaDebuffs>();
         if (safeClone == null || debuffs == null)
+        {
             return;
+        }
 
         var dirToSafe = (safeClone.Position - Arena.Center).Normalized();
         _safespots = new WPos[PartyState.MaxPartySize];

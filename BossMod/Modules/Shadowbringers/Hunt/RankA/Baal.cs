@@ -31,18 +31,28 @@ class SewageWave(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else if (i == 1)
+            {
                 aoes[i] = aoe with { Risky = false };
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -59,13 +69,17 @@ class SewageWave(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.SewageWaveFirst1 or (uint)AID.SewageWaveFirst2)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.SewageWaveSecond1 or (uint)AID.SewageWaveSecond2)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 

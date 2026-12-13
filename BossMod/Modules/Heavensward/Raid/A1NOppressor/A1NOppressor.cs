@@ -66,7 +66,9 @@ sealed class Prey(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.FindStatus((uint)SID.Prey) != null)
+        {
             hints.Add("Targeted by missiles!", false);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -78,7 +80,9 @@ sealed class DamageUp(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Module.PrimaryActor.FindStatus((uint)SID.DamageUp) != null && !Module.PrimaryActor.IsDead)
+        {
             hints.Add("Move the bosses apart!");
+        }
     }
 }
 
@@ -98,12 +102,20 @@ sealed class A1NOppressorStates : StateMachineBuilder
             .Raw.Update = () =>
             {
                 if (!module.PrimaryActor.IsDeadOrDestroyed)
+                {
                     return false;
+                }
+
                 var second = module.Enemies((uint)OID.OppressorZeroFive);
                 var count = second.Count;
                 for (var i = 0; i < count; ++i)
+                {
                     if (!second[i].IsDeadOrDestroyed)
+                    {
                         return false;
+                    }
+                }
+
                 return true;
             };
     }

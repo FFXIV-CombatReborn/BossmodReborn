@@ -13,7 +13,9 @@ sealed class GoldenSilverFlame(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (DebuffsAtPosition(actor.Position) != _debuffs[slot])
+        {
             hints.Add("Go to correct cell!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -27,7 +29,9 @@ sealed class GoldenSilverFlame(BossModule module) : BossComponent(module)
         {
             var color = Colors.SafeFromAOE;
             foreach (var c in SafeCenters(_debuffs[pcSlot]))
+            {
                 Arena.ZoneRect(c, new WDir(1f, 0f), _shape.HalfWidth, _shape.HalfWidth, _shape.HalfWidth, color);
+            }
         }
     }
 
@@ -41,10 +45,15 @@ sealed class GoldenSilverFlame(BossModule module) : BossComponent(module)
         };
 
         if (debuff == 0)
+        {
             return;
+        }
+
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             _debuffs[slot] |= debuff;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -71,7 +80,9 @@ sealed class GoldenSilverFlame(BossModule module) : BossComponent(module)
         {
             var a = casters[i];
             if (_shape.Check(pos, a.Position, a.CastInfo!.Rotation))
+            {
                 ++count;
+            }
         }
         return count;
     }
@@ -82,9 +93,15 @@ sealed class GoldenSilverFlame(BossModule module) : BossComponent(module)
         var limit = Arena.Center + new WDir(20f, 20f);
         var first = Arena.Center - new WDir(15f, 15f);
         for (var x = first.X; x < limit.X; x += 10f)
+        {
             for (var z = first.Z; z < limit.Z; z += 10f)
+            {
                 if (DebuffsAtPosition(new WPos(x, z)) == debuff)
+                {
                     yield return new(x, z);
+                }
+            }
+        }
     }
 }
 

@@ -25,6 +25,7 @@ sealed class AlexandrianThunderIV(BossModule module) : Components.GenericAOEs(mo
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.AlexandrianThunderIVCircle1:
@@ -34,5 +35,6 @@ sealed class AlexandrianThunderIV(BossModule module) : Components.GenericAOEs(mo
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }

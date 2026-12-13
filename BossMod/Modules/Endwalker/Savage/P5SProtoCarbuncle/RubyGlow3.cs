@@ -22,10 +22,16 @@ sealed class RubyGlow3(BossModule module) : RubyGlowCommon(module, (uint)AID.Rub
         var len = quadrants.Length;
         var aoesLen = len;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < len; ++i)
+        {
             aoes[i] = new(ShapeQuadrant, QuadrantCenter(quadrants[i]));
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
@@ -54,6 +60,8 @@ sealed class RubyGlow3(BossModule module) : RubyGlowCommon(module, (uint)AID.Rub
         };
 
         if (order >= 0)
+        {
             _aoeQuadrants[order][QuadrantForPosition(caster.Position)] = true;
+        }
     }
 }

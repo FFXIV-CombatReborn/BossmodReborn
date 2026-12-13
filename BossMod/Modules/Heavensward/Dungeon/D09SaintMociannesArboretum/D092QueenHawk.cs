@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x1432, // R2.4
     KnightHawk = 0x1433, // R1.08
     PoisonVoidzone = 0x1E8FCA, // R0.5
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint
@@ -82,7 +82,9 @@ sealed class Apitoxin(BossModule module) : Components.VoidzoneAtCastTarget(modul
         var enemies = module.Enemies((uint)OID.PoisonVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -90,7 +92,9 @@ sealed class Apitoxin(BossModule module) : Components.VoidzoneAtCastTarget(modul
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

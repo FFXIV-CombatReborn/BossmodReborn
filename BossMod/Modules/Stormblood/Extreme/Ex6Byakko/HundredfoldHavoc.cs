@@ -24,7 +24,10 @@ sealed class HundredfoldHavoc(BossModule module) : Components.Exaflare(module, 5
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }

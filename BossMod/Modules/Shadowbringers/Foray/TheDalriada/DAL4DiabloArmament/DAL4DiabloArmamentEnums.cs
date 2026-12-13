@@ -9,7 +9,7 @@ public enum OID : uint
     DiabolicGate2 = 0x1EB1D7, // R0.5
     DiabolicGate3 = 0x1EB1D6, // R0.5
     DiabolicGate4 = 0x1EB1D9, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x33, mixed types
 }
 
 public enum AID : uint

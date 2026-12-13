@@ -25,14 +25,20 @@ sealed class StormsOfAsphodelos(BossModule module) : BossComponent(module)
         foreach ((var i, var player) in Raid.WithSlot(true, true, true))
         {
             if (!(player.Tether.Target == Module.PrimaryActor.InstanceID))
+            {
                 continue;
+            }
+
             _tetherTargets.Set(i);
 
             ++aoesPerPlayer[i];
             foreach ((var j, var other) in Raid.WithSlot(false, true, true))
             {
                 if (!(other != player && other.Position.InCircle(player.Position, _beaconAOE.Radius)))
+                {
                     continue;
+                }
+
                 ++aoesPerPlayer[j];
                 _closeToTetherTarget.Set(j);
             }
@@ -53,7 +59,9 @@ sealed class StormsOfAsphodelos(BossModule module) : BossComponent(module)
         {
             var target = Raid.WithoutSlot(false, true, true).ClosestTo(twister.Position);
             if (target == null)
+            {
                 continue; // there are no alive players - target list will be left empty
+            }
 
             _twisterTargets.Add(target);
             foreach ((var j, var other) in FindPlayersInWinds(twister, target))
@@ -63,8 +71,12 @@ sealed class StormsOfAsphodelos(BossModule module) : BossComponent(module)
         }
 
         for (var i = 0; i < aoesPerPlayer.Length; ++i)
+        {
             if (aoesPerPlayer[i] > 1)
+            {
                 _hitByMultipleAOEs.Set(i);
+            }
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -130,7 +142,10 @@ sealed class StormsOfAsphodelos(BossModule module) : BossComponent(module)
         {
             var tethered = _tetherTargets[i];
             if (tethered)
+            {
                 Arena.AddLine(Module.PrimaryActor.Position, player.Position, player.Role == Role.Tank ? Colors.Safe : Colors.Danger);
+            }
+
             var active = tethered || _bossTargets[i] || _twisterTargets.Contains(player);
             var failing = (_hitByMultipleAOEs | _closeToTetherTarget)[i];
             Arena.Actor(player, active ? Colors.Danger : (failing ? Colors.PlayerInteresting : Colors.PlayerGeneric), drawWorld: active || failing ? true : null);

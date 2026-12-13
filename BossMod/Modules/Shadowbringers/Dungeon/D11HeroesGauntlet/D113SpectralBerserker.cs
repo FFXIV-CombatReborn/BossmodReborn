@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x2EFD, // R3.0
     Rubble = 0x2EFE, // R2.5
     Crater = 0x1EA1A1, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, Helper type
 }
 
 public enum AID : uint
@@ -33,6 +33,11 @@ public enum IconID : uint
 {
     Stackmarker = 93, // player
     Spreadmarker = 229 // player
+}
+
+public enum SID : uint
+{
+    MagicVulnUp = 1138, // Magic damage taken is increased.
 }
 
 sealed class BeastlyFuryArenaChange(BossModule module) : Components.GenericAOEs(module)
@@ -107,7 +112,9 @@ sealed class WildAnguish1(BossModule module) : Components.StackWithCastTargets(m
         for (var i = 0; i < count; ++i)
         {
             if (!rubble[i].IsDead)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -117,7 +124,9 @@ sealed class WildAnguish1(BossModule module) : Components.StackWithCastTargets(m
         if (IsQuadrupleStack(Module))
         { }
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -125,7 +134,9 @@ sealed class WildAnguish1(BossModule module) : Components.StackWithCastTargets(m
         if (IsQuadrupleStack(Module))
         { }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -133,7 +144,9 @@ sealed class WildAnguish1(BossModule module) : Components.StackWithCastTargets(m
         if (IsQuadrupleStack(Module))
         { }
         else
+        {
             base.DrawArenaForeground(pcSlot, pc);
+        }
     }
 }
 
@@ -144,14 +157,18 @@ sealed class WildAnguish2(BossModule module) : Components.GenericTowers(module)
     public override void Update()
     {
         if (Towers.Count != 0 && _sp.Spreads.Count == 0)
+        {
             Towers.Clear();
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         // theoretically it would be 8.5 (rubble hitboxradius + aoe hitbox radius), but that makes it harder to spread out correctly, because then we would need to spread rubbles twice as far apart
         if (actor.OID == (uint)OID.Rubble)
+        {
             Towers.Add(new(actor.Position, actor.HitboxRadius, activation: WorldState.FutureTime(6.1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -313,5 +330,5 @@ sealed class D113SpectralBerserkerStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 737u, NameID = 9511u)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 737u, NameID = 9511u)]
 public sealed class D113SpectralBerserker(WorldState ws, Actor primary) : BossModule(ws, primary, new(750f, 482f), new ArenaBoundsSquare(22.5f));

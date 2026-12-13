@@ -10,7 +10,7 @@ public enum OID : uint
     SpiralPattern1 = 0x1EB216, // R0.5
     FrigidPulseJump = 0x1EB1E7, // R0.5
     FireBrandJump = 0x1EB1E8, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x16 (spawn during fight), Helper type
 }
 
 public enum AID : uint
@@ -74,4 +74,9 @@ public enum AID : uint
 public enum SID : uint
 {
     OneMind = 2553 // none->Boss/Dawon, extra=0x0
+}
+
+public enum TetherID : uint
+{
+    OneMind = 12, // Boss->DawonTheYounger
 }

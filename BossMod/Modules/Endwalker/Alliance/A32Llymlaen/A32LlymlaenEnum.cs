@@ -7,7 +7,7 @@ public enum OID : uint
     Thalaos = 0x4027, // R6.3
     SeaFoam = 0x4029, // R1.5
     Trident = 0x4025, // R3.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x25, 523 type
 }
 
 public enum AID : uint

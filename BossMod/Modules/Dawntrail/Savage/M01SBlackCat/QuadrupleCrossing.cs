@@ -21,7 +21,10 @@ sealed class QuadrupleCrossingProtean(BossModule module) : Components.GenericBai
             var len = party.Length;
 
             if (_distances.Length < len)
+            {
                 _distances = new (Actor, float)[len];
+            }
+
             var distances = _distances;
 
             for (var i = 0; i < len; ++i)
@@ -38,7 +41,9 @@ sealed class QuadrupleCrossingProtean(BossModule module) : Components.GenericBai
                 for (var j = i + 1; j < len; ++j)
                 {
                     if (distances[j].distSq < distances[selIdx].distSq)
+                    {
                         selIdx = j;
+                    }
                 }
 
                 if (selIdx != i)
@@ -55,7 +60,9 @@ sealed class QuadrupleCrossingProtean(BossModule module) : Components.GenericBai
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (_clone != null && CurrentBaits.Count == 0)
+        {
             Arena.Actor(_clone.Position + 10f * (_clone.Rotation + _jumpDirection).ToDirection(), _clone.Rotation, Colors.Object);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -83,7 +90,10 @@ sealed class QuadrupleCrossingProtean(BossModule module) : Components.GenericBai
                 break;
             case (uint)AID.NailchipperAOE:
                 if (NumCasts == 8)
+                {
                     ForbiddenPlayers.Set(Raid.FindSlot(spell.TargetID));
+                }
+
                 break;
         }
     }
@@ -117,7 +127,9 @@ sealed class QuadrupleCrossingProtean(BossModule module) : Components.GenericBai
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (NumCasts < 8 || tether.ID != (uint)TetherID.Soulshade)
+        {
             return; // not relevant tether
+        }
 
         if (_clone == null)
         {
@@ -141,7 +153,10 @@ sealed class QuadrupleCrossingAOE(BossModule module) : Components.GenericAOEs(mo
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!ready)
+        {
             return [];
+        }
+
         var count = _aoes.Count;
         var max = count > 4 ? 4 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
@@ -166,10 +181,15 @@ sealed class QuadrupleCrossingAOE(BossModule module) : Components.GenericAOEs(mo
             case (uint)AID.LeapingQuadrupleCrossingShadeAOE:
                 ++NumCasts;
                 if (_aoes.Count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 break;
         }
         if (_aoes.Count == 8)
+        {
             ready = true;
+        }
     }
 }

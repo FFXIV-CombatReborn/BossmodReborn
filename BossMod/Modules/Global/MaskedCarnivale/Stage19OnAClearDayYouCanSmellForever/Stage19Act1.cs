@@ -16,6 +16,21 @@ public enum AID : uint
     OffalBreath = 15076 // Boss->location, 3.5s cast, range 6 circle, interruptible, voidzone
 }
 
+public enum SID : uint
+{
+    Reflect = 518, // Boss->Boss, extra=0x0
+    Paralysis = 17, // Boss->player, extra=0x0
+    Silence = 7, // Boss->player, extra=0x0
+    Blind = 15, // Boss->player, extra=0x0
+    Slow = 9, // Boss->player, extra=0x0
+    Heavy = 14, // Boss->player, extra=0x32
+    Nausea = 2388, // Boss->player, extra=0x0
+    Poison = 18, // Boss->player, extra=0x0
+    Leaden = 67, // none->player, extra=0x3C
+    Pollen = 19, // none->player, extra=0x0
+    Stun = 149, // 2729->player, extra=0x0
+}
+
 sealed class BadBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BadBreath, new AOEShapeCone(17.775f, 60f.Degrees()));
 sealed class VineProbe(BossModule module) : Components.SimpleAOEs(module, (uint)AID.VineProbe, new AOEShapeRect(11.775f, 4f));
 sealed class OffalBreath(BossModule module) : Components.CastInterruptHint(module, (uint)AID.OffalBreath);
@@ -26,7 +41,9 @@ sealed class OffalBreathVoidzone(BossModule module) : Components.VoidzoneAtCastT
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

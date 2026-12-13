@@ -17,7 +17,9 @@ sealed class DispersedCondensedAero(BossModule module) : BossComponent(module)
         {
             var a = party[i];
             if (a != actor && a.Role == Role.Tank == tanks && a.Position.InCircle(actor.Position, radius))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -61,25 +63,35 @@ sealed class DispersedCondensedAero(BossModule module) : BossComponent(module)
         {
             var tank = WorldState.Actors.Find(Module.PrimaryActor.TargetID);
             if (tank != null)
+            {
                 Arena.ZoneCircleOutline(tank.Position, _radiusCondensed, Colors.Danger);
+            }
         }
         else
         {
             foreach (var tank in Raid.WithoutSlot(false, true, true))
+            {
                 if (tank.Role == Role.Tank)
+                {
                     Arena.ZoneCircleOutline(tank.Position, _radiusDispersed, Colors.Danger);
+                }
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.CondensedAero)
+        {
             _condensed = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.CondensedAeroAOE or (uint)AID.DispersedAeroAOE)
+        {
             Done = true;
+        }
     }
 }

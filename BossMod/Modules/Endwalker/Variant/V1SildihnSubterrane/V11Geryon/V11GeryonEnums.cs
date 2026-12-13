@@ -6,7 +6,7 @@ public enum OID : uint
     PowderKegBlue = 0x39C9, // R1.0
     PowderKegRed = 0x398C, // R1.0
     SludgeVoidzone = 0x1EB7F0, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x10, Helper type
 }
 
 public enum AID : uint

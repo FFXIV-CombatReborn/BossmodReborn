@@ -18,5 +18,5 @@ sealed class VoidBlizzard(BossModule module) : Components.StackWithCastTargets(m
 sealed class VoidAero(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.VoidAero, 3f, 2, 2);
 sealed class VoidTornado(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.VoidTornado, 6f, 4, 4);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 950, NameID = 12365, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 950, NameID = 12365, PlanLevel = 90)]
 public sealed class Ex6Golbez(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(15f));

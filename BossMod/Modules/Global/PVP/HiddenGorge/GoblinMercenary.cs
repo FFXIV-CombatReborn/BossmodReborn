@@ -3,7 +3,7 @@ namespace BossMod.Global.PVP.HiddenGorge.GoblinMercenary;
 public enum OID : uint
 {
     Boss = 0x25FA, //R=2.0
-    BossHelper = 0x233C,
+    BossHelper = 0x233C, // R0.500, x16, 523 type
 }
 
 public enum AID : uint
@@ -121,7 +121,9 @@ sealed class GobfireShootypops(BossModule module) : Components.GenericRotatingAO
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.GobfireShootypopsStart or (uint)AID.GobfireShootypops)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 
     private void InitIfReady(Actor source)

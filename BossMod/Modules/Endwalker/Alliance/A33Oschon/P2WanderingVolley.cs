@@ -13,7 +13,10 @@ sealed class P2WanderingVolleyKnockback(BossModule module) : Components.GenericK
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
     {
         if (_downhill == null)
+        {
             return false;
+        }
+
         var aoes = _downhill.ActiveAOEs(slot, actor);
         var len = aoes.Length;
         for (var i = 0; i < len; ++i)

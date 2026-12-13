@@ -11,7 +11,7 @@ public enum OID : uint
     SecretGarlic = 0x301F, // R0.84
     SecretTomato = 0x3020, // R0.84
     SecretQueen = 0x3021, // R0.84
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

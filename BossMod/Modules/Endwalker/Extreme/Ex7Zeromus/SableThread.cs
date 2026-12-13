@@ -9,7 +9,9 @@ sealed class SableThread(BossModule module) : Components.GenericWildCharge(modul
         {
             Source = caster;
             foreach (var (i, p) in Raid.WithSlot(true, true, true))
+            {
                 PlayerRoles[i] = p.InstanceID == spell.MainTargetID ? PlayerRole.Target : p.Role == Role.Tank ? PlayerRole.Share : PlayerRole.ShareNotFirst;
+            }
         }
     }
 }

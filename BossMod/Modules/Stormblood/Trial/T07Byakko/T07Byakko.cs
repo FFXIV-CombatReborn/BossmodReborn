@@ -42,7 +42,9 @@ class AratamaPuddle(BossModule module) : Components.VoidzoneAtCastTarget(module,
         var enemies = module.Enemies((uint)OID.Actor1e8ea9);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -50,7 +52,9 @@ class AratamaPuddle(BossModule module) : Components.VoidzoneAtCastTarget(module,
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -113,7 +117,9 @@ class AratamaForce(BossModule module) : Components.Voidzone(module, 2f, GetVoidz
         var enemies = module.Enemies((uint)OID.AratamaForce);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -121,7 +127,9 @@ class AratamaForce(BossModule module) : Components.Voidzone(module, 2f, GetVoidz
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -150,7 +158,10 @@ class HundredfoldHavoc(BossModule module) : Components.Exaflare(module, 5f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -158,7 +169,7 @@ class HundredfoldHavoc(BossModule module) : Components.Exaflare(module, 5f)
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 290, NameID = 6221)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team (LTS, Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 290, NameID = 6221)]
 public class T07Byakko(WorldState ws, Actor primary) : BossModule(ws, primary, default, DefaultBounds)
 {
     public static readonly ArenaBoundsCircle DefaultBounds = new(20f);

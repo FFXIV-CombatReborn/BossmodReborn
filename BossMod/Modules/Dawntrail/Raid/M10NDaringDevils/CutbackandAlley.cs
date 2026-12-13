@@ -77,7 +77,9 @@ sealed class AlleyOopMaelstromSequential(BossModule module) : Components.Generic
         foreach (var t in _tracked)
         {
             if (t.AID == want)
+            {
                 _active.Add(t.AOE);
+            }
         }
 
         return CollectionsMarshal.AsSpan(_active);
@@ -110,7 +112,9 @@ sealed class AlleyOopMaelstromSequential(BossModule module) : Components.Generic
             _ => null
         };
         if (shape == null)
+        {
             return;
+        }
 
         var activation = WorldState.FutureTime(spell.NPCRemainingTime);
         var aoe = new AOEInstance(shape, caster.Position, spell.Rotation, activation, Colors.AOE, true, caster.InstanceID);
@@ -120,7 +124,9 @@ sealed class AlleyOopMaelstromSequential(BossModule module) : Components.Generic
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.AlleyOopMaelstrom or (uint)AID.AlleyOopMaelstrom2)
+        {
             Remove(caster.InstanceID, spell.Action.ID);
+        }
     }
 
     public override void OnActorDestroyed(Actor actor) => Remove(actor.InstanceID);

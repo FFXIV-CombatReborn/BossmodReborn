@@ -9,7 +9,10 @@ sealed class Explosion(BossModule module) : Components.GenericAOEs(module, (uint
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var act0 = _aoes[0].Activation;
         var compareFL = (_aoes[count - 1].Activation - act0).TotalSeconds > 1d;
         var aoes = new AOEInstance[count];
@@ -25,12 +28,16 @@ sealed class Explosion(BossModule module) : Components.GenericAOEs(module, (uint
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Explosion)
+        {
             _aoes.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.Explosion)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

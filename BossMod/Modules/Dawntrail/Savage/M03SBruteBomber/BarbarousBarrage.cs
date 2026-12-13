@@ -15,14 +15,18 @@ sealed class BarbarousBarrageTowers(BossModule module) : Components.GenericTower
             var positions = TowerPositions(CurState == State.NextNS ? State.NextCorners : CurState + 1);
             var count = positions.Count;
             for (var i = 0; i < count; ++i)
+            {
                 Arena.ZoneCircleOutline(positions[i], 4f, Colors.Object);
+            }
         }
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (CurState == State.None && index is 0x0E or 0x0F)
+        {
             SetState(index == 0x0E ? State.NextNS : State.NextEW, 4, 10.1d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -50,7 +54,9 @@ sealed class BarbarousBarrageTowers(BossModule module) : Components.GenericTower
             var positions = TowerPositions(state);
             var count = positions.Count;
             for (var i = 0; i < count; ++i)
+            {
                 Towers.Add(new(positions[i], 4f, soakers, soakers, default, WorldState.FutureTime(activation)));
+            }
         }
     }
 
@@ -150,10 +156,15 @@ sealed class BarbarousBarrageLariatCombo(BossModule module) : Components.Generic
         if (spell.Action.ID is (uint)AID.BarbarousBarrageLariatComboFirstRAOE or (uint)AID.BarbarousBarrageLariatComboFirstLAOE or (uint)AID.BarbarousBarrageLariatComboSecondRAOE or (uint)AID.BarbarousBarrageLariatComboSecondLAOE)
         {
             if (NumCasts < _aoes.Count && !spell.LocXZ.AlmostEqual(_aoes[NumCasts].Origin, 2f))
+            {
                 ReportError($"Unexpected AOE: {spell.Location} vs {_aoes[NumCasts].Origin}");
+            }
+
             ++NumCasts;
             if (_aoes.Count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }

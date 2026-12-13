@@ -1,9 +1,7 @@
 ﻿using BossMod.Autorotation;
-using BossMod.Autorotation.xan;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Interface.Utility.Raii;
-using Dalamud.Plugin;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
@@ -11,9 +9,9 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 namespace BossMod;
 
-sealed class MainDebugWindow(WorldState ws, RotationModuleManager autorot, ZoneModuleManager zmm, ActionManagerEx amex, MovementOverride move, AIHintsBuilder hintBuilder, IDalamudPluginInterface dalamud, RotationSolverRebornModule rsr) : UIWindow("Boss mod debug UI", false, new(300, 200))
+sealed class MainDebugWindow(WorldState ws, PlanManager autorot, ZoneModuleManager zmm, ActionManagerEx amex, MovementOverride move, AIHintsBuilder hintBuilder, RotationSolverRebornModule rsr) : UIWindow("Boss mod debug UI", false, new(300, 200))
 {
-    private readonly DebugObstacles _debugObstacles = new(hintBuilder.Obstacles, dalamud);
+    private readonly DebugObstacles _debugObstacles = new(hintBuilder.Obstacles);
     private readonly DebugObjects _debugObjects = new();
     private readonly DebugParty _debugParty = new();
     private readonly DebugMapEffect _debugMapEffect = new(ws);

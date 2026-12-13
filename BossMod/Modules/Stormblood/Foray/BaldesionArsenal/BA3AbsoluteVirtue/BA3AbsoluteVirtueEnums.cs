@@ -9,7 +9,7 @@ public enum OID : uint
     BrightAuroraHelper = 0x1EAA4A, // R0.5
     DarkAuroraHelper = 0x1EAA49, // R0.5
     AernsWynav = 0x25DE, // R1.0
-    Helper = 0x2628
+    Helper = 0x2628 // R0.500, x18
 }
 
 public enum AID : uint

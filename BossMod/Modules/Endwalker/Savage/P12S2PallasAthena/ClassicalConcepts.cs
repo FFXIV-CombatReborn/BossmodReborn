@@ -33,7 +33,9 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
             var dir = soff.Normalized();
             var dot = poff.Dot(dir);
             if (dot < 0 || dot * dot > soff.LengthSq() || Math.Abs(dir.OrthoL().Dot(poff)) > 1)
+            {
                 hints.Add("Stand between assigned shapes!");
+            }
         }
     }
 
@@ -51,7 +53,9 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
             var safespot = shapes.hexa + (shapes.linked - shapes.hexa) / 3;
             Arena.ZoneCircleOutline(safespot, 1, Colors.Safe);
             if (_invert)
+            {
                 Arena.ZoneCircleOutline(InvertedPos(safespot), 1f);
+            }
         }
         if (_showTethers && Raid[_states[pcSlot].PartnerSlot] is var partner && partner != null)
         {
@@ -76,7 +80,9 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
                 var sq = LinkedShape(_sq, hexa);
                 _resolvedShapes[col] = (hexa.Position, tri?.Position ?? default, sq?.Position ?? default);
                 if (tri == null || sq == null)
+                {
                     ReportError($"Failed to find neighbour for column {col}");
+                }
             }
         }
     }
@@ -90,7 +96,9 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
             _ => Debuff.None
         };
         if (debuff != Debuff.None && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             _states[slot].Debuff = debuff;
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -155,7 +163,9 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
         for (var i = 0; i < _hexa.Count; ++i)
         {
             if (ShapesAreNeighbours(_hexa[i], shape))
+            {
                 ++count;
+            }
         }
         return count;
     }
@@ -168,7 +178,10 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
         {
             var s = shapes[i];
             if (!ShapesAreNeighbours(s, hexa))
+            {
                 continue;
+            }
+
             var n = NumNeighbouringHexagons(s);
             if (n < bestCount)
             {
@@ -184,10 +197,16 @@ abstract class ClassicalConcepts(BossModule module, bool invert) : BossComponent
     private (WPos hexa, WPos linked) PlayerShapes(int slot)
     {
         if (!_showShapes)
+        {
             return (default, default);
+        }
+
         var state = _states[slot];
         if (state.Column < 0 || state.Debuff == Debuff.None)
+        {
             return (default, default);
+        }
+
         var shapes = _resolvedShapes[state.Column];
         var linked = state.Debuff == Debuff.Alpha ? shapes.tri : shapes.sq;
         return _invert ? (InvertedPos(shapes.hexa), InvertedPos(linked)) : (shapes.hexa, linked);
@@ -214,7 +233,9 @@ sealed class PalladianRayBait(BossModule module) : Components.GenericBaitAway(mo
         {
             Raid.WithoutSlot(false, true, true).SortedByRange(d, _sorted);
             for (var i = 0; i < _sorted.Count && i < 4; ++i)
+            {
                 CurrentBaits.Add(new(d, _sorted[i], _shape));
+            }
         }
     }
 }
@@ -232,6 +253,8 @@ sealed class PalladianRayAOE(BossModule module) : Components.GenericAOEs(module,
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.PalladianRayAOEFirst)
+        {
             _aoes.Add(new(_shape, caster.Position.Quantized(), caster.Rotation));
+        }
     }
 }

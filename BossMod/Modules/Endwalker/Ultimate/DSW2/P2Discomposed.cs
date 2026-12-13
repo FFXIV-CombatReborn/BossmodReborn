@@ -7,6 +7,8 @@ sealed class P2Discomposed(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Discomposed)
+        {
             Applied = true;
+        }
     }
 }

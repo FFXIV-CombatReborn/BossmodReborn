@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x34D1, // R=4.05
-    Helper = 0x233C,
+    Helper = 0x233C, // R=0.500
     Helper2 = 0x1E8FB8, // R2.000, x3 (spawn during fight), EventObj type
     Helper3 = 0x1EA1A1, // R2.000, x4 (spawn during fight), EventObj type
     SmileySupporter = 0x34D2, // R2.300, x2

@@ -28,6 +28,14 @@ public enum AID : uint
     Pteraspit3 = 38640, // Boss->self, 0.8s cast, range 40 150-degree cone, turn right -> front
 }
 
+public enum SID : uint
+{
+    LeftWindup1 = 4029, // Boss->Boss, extra=0x0 (first/only)
+    RightWindup1 = 4030, // Boss->Boss, extra=0x0 (first/only)
+    LeftWindup2 = 4031, // Boss->Boss, extra=0x0 (second)
+    RightWindup2 = 4032, // Boss->Boss, extra=0x0 (second)
+}
+
 sealed class WhirlingOmenRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.WhirlingOmenRaidwide, "Raidwide, no turn buffs this time!");
 
 sealed class WhirlingOmen(BossModule module) : Components.GenericAOEs(module)
@@ -41,16 +49,23 @@ sealed class WhirlingOmen(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (offsets.Count == 0)
+        {
             offsets = spell.Action.ID switch
             {
                 (uint)AID.WhirlingOmen1 => [a90],
@@ -61,6 +76,7 @@ sealed class WhirlingOmen(BossModule module) : Components.GenericAOEs(module)
                 (uint)AID.WhirlingOmen6 => [-a90, -a90],
                 _ => []
             };
+        }
         else // there might be no offsets if player joined fight late
         {
             var offset0 = offsets[0];
@@ -94,6 +110,7 @@ sealed class WhirlingOmen(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.Dactail1:
@@ -105,6 +122,7 @@ sealed class WhirlingOmen(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 

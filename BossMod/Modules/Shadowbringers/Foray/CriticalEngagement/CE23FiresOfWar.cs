@@ -11,7 +11,7 @@ public enum OID : uint
     WanderingFlame = 0x2E78, // R1.5
     PyrobolusMater = 0x2E74, // R3.75
     PyrobolusFrater = 0x2E77, // R0.6
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -54,7 +54,9 @@ sealed class CantTouchThis(BossModule module) : Components.GenericStackSpread(mo
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.CantTouchThis)
+        {
             Stacks.Add(new(actor, 6f, 2, activation: WorldState.FutureTime(16d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -95,8 +97,12 @@ sealed class CantTouchThis(BossModule module) : Components.GenericStackSpread(mo
         if (countP == 0)
         {
             foreach (var a in Module.WorldState.Actors.Actors.Values)
+            {
                 if (a.OID == default && a.Position.InCircle(Arena.Center, 20f))
+                {
                     participants.Add(a);
+                }
+            }
         }
         var count = Stacks.Count;
         var stacks = CollectionsMarshal.AsSpan(Stacks);
@@ -152,7 +158,10 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
         {
             mater ??= Module.Enemies((uint)OID.PyrobolusMater) is [var materActor, ..] ? materActor.Position : null;
             if (mater == null)
+            {
                 return aoes;
+            }
+
             var pos = mater.Value;
             WPos furthest = default;
             var maxDistSq = float.MinValue;
@@ -172,7 +181,9 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
             {
                 ref readonly var aoe = ref aoes[i];
                 if (aoe.Origin != furthest)
+                {
                     filteredAOEs[index++] = aoe;
+                }
             }
             return filteredAOEs[..index];
         }
@@ -182,7 +193,9 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TooHotToHandle)
+        {
             _aoes.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -209,7 +222,10 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
         {
             mater ??= Module.Enemies((uint)OID.PyrobolusMater) is [var materActor, ..] ? materActor.Position : null;
             if (mater == null)
+            {
                 return;
+            }
+
             var pos = mater.Value;
             var aoes = CollectionsMarshal.AsSpan(_aoes);
             WPos furthest = default;
@@ -228,7 +244,9 @@ sealed class TooHotToHandle(BossModule module) : Components.GenericAOEs(module)
             {
                 ref readonly var aoe = ref aoes[i];
                 if (aoe.Origin != furthest)
+                {
                     hints.AddForbiddenZone(aoe.Shape, aoe.Origin, default, aoe.Activation);
+                }
             }
             var countT = hints.PotentialTargets.Count;
             for (var i = 0; i < countT; ++i)
@@ -256,7 +274,9 @@ sealed class ExplosiveCountdown(BossModule module) : Components.ConcentricAOEs(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ExplosiveCountdown1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

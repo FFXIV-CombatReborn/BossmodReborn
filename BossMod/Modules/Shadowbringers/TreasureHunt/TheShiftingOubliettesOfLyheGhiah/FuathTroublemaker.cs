@@ -4,7 +4,7 @@ public enum OID : uint
 {
     FuathTroublemaker = 0x302F, //R=3.25
     FuathTrickster = 0x3033, // R0.750
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

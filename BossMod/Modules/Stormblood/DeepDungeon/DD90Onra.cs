@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x23EF, // R3.0
     SandSphere = 0x2413, // R1.0
-    Helper = 0x22A1
+    Helper = 0x22A1 // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint
@@ -36,7 +36,9 @@ class Subduction(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.SandSphere)
+        {
             _aoes.Add(new(circle, actor.Position.Quantized(), default, WorldState.FutureTime(3.2d)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

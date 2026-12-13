@@ -26,7 +26,9 @@ sealed class InsideOutOutsideIn(BossModule module) : Components.GenericAOEs(modu
                 sb.Append(shapeHint);
 
                 if (i < count - 1)
+                {
                     sb.Append(" -> ");
+                }
             }
             hints.Add(sb.ToString());
         }

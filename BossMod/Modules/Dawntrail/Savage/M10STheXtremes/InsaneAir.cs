@@ -9,11 +9,15 @@ sealed class InsaneAirTest(BossModule module) : Components.GenericBaitProximity(
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is < 0x0E or > 0x16)
+        {
             return;
+        }
 
         var ability = GetAbility(index, state);
         if (ability == null)
+        {
             return;
+        }
 
         _abilities.Add(ability);
         // only show 1st 2, add others later

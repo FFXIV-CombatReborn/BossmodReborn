@@ -5,16 +5,7 @@
       "Name": "Movement Only",
       "Modules": {
         "BossMod.Autorotation.MiscAI.StayCloseToTarget": [],
-        "BossMod.Autorotation.MiscAI.StayWithinLeylines": [
-          {
-            "Track": "Use Between The Lines",
-            "Option": "Yes"
-          },
-          {
-            "Track": "Use Retrace",
-            "Option": "Yes"
-          }
-        ],
+        "BossMod.Autorotation.MiscAI.StayWithinLeylines": [],
         "BossMod.Autorotation.MiscAI.GoToPositional": [],
         "BossMod.Autorotation.MiscAI.StayCloseToPartyRole": [
           {

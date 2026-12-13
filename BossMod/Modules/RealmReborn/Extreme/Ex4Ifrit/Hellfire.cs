@@ -12,6 +12,8 @@ sealed class Hellfire(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Hellfire)
+        {
             _expectedRaidwide = Module.CastFinishAt(spell);
+        }
     }
 }

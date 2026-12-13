@@ -121,9 +121,9 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    DamageUp = 290,
-    SwordOfTheHeavens = 944,
-    ShieldOfTheHeavens = 945
+    DamageUp = 290, // Damage dealt is increased.
+    SwordOfTheHeavens = 944, // Damage dealt by self and nearby allies is increased.
+    ShieldOfTheHeavens = 945 // Damage taken by self and all nearby allies is reduced.
 }
 
 public enum IconID : uint
@@ -140,6 +140,6 @@ public enum IconID : uint
 public enum TetherID : uint
 {
     ThordanInvul = 1,
-    SpiralPierce = 5,
+    SpiralPierce = 5, // tethered bait
     BurningChains = 9
 }

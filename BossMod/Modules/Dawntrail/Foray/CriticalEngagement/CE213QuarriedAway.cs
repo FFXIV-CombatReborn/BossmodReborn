@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    AlabasterBlade = 0x4BBE,
-    Helper = 0x233C,
+    AlabasterBlade = 0x4BBE, // R4.000, x1
+    Helper = 0x233C, // R0.500, x34, Helper type
     AlabasterGolemVisual = 0x4BBF, // R1.650, x4
     AlabasterGolemCaster = 0x4EBD, // R1.000, x4
     LightAether = 0x4BC0, // R1.600, x0 (spawn during fight)

@@ -9,6 +9,10 @@ class A11BoneDragonStates : StateMachineBuilder
             .ActivateOnEnter<EvilEye>()
             .ActivateOnEnter<Stone>()
             .ActivateOnEnter<Level5Petrify>()
-            .Raw.Update = () => Module.PrimaryActor.IsDestroyed;
+            .ActivateOnEnter<MiasmaBreath>()
+            .ActivateOnEnter<Platinal>()
+            .ActivateOnEnter<Poison>()
+            .ActivateOnEnter<BossDeathTracker>()
+            .Raw.Update = () => Module.FindComponent<BossDeathTracker>()?.Dead == true || Module.PrimaryActor.IsDestroyed;
     }
 }

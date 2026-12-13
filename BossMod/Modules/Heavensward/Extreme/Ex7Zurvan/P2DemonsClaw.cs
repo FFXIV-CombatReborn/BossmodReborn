@@ -18,19 +18,25 @@ sealed class P2DemonsClawKnockback(BossModule module) : Components.GenericKnockb
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_caster is Actor caster && caster.CastInfo is ActorCastInfo cast && cast.TargetID == actor.InstanceID)
+        {
             hints.AddForbiddenZone(new SDKnockbackInCircleAwayFromOrigin(Arena.Center, caster.Position, 17f, 19.5f), Module.CastFinishAt(cast));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _caster = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _caster = null;
+        }
     }
 }
 
@@ -57,6 +63,8 @@ sealed class P2DemonsClawWaveCannon(BossModule module) : Components.GenericWildC
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Source = null;
+        }
     }
 }

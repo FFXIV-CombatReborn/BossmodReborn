@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    ManticorePiece = 0x4C53,
-    Helper = 0x233C
+    ManticorePiece = 0x4C53, // R=3.400
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

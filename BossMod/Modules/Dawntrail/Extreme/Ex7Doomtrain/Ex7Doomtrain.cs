@@ -8,7 +8,7 @@ sealed class LightningBurst(BossModule module) : Components.BaitAwayIcon(module,
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed,
 PrimaryActorOID = (uint)OID.Doomtrain,
-Contributors = "Malediktus, Xaenalt",
+Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus, Xaenalt)",
 Expansion = BossModuleInfo.Expansion.Dawntrail,
 Category = BossModuleInfo.Category.Extreme,
 GroupType = BossModuleInfo.GroupType.CFC,

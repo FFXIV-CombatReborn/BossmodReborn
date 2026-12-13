@@ -13,10 +13,16 @@ sealed class RingARingOExplosions(BossModule module) : Components.GenericAOEs(mo
     {
         var count = ActiveBombs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -56,7 +62,9 @@ sealed class RingARingOExplosions(BossModule module) : Components.GenericAOEs(mo
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID is (uint)OID.NBomb or (uint)OID.SBomb)
+        {
             _bombs.Add(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

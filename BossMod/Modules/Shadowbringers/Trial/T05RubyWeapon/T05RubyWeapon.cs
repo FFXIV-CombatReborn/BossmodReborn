@@ -2,72 +2,72 @@ namespace BossMod.Shadowbringers.Trial.T05RubyWeapon;
 
 public enum OID : uint
 {
-    Boss = 0x2CDC,
-    NaelForm = 0x2CDF,
-    Helper = 0x233C,
-    RavensImageHelper = 0x2DAD,
-    RavensImageRage = 0x2CE0,
-    RavensImageGrief = 0x2CE1,
-    MarkIIComet = 0x2CDE,
-    Comet = 0x2D9A
+    Boss = 0x2CDC, // R=8.500
+    NaelForm = 0x2CDF, // R=8.500
+    Helper = 0x233C, // R=0.500
+    RavensImageHelper = 0x2DAD, // R=2.550
+    RavensImageRage = 0x2CE0, // R=2.550
+    RavensImageGrief = 0x2CE1, // R=2.550
+    MarkIIComet = 0x2CDE, // R=1.920
+    Comet = 0x2D9A // R=1.920
 }
 
 public enum AID : uint
 {
-    Flexiclaw = 19090,
-    Ravensclaw = 19091,
-    SpikeOfFlameLarge = 19092,
-    SpikeOfFlameSmall = 19093,
-    Liquefaction = 19094,
-    Undermine = 19095,
-    Retract = 19096,
-    Helicoclaw = 19097,
-    CutAndRun = 19100,
-    RubyDynamics = 19104,
-    Ravensflight = 19105,
-    OptimizedUltima = 19112,
-    OptimizedUltimaEnrage = 19113,
-    MeteorProject = 19114,
-    DalamudImpact = 19118,
-    MagitekComet = 19120,
-    MagitekMeteor = 19121,
-    MagitekMeteorLOS = 19122,
-    Burst = 19124,
-    MarkIIMagitekComet = 19126,
-    HeavyImpact = 19129,
-    BradamanteVisual = 19131,
-    Bradamante = 19132,
-    NegativePersonae = 19133,
-    RubyClaw = 19135,
-    RubyClawRepeat = 19136,
-    RubyFlare = 19137,
-    HomingLasersVisual = 19138,
-    HomingLasers = 19139,
-    HighPoweredHomingLasersVisual = 19140,
-    HighPoweredHomingLasers = 19141,
-    RubyRay = 19142,
-    Stamp = 19143,
-    Outrage = 19144,
-    HelicoclawFirst = 19714,
-    HelicoclawRest = 19715,
-    Landing = 20011,
-    MeteorStream = 20071,
-    MeteorStreamVisual = 20081
+    Flexiclaw = 19090, // Boss->self, 3.0s cast, single-target
+    Ravensclaw = 19091, // Boss->self, 7.0s cast, range 8 circle
+    SpikeOfFlameLarge = 19092, // Helper->self, 0.5s cast, range 8 circle
+    SpikeOfFlameSmall = 19093, // Helper->self, 0.5s cast, range 6 circle
+    Liquefaction = 19094, // Boss->self, 4.0s cast, single-target
+    Undermine = 19095, // Undermine, 4.0s base cast
+    Retract = 19096, // Boss->self, 0.9s cast, single-target
+    Helicoclaw = 19097, // Boss->self, 6.0s cast, single-target
+    CutAndRun = 19100, // Cut and Run, 5.0s base cast, single-target
+    RubyDynamics = 19104, // Boss->self, 5.0s cast, range ?-40 donut
+    Ravensflight = 19105, // Boss->self, 8.0s cast, single-target
+    OptimizedUltima = 19112, // Boss->self, 4.0s cast, range 40 circle
+    OptimizedUltimaEnrage = 19113, // Optimized Ultima, 15.0s base cast, 40y circle
+    MeteorProject = 19114, // NaelForm->self, 3.0s cast, single-target
+    DalamudImpact = 19118, // Helper->self, no cast, range 40 circle
+    MagitekComet = 19120, // NaelForm->self, 3.0s cast, single-target
+    MagitekMeteor = 19121, // NaelForm->self, 3.0s cast, single-target
+    MagitekMeteorLOS = 19122, // Helper->self, no cast, range 50 circle
+    Burst = 19124, // Comet->self, 1.5s cast, range 8 circle
+    MarkIIMagitekComet = 19126, // NaelForm->self, 3.0s cast, single-target
+    HeavyImpact = 19129, // MarkIIComet->self, no cast, range 40 circle
+    BradamanteVisual = 19131, // NaelForm->self, 4.0s cast, single-target
+    Bradamante = 19132, // Helper->self, 5.0s cast, range 40 width 6 rect
+    NegativePersonae = 19133, // NaelForm->self, 3.0s cast, single-target
+    RubyClaw = 19135, // RavensImageRage/RavensImageGrief->player, 4.0s cast, single-target
+    RubyClawRepeat = 19136, // RavensImageRage/RavensImageGrief->player, no cast, single-target
+    RubyFlare = 19137, // Ruby Flare, 4.0s base cast, 40y circle
+    HomingLasersVisual = 19138, // Boss->self, 4.0s cast, single-target
+    HomingLasers = 19139, // Helper->player, 5.0s cast, range 6 circle
+    HighPoweredHomingLasersVisual = 19140, // Boss->self, 5.0s cast, single-target
+    HighPoweredHomingLasers = 19141, // Helper->players, 5.5s cast, range 6 circle
+    RubyRay = 19142, // Boss->self, 5.0s cast, range 40 width 17 rect
+    Stamp = 19143, // Boss->player, 5.0s cast, single-target
+    Outrage = 19144, // Outrage, 7.0s base cast, 40y circle
+    HelicoclawFirst = 19714, // Helper->self, 6.7s cast, range 6 circle
+    HelicoclawRest = 19715, // Helper->self, 1.2s cast, range 6 circle
+    Landing = 20011, // Comet->self, 6.0s cast, range 40 circle
+    MeteorStream = 20071, // spread marker
+    MeteorStreamVisual = 20081 // NaelForm->self, 4.0s cast, single-target
 }
 
 public enum SID : uint
 {
-    BlindToRage = 2208,
-    BlindToGrief = 2209,
-    PallOfRage = 2210,
-    PallOfGrief = 2211
+    BlindToRage = 2208, // So consumed by inner rage that the feelings of others pale by comparison. Attacks of players under a Pall of Rage are ineffective.
+    BlindToGrief = 2209, // So consumed by inner grief that the feelings of others pale by comparison. Attacks of players under a Pall of Grief are ineffective.
+    PallOfRage = 2210, // Afflicted with an unaccountable feeling of anger. Attacks are ineffective against targets Blind to Rage.
+    PallOfGrief = 2211 // Afflicted with an unaccountable feeling of loss. Attacks are ineffective against targets Blind to Grief.
 }
 
 public enum IconID : uint
 {
-    HighPoweredHomingLasers = 62,
-    HomingLasers = 139,
-    MeteorStream = 224
+    HighPoweredHomingLasers = 62, // player->self
+    HomingLasers = 139, // player->self
+    MeteorStream = 224 // player->self
 }
 
 sealed class OptimizedUltima(BossModule module) : Components.RaidwideCast(module, (uint)AID.OptimizedUltima);
@@ -101,7 +101,10 @@ sealed class Personae(BossModule module) : Components.GenericInvincible(module)
         var rage = actor.FindStatus((uint)SID.PallOfRage) != null;
         var grief = actor.FindStatus((uint)SID.PallOfGrief) != null;
         if (!rage && !grief)
+        {
             return [];
+        }
+
         AddImages(Module.Enemies((uint)OID.RavensImageRage), rage, grief);
         AddImages(Module.Enemies((uint)OID.RavensImageGrief), rage, grief);
         return CollectionsMarshal.AsSpan(_forbidden);
@@ -113,7 +116,9 @@ sealed class Personae(BossModule module) : Components.GenericInvincible(module)
         {
             var a = images[i];
             if (rage && a.FindStatus((uint)SID.BlindToRage) != null || grief && a.FindStatus((uint)SID.BlindToGrief) != null)
+            {
                 _forbidden.Add(a);
+            }
         }
     }
 }
@@ -123,15 +128,21 @@ sealed class MagitekMeteor(BossModule module) : Components.GenericLineOfSightAOE
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Landing)
+        {
             Refresh(WorldState.FutureTime(10.5d));
+        }
         else if (spell.Action.ID == (uint)AID.MagitekMeteorLOS)
+        {
             Modify(null, []);
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.Comet && Origin != null)
+        {
             Refresh(NextExplosion);
+        }
     }
 
     private void Refresh(DateTime activation)
@@ -142,7 +153,9 @@ sealed class MagitekMeteor(BossModule module) : Components.GenericLineOfSightAOE
         {
             var c = comets[i];
             if (!c.IsDestroyed)
+            {
                 blockers.Add((c.Position, c.HitboxRadius));
+            }
         }
         Modify(Arena.Center, blockers, activation);
     }
@@ -195,7 +208,9 @@ public sealed class T05RubyWeapon(WorldState ws, Actor primary) : BossModule(ws,
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.OID is (uint)OID.MarkIIComet or (uint)OID.RavensImageRage or (uint)OID.RavensImageGrief)
+            {
                 e.Priority = 1;
+            }
         }
     }
 

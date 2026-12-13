@@ -435,7 +435,9 @@ sealed class M08SHowlingBladeStates : StateMachineBuilder
             ComponentCondition<HowlingEight>(cast8Id, 6f, static comp => comp.Towers.Count == 0, $"Tower {casts} cast 8")
                 .SetHint(StateMachine.StateHint.Raidwide);
             if (i < 4)
+            {
                 ComponentCondition<Mooncleaver2>(platformId, 4.4f, comp => comp.NumCasts == casts, "Destroy platform");
+            }
         }
     }
 }

@@ -7,13 +7,17 @@ sealed class StateOfShock(BossModule module) : Components.CastCounter(module, (u
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Stun)
+        {
             ++NumStuns;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Stun)
+        {
             --NumStuns;
+        }
     }
 }
 

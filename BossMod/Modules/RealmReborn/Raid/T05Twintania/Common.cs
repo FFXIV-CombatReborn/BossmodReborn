@@ -22,7 +22,9 @@ class Plummet : Components.Cleave
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             NextExpected = WorldState.FutureTime(12.5f);
+        }
     }
 }
 
@@ -44,7 +46,9 @@ class DeathSentence(BossModule module) : Components.CastCounter(module, (uint)AI
     {
         var boss = hints.FindEnemy(Module.PrimaryActor);
         if (boss == null)
+        {
             return;
+        }
 
         if ((NextCastStart - WorldState.CurrentTime).TotalSeconds < 1)
         {

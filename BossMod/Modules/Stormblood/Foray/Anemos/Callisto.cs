@@ -8,10 +8,10 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10870,
+    AutoAttack = 10870, // attack, single-target
 
-    Champ = 10869,
-    ChampRepeat = 10872
+    Champ = 10869, // single-target cast
+    ChampRepeat = 10872 // Champ, single-target
 }
 
 sealed class Champ(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Champ);

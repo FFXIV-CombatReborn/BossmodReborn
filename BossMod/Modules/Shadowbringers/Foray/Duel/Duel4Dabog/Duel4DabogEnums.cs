@@ -7,7 +7,7 @@ public enum OID : uint
     DabogFragment = 0x3262, // R4.500, spawn during fight
     AtomicSphere = 0x3263, // R1.000, spawn during fight
     AtomicSphereVoidzone = 0x1EB1A4, // R0.500, EventObj type, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x14
 }
 
 public enum AID : uint

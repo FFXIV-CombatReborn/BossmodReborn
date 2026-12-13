@@ -18,7 +18,10 @@ sealed class P2IntermissionHawkBlaster(BossModule module) : Components.GenericAO
         var lenI = imminent.Length;
         var aoesLen = lenF + lenI;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < lenF; ++i)
         {
@@ -35,14 +38,18 @@ sealed class P2IntermissionHawkBlaster(BossModule module) : Components.GenericAO
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (SafeSpotHint(slot) is var safespot && safespot != null)
+        {
             movementHints.Add(actor.Position, safespot.Value, Colors.Safe);
+        }
     }
 
     // TODO: reconsider
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (SafeSpotHint(pcSlot) is var safespot && safespot != null)
+        {
             Arena.ZoneCircleOutline(safespot.Value, 1f, Colors.Safe);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -55,7 +62,10 @@ sealed class P2IntermissionHawkBlaster(BossModule module) : Components.GenericAO
                 // a bit of a hack: most strats (lpdu etc) select a half between W and NE inclusive to the 'first' group; ensure 'starting' direction is one of these
                 var invert = Math.Abs(offset.Z) < 2f ? offset.X > 0f : offset.Z > 0f;
                 if (invert)
+                {
                     offset = -offset;
+                }
+
                 _blasterStartingDirection = Angle.FromDirection(offset);
             }
             ++NumCasts;
@@ -128,11 +138,15 @@ sealed class P2IntermissionHawkBlaster(BossModule module) : Components.GenericAO
         //    _ => Enumerable.Empty<WPos>()
         //};
         if (NextBlasterIndex != 1)
+        {
             return null;
+        }
 
         var strategy = _config.P2IntermissionHints;
         if (strategy == TEAConfig.P2Intermission.None)
+        {
             return null;
+        }
 
         var invert = strategy == TEAConfig.P2Intermission.FirstForOddPairs && Module.FindComponent<LimitCut>()?.PlayerOrder[slot] is 3 or 4 or 7 or 8;
         var offset = _blasterOffset * _blasterStartingDirection.ToDirection();

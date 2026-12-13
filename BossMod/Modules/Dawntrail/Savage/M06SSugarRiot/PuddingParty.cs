@@ -7,7 +7,9 @@ sealed class PuddingParty(BossModule module) : Components.UniformStackSpread(mod
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.PuddingParty)
+        {
             AddStack(actor, WorldState.FutureTime(5.1d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

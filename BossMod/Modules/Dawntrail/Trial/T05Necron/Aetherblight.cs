@@ -92,7 +92,9 @@ sealed class Aetherblight(BossModule module) : Components.GenericAOEs(module)
                 sb.Append(ord[i]);
 
                 if (i < count - 1)
+                {
                     sb.Append(" -> ");
+                }
             }
             hints.Add(sb.ToString());
         }

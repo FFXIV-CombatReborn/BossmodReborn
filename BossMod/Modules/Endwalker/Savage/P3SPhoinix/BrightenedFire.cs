@@ -11,7 +11,9 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_playerOrder[slot] <= NumCasts)
+        {
             return;
+        }
 
         var pos = PositionForOrder(_playerOrder[slot]);
         if (!actor.Position.InCircle(pos, 5))
@@ -29,7 +31,9 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_playerOrder[pcSlot] <= NumCasts)
+        {
             return;
+        }
 
         var pos = PositionForOrder(_playerOrder[pcSlot]);
         Arena.ZoneCircleOutline(pos, 1, Colors.Safe);
@@ -53,7 +57,9 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
             }
         }
         for (var i = 0; i < fires.Count; ++i)
+        {
             Arena.Actor(fires[i], fires[i] == closest1 || fires[i] == closest2 ? Colors.Danger : Colors.PlayerGeneric);
+        }
 
         // draw range circle
         Arena.ZoneCircleOutline(pc.Position, _aoeRange, Colors.Danger);
@@ -65,7 +71,9 @@ sealed class BrightenedFire(BossModule module) : Components.CastCounter(module, 
         {
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 _playerOrder[slot] = (int)iconID - 267;
+            }
         }
     }
 

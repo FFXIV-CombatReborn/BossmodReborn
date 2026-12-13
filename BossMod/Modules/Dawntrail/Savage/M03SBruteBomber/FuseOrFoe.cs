@@ -21,7 +21,9 @@ sealed class InfernalSpin(BossModule module) : Components.GenericRotatingAOE(mod
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.InfernalSpinFirstAOE or (uint)AID.InfernalSpinRestAOE)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 }
 
@@ -32,7 +34,9 @@ sealed class ExplosiveRain(BossModule module) : Components.ConcentricAOEs(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ExplosiveRain11 or (uint)AID.ExplosiveRain21)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -45,6 +49,8 @@ sealed class ExplosiveRain(BossModule module) : Components.ConcentricAOEs(module
             _ => -1
         };
         if (!AdvanceSequence(order, spell.LocXZ, WorldState.FutureTime(4d)))
+        {
             ReportError($"Unexpected ring {order}");
+        }
     }
 }

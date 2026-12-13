@@ -2,8 +2,8 @@ namespace BossMod.Dawntrail.Dungeon.D13TheClyteum.D132Chort;
 
 public enum OID : uint
 {
-    Chort = 0x4C3F,
-    Helper = 0x233C,
+    Chort = 0x4C3F, // R=5.000
+    Helper = 0x233C, // R=0.500
 }
 
 public enum AID : uint
@@ -71,13 +71,17 @@ sealed class BodyweightTower(BossModule module) : Components.CastTowers(module, 
         var towers = CollectionsMarshal.AsSpan(Towers);
         var len = towers.Length;
         if (len <= 1)
+        {
             return towers;
+        }
         // Only expose the next tower (earliest activation) so the AI soaks in sequence rather than rushing to the closest one.
         var nextIdx = 0;
         for (var i = 1; i < len; ++i)
         {
             if (towers[i].Activation < towers[nextIdx].Activation)
+            {
                 nextIdx = i;
+            }
         }
         return towers.Slice(nextIdx, 1);
     }

@@ -2,36 +2,36 @@ namespace BossMod.Heavensward.Dungeon.D07Neverreap.D073Waukkeon;
 
 public enum OID : uint
 {
-    Boss = 0xF83,
-    DivineWind = 0xF84,
-    DivineMist = 0xF85,
-    DivineGale = 0x10DB,
-    Helper = 0x19A
+    Boss = 0xF83, // R=4.375
+    DivineWind = 0xF84, // R=1.000
+    DivineMist = 0xF85, // R=0.800
+    DivineGale = 0x10DB, // R=0.800
+    Helper = 0x19A // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss->player, no cast, single-target
 
     StrongWind1 = 4113,
     StrongWind2 = 4558,
-    DeepDepression = 4114,
-    VacuumWave = 4115,
-    Turbine = 4116,
-    FinRays = 4117,
-    SeventyFourDegrees = 4118,
-    Overflow = 4119
+    DeepDepression = 4114, // Boss->self, no cast, single-target
+    VacuumWave = 4115, // Helper->self, no cast, range 5 circle
+    Turbine = 4116, // Boss->self, 5.0s cast, range 40 circle
+    FinRays = 4117, // Boss->self, no cast, range 9+R ?-degree cone
+    SeventyFourDegrees = 4118, // Boss->player, no cast, single-target
+    Overflow = 4119 // Boss->self, no cast, range 40 circle
 }
 
 public enum SID : uint
 {
-    Tailwind = 678,
-    Windwall = 679
+    Tailwind = 678, // none->Boss, extra=0x1/0x2/0x3/0x4/0x5/0x6/0x7/0x8
+    Windwall = 679 // Boss->Boss, extra=0x0
 }
 
 public enum IconID : uint
 {
-    SeventyFourDegrees = 1
+    SeventyFourDegrees = 1 // player->self
 }
 
 sealed class FinRays(BossModule module) : Components.Cleave(module, (uint)AID.FinRays, new AOEShapeCone(13.4f, 60f.Degrees()));

@@ -11,14 +11,19 @@ sealed class CrypticFlames(BossModule module) : BossComponent(module)
     {
         var order = _playerOrder[slot];
         if (order != 0)
+        {
             hints.Add($"Break order: {order}", order == CurrentBreakOrder);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         var count = _lasers.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var order = _playerOrder[pcSlot];
         for (var i = 0; i < count; ++i)
         {
@@ -63,7 +68,10 @@ sealed class CrypticFlames(BossModule module) : BossComponent(module)
                     _ => 0
                 };
                 if (order != 0)
+                {
                     _lasers.Add((actor, order));
+                }
+
                 break;
         }
     }
@@ -80,7 +88,9 @@ sealed class CrypticFlames(BossModule module) : BossComponent(module)
     {
         var slot = Raid.FindSlot(player.InstanceID);
         if (slot >= 0 && slot < _playerOrder.Length)
+        {
             _playerOrder[slot] = order;
+        }
     }
 
     private int CurrentBreakOrder => _numBrokenLasers switch

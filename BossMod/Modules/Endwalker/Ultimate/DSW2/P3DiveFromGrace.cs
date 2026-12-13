@@ -11,7 +11,9 @@ sealed class P3Geirskogul(BossModule module) : Components.SimpleAOEs(module, (ui
             Arena.Actor(p, Colors.Object, true);
             var target = Raid.WithoutSlot(false, true, true).ClosestTo(p.Position);
             if (target != null)
+            {
                 Shape.Outline(Arena, p.Position, Angle.FromDirection(target.Position - p.Position));
+            }
         }
     }
 
@@ -19,14 +21,18 @@ sealed class P3Geirskogul(BossModule module) : Components.SimpleAOEs(module, (ui
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             _predicted.Clear();
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         base.OnCastFinished(caster, spell);
         if (spell.Action.ID == (uint)AID.DarkdragonDive)
+        {
             _predicted.Add(caster);
+        }
     }
 }
 
@@ -62,7 +68,9 @@ sealed class P3GnashAndLash(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (_aoes.Count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }
@@ -101,8 +109,12 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
     {
         var state = _playerStates[slot];
         if (state.JumpOrder > 0)
+        {
             hints.Add($"Order: {state.JumpOrder}", false);
+        }
+
         if (_haveDirections)
+        {
             hints.Add($"Spot: {state.AssignedSpot switch
             {
                 1 => _config.P3DiveFromGraceLookWest ? "W" : "E",
@@ -110,6 +122,7 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
                 3 => _config.P3DiveFromGraceLookWest ? "E" : "W",
                 _ => "flex"
             }}", false);
+        }
 
         base.AddHints(slot, actor, hints);
     }
@@ -117,13 +130,17 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         foreach (var s in SafeSpots(slot))
+        {
             movementHints.Add(actor.Position, s, Colors.Safe);
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_haveDirections)
+        {
             hints.Add($"Arrows for: {(_ordersWithArrows.Any() ? string.Join(", ", _ordersWithArrows.SetBits()) : "none")}");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -150,16 +167,23 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
         foreach (var (slot, player) in Raid.WithSlot(true, true, true))
         {
             if (!(_playerStates[slot].JumpOrder == baitOrder))
+            {
                 continue;
+            }
+
             var pos = player.Position + _playerStates[slot].JumpDirection * player.Rotation.ToDirection() * _towerOffset;
             Arena.ZoneCircleOutline(pos, Radius, Colors.Object);
             if (slot == pcSlot)
+            {
                 Arena.AddLine(pc.Position, pos, Colors.Object);
+            }
         }
 
         // safe spots
         foreach (var s in SafeSpots(pcSlot))
+        {
             Arena.ZoneCircleOutline(s, 1, Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -202,7 +226,10 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
         {
             case (uint)AID.DarkdragonDive:
                 foreach (var t in spell.Targets)
+                {
                     AssignLateSpot(t.ID, caster.Position);
+                }
+
                 ++NumCasts;
                 break;
             case (uint)AID.DarkHighJump:
@@ -248,7 +275,9 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
     {
         var slot = Raid.FindSlot(target);
         if (slot >= 0 && _playerStates[slot].AssignedSpot == 0)
+        {
             _playerStates[slot].AssignedSpot = TowerSpot(pos);
+        }
     }
 
     private int CurrentBaitOrder() => _haveDirections ? NumJumps switch
@@ -287,7 +316,9 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
     private List<WPos> SafeSpots(int slot)
     {
         if (!_haveDirections)
+        {
             return [];
+        }
 
         // show safespot hints only if there are no towers to soak (TODO: or geirskoguls to bait?..)
         var safespots = new List<WPos>();
@@ -296,14 +327,24 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
         {
             var origin = Arena.Center;
             if (state.JumpOrder == 2)
+            {
                 origin += DirectionForStack() * 0.8f; // TODO: the coefficient is arbitrary
+            }
 
             if (state.AssignedSpot is 0 or 1)
+            {
                 safespots.Add(origin - DirectionForForwardArrow());
+            }
+
             if (state.AssignedSpot is 0 or 2 && state.JumpOrder != 2)
+            {
                 safespots.Add(origin - DirectionForStack());
+            }
+
             if (state.AssignedSpot is 0 or 3)
+            {
                 safespots.Add(origin + DirectionForForwardArrow());
+            }
         }
         else if (NumJumps < (state.JumpOrder == 3 ? 3 : 8))
         {

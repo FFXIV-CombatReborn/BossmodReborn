@@ -10,7 +10,7 @@ public enum OID : uint
     FourthLegionVanguard = 0x2E36, // R2.1
     Viy = 0x2E4B, // R4.8
     MagitekBit = 0x2FCE, // R0.66
-    Helper = 0x115F
+    Helper = 0x115F // R=0.500
 }
 
 public enum AID : uint

@@ -41,9 +41,9 @@ public enum AID : uint
     EternalOblivion3 = 22652, // Guardian->self, 7.0s cast
     EternalOblivion4 = 22653, // Guardian->self, 7.0s cast
     GuardianMove = 19232, // Guardian->location, no cast
-    GuardianMove2 = 19233,
-    GuardianMove3 = 19234,
-    GuardianMove4 = 19235,
+    GuardianMove2 = 19233, // Guardian->location, no cast, single-target
+    GuardianMove3 = 19234, // Guardian->location, no cast, single-target
+    GuardianMove4 = 19235, // Guardian->location, no cast, single-target
 
     ObliterationVis = 19267, // Boss->self, 8.0s cast
     Obliteration = 22660, // Helper->TreasuredMemory, 8.0s cast, range 40 width 6 rect
@@ -98,17 +98,17 @@ public enum TetherID : uint
     Ifrit = 143, // Conflag Strike
     Ramuh = 144, // Judgment Jolt
     Garuda = 145, // Ferostorm
-    Shiva = 140,
-    Titan = 141,
+    Shiva = 140, // Crystal->Boss
+    Titan = 141, // Crystal->Boss
     Sculpture = 17, // sculpture->TreasuredMemory
 }
 
 public enum IconID : uint
 {
-    EarthShaker = 40,
-    Stack = 62,
-    Spread = 96,
-    FormlessJudgment = 218,
+    EarthShaker = 40, // player->self
+    Stack = 62, // player->self
+    Spread = 96, // player->self
+    FormlessJudgment = 218, // player->self
 }
 
 sealed class Arenas(BossModule module) : BossComponent(module)
@@ -117,7 +117,9 @@ sealed class Arenas(BossModule module) : BossComponent(module)
     {
         var pc = Raid.Player();
         if (pc == null)
+        {
             return;
+        }
 
         // Only switch once the player has actually arrived — memory actors spawn while
         // the previous arena's jump pad is still the exit.
@@ -169,17 +171,30 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
     {
         var pc = Raid.Player();
         if (pc == null)
+        {
             return;
+        }
 
         // drop goals once the player has left the platform
         if (_arena1Pad && !pc.Position.InCircle(E12EdensPromise.InitialCenter, E12EdensPromise.MainBounds.Radius + 3))
+        {
             _arena1Pad = false;
+        }
+
         if (_mem1Pad && !pc.Position.InCircle(E12EdensPromise.Memory1Center, E12EdensPromise.MemoryBounds.Radius + 3))
+        {
             _mem1Pad = false;
+        }
+
         if (_mem2Pad && !pc.Position.InCircle(E12EdensPromise.Memory2Center, E12EdensPromise.MemoryBounds.Radius + 3))
+        {
             _mem2Pad = false;
+        }
+
         if (_mem3Pad && !pc.Position.InCircle(E12EdensPromise.Memory3Center, E12EdensPromise.MemoryBounds.Radius + 3))
+        {
             _mem3Pad = false;
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
@@ -192,35 +207,62 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
                 break;
             case 0x12:
                 if (state == 0x00800040)
+                {
                     _mem1Pad = true;
+                }
                 else if (state is 0x00200010 or 0x00080004)
+                {
                     _arena1Pad = false;
+                }
+
                 if (state == 0x00080004)
+                {
                     _mem1Pad = false;
+                }
+
                 break;
             case 0x08:
                 if (state == 0x00080004)
+                {
                     _mem1Pad = false;
+                }
+
                 break;
             case 0x13:
                 if (state == 0x00800040)
+                {
                     _mem2Pad = true;
+                }
                 else if (state is 0x00200010 or 0x00080004)
+                {
                     _mem2Pad = false;
+                }
+
                 break;
             case 0x09:
                 if (state == 0x00080004)
+                {
                     _mem2Pad = false;
+                }
+
                 break;
             case 0x14:
                 if (state == 0x00800040)
+                {
                     _mem3Pad = true;
+                }
                 else if (state is 0x00200010 or 0x00080004)
+                {
                     _mem3Pad = false;
+                }
+
                 break;
             case 0x0A:
                 if (state == 0x00080004)
+                {
                     _mem3Pad = false;
+                }
+
                 break;
         }
     }
@@ -231,13 +273,25 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
     {
         _pads.Clear();
         if (_arena1Pad && pc.Position.InCircle(E12EdensPromise.InitialCenter, E12EdensPromise.MainBounds.Radius + 2f))
+        {
             _pads.Add(Arena1Pad);
+        }
+
         if (_mem1Pad && pc.Position.InCircle(E12EdensPromise.Memory1Center, E12EdensPromise.MemoryBounds.Radius + 2f))
+        {
             _pads.Add(Memory1Pad);
+        }
+
         if (_mem2Pad && pc.Position.InCircle(E12EdensPromise.Memory2Center, E12EdensPromise.MemoryBounds.Radius + 2f))
+        {
             _pads.Add(Memory2Pad);
+        }
+
         if (_mem3Pad && pc.Position.InCircle(E12EdensPromise.Memory3Center, E12EdensPromise.MemoryBounds.Radius + 2f))
+        {
             _pads.Add(Memory3Pad);
+        }
+
         return _pads;
     }
 
@@ -245,7 +299,9 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
     {
         var pads = ActivePads(actor);
         if (pads.Count == 0)
+        {
             return;
+        }
 
         hints.GoalZones.Clear();
         var targets = hints.PotentialTargets;
@@ -253,18 +309,24 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
         {
             var t = targets[i];
             if (!t.Actor.Position.InCircle(Arena.Center, Arena.Bounds.Radius + 2f))
+            {
                 t.Priority = AIHints.Enemy.PriorityForbidden;
+            }
         }
 
         for (var i = 0; i < pads.Count; ++i)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(pads[i], E12EdensPromise.JumpPadRadius, 5f));
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         var pads = ActivePads(pc);
         for (var i = 0; i < pads.Count; ++i)
+        {
             Arena.ZoneCircleOutline(pads[i], E12EdensPromise.JumpPadRadius, Colors.Safe);
+        }
     }
 }
 
@@ -298,25 +360,33 @@ sealed class Obliteration(BossModule module) : BossComponent(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Obliteration)
+        {
             _caster = null;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_caster != null && !_shape.Check(actor.Position, _caster.Position, _caster.CastInfo!.Rotation))
+        {
             hints.Add("Stack on laser!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_caster?.CastInfo is { } ci)
+        {
             hints.AddForbiddenZone(new SDInvertedRect(_caster.Position, ci.Rotation, 40, 0, 3), _activation);
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_caster?.CastInfo is { } ci)
+        {
             _shape.Draw(Arena, _caster.Position, ci.Rotation, Colors.SafeFromAOE);
+        }
     }
 }
 
@@ -330,22 +400,31 @@ sealed class EarthShaker(BossModule module) : Components.BaitAwayIcon(module, ne
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.EarthShaker or (uint)AID.Obliteration)
+        {
             _coneSource = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (caster == _coneSource && spell.Action.ID is (uint)AID.EarthShaker or (uint)AID.Obliteration)
+        {
             _coneSource = null;
+        }
     }
 
     public override void Update()
     {
         if (_coneSource is not Actor src)
+        {
             return;
+        }
+
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         for (var i = 0; i < baits.Length; ++i)
+        {
             baits[i].Source = src;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -362,7 +441,9 @@ sealed class EarthShaker(BossModule module) : Components.BaitAwayIcon(module, ne
             }
         }
         if (mem == null)
+        {
             return;
+        }
         // don't let the cone be aimed at the crystal
         var baits = CollectionsMarshal.AsSpan(ActiveBaitsOn(actor));
         for (var i = 0; i < baits.Length; ++i)
@@ -386,7 +467,9 @@ sealed class ClassicalSculptureStack : Components.UniformStackSpread
             for (var i = 0; i < mems.Count; ++i)
             {
                 if (mems[i].IsTargetable && !mems[i].IsDeadOrDestroyed)
+                {
                     return mems[i];
+                }
             }
             return null;
         }
@@ -395,29 +478,40 @@ sealed class ClassicalSculptureStack : Components.UniformStackSpread
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Stack && Memory2 != null && !IsStackTarget(actor))
+        {
             AddStack(actor, WorldState.FutureTime(5.2f));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ClassicalSculpture)
+        {
             Stacks.Clear();
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.TreasuredMemory2)
+        {
             Stacks.Clear();
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (Stacks.Count == 0)
+        {
             return;
+        }
+
         var mem = Memory2;
         if (mem == null)
+        {
             return;
+        }
         // keep stack away from crystal's hitbox
         var act = Stacks[0].Activation;
         hints.AddForbiddenZone(new SDCircle(mem.Position, StackRadius + mem.HitboxRadius + 1.5f), act);
@@ -474,7 +568,7 @@ sealed class E12EdensPromiseStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 758, NameID = 9813)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 758, NameID = 9813)]
 public sealed class E12EdensPromise(WorldState ws, Actor primary) : BossModule(ws, primary, InitialCenter, MainBounds)
 {
     public static readonly WPos InitialCenter = new(71.305f, -23.178f);

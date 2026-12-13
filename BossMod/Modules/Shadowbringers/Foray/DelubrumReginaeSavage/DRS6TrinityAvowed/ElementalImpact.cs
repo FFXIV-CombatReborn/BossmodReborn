@@ -10,7 +10,9 @@ sealed class ElementalImpact(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ElementalImpact1 or (uint)AID.ElementalImpact2)
+        {
             _aoes.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell, 0.3f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

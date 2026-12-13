@@ -2,10 +2,10 @@
 
 public enum OID : uint
 {
-    ChimeraPiece = 0x4CFC,
+    ChimeraPiece = 0x4CFC, // R=3.700
     IcePuddle = 0x1EC102, // R0.500, x0 (spawn during fight), EventObj type
     BallLightning = 0x4CFD, // R1.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -159,7 +159,10 @@ sealed class BallLightning(BossModule module) : Components.GenericAOEs(module)
     {
         var count = puddles.Count;
         if (aoes.Length != count)
+        {
             aoes = new AOEInstance[count];
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var puddle = puddles[i];

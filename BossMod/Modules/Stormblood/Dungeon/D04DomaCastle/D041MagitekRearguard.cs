@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x1BCC, // R3.5
     RearguardBit = 0x1BCF, // R0.9
     RearguardMine = 0x1BCE, // R0.9
-    Helper = 0x1BCD
+    Helper = 0x1BCD // R0.500, x?, Helper type
 }
 
 public enum AID : uint
@@ -32,14 +32,19 @@ class RearguardMine(BossModule module) : Components.Voidzone(module, 0.9f, GetVo
         var enemies = module.Enemies((uint)OID.RearguardMine);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var voidzones = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -58,5 +63,5 @@ class D041MagitekRearguardStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 241, NameID = 6200)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 241, NameID = 6200)]
 public class D041MagitekRearguard(WorldState ws, Actor primary) : BossModule(ws, primary, new(124.64f, 17.54f), new ArenaBoundsSquare(19.5f, 76.5f.Degrees()));

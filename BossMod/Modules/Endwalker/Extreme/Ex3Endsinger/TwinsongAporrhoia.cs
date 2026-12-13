@@ -16,7 +16,9 @@ sealed class TwinsongAporrhoia(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_castsDone >= 3 && !_ringsAssigned)
+        {
             return;
+        }
 
         var inAOE = false;
 
@@ -39,13 +41,17 @@ sealed class TwinsongAporrhoia(BossModule module) : BossComponent(module)
         }
 
         if (inAOE)
+        {
             hints.Add("GTFO from aoe!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_castsDone >= 3 && !_ringsAssigned)
+        {
             return;
+        }
 
         var center = _heads[(int)HeadID.Center];
         if (center.Actor != null)
@@ -108,15 +114,25 @@ sealed class TwinsongAporrhoia(BossModule module) : BossComponent(module)
                 break;
             case (uint)AID.NecroticFluid:
                 if (_heads[(int)HeadID.Danger1].Actor == null)
+                {
                     _heads[(int)HeadID.Danger1] = (caster, 0);
+                }
                 else if (_heads[(int)HeadID.Danger2].Actor == null)
+                {
                     _heads[(int)HeadID.Danger2] = (caster, 0);
+                }
+
                 break;
             case (uint)AID.WaveOfNausea:
                 if (_heads[(int)HeadID.Safe1].Actor == null)
+                {
                     _heads[(int)HeadID.Safe1] = (caster, 0);
+                }
                 else if (_heads[(int)HeadID.Safe2].Actor == null)
+                {
                     _heads[(int)HeadID.Safe2] = (caster, 0);
+                }
+
                 break;
         }
     }

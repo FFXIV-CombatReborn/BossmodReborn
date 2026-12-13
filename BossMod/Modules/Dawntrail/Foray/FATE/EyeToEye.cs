@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    EvilSeer = 0x4BA7,
+    EvilSeer = 0x4BA7, // R5.750, x1
     Helper = 0x233C,
     EvilSeerHelper = 0x4BAA, // R0.500, x0 (spawn during fight)
     AccursedOrb = 0x4BA8, // R2.000, x0 (spawn during fight)

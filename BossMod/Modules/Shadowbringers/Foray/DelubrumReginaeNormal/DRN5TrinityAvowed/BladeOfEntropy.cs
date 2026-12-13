@@ -59,13 +59,18 @@ sealed class BladeOfEntropy(BossModule module) : Components.GenericAOEs(module)
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         if (len == 0)
+        {
             return;
+        }
+
         ref readonly var aoe = ref aoes[0];
         var isInside = aoe.Check(actor.Position);
         if (aoe.Color != Colors.SafeFromAOE)
         {
             if (isInside)
+            {
                 hints.Add(WarningText);
+            }
         }
         else
         {

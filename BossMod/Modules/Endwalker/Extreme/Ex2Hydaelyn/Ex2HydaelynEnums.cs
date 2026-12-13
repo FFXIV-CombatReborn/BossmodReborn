@@ -12,7 +12,7 @@ public enum OID : uint
     RefulgenceHexagon = 0x1EB24C, // R=0.5, EventObj type
     RefulgenceTriangle = 0x1EB24D, // R=0.5, EventObj type
     MysticRefulgence2 = 0x34CA, // R=2.0, x1 spawn during parhelic circle, stays in center and does nothing interesting
-    Helper = 0x233C
+    Helper = 0x233C // x31
 }
 
 public enum AID : uint

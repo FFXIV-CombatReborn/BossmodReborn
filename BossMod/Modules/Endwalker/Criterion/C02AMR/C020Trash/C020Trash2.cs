@@ -127,10 +127,10 @@ abstract class C020Trash2States : StateMachineBuilder
 sealed class C020NTrash2States(BossModule module) : C020Trash2States(module, false);
 sealed class C020STrash2States(BossModule module) : C020Trash2States(module, true);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", PrimaryActorOID = (uint)OID.NOnmitsugashira, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 946u, NameID = 12424u, SortOrder = 3)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NOnmitsugashira, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 946u, NameID = 12424u, SortOrder = 3)]
 public sealed class C020NTrash2(WorldState ws, Actor primary) : C020Trash2(ws, primary, false);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", PrimaryActorOID = (uint)OID.SOnmitsugashira, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 947u, NameID = 12424u, SortOrder = 3)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SOnmitsugashira, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 947u, NameID = 12424u, SortOrder = 3)]
 public sealed class C020STrash2(WorldState ws, Actor primary) : C020Trash2(ws, primary, true);
 
 public abstract class C020Trash2(WorldState ws, Actor primary, bool savage) : BossModule(ws, primary, new(300f, default), new ArenaBoundsRect(19.5f, 39.5f))

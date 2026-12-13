@@ -40,7 +40,9 @@ sealed class P4FinalWordDebuffs(BossModule module) : P4ForcedMarchDebuffs(module
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             Debuffs[slot] = debuff;
+        }
     }
 }
 
@@ -51,7 +53,9 @@ sealed class P4FinalWordStillnessMotion(BossModule module) : Components.StayMove
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (_first != Requirement.None)
+        {
             return; // we've already seen first cast, so we no longer care - we assume stillness is always followed by motion and vice versa
+        }
 
         var req = spell.Action.ID switch
         {

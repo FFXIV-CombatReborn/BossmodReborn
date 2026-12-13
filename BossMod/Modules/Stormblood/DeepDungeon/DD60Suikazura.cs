@@ -30,7 +30,9 @@ class InfiniteAnguish(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.AccursedCane)
+        {
             _aoes.Add(new(donut, actor.Position.Quantized(), default, WorldState.FutureTime(7.9d), actorID: actor.InstanceID));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -70,6 +72,6 @@ class DD60SuikazuraStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman, Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 545, NameID = 7487)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 545, NameID = 7487)]
 public class DD60Suikazura(WorldState ws, Actor primary) : HoHArena2(ws, primary);
 

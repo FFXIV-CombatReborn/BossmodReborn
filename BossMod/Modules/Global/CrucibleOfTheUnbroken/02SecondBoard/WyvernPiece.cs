@@ -2,12 +2,12 @@
 
 public enum OID : uint
 {
-    WyvernPiece = 0x4C58,
+    WyvernPiece = 0x4C58, // R=2.880
     WindSprite = 0x4C5B, // R1.600, x0 (spawn during fight)
     WhirlwindSmall = 0x4C59, // R2.000, x0 (spawn during fight), mixed types
     WhirlwindBig = 0x4C5A, // R3.000, x0 (spawn during fight)
     LiquidHellPuddle = 0x1EA66D, // R0.500, x0 (spawn during fight), EventObj type
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -54,7 +54,9 @@ sealed class LiquidHellPuddle(BossModule module) : Components.Voidzone(module, 5
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -142,7 +144,10 @@ sealed class WhirlwindSmall(BossModule module) : Components.GenericAOEs(module)
     {
         var count = puddles.Count;
         if (aoes.Length != count)
+        {
             aoes = new AOEInstance[count]; // only reallocate when the puddle count changes
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var puddle = puddles[i];
@@ -204,7 +209,10 @@ sealed class WhirlwindBig(BossModule module) : Components.GenericAOEs(module)
     {
         var count = puddles.Count;
         if (aoes.Length != count)
+        {
             aoes = new AOEInstance[count];
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var puddle = puddles[i];

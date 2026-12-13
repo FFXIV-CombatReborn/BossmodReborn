@@ -10,7 +10,7 @@ public enum OID : uint
     ThornHuaca = 0x2D42, // R1.600, x?, Voidgate helper?
     Voidgate = 0x2D44, // R1.000, x?
     CubusHuaca = 0x2D43, // R2.250, x?, adds
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, 523 type
 }
 
 public enum AID : uint
@@ -68,7 +68,7 @@ class ASleepDisturbedStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69301, NameID = 9296)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69301, NameID = 9296)]
 public class ASleepDisturbed(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(19.5f))
 {
     protected override bool CheckPull() => PrimaryActor.IsTargetable;

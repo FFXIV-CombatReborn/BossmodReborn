@@ -7,7 +7,7 @@ public enum OID : uint
     Tower = 0x1EBCFC, // R0.5
     BallOfFire = 0x47F0, // R2.3
     CloisterTorch = 0x46CB, // R3.6
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x26 (spawn during fight), Helper type
 }
 
 public enum AID : uint

@@ -5,10 +5,10 @@ public enum OID : uint
     Boss = 0x34F3, // The Endsinger
     Endsinger2 = 0x34F5, // Epigonoi heads, source of Misery
     Endsinger3 = 0x34F6, // The Endsinger
-    Kakodaimon = 0x34F7,
-    DoomedStars = 0x34F8,
-    FeatherOfDespair = 0x34FA,
-    Helper = 0x233C
+    Kakodaimon = 0x34F7, // R=2.400
+    DoomedStars = 0x34F8, // R=1.000
+    FeatherOfDespair = 0x34FA, // R=1.500
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -78,15 +78,21 @@ sealed class FatalismStars(BossModule module) : Components.GenericAOEs(module, (
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.StellarCollision)
+        {
             _recorded[caster.InstanceID] = caster.Position;
+        }
         else if (spell.Action.ID == WatchedAction && _aoes.Count != 0)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Fatalism && WorldState.Actors.Find(tether.Target) is Actor star)
+        {
             _aoes.Add(new(_shape, _recorded.GetValueOrDefault(star.InstanceID, star.Position), default, WorldState.FutureTime(19.6d)));
+        }
     }
 }
 
@@ -105,7 +111,9 @@ sealed class DeathsEmbrace(BossModule module) : Components.GenericBaitAway(modul
             var activation = Module.CastFinishAt(spell, 1.2d);
             var party = Raid.WithoutSlot();
             for (var i = 0; i < party.Length; ++i)
+            {
                 CurrentBaits.Add(new(caster, party[i], _shape, activation));
+            }
         }
     }
 
@@ -139,7 +147,9 @@ sealed class Pharmakon(BossModule module) : Components.GenericAOEs(module, (uint
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.FeatherOfDespair)
+        {
             _feathers.Add((actor, WorldState.FutureTime(6.7d)));
+        }
     }
 
     public override void OnActorDestroyed(Actor actor) => Remove(actor);
@@ -158,7 +168,9 @@ sealed class Pharmakon(BossModule module) : Components.GenericAOEs(module, (uint
         for (var i = _feathers.Count - 1; i >= 0; --i)
         {
             if (_feathers[i].Feather == feather)
+            {
                 _feathers.RemoveAt(i);
+            }
         }
     }
 }
@@ -174,14 +186,19 @@ sealed class Misery(BossModule module) : Components.GenericAOEs(module, (uint)AI
         _aoes.Clear();
         var heads = Module.Enemies((uint)OID.Endsinger2);
         for (var i = 0; i < heads.Count; ++i)
+        {
             _aoes.Add(new(_shape, heads[i].Position, default, _activation));
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Endsinger2 && _activation < WorldState.CurrentTime)
+        {
             _activation = WorldState.FutureTime(6.3d);
+        }
     }
 }
 
@@ -224,7 +241,7 @@ sealed class T03EndsingerStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and improved by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 796, NameID = 10448)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 796, NameID = 10448)]
 public sealed class T03Endsinger(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

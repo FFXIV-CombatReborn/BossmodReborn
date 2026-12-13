@@ -124,7 +124,9 @@ sealed class SpearpointPushBait(BossModule module) : Components.GenericBaitAway(
         var baits = ActiveBaitsOn(actor);
         var count = baits.Count;
         if (count == 0)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
         else
         {
             ref var b = ref baits.Ref(0);
@@ -138,7 +140,10 @@ sealed class SpearpointPushBait(BossModule module) : Components.GenericBaitAway(
     {
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         for (var i = 0; i < count; ++i)
         {

@@ -1,10 +1,10 @@
-﻿namespace BossMod.Shadowbringers.Trial.T04WarriorOfLightP1;
+namespace BossMod.Shadowbringers.Trial.T04WarriorOfLightP1;
 
 public enum OID : uint
 {
-    WarriorOfLight = 0x2DDD,
-    WarriorOfLightP2 = 0x2DDE,
-    Helper = 0x233C,
+    WarriorOfLight = 0x2DDD, // R=5.100
+    WarriorOfLightP2 = 0x2DDE, // R=5.100
+    Helper = 0x233C, // R=0.500
     SpectralEgi = 0x2DEB, // R1.800, x4 : Bahamut
     SpectralWarrior = 0x2DE8, // R0.945-1.350, x2
     WyrmOfLight = 0x2DEA, // R4.200, x1
@@ -141,36 +141,45 @@ sealed class CoruscantSaberCircle(BossModule module)
  */
 class ElementStayMove(BossModule module) : Components.StayMove(module)
 {
-    // create a move state when weapon is imbued.
-    private bool _imbuedBlizzard;
+    private Requirement _imbued;
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
-        if (iconID is (uint)IconID.Move)
+        var requirement = iconID switch
         {
-            var r = Requirement.Move;
-
-            var p = Raid.FindSlot(actor.InstanceID);
-            if (p >= 0)
-            {
-                // We want to only stop or force movement briefly instead of entire cast.
-                var state = new PlayerState(r, activation: WorldState.FutureTime(4d), finish: WorldState.FutureTime(6));
-                SetState(p, in state);
-            }
+            (uint)IconID.Move => Requirement.Move,
+            (uint)IconID.NoMove => Requirement.Stay,
+            _ => Requirement.None
+        };
+        if (requirement == Requirement.None)
+        {
+            return;
         }
+
+        var state = new PlayerState(requirement, WorldState.FutureTime(4d), finish: WorldState.FutureTime(6d));
+        SetState(Raid.FindSlot(actor.InstanceID), in state);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID is var id && id == (uint)AID.ImbuedAbsoluteBlizzardIII)
+        switch ((AID)spell.Action.ID)
         {
-            _imbuedBlizzard = true;
-        }
-        else if (id is (uint)AID.ImbuedCoruscance or (uint)AID.ImbuedCoruscance1 && _imbuedBlizzard)
-        {
-            // Cast time for imbued coruscance is approx 7 seconds.
-            var _activation = WorldState.CurrentTime.AddSeconds(5.5d);
-            Array.Fill(PlayerStates, new(Requirement.Move, _activation, default, _activation.AddSeconds(2)));
+            case AID.ImbuedAbsoluteBlizzardIII:
+                _imbued = Requirement.Move;
+                break;
+            case AID.ImbuedAbsoluteFireIII:
+                _imbued = Requirement.Stay;
+                break;
+            case AID.ImbuedCoruscance or AID.ImbuedCoruscance1 when _imbued != Requirement.None:
+                var finish = Module.CastFinishAt(spell);
+                var state = new PlayerState(_imbued, finish.AddSeconds(-1d), finish: finish.AddSeconds(1d));
+                foreach (var (slot, _) in Raid.WithSlot(false, true, true))
+                {
+                    SetState(slot, in state);
+                }
+
+                _imbued = Requirement.None;
+                break;
         }
     }
 
@@ -179,7 +188,7 @@ class ElementStayMove(BossModule module) : Components.StayMove(module)
     {
         if (status.ID == (uint)SID.Pyretic && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
-            PlayerStates[slot] = new(Requirement.Stay, activation: WorldState.CurrentTime, finish: status.ExpireAt);
+            PlayerStates[slot] = new(Requirement.Stay, WorldState.CurrentTime, priority: 1, finish: status.ExpireAt);
         }
     }
 
@@ -187,15 +196,9 @@ class ElementStayMove(BossModule module) : Components.StayMove(module)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
 
-        if (status.ID is (uint)SID.Pyretic && slot >= 0)
+        if (status.ID == (uint)SID.Pyretic && slot >= 0 && PlayerStates[slot].Priority == 1)
         {
             PlayerStates[slot] = default;
-        }
-        // clear Imbued Blizzard when Imbued Saber status drops off of the boss.
-        if (status.ID is (uint)SID.ImbuedSaber && slot >= 0 && _imbuedBlizzard)
-        {
-            PlayerStates[slot] = default;
-            _imbuedBlizzard = false;
         }
     }
 
@@ -204,51 +207,21 @@ class ElementStayMove(BossModule module) : Components.StayMove(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         ref readonly var state = ref PlayerStates[slot];
-        switch (state.Requirement)
+        if (state.Activation <= WorldState.CurrentTime && WorldState.CurrentTime <= state.Finish)
         {
-            case Requirement.Stay:
-                if (state.Activation <= WorldState.CurrentTime && WorldState.CurrentTime <= state.Finish)
-                {
-                    hints.Add("Stop everything!", actor.PrevPosition != actor.PrevPosition || actor.CastInfo != null || actor.TargetID != default); // note: assume if target is selected, we might autoattack...
-                }
-                break;
-            case Requirement.Stay2:
-                if (state.Activation <= WorldState.CurrentTime && WorldState.CurrentTime <= state.Finish)
-                {
-                    hints.Add("Don't move!", actor.PrevPosition != actor.PrevPosition); // you are allowed to attack here, only moving is forbidden
-                }
-                break;
-            case Requirement.Move:
-                if (state.Activation <= WorldState.CurrentTime && WorldState.CurrentTime <= state.Finish)
-                {
-                    hints.Add("Move!", actor.PrevPosition == actor.PrevPosition && actor.PosRot.Y == actor.PrevPosRot.Y);
-                }
-                break;
-
-        }
-        if (actor.IsDead && state.Requirement != Requirement.None)
-        {
-            PlayerStates[slot] = default;
+            base.AddHints(slot, actor, hints);
         }
     }
 
     public override void Update()
     {
-        base.Update();
-        /*
-         * Absolute Blizzard needs a clear condition that isn't right when the spell finishes.
-         * Update checks to see if the StayMove.Finish time has passed and clears move state if so.
-         */
-        // the player may be missing (replays) or not in the party, which would make the slot -1
-        if (Raid.Player() is not Actor player)
-            return;
-        var slot = Raid.FindSlot(player.InstanceID);
-        if (slot < 0)
-            return;
-
-        if (PlayerStates[slot].Finish != default && PlayerStates[slot].Finish <= WorldState.CurrentTime)
+        foreach (var (slot, actor) in Raid.WithSlot(true, false, true))
         {
-            Array.Fill(PlayerStates, default);
+            ref var state = ref PlayerStates[slot];
+            if (actor.IsDead || state.Finish != default && state.Finish <= WorldState.CurrentTime)
+            {
+                state = default;
+            }
         }
     }
 }
@@ -276,13 +249,17 @@ sealed class Twincast(BossModule module) : Components.CastTowers(module, (uint)A
         var towers = CollectionsMarshal.AsSpan(Towers);
         var len = towers.Length;
         if (len <= 1)
+        {
             return towers;
+        }
         // Only expose the first towers (earliest activation) so the AI soaks in sequence rather than rushing to the closest one.
         var nextIdx = 0;
         for (var i = 1; i < len; ++i)
         {
             if (towers[i].Activation < towers[nextIdx].Activation)
+            {
                 nextIdx = i;
+            }
         }
         return towers.Slice(nextIdx, 1);
     }
@@ -307,17 +284,27 @@ sealed class Twincast(BossModule module) : Components.CastTowers(module, (uint)A
         var rotAngFloat = 45f * index; // positive rotation is clockwise. negative is counterclockwise
         // Calculate the position of the tower based on the index.
         if (index <= 07)
+        {
             pos = WPos.RotateAroundOrigin(rotAngFloat, Arena.Center, startPos);
+        }
         else if (index == 08) // This tower would be between above and the arena center east side
+        {
             pos = new(104, 100);
+        }
         else if (index == 09) // // This tower would be between above and the arena center west side
+        {
             pos = new(96, 100);
+        }
         // If there are inner north or south towers I haven't seen them yet to derive a formula.
         else
+        {
             pos = default;
+        }
         // state 00020001 is when tower template is placed
         if (state == 0x00020001u && pos != default)
+        {
             Towers.Add(new(pos.Quantized(), 3f, 2, 2, default, _activation));
+        }
         // state 00080004 is when tower template is removed.
         if (state == 0x00080004u && pos != default)
         {
@@ -325,7 +312,9 @@ sealed class Twincast(BossModule module) : Components.CastTowers(module, (uint)A
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position == q)
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -465,7 +454,9 @@ sealed class RadiantDesperado(BossModule module) : Components.LineStack(module, 
                 for (var i = CurrentBaits.Count - 1; i >= 0; --i)
                 {
                     if (CurrentBaits[i].Target.InstanceID == targetID)
+                    {
                         CurrentBaits.RemoveAt(i);
+                    }
                 }
                 ++NumCasts;
             }
@@ -514,7 +505,9 @@ sealed class BrimstoneEarthGrow(BossModule module) : Components.SimpleAOEs(modul
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.BrimstoneEarth1)
+        {
             BespokeAOE(caster, spell);
+        }
     }
 
     public void BespokeAOE(Actor caster, ActorCastInfo spell)
@@ -544,7 +537,9 @@ sealed class BrimstoneEarthGrow(BossModule module) : Components.SimpleAOEs(modul
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.BrimstoneEarth1 or (uint)AID.BrimstoneEarth2 && Casters.Count != 0)
+        {
             RemoveResolvedCasters();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -561,7 +556,9 @@ sealed class BrimstoneEarthGrow(BossModule module) : Components.SimpleAOEs(modul
         for (var i = Casters.Count - 1; i >= 0; --i)
         {
             if (Casters[i].Activation <= now)
+            {
                 Casters.RemoveAt(i);
+            }
         }
     }
 
@@ -619,7 +616,9 @@ sealed class SwordOfLight(BossModule module)
                 {
                     var c = Casters[i];
                     if (c.Activation <= now && c.Shape is AOEShapeCone)
+                    {
                         Casters.RemoveAt(i);
+                    }
                 }
             }
         }

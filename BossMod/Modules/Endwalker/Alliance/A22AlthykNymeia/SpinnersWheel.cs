@@ -15,7 +15,9 @@ sealed class SpinnersWheelSelect(BossModule module) : BossComponent(module)
             _ => Branch.None
         };
         if (branch != Branch.None)
+        {
             SelectedBranch = branch;
+        }
     }
 }
 
@@ -58,11 +60,17 @@ sealed class SpinnersWheelStayMove(BossModule module) : Components.StayMove(modu
         {
             case (uint)SID.ArcaneFever:
                 if (Raid.FindSlot(actor.InstanceID) is var feverSlot && feverSlot >= 0 && feverSlot < PlayerStates.Length)
+                {
                     PlayerStates[feverSlot] = new(Requirement.Stay, status.Extra == 0x28 ? WorldState.FutureTime(1.7d) : status.ExpireAt);
+                }
+
                 break;
             case (uint)SID.FeverReversed:
                 if (Raid.FindSlot(actor.InstanceID) is var revSlot && revSlot >= 0 && revSlot < PlayerStates.Length)
+                {
                     PlayerStates[revSlot] = new(Requirement.Move, status.Extra == 0x28 ? WorldState.FutureTime(1.7d) : status.ExpireAt);
+                }
+
                 break;
             case (uint)SID.Pyretic:
             case (uint)SID.FreezingUp:

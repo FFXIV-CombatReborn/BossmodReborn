@@ -4,7 +4,7 @@ public enum OID : uint
 {
     BoneKnight = 0x4B86, // R0.900, x?
     BoneBishop = 0x4B87, // R0.900, x?
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

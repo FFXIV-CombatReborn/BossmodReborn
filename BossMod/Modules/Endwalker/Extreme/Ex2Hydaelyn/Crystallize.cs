@@ -19,7 +19,9 @@ sealed class Crystallize : BossComponent
             _ => Element.None
         };
         if (CurElement == Element.None)
+        {
             ReportError($"Unexpected boss cast {Module.PrimaryActor.CastInfo?.Action.ID ?? 0u}");
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -34,12 +36,19 @@ sealed class Crystallize : BossComponent
                 {
                     var p = party[i];
                     if (p.Role == Role.Healer && p.Position.InCircle(pos, _waterRadius))
+                    {
                         ++healersInRange;
+                    }
                 }
                 if (healersInRange > 1)
+                {
                     hints.Add("Hit by two aoes!");
+                }
                 else if (healersInRange == 0)
+                {
                     hints.Add("Stack with healer!");
+                }
+
                 break;
             case Element.Earth:
                 for (var i = 0; i < party.Length; ++i)
@@ -75,7 +84,9 @@ sealed class Crystallize : BossComponent
             _ => ""
         };
         if (hint.Length > 0)
+        {
             hints.Add(hint);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -127,7 +138,9 @@ sealed class Crystallize : BossComponent
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor != Module.PrimaryActor || status.ID != (uint)SID.CrystallizeElement)
+        {
             return;
+        }
 
         var element = status.Extra switch
         {
@@ -137,13 +150,17 @@ sealed class Crystallize : BossComponent
             _ => Element.None
         };
         if (element == Element.None || element != CurElement)
+        {
             ReportError($"Unexpected extra of element buff: {status.Extra:X4}, cur element {CurElement}");
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (CurElement == Element.None)
+        {
             return;
+        }
 
         var element = spell.Action.ID switch
         {
@@ -154,10 +171,15 @@ sealed class Crystallize : BossComponent
         };
 
         if (element == Element.None)
+        {
             return;
+        }
 
         if (element != CurElement)
+        {
             ReportError($"Unexpected element cast: got {spell.Action}, expected {CurElement}");
+        }
+
         CurElement = Element.None;
     }
 }

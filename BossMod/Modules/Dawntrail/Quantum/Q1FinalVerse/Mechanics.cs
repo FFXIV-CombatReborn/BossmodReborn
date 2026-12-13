@@ -5,14 +5,16 @@ sealed class Eruption(BossModule module) : Components.SimpleAOEs(module, (uint)A
 sealed class UnholyDarkness(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.UnholyDarkness1, (uint)AID.UnholyDarkness2]);
 sealed class SelfDestruct(BossModule module) : Components.RaidwideCast(module, (uint)AID.SelfDestruct);
 sealed class ManifoldLashingsTail(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ManifoldLashingsEnd, new AOEShapeRect(42f, 4.5f));
-sealed class Vodoriga(BossModule module) : Components.Adds(module, (uint)OID.VodorigaMinion, forbidDots: true);
+sealed class Vodoriga(BossModule module) : Components.Adds(module, (uint)OID.VodorigaMinion);
 
 sealed class ChainsOfCondemnation(BossModule module) : Components.StayMove(module, 2d)
 {
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ChainsOfCondemnation1 or (uint)AID.ChainsOfCondemnation2)
+        {
             Array.Fill(PlayerStates, new(Requirement.Stay2, Module.CastFinishAt(spell, 0.1d)));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
@@ -24,7 +26,9 @@ sealed class ChainsOfCondemnation(BossModule module) : Components.StayMove(modul
             for (var i = 0; i < party.Length; ++i)
             {
                 if (party[i].Item2.IsDead)
+                {
                     PlayerStates[party[i].Item1] = default;
+                }
             }
         }
     }
@@ -44,7 +48,10 @@ sealed class BallOfFireBait(BossModule module) : Components.GenericBaitAway(modu
                 var party = Raid.WithoutSlot(false, true, true);
                 var activation = Module.CastFinishAt(spell, 0.1d);
                 for (var i = 0; i < party.Length; ++i)
+                {
                     CurrentBaits.Add(new(Module.PrimaryActor, party[i], _circle, activation));
+                }
+
                 break;
             case (uint)AID.BallOfFire:
                 CurrentBaits.Clear();
@@ -66,14 +73,19 @@ sealed class SearingChainCross(BossModule module) : Components.GenericBaitAway(m
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
+
         var activation = CurrentBaits[0].Activation;
         var party = Raid.WithoutSlot();
         for (var i = 0; i < party.Length; ++i)
         {
             var p = party[i];
             if (p != actor)
+            {
                 hints.AddForbiddenZone(new SDCross(p.Position, default, 50f, 3f), activation);
+            }
         }
         hints.AddPredictedDamage(Raid.WithSlot().Mask(), activation.AddSeconds(1.1d));
     }
@@ -81,7 +93,9 @@ sealed class SearingChainCross(BossModule module) : Components.GenericBaitAway(m
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.SearingChains)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, _cross, WorldState.FutureTime(5.6d), customRotation: default(Angle)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -100,6 +114,7 @@ sealed class Spinelash(BossModule module) : Components.GenericAOEs(module)
     private const float WindowZ = -284f;
     private Actor? _target;
     private DateTime _activation;
+    private WPos? _lockedOrigin;
     private int _intactWindows = 0b111;
 
     private static float WindowCenterX(int window) => -614f + window * 14f;
@@ -109,42 +124,59 @@ sealed class Spinelash(BossModule module) : Components.GenericAOEs(module)
         for (var w = 0; w < 3; ++w)
         {
             if ((_intactWindows & (1 << w)) != 0 && MathF.Abs(pos.X - WindowCenterX(w)) < 7f)
+            {
                 return true;
+            }
         }
         return false;
     }
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        if (_target == null || _target == actor)
+        if (_target == null || _target == actor && _lockedOrigin == null)
+        {
             return [];
-        var origin = new WPos(_target.Position.X, Module.PrimaryActor.Position.Z);
+        }
+
+        var origin = _lockedOrigin ?? new WPos(_target.Position.X, Module.PrimaryActor.Position.Z);
         return new AOEInstance[1] { new(_line, origin, default, _activation, Colors.SafeFromAOE) };
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_target == null)
+        {
             return;
-        if (_target == actor)
+        }
+
+        if (_target == actor && _lockedOrigin == null)
+        {
             hints.Add("Aim for a window!", !AimedAtWindow(actor.Position));
+        }
         else
         {
             var aoes = ActiveAOEs(slot, actor);
             if (aoes.Length != 0)
+            {
                 hints.Add("Share the charge!", !aoes[0].Check(actor.Position));
+            }
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_target != pc)
+        {
             return;
+        }
+
         var color = AimedAtWindow(pc.Position) ? Colors.Safe : Colors.Danger;
         for (var w = 0; w < 3; ++w)
         {
             if ((_intactWindows & (1 << w)) != 0)
+            {
                 Arena.AddLine(new WPos(WindowCenterX(w) + 7f, WindowZ), new WPos(WindowCenterX(w) - 7f, WindowZ), color, 2f);
+            }
         }
     }
 
@@ -157,12 +189,22 @@ sealed class Spinelash(BossModule module) : Components.GenericAOEs(module)
         }
     }
 
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.Spinelash)
+        {
+            _lockedOrigin = caster.Position;
+            _activation = Module.CastFinishAt(spell);
+        }
+    }
+
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Spinelash)
         {
             ++NumCasts;
             _target = null;
+            _lockedOrigin = null;
         }
     }
 
@@ -170,7 +212,9 @@ sealed class Spinelash(BossModule module) : Components.GenericAOEs(module)
     {
         var window = index - 0x18;
         if (window is >= 0 and <= 2 && state == 0x00020001u)
+        {
             _intactWindows &= ~(1 << window);
+        }
     }
 }
 
@@ -179,23 +223,32 @@ sealed class ShackleSpreadHint(BossModule module) : Components.GenericStackSprea
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.ShacklesOfGreaterSanctity)
+        {
             return;
+        }
+
         var activation = Module.CastFinishAt(spell);
         var party = Raid.WithoutSlot();
         for (var i = 0; i < party.Length; ++i)
         {
             var p = party[i];
             if (p.Role == Role.Healer)
+            {
                 Spreads.Add(new(p, 21f, activation));
+            }
             else if (p.Role != Role.Tank)
+            {
                 Spreads.Add(new(p, 8f, activation));
+            }
         }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ShackledHealing)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -206,32 +259,43 @@ sealed class ShackleHint(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ShackledHealing)
+        {
             _healer = actor;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ShackledHealing && actor == _healer)
+        {
             _healer = null;
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_healer != null)
+        {
             Arena.ZoneCircleOutline(_healer.Position, 21f, Colors.Danger);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor != _healer)
+        {
             return;
+        }
+
         var count = 0;
         var party = Raid.WithoutSlot();
         for (var i = 0; i < party.Length; ++i)
         {
             var p = party[i];
             if (p != actor && p.Position.InCircle(actor.Position, 21f))
+            {
                 ++count;
+            }
         }
         hints.Add($"Allies in radius: {count}", false);
     }
@@ -240,7 +304,7 @@ sealed class ShackleHint(BossModule module) : BossComponent(module)
         => player == _healer ? PlayerPriority.Interesting : PlayerPriority.Irrelevant;
 }
 
-sealed class ArcaneFont(BossModule module) : Components.Adds(module, (uint)OID.ArcaneFont, forbidDots: true)
+sealed class ArcaneFont(BossModule module) : Components.Adds(module, (uint)OID.ArcaneFont)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -251,7 +315,6 @@ sealed class ArcaneFont(BossModule module) : Components.Adds(module, (uint)OID.A
             if (hints.FindEnemy(fonts[i]) is AIHints.Enemy e)
             {
                 e.Priority = jailed ? AIHints.Enemy.PriorityInvincible : 0;
-                e.ForbidDOTs = true;
             }
         }
     }
@@ -266,7 +329,10 @@ sealed class HellishEarthPull(BossModule module) : Components.GenericKnockback(m
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_caster?.CastInfo is not ActorCastInfo cast)
+        {
             return [];
+        }
+
         var distance = actor == _target ? 60f : 10f;
         return _kb.Single(new(_caster.Position, distance, Module.CastFinishAt(cast), kind: Kind.TowardsOrigin, ignoreImmunes: true));
     }
@@ -276,7 +342,9 @@ sealed class HellishEarthPull(BossModule module) : Components.GenericKnockback(m
         if (actor == _target)
         {
             if (actor.Role != Role.Tank)
+            {
                 hints.Add("Too far from boss!");
+            }
         }
         else if (_target != null && actor.Role == Role.Tank)
         {
@@ -287,7 +355,9 @@ sealed class HellishEarthPull(BossModule module) : Components.GenericKnockback(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HellishEarth2)
+        {
             _caster = caster;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -303,7 +373,9 @@ sealed class HellishEarthPull(BossModule module) : Components.GenericKnockback(m
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.HellishEarth)
+        {
             _target = WorldState.Actors.Find(tether.Target);
+        }
     }
 }
 
@@ -312,14 +384,19 @@ sealed class ManifoldLashingsTower(BossModule module) : Components.GenericTowers
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.ManifoldLashingsFirst)
+        {
             return;
+        }
+
         BitMask nonTanks = default;
         var party = Raid.WithSlot();
         for (var i = 0; i < party.Length; ++i)
         {
             var (slot, p) = party[i];
             if (p.Role != Role.Tank)
+            {
                 nonTanks.Set(slot);
+            }
         }
         Towers.Add(new(caster.Position, 2f, forbiddenSoakers: nonTanks, activation: Module.CastFinishAt(spell)));
     }
@@ -346,7 +423,9 @@ sealed class Flameborn(BossModule module) : Components.Adds(module, (uint)OID.Fl
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.Flameborn && WorldState.Actors.Find(tether.Target) is Actor target)
+        {
             _tethers[source] = target;
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether) => _tethers.Remove(source);
@@ -360,7 +439,6 @@ sealed class Flameborn(BossModule module) : Components.Adds(module, (uint)OID.Fl
             if (hints.FindEnemy(add) is AIHints.Enemy e)
             {
                 e.Priority = _tethers.ContainsKey(add) ? -1 : AIHints.Enemy.PriorityPointless;
-                e.ForbidDOTs = true;
             }
         }
     }
@@ -368,7 +446,9 @@ sealed class Flameborn(BossModule module) : Components.Adds(module, (uint)OID.Fl
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var (a, b) in _tethers)
+        {
             Arena.AddLine(a.Position, b.Position, Colors.Danger);
+        }
     }
 }
 
@@ -391,7 +471,9 @@ sealed class FlamebornAura(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorTargetable(Actor actor)
     {
         if (actor.OID == (uint)OID.Flameborn)
+        {
             _adds.Add(actor);
+        }
     }
 
     public override void OnActorUntargetable(Actor actor) => _adds.Remove(actor);
@@ -422,19 +504,25 @@ sealed class SinBearer(BossModule module) : BossComponent(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.SinBearer && actor == _bearer)
+        {
             _bearer = null;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor == _bearer && _stacks >= 10)
+        {
             hints.Add("Pass the debuff to someone without it!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_bearer != null && !_immune[pcSlot])
+        {
             Arena.ZoneCircleOutline(_bearer.Position, 4f, _bearer == pc ? Colors.Safe : Colors.Danger);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -448,25 +536,33 @@ sealed class Doom(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom)
+        {
             _victim = actor;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom && _victim == actor)
+        {
             _victim = null;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_victim is Actor t && t.PendingDispels.Count == 0 && actor.Class.CanEsuna())
+        {
             hints.Add($"Cleanse {t.Name}!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_victim != null && Raid.FindSlot(_victim.InstanceID) is var v && v >= 0)
+        {
             hints.ShouldCleanse.Set(v);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)

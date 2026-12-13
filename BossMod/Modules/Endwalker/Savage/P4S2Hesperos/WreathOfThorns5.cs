@@ -34,7 +34,10 @@ sealed class WreathOfThorns5(BossModule module) : BossComponent(module)
         for (var i = _castsDone; i < _playersOrder.Count; ++i)
         {
             if (i > _castsDone)
+            {
                 sb.Append(" -> ");
+            }
+
             sb.Append(WorldState.Actors.Find(_playersOrder[i])?.Name ?? "???");
         }
         hints.Add($"Order: {sb}");
@@ -44,7 +47,9 @@ sealed class WreathOfThorns5(BossModule module) : BossComponent(module)
     {
         var order = _playersOrder.IndexOf(pc.InstanceID);
         if (order >= _castsDone && order < _towersOrder.Count)
+        {
             Arena.ZoneCircleOutline(_towersOrder[order].Position, P4S2.WreathTowerRadius, Colors.Safe);
+        }
 
         var pcTetherTarget = WorldState.Actors.Find(pc.Tether.Target);
         if (pcTetherTarget != null)
@@ -70,7 +75,9 @@ sealed class WreathOfThorns5(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.Helper)
+        {
             _towersOrder.Add(source);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

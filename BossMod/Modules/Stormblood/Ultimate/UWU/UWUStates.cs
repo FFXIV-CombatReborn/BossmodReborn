@@ -11,6 +11,7 @@ sealed class UWUStates : StateMachineBuilder
             .ActivateOnEnter<BossPositioning>()
             .ActivateOnEnter<PartyPositioning>()
             .ActivateOnEnter<BeyondLimits>()
+            .ActivateOnEnter<Raidwides>()
             .ActivateOnEnter<P1Plumes>()
             .ActivateOnEnter<P1Gigastorm>()
             .ActivateOnEnter<P1SpinyShield>()

@@ -23,7 +23,10 @@ sealed class EasternEwers(BossModule module) : Components.Exaflare(module, 4f)
                 {
                     AdvanceLine(line, caster.Position);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }

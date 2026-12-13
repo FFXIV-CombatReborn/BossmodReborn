@@ -38,5 +38,5 @@ sealed class Landwaker(BossModule module) : Components.SimpleAOEs(module, (uint)
 sealed class Furrow(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.Furrow, 6f, 8);
 sealed class HeavensEarth(BossModule module) : Components.BaitAwayCast(module, (uint)AID.HeavensEarthAOE, 5f);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 911u, NameID = 12065u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 911u, NameID = 12065u, PlanLevel = 90)]
 public sealed class A21Nophica(WorldState ws, Actor primary) : BossModule(ws, primary, new(0f, -238f), new ArenaBoundsCircle(34f));

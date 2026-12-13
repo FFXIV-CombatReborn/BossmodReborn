@@ -11,7 +11,9 @@ sealed class P2StrengthOfTheWard1LightningStorm : Components.UniformStackSpread
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.LightningStormAOE)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -27,10 +29,16 @@ sealed class P2StrengthOfTheWard1SpiralThrust(BossModule module) : Components.Ge
     {
         var count = _knights.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -43,7 +51,9 @@ sealed class P2StrengthOfTheWard1SpiralThrust(BossModule module) : Components.Ge
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (id == 0x1E43 && actor.OID is (uint)OID.SerVellguine or (uint)OID.SerPaulecrain or (uint)OID.SerIgnasse)
+        {
             _knights.Add(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

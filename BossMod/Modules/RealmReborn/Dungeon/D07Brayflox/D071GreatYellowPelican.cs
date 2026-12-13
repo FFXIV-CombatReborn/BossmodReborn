@@ -6,6 +6,7 @@ public enum OID : uint
     Boss = 0x1A7, // Great Yellow Pelican
 
     // Trash
+    BlueBack = 0x1A8,
     VioletBack = 0x1A9, // Violet Back
     SableBack = 0x1AA // Sable Back
 }
@@ -19,17 +20,22 @@ public enum AID : uint
 
     // Trash
     AutoAttackTrash = 871, // Trash->player, no cast
+    Petribreath = 505, // Petribreath, 3.0s base cast, 6y cone + hitbox
+    SlumberBreath = 508, // Slumber Breath, 3.0s base cast, 6y cone + hitbox
     PoisonBreath = 1393 // VioletBack->self, no cast, range 7.20 ?-degree cone cleave
 }
 
 class NumbingBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.NumbingBreath, new AOEShapeCone(9.2f, 60.Degrees()));
+
+class TrashBreaths(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.Petribreath, (uint)AID.SlumberBreath], new AOEShapeCone(7.2f, 60f.Degrees()));
 
 class D071GreatYellowPelicanStates : StateMachineBuilder
 {
     public D071GreatYellowPelicanStates(BossModule module) : base(module)
     {
         TrivialPhase()
-            .ActivateOnEnter<NumbingBreath>();
+            .ActivateOnEnter<NumbingBreath>()
+            .ActivateOnEnter<TrashBreaths>();
     }
 }
 

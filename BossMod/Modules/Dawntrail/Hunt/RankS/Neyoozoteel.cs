@@ -32,6 +32,20 @@ public enum AID : uint
     RavagingRootsRest = 37375 // Boss->self, no cast, range 30 width 6 cross
 }
 
+public enum IconID : uint
+{
+    Cocopult = 161, // player
+    RotateCW = 167, // Boss
+    RotateCCW = 168, // Boss
+}
+
+public enum SID : uint
+{
+    DelayedNeurotoxicity = 3940, // Boss->player, extra=0x0
+    DownForTheCount = 3908, // Boss->player, extra=0xEC7
+    Heavy = 2391, // Boss->player, extra=0x3C
+}
+
 sealed class Neurotoxify(BossModule module) : Components.RaidwideCast(module, (uint)AID.Neurotoxify);
 sealed class NoxiousSap1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.NoxiousSap1, new AOEShapeCone(40f, 60f.Degrees()));
 sealed class Cocopult(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.Cocopult, 5f, 8);
@@ -57,7 +71,9 @@ sealed class RavagingRoots(BossModule module) : Components.GenericRotatingAOE(mo
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.RavagingRootsCCW or (uint)AID.RavagingRootsCW or (uint)AID.RavagingRootsRest)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 }
 
@@ -71,10 +87,16 @@ sealed class SapSpiller(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
@@ -108,6 +130,7 @@ sealed class SapSpiller(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.NoxiousSap2:
@@ -121,6 +144,7 @@ sealed class SapSpiller(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 

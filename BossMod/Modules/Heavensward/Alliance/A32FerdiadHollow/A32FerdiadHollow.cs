@@ -108,7 +108,9 @@ class WormholeExplosion(BossModule module) : Components.GenericAOEs(module)
         for (var i = _entries.Count - 1; i >= 0; --i)
         {
             if (_entries[i].act < cutoff)
+            {
                 _entries.RemoveAt(i);
+            }
         }
     }
 
@@ -140,7 +142,9 @@ class WormholeExplosion(BossModule module) : Components.GenericAOEs(module)
             for (var i = _entries.Count - 1; i >= 0; --i)
             {
                 if (_entries[i].id == caster.InstanceID)
+                {
                     _entries.RemoveAt(i);
+                }
             }
             ++NumCasts;
         }
@@ -152,7 +156,9 @@ class WormholeExplosion(BossModule module) : Components.GenericAOEs(module)
         {
             var e = _entries[i];
             if (e.isDonut == isDonut && e.pos.InCircle(pos, 10f))
+            {
                 _entries.RemoveAt(i);
+            }
         }
     }
 }
@@ -164,22 +170,33 @@ class DebilitatorPuddles(BossModule module) : BossComponent(module)
     private static bool? NeedFlipWater(Actor actor)
     {
         if (actor.FindStatus((uint)SID.WaterResistanceDownII) != null)
+        {
             return true;
+        }
+
         if (actor.FindStatus((uint)SID.FireResistanceDownII) != null)
+        {
             return false;
+        }
+
         return null;
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.ElementalPuddle)
+        {
             return;
+        }
+
         if (state == 0x00040008)
         {
             for (var i = _puddles.Count - 1; i >= 0; --i)
             {
                 if (_puddles[i].id == actor.InstanceID)
+                {
                     _puddles.RemoveAt(i);
+                }
             }
             return;
         }
@@ -190,7 +207,10 @@ class DebilitatorPuddles(BossModule module) : BossComponent(module)
             _ => null
         };
         if (water is not bool isWater)
+        {
             return;
+        }
+
         for (var i = 0; i < _puddles.Count; ++i)
         {
             if (_puddles[i].id == actor.InstanceID)
@@ -208,25 +228,35 @@ class DebilitatorPuddles(BossModule module) : BossComponent(module)
         {
             var a = WorldState.Actors.Find(_puddles[i].id);
             if (a == null || a.IsDestroyed)
+            {
                 _puddles.RemoveAt(i);
+            }
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (NeedFlipWater(pc) is not bool targetWater)
+        {
             return;
+        }
+
         for (var i = 0; i < _puddles.Count; ++i)
         {
             if (_puddles[i].isWater == targetWater)
+            {
                 Arena.AddCircleUnfilled(_puddles[i].pos, 2.5f, Colors.Safe);
+            }
         }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (NeedFlipWater(actor) is not bool targetWater)
+        {
             return;
+        }
+
         for (var i = 0; i < _puddles.Count; ++i)
         {
             if (_puddles[i].isWater == targetWater)

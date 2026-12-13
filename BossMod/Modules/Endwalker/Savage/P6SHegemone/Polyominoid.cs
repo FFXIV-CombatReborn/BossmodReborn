@@ -23,21 +23,31 @@ sealed class Polyominoid(BossModule module) : Components.GenericAOEs(module, (ui
         var count = indices.Length;
 
         if (count == 0)
+        {
             return [];
+        }
 
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
+        {
             aoes[i] = new(_shape, IndexToPosition(indices[i]));
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
     public override void Update()
     {
         if (!_dangerDirty)
+        {
             return;
+        }
 
         State[] effStates = [.. _states];
         foreach (var (from, to) in _tethers)
@@ -110,7 +120,9 @@ sealed class Polyominoid(BossModule module) : Components.GenericAOEs(module, (ui
         };
 
         if (square < 0)
+        {
             return;
+        }
 
         switch (state)
         {
@@ -145,9 +157,14 @@ sealed class Polyominoid(BossModule module) : Components.GenericAOEs(module, (ui
         var x = sq & 0x3;
         var z = sq & 0xC;
         for (var i = 0; i < 4; ++i)
+        {
             _dangerCells[z + i] = true;
+        }
+
         for (var i = 0; i < 4; ++i)
+        {
             _dangerCells[x + i * 4] = true;
+        }
     }
 
     private void AddCross(int sq)
@@ -162,13 +179,24 @@ sealed class Polyominoid(BossModule module) : Components.GenericAOEs(module, (ui
             var z1 = z + i * 4;
             var z2 = z - i * 4;
             if (x1 < 4 && z1 < 16)
+            {
                 _dangerCells[x1 + z1] = true;
+            }
+
             if (x1 < 4 && z2 >= 0)
+            {
                 _dangerCells[x1 + z2] = true;
+            }
+
             if (x2 >= 0 && z1 < 16)
+            {
                 _dangerCells[x2 + z1] = true;
+            }
+
             if (x2 >= 0 && z2 >= 0)
+            {
                 _dangerCells[x2 + z2] = true;
+            }
         }
     }
 }

@@ -13,7 +13,9 @@ class AttackReinforcements(BossModule module) : BossComponent(module)
         foreach (var stateActor in WorldState.Actors)
         {
             if (stateActor.OID != (uint)OID.Boss)
+            {
                 hints.SetPriority(stateActor, 1);
+            }
         }
     }
 }

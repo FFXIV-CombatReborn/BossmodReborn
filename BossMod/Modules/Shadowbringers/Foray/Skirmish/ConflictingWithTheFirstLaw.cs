@@ -14,7 +14,7 @@ public enum OID : uint
     BozjanWraith = 0x2E29, // R2.5
     WaterSprite = 0x2E27, // R0.8
     LightningSprite = 0x2E32, // R0.8
-    Helper = 0x115F
+    Helper = 0x115F // R=0.500
 }
 
 public enum AID : uint

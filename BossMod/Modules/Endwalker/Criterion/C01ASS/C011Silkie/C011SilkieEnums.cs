@@ -10,7 +10,7 @@ public enum OID : uint
     SSilkenPuff = 0x39F6, // R1.000, x15
     SEasternEwer = 0x39F7, // R2.400, x5
 
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x15
 }
 
 public enum AID : uint

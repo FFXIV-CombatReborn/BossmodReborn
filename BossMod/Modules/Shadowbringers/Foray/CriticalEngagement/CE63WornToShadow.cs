@@ -7,7 +7,7 @@ public enum OID : uint
     VorticalOrb1 = 0x3239, // R0.5
     VorticalOrb2 = 0x323A, // R0.5
     VorticalOrb3 = 0x31D2, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x18
 }
 
 public enum AID : uint
@@ -36,6 +36,11 @@ public enum SID : uint
     OrbMovement = 2234 // none->VorticalOrb1/VorticalOrb2/VorticalOrb3, extra=0x1E (fast)/0x49 (slow)
 }
 
+public enum TetherID : uint
+{
+    Foreshadowing = 45, // AlkonostsShadow->Boss
+}
+
 sealed class Stormcall(BossModule module) : Components.GenericAOEs(module, (uint)AID.Explosion)
 {
     private readonly List<AOEInstance> _aoes = [with(3)];
@@ -45,7 +50,10 @@ sealed class Stormcall(BossModule module) : Components.GenericAOEs(module, (uint
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -56,7 +64,9 @@ sealed class Stormcall(BossModule module) : Components.GenericAOEs(module, (uint
         {
             _aoes.Add(new(circle, Arena.Center + 30f * (actor.Position - Arena.Center).Normalized(), default, WorldState.FutureTime(status.Extra == 0x1E ? 9.7f : 19.9f), actorID: actor.InstanceID));
             if (_aoes.Count == 3)
+            {
                 SortHelpers.SortAOEByActivation(_aoes);
+            }
         }
     }
 
@@ -138,7 +148,9 @@ sealed class Foreshadowing(BossModule module) : Components.GenericAOEs(module)
             {
                 var a = _addAOEs[i];
                 if (a.shape == null)
+                {
                     _addAOEs[i] = (a.caster, shape);
+                }
             }
             InitIfReady();
 
@@ -146,10 +158,16 @@ sealed class Foreshadowing(BossModule module) : Components.GenericAOEs(module)
         void InitIfReady()
         {
             if (_bossShape == null)
+            {
                 return;
+            }
+
             var count = _addAOEs.Count;
             if (count != 4)
+            {
                 return;
+            }
+
             var act = Module.CastFinishAt(spell, 11.1f);
             for (var i = 0; i < count; ++i)
             {
@@ -205,7 +223,7 @@ sealed class CE63WornToShadowStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 28)] // bnpcname=9973
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 28)] // bnpcname=9973
 public sealed class CE63WornToShadow(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(-480f, -690f), 29.5f, 32)]);

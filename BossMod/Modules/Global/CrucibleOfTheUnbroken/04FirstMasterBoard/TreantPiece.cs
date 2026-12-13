@@ -2,13 +2,13 @@
 
 public enum OID : uint
 {
-    TreantPiece = 0x4CCD,
+    TreantPiece = 0x4CCD, // R=10.000
     BossPuddle = 0x1EABFA, // R0.500, x1, EventObj type
     SlugPiece = 0x4CCE, // R0.800, x0 (spawn during fight)
     SaplingPiece = 0x4CCF, // R0.600-2.400, x0 (spawn during fight)
     BilokoPiece = 0x4CD1, // R2.280, x0 (spawn during fight)
     DiremitePiece = 0x4CD0, // R2.400, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -78,7 +78,9 @@ sealed class BossPuddle(BossModule module) : Components.Voidzone(module, 10f, Ge
         var enemies = module.Enemies((uint)OID.BossPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -86,7 +88,9 @@ sealed class BossPuddle(BossModule module) : Components.Voidzone(module, 10f, Ge
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

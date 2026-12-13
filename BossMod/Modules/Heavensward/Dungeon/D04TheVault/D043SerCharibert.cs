@@ -7,7 +7,7 @@ public enum OID : uint
     DawnKnight = 0x1057, // R2.0
     DuskKnight = 0x1058, // R2.0
     HolyFlame = 0x1059, // R1.5
-    Helper = 0xD25
+    Helper = 0xD25 // "DawnKnight"?
 }
 
 public enum AID : uint
@@ -53,7 +53,9 @@ sealed class TurretTour(BossModule module) : Components.Voidzone(module, 2f, Get
         var enemies = module.Enemies(D043SerCharibert.Knights);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -61,7 +63,9 @@ sealed class TurretTour(BossModule module) : Components.Voidzone(module, 2f, Get
         {
             var z = enemies[i];
             if (z.ModelState.ModelState == 8)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -73,7 +77,9 @@ sealed class TurretTourHint(BossModule module) : Components.Voidzone(module, 2f,
         var enemies = module.Enemies(D043SerCharibert.Knights);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -81,7 +87,9 @@ sealed class TurretTourHint(BossModule module) : Components.Voidzone(module, 2f,
         {
             var z = enemies[i];
             if (z.ModelState.ModelState != 8 && !z.Position.AlmostEqual(module.Center, 10f))
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

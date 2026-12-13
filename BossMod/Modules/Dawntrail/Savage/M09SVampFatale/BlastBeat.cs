@@ -20,7 +20,9 @@ sealed class BlastBeat(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_vampettes.Count == 0)
+        {
             return [];
+        }
 
         var vamps = CollectionsMarshal.AsSpan(_vampettes);
         var len = vamps.Length;
@@ -31,7 +33,9 @@ sealed class BlastBeat(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < len; ++i)
         {
             if (vamps[i].Activation == default)
+            {
                 continue;
+            }
 
             if (vamps[i].Activation.AddSeconds(-1 * _blastDelay) <= WorldState.CurrentTime)
             {
@@ -137,7 +141,9 @@ sealed class CurseOfTheBombpyre(BossModule module) : Components.GenericStackSpre
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.CurseOfTheBombpyre)
+        {
             Spreads.Add(new(actor, 8f));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
@@ -173,7 +179,9 @@ sealed class BombpyreRing(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (_start == default)
+        {
             return;
+        }
 
         _radius = (float)((WorldState.CurrentTime - _start).TotalMilliseconds / 500);
         if (_radius > 56.6f)
@@ -185,7 +193,9 @@ sealed class BombpyreRing(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_start == default)
+        {
             return;
+        }
 
         Arena.ZoneCircleOutline(Arena.Center, _radius, Colors.Danger);
     }

@@ -62,17 +62,24 @@ sealed class BlightedSwathe(BossModule module) : BlightedCleave(module, (uint)AI
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         var enemies = Module.Enemies((uint)OID.FilthyShackle);
         var isFettered = false;
         for (var i = 0; i < enemies.Count; ++i)
         {
             if (enemies[i].IsDead)
+            {
                 isFettered = true;
+            }
         }
 
         if (isFettered)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 sealed class BlightedSweep(BossModule module) : BlightedCleave(module, (uint)AID.BlightedSweep);
@@ -108,7 +115,10 @@ sealed class VacuumWave(BossModule module) : Components.SimpleKnockbacks(module,
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         ref readonly var c = ref Casters.Ref(0);
         hints.AddForbiddenZone(new SDInvertedCircle(c.Origin, 13f), c.Activation);
     }
@@ -200,7 +210,7 @@ public sealed class ScarmiglioneP2States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70130u, NameID = 11407u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70130u, NameID = 11407u)]
 public sealed class ScarmiglioneP2(WorldState ws, Actor primary) : BossModule(ws, primary, ScarmiglioneP1.ArenaBounds.Center, ScarmiglioneP1.ArenaBounds)
 {
     public static readonly ArenaBoundsCustom DefaultBounds = new([new Polygon(ScarmiglioneP1.ArenaCenter, 18f, 36)]);

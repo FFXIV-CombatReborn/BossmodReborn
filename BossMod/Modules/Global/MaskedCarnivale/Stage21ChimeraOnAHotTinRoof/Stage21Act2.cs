@@ -26,7 +26,9 @@ sealed class TheRamsKeeper(BossModule module) : Components.VoidzoneAtCastTarget(
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

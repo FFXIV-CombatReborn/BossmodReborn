@@ -7,12 +7,12 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10737,
+    AutoAttack = 10737, // attack, 7y cone + hitbox
 
-    HystericVoice = 10738,
-    EightfoldSuffering = 10739,
-    FourfoldSuffering = 10740,
-    Tornado = 10741
+    HystericVoice = 10738, // raidwide cast
+    EightfoldSuffering = 10739, // Eightfold Suffering, 1.5s base cast, single-target
+    FourfoldSuffering = 10740, // 5–50y donut
+    Tornado = 10741 // spread on cast targets
 }
 
 sealed class HystericVoice(BossModule module) : Components.RaidwideCast(module, (uint)AID.HystericVoice);

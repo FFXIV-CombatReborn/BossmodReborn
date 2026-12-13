@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x31A0, // R3.64
     Escort1 = 0x31A1, // R2.8
     Escort2 = 0x32FD, // R2.8
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x26
 }
 
 public enum AID : uint
@@ -54,7 +54,10 @@ sealed class AntiPersonnelMissile(BossModule module) : Components.GenericAOEs(mo
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -63,13 +66,17 @@ sealed class AntiPersonnelMissile(BossModule module) : Components.GenericAOEs(mo
     {
         // TODO: activation time (icon pairs are ~3s apart, but explosion pairs are ~2.6s apart; first explosion is ~2.1s after visual cast end)
         if (iconID == (uint)IconID.BallisticImpact)
+        {
             _aoes.Add(new(_shape, actor.Position, default, WorldState.FutureTime(11d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == WatchedAction)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -91,7 +98,9 @@ sealed class ChainCannonEscort(BossModule module) : Components.GenericAOEs(modul
         {
             var caster = _casters[i];
             if (IsTrackingPlayer(caster, pc))
+            {
                 Rect.Outline(Arena, _casters[i]);
+            }
         }
     }
 
@@ -103,7 +112,9 @@ sealed class ChainCannonEscort(BossModule module) : Components.GenericAOEs(modul
         {
             var caster = _casters[i];
             if (!IsTrackingPlayer(caster, pc))
+            {
                 Rect.Draw(Arena, caster);
+            }
         }
     }
 
@@ -165,21 +176,30 @@ sealed class ChainCannonEscort(BossModule module) : Components.GenericAOEs(modul
         {
             var caster = _casters[i];
             if (!IsTrackingPlayer(caster, actor) || !trackingactive)
+            {
                 hints.AddForbiddenZone(Rect.Distance(caster.Position, caster.Rotation), activation);
+            }
             else
             {
                 var countP = participants.Count;
                 if (countP == 0)
                 {
                     foreach (var a in Module.WorldState.Actors.Actors.Values)
+                    {
                         if (a.OID == default && a.Position.InSquare(Arena.Center, 24f))
+                        {
                             participants.Add(a);
+                        }
+                    }
                 }
                 for (var j = 0; j < countP; ++j)
                 {
                     var a = participants[j];
                     if (a == actor)
+                    {
                         continue;
+                    }
+
                     hints.AddForbiddenZone(new SDCone(caster.Position, 60f, caster.AngleTo(a), Angle.Asin(Rect.HalfWidth / (a.Position - caster.Position).Length())), activation);
                 }
             }
@@ -239,7 +259,7 @@ sealed class CE64FeelingTheBurnStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 18)] // bnpcname=9945
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 18)] // bnpcname=9945
 public sealed class CE64FeelingTheBurn(WorldState ws, Actor primary) : BossModule(ws, primary, new(-240f, -230f), new ArenaBoundsSquare(24f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

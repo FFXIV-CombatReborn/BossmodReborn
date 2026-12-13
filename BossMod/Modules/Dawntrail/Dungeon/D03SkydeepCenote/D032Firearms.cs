@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x4184, // R4.62
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -33,6 +33,12 @@ public enum AID : uint
     Pummel = 36447, // Boss->player, 5.0s cast, single-target
 
     ThunderlightFlurry = 36450 // Helper->player, 5.0s cast, range 6 circle
+}
+
+public enum IconID : uint
+{
+    Pummel = 218, // 41F6->self
+    ThunderlightFlurry = 139, // player/41F6/41EB/41F8->self
 }
 
 sealed class DynamicDominanceArenaChange(BossModule module) : Components.GenericAOEs(module)

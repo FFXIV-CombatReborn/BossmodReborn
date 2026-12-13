@@ -1,6 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
 
-namespace BossMod.ReplayVisualization;
+namespace BossMod.Replays.Visualization;
 
 // per-enemy details columns
 public sealed class ColumnEnemiesDetails : Timeline.ColumnGroup

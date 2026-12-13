@@ -43,7 +43,9 @@ abstract class HighConceptCommon(BossModule module) : BossComponent(module)
             ++NumAssignedRoles;
             _roleSlots[(int)role] = slot;
             if (slot >= 0 && _playerRoles[slot] < role) // priority order: letters > stacks (important for HC2)
+            {
                 _playerRoles[slot] = role;
+            }
         }
     }
 
@@ -58,11 +60,17 @@ abstract class HighConceptCommon(BossModule module) : BossComponent(module)
             case (uint)AID.Splicer2:
             case (uint)AID.Splicer3:
                 if (NextMechanic is Mechanic.Explosion1 or Mechanic.Explosion2)
+                {
                     ++NextMechanic;
+                }
+
                 break;
             case (uint)AID.ArcaneChannel:
                 if (NextMechanic is Mechanic.Towers1 or Mechanic.Towers2)
+                {
                     ++NextMechanic;
+                }
+
                 break;
         }
     }
@@ -70,7 +78,9 @@ abstract class HighConceptCommon(BossModule module) : BossComponent(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (state != 0x00020001u)
+        {
             return;
+        }
 
         var firstColor = index switch
         {
@@ -80,7 +90,9 @@ abstract class HighConceptCommon(BossModule module) : BossComponent(module)
             _ => TowerColor.Unknown
         };
         if (firstColor != TowerColor.Unknown)
+        {
             FirstTowers = firstColor;
+        }
 
         var secondColorHC1 = index switch
         {
@@ -90,7 +102,9 @@ abstract class HighConceptCommon(BossModule module) : BossComponent(module)
             _ => TowerColor.Unknown
         };
         if (secondColorHC1 != TowerColor.Unknown)
+        {
             SecondTowersHC1 = secondColorHC1;
+        }
 
         var (secondColorHC2, secondOffsetHC2) = index switch
         {
@@ -109,14 +123,18 @@ abstract class HighConceptCommon(BossModule module) : BossComponent(module)
             _ => (TowerColor.Unknown, new WDir())
         };
         if (secondColorHC2 != TowerColor.Unknown)
+        {
             SecondTowersHC2.Add((Arena.Center + secondOffsetHC2, secondColorHC2));
+        }
     }
 
     protected void DrawExplosion(int slot, float radius, bool safe)
     {
         var source = Raid[slot];
         if (source != null)
+        {
             Arena.ZoneCircleOutline(source.Position, radius, safe ? Colors.Safe : Colors.Danger);
+        }
     }
 
     protected void DrawTower(WPos pos, bool assigned) => Arena.ZoneCircleOutline(pos, TowerRadius, assigned ? Colors.Safe : Colors.Danger, 2);
@@ -127,7 +145,9 @@ abstract class HighConceptCommon(BossModule module) : BossComponent(module)
         var a1 = Raid[slot1];
         var a2 = Raid[slot2];
         if (a1 != null && a2 != null)
+        {
             Arena.AddLine(a1.Position, a2.Position, pcSlot == slot1 || pcSlot == slot2 ? Colors.Safe : Colors.Danger);
+        }
     }
 }
 
@@ -138,7 +158,9 @@ sealed class HighConcept1(BossModule module) : HighConceptCommon(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (NumAssignedRoles < 8)
+        {
             return;
+        }
 
         // TODO: consider adding stack/spread-like hints
 
@@ -232,7 +254,9 @@ sealed class HighConcept1(BossModule module) : HighConceptCommon(module)
             _ => ""
         };
         if (hint.Length > 0)
+        {
             hints.Add(hint, false);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -322,7 +346,9 @@ sealed class HighConcept2(BossModule module) : HighConceptCommon(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (NumAssignedRoles < 8)
+        {
             return;
+        }
 
         // TODO: consider adding stack/spread-like hints
 
@@ -378,7 +404,9 @@ sealed class HighConcept2(BossModule module) : HighConceptCommon(module)
             _ => ""
         };
         if (hint.Length > 0)
+        {
             hints.Add(hint, false);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)

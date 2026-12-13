@@ -21,7 +21,9 @@ sealed class FirebreatheRotating(BossModule module) : Components.GenericRotating
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FirebreatheRotatingAOE)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -50,6 +52,8 @@ sealed class FirebreatheRotating(BossModule module) : Components.GenericRotating
         base.AddAIHints(slot, actor, assignment, hints);
         // stay close to the middle
         if (Sequences.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Module.PrimaryActor.Position, 5f));
+        }
     }
 }

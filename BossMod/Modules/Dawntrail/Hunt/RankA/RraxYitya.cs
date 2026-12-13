@@ -32,7 +32,10 @@ sealed class Wingblade(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -41,13 +44,18 @@ sealed class Wingblade(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
             {
                 if (aoes[0].Rotation.AlmostEqual(aoe.Rotation + a180, Angle.DegToRad))
+                {
                     aoe.Risky = false;
+                }
             }
         }
         return aoes[..max];
@@ -62,7 +70,10 @@ sealed class Wingblade(BossModule module) : Components.GenericAOEs(module)
             for (var i = 0; i < count; ++i)
             {
                 if (i > 0)
+                {
                     sequenceBuilder.Append(" -> ");
+                }
+
                 sequenceBuilder.Append(offsets[i].Rad < 0 ? "Right" : "Left");
             }
             hints.Add(sequenceBuilder.ToString());
@@ -95,7 +106,10 @@ sealed class Wingblade(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.TriplicateReflex:
                 var count = offsets.Count;
                 for (var i = 0; i < count; ++i)
+                {
                     AddAOE(offsets[i], 0.4f + i * 2f);
+                }
+
                 break;
         }
     }
@@ -103,6 +117,7 @@ sealed class Wingblade(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.RightWingblade1:
@@ -115,9 +130,13 @@ sealed class Wingblade(BossModule module) : Components.GenericAOEs(module)
                 case (uint)AID.LeftWingbladeRepeat:
                     _aoes.RemoveAt(0);
                     if (offsets.Count != 0)
+                    {
                         offsets.RemoveAt(0);
+                    }
+
                     break;
             }
+        }
     }
 }
 

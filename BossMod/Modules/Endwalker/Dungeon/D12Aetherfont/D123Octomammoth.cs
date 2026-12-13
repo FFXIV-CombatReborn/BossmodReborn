@@ -52,7 +52,7 @@ sealed class D123OctomammothStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "dhoggpt, Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 822u, NameID = 12334u, SortOrder = 8)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn, dhoggpt, xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 822u, NameID = 12334u, SortOrder = 8)]
 public sealed class D123Octomammoth(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos arenaCenter = new(-370f, -368f);

@@ -583,7 +583,10 @@ sealed class ForsakenBaitsCone(BossModule module) : Components.GenericBaitAway(m
                     {
                         var p = party[j];
                         if (p == player)
+                        {
                             continue;
+                        }
+
                         var distSq = (p.Position - player.Position).LengthSq();
                         if (distSq < bestDistSq)
                         {
@@ -655,7 +658,10 @@ sealed class ForsakenBaitsBossClones(DMU module) : Components.UniformStackSpread
             {
                 var p = party[i];
                 if (baiters.Contains(p))
+                {
                     continue;
+                }
+
                 var d = (p.Position - clone.Position).LengthSq();
                 if (d < bestDistSq)
                 {
@@ -1289,9 +1295,15 @@ sealed class Trine(DMU module) : Components.GenericAOEs(module, (uint)AID.Trine)
         {
             var cw = (waymarkAAngle - (firstWave[i] - center).ToAngle()).Normalized().Deg;
             if (cw < 0f)
+            {
                 cw += 360f;
+            }
+
             if (cw is < 0.5f or > 359.5f)
+            {
                 cw = 0f;
+            }
+
             if (cw < bestCW)
             {
                 bestCW = cw;
@@ -1311,12 +1323,21 @@ sealed class Trine(DMU module) : Components.GenericAOEs(module, (uint)AID.Trine)
         for (var i = 0; i < firstWave.Length; ++i)
         {
             if (firstWave[i].AlmostEqual(partySpot, 0.5f))
+            {
                 continue;
+            }
+
             var ccw = ((firstWave[i] - center).ToAngle() - waymark1Angle).Normalized().Deg;
             if (ccw < 0f)
+            {
                 ccw += 360f;
+            }
+
             if (ccw is < 0.5f or > 359.5f)
+            {
                 ccw = 0f;
+            }
+
             if (ccw < bestCCW)
             {
                 bestCCW = ccw;
@@ -1380,7 +1401,9 @@ static class DMUHelpers
         for (var i = 0; i < count; ++i)
         {
             if (pos.InCircle(towers[i].Position, radius))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -1391,7 +1414,9 @@ static class DMUHelpers
         for (var i = start; i < end; ++i)
         {
             if (aoes[i].Check(pos))
+            {
                 return true;
+            }
         }
         return false;
     }

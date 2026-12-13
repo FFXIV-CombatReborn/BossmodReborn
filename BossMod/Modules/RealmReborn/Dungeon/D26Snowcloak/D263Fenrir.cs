@@ -1,10 +1,10 @@
-namespace BossMod.RealmReborn.Dungeon.D26Snowcloak.D263Fenrir;
+﻿namespace BossMod.RealmReborn.Dungeon.D26Snowcloak.D263Fenrir;
 
 public enum OID : uint
 {
     Boss = 0x3979, // R5.85
     Icicle = 0x397A, // R2.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, Helper type
 }
 
 public enum AID : uint
@@ -24,8 +24,20 @@ public enum AID : uint
     HeavenswardRoar = 29593 // Boss->self, 5.0s cast, range 50 60-degree cone
 }
 
+public enum IconID : uint
+{
+    TankLockon = 218,
+}
+
+public enum SID : uint
+{
+    DeepFreeze = 487, // none->player, extra=0x1
+}
+
 sealed class LunarCry(BossModule module) : Components.CastLineOfSightAOE(module, (uint)AID.LunarCry, 80f)
 {
+    private readonly List<Actor> _blockers = [];
+
     public override ReadOnlySpan<Actor> BlockerActors()
     {
         var boulders = Module.Enemies((uint)OID.Icicle);
@@ -34,7 +46,8 @@ sealed class LunarCry(BossModule module) : Components.CastLineOfSightAOE(module,
         {
             return [];
         }
-        var actors = new List<Actor>();
+        var actors = _blockers;
+        actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var b = boulders[i];
@@ -98,7 +111,7 @@ sealed class D263FenrirStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 27, NameID = 3044, SortOrder = 4)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 27, NameID = 3044, SortOrder = 4)]
 public sealed class D263Fenrir(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new PolygonCustom([new(4.25f, 39.50f), new(10.54f, 41.14f), new(11.16f, 41.39f), new(16.75f, 44.63f), new(21.32f, 49.20f),

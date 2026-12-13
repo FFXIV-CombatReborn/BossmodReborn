@@ -13,7 +13,7 @@ public enum OID : uint
     WallHelperSE1 = 0x1EA078, //R2.0
     WallHelperSW2 = 0x1EA07D, //R2.0
     WallHelperSE2 = 0x1EA079, //R2.0
-    Helper = 0x1B2
+    Helper = 0x1B2 // R0.500, x?
 }
 
 public enum AID : uint
@@ -407,5 +407,5 @@ sealed class D132PoqhirajStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 171u, NameID = 4952u, SortOrder = 4)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 171u, NameID = 4952u, SortOrder = 4)]
 public sealed class D132Poqhiraj(WorldState ws, Actor primary) : BossModule(ws, primary, new(400f, 104.166f), new ArenaBoundsRect(4.5f, 19.75f));

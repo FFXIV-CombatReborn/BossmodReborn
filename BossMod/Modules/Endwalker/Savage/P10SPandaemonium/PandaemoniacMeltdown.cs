@@ -23,7 +23,9 @@ sealed class PandaemoniacMeltdown(BossModule module) : Components.CastCounter(mo
             }
         }
         if (isSpread && Raid.WithoutSlot(false, true, true).AnyInShape(_shapeSpread, Module.PrimaryActor.Position, Angle.FromDirection(actor.Position - Module.PrimaryActor.Position), actor))
+        {
             hints.Add("Aim spread away from raid!");
+        }
 
         if (_stackTarget == actor)
         {
@@ -41,7 +43,9 @@ sealed class PandaemoniacMeltdown(BossModule module) : Components.CastCounter(mo
         {
             var inStack = _shapeStack.Check(actor.Position, Module.PrimaryActor.Position, Angle.FromDirection(_stackTarget.Position - Module.PrimaryActor.Position));
             if (isSpread == inStack)
+            {
                 hints.Add(isSpread ? "GTFO from stack!" : "Stack in line!");
+            }
         }
     }
 
@@ -54,30 +58,45 @@ sealed class PandaemoniacMeltdown(BossModule module) : Components.CastCounter(mo
     {
         var isSpread = _spreadTargets.Contains(pc);
         if (_stackTarget != null && _stackTarget != pc)
+        {
             _shapeStack.Draw(Arena, Module.PrimaryActor.Position, Angle.FromDirection(_stackTarget.Position - Module.PrimaryActor.Position), isSpread ? Colors.AOE : Colors.SafeFromAOE);
+        }
+
         foreach (var t in _spreadTargets)
+        {
             if (t != pc)
+            {
                 _shapeStack.Draw(Arena, Module.PrimaryActor.Position, Angle.FromDirection(t.Position - Module.PrimaryActor.Position), Colors.AOE);
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (pc == _stackTarget)
+        {
             _shapeStack.Outline(Arena, Module.PrimaryActor.Position, Angle.FromDirection(pc.Position - Module.PrimaryActor.Position), Colors.Safe);
+        }
         else if (_spreadTargets.Contains(pc))
+        {
             _shapeSpread.Outline(Arena, Module.PrimaryActor.Position, Angle.FromDirection(pc.Position - Module.PrimaryActor.Position), Colors.Danger);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.PandaemoniacMeltdownTargetSelect)
+        {
             _stackTarget = WorldState.Actors.Find(spell.MainTargetID);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.PandaemoniacMeltdownSpread)
+        {
             _spreadTargets.Add(actor);
+        }
     }
 }

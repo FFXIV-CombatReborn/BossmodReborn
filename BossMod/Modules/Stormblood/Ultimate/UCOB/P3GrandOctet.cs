@@ -249,7 +249,9 @@ sealed class P3GrandOctet(BossModule module) : Components.GenericAOEs(module)
     private void InitIfReady()
     {
         if (_nael == null || Twintania == null || _baha == null)
+        {
             return;
+        }
 
         // at this point NextCasters should contain 5 drakes, order is not yet known
         var center = Arena.Center;

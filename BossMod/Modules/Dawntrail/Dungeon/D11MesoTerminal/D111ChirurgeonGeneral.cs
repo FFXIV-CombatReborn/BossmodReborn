@@ -3,7 +3,7 @@ namespace BossMod.Dawntrail.Dungeon.D11MesoTerminal.D111ChirurgeonGeneral;
 public enum OID : uint
 {
     ChirurgeonGeneral = 0x488F, // R2.72
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x10, Helper type
 }
 
 public enum AID : uint
@@ -163,5 +163,5 @@ sealed class D111ChirurgeonGeneralStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.AISupport, Contributors = "The Combat Reborn Team (Malediktus)", PrimaryActorOID = (uint)OID.ChirurgeonGeneral, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1028u, NameID = 13970u, Category = BossModuleInfo.Category.Dungeon, Expansion = BossModuleInfo.Expansion.Dawntrail, SortOrder = 1)]
+[ModuleInfo(BossModuleInfo.Maturity.AISupport, Contributors = "Simon Latusek (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.ChirurgeonGeneral, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1028u, NameID = 13970u, Category = BossModuleInfo.Category.Dungeon, Expansion = BossModuleInfo.Expansion.Dawntrail, SortOrder = 1)]
 public sealed class D111ChirurgeonGeneral(WorldState ws, Actor primary) : BossModule(ws, primary, new(270f, 12f), new ArenaBoundsSquare(21.5f));

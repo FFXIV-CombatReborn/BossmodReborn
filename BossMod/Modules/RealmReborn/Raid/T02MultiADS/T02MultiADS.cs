@@ -117,7 +117,7 @@ class T02ADSStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.ADS, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1459, SortOrder = 1, PlanLevel = 50)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.ADS, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1459, SortOrder = 1, PlanLevel = 50)]
 public class T02ADS(WorldState ws, Actor primary) : BossModule(ws, primary, new(0, 77), new ArenaBoundsRect(18, 13));
 
 class T02QuarantineNodeStates : StateMachineBuilder
@@ -133,10 +133,10 @@ class T02QuarantineNodeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.QuarantineNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1468, SortOrder = 2)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.QuarantineNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1468, SortOrder = 2)]
 public class T02QuarantineNode(WorldState ws, Actor primary) : BossModule(ws, primary, new(0, 112), new ArenaBoundsRect(14, 13))
 {
-    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Any(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
+    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Exists(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
 }
 
 class T02AttackNodeStates : StateMachineBuilder
@@ -152,10 +152,10 @@ class T02AttackNodeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.AttackNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1469, SortOrder = 3)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.AttackNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1469, SortOrder = 3)]
 public class T02AttackNode(WorldState ws, Actor primary) : BossModule(ws, primary, new(-44, 94), new ArenaBoundsSquare(17))
 {
-    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Any(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
+    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Exists(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
 }
 
 class T02SanitaryNodeStates : StateMachineBuilder
@@ -173,10 +173,10 @@ class T02SanitaryNodeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SanitaryNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1470, SortOrder = 4)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SanitaryNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1470, SortOrder = 4)]
 public class T02SanitaryNode(WorldState ws, Actor primary) : BossModule(ws, primary, new(-43, 52), new ArenaBoundsRect(18, 15))
 {
-    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Any(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
+    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Exists(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
 }
 
 class T02MonitoringNodeStates : StateMachineBuilder
@@ -191,10 +191,10 @@ class T02MonitoringNodeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.MonitoringNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1471, SortOrder = 5)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.MonitoringNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1471, SortOrder = 5)]
 public class T02MonitoringNode(WorldState ws, Actor primary) : BossModule(ws, primary, new(0, 39), new ArenaBoundsRect(17, 15))
 {
-    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Any(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
+    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Exists(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
 }
 
 class T02DefenseNodeStates : StateMachineBuilder
@@ -209,10 +209,10 @@ class T02DefenseNodeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.DefenseNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1472, SortOrder = 6)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.DefenseNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1472, SortOrder = 6)]
 public class T02DefenseNode(WorldState ws, Actor primary) : BossModule(ws, primary, new(46, 52), new ArenaBoundsRect(17, 14))
 {
-    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Any(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
+    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Exists(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
 }
 
 class T02DisposalNodeStates : StateMachineBuilder
@@ -228,8 +228,8 @@ class T02DisposalNodeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.DisposalNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1473, SortOrder = 7)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.DisposalNode, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 94, NameID = 1473, SortOrder = 7)]
 public class T02DisposalNode(WorldState ws, Actor primary) : BossModule(ws, primary, new(41, 94), new ArenaBoundsRect(14, 20))
 {
-    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Any(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
+    protected override bool CheckPull() => base.CheckPull() && !Enemies((uint)OID.ADS).Exists(e => e.InCombat); // don't start modules for temporary node actors spawned during main boss fight
 }

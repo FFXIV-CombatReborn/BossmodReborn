@@ -52,7 +52,9 @@ sealed class TetraOctaFlareConceptual(BossModule module) : TetraOctaFlareCommon(
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_concept != Concept.None)
+        {
             hints.Add(_concept == Concept.Tetra ? "Prepare to stack in pairs" : "Prepare to spread");
+        }
     }
 
     public void Show()

@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x38CE, // R1.507
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -38,9 +38,28 @@ public enum AID : uint
 }
 
 class AglaeaClimb(BossModule module) : Components.SingleTargetCast(module, (uint)AID.AglaeaClimb);
-class ArtificialPlasma(BossModule module) : Components.RaidwideCast(module, (uint)AID.ArtificialPlasma);
+class ArtificialPlasma(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.ArtificialPlasma, (uint)AID.ArtificialPlasmaBoostFirst]);
+class ArtificialPlasmaBoostRest(BossModule module) : Components.RaidwideInstant(module, (uint)AID.ArtificialPlasmaBoostRest, 1.85d)
+{
+    private int _remaining;
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        var id = spell.Action.ID;
+        if (id == (uint)AID.ArtificialPlasmaBoostFirst)
+        {
+            _remaining = 3;
+            Activation = WorldState.FutureTime(Delay);
+        }
+        else if (id == WatchedAction)
+        {
+            ++NumCasts;
+            Activation = --_remaining > 0 ? WorldState.FutureTime(1.8d) : default;
+        }
+    }
+}
 class AngrySalamanderAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AngrySalamanderAOE, new AOEShapeCross(20f, 2f));
-class ThermobaricCharge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThermobaricCharge, 13f)
+class ThermobaricCharge(BossModule module) : Components.ProximityAOEs(module, (uint)AID.ThermobaricCharge, 13f)
 {
     private readonly StunningSweepDischarge _aoe = module.FindComponent<StunningSweepDischarge>()!;
 
@@ -71,6 +90,7 @@ class D133LiviaStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<AglaeaClimb>()
             .ActivateOnEnter<ArtificialPlasma>()
+            .ActivateOnEnter<ArtificialPlasmaBoostRest>()
             .ActivateOnEnter<AngrySalamanderAOE>()
             .ActivateOnEnter<StunningSweepAOE>()
             .ActivateOnEnter<StunningSweepDischarge>()
@@ -83,7 +103,7 @@ class D133LiviaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 15, NameID = 2118)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 15, NameID = 2118)]
 public class D133Livia(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(-98f, -33f), 19.5f * CosPI.Pi36th, 36)],

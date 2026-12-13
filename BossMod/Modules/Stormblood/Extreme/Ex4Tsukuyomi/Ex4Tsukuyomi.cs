@@ -12,7 +12,9 @@ sealed class DanceOfTheDead(BossModule module) : Components.RaidwideInstant(modu
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.DanceOfTheDeadVisual2)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -21,7 +23,9 @@ sealed class NightfallHint(BossModule module) : Components.CastHints(module, [(u
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Casters.Count != 0)
+        {
             hints.Add(Casters[0].CastInfo!.IsSpell(AID.NightfallGun) ? "Gun: stack for the line" : "Spear: split tanks / healers / DPS");
+        }
     }
 }
 
@@ -34,41 +38,57 @@ sealed class LeadOfTheUnderworld(BossModule module) : BossComponent(module)
         var party = Raid.WithoutSlot();
         var len = party.Length;
         if (len == 0)
+        {
             return Arena.Center;
+        }
+
         var sum = new WDir();
         for (var i = 0; i < len; ++i)
+        {
             sum += party[i].Position - Arena.Center;
+        }
+
         return Arena.Center + sum / len;
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.NightfallGun)
+        {
             _activation = WorldState.FutureTime(6.4d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.LeadOfTheUnderworld)
+        {
             _activation = default;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_activation != default && !actor.Position.InCircle(StackSpot(), 3f))
+        {
             hints.Add("Stack for the line!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_activation != default)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(StackSpot(), 2.5f), _activation);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_activation != default)
+        {
             Arena.AddCircleUnfilled(StackSpot(), 3f, Colors.Safe);
+        }
     }
 }
 
@@ -102,25 +122,33 @@ sealed class SteelOfTheUnderworld(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.SteelOfTheUnderworld && ++_numCasts >= 3)
+        {
             _activation = default;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_activation != default && !actor.Position.InCircle(Spot(actor), 3f))
+        {
             hints.Add("Go to your role group for the spear cleaves!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_activation != default)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Spot(actor), 2.5f), _activation);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_activation != default)
+        {
             Arena.AddCircleUnfilled(Spot(pc), 3f, Colors.Safe);
+        }
     }
 }
 
@@ -150,7 +178,9 @@ sealed class GosetsuCharge(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.GosetsuCharge)
+        {
             _aoe = [];
+        }
     }
 }
 
@@ -186,13 +216,17 @@ sealed class MoonfallBait(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_targets[slot])
+        {
             hints.Add("Drop the meteor at the edge!", actor.Position.InCircle(Arena.Center, 14f));
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_targets[slot])
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 15f), _activation);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -217,7 +251,9 @@ sealed class WaxingWaningGrudge(BossModule module) : Components.GenericAOEs(modu
         {
             AOEShape? shape = caster.FindStatus((uint)SID.FullMoon) != null ? circle : caster.FindStatus((uint)SID.NewMoon) != null ? donut : null;
             if (shape != null)
+            {
                 _aoe = [new(shape, caster.Position, default, Module.CastFinishAt(spell, 1d))];
+            }
         }
     }
 
@@ -263,7 +299,9 @@ sealed class Lunacy(BossModule module) : Components.UniformStackSpread(module, 6
             ref var stack = ref Stacks.Ref(0);
             stack.Activation = WorldState.FutureTime(1.1d);
             if (WorldState.Actors.Find(spell.MainTargetID) is Actor target)
+            {
                 stack.Target = target;
+            }
         }
     }
 }
@@ -273,13 +311,17 @@ sealed class Hagetsu(BossModule module) : Components.UniformStackSpread(module, 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Hagetsu)
+        {
             AddSpread(actor, WorldState.FutureTime(5.2d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.HagetsuFirst or (uint)AID.HagetsuRest)
+        {
             Spreads.RemoveAll(s => s.Target.InstanceID == spell.MainTargetID);
+        }
     }
 }
 
@@ -290,9 +332,13 @@ sealed class MoonStatus(BossModule module) : BossComponent(module)
         var lit = actor.FindStatus((uint)SID.Moonlit);
         var shadow = actor.FindStatus((uint)SID.Moonshadowed);
         if (lit is ActorStatus l && (l.Extra & 0xFF) >= 3)
+        {
             hints.Add($"Moonlit x{l.Extra & 0xFF}: move to the dark side!", (l.Extra & 0xFF) >= 4);
+        }
         else if (shadow is ActorStatus s && (s.Extra & 0xFF) >= 3)
+        {
             hints.Add($"Moonshadowed x{s.Extra & 0xFF}: move to the light side!", (s.Extra & 0xFF) >= 4);
+        }
     }
 }
 

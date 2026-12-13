@@ -60,12 +60,18 @@ class IceSpiral(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 20 ? 20 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var maxC = Math.Min(max, count - NumCasts);
         if (NumCasts < count)
+        {
             aoes[NumCasts].Color = Colors.Danger;
+        }
+
         return aoes.Slice(NumCasts, maxC);
     }
 

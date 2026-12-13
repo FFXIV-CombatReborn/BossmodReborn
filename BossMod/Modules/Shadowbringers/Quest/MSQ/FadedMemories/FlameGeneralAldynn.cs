@@ -17,6 +17,11 @@ public enum AID : uint
     HolyBladedance = 21096 // Lucia->self, 4.0s cast, range 5 width 3 rect
 }
 
+public enum SID : uint
+{
+    Invincibility = 671, // none->OmegaM, extra=0x0
+}
+
 class FlamingTizona(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FlamingTizona, 6f);
 class HolyBladedance(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HolyBladedance, new AOEShapeRect(5f, 1.5f));
 
@@ -30,7 +35,7 @@ class FlameGeneralAldynnStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69311, NameID = 4739)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69311, NameID = 4739)]
 public class FlameGeneralAldynn(WorldState ws, Actor primary) : BossModule(ws, primary, new(-143f, 357f), new ArenaBoundsCircle(20f))
 {
     public static readonly uint[] all = [(uint)OID.Boss, (uint)OID.Lucia, (uint)OID.Aymeric];

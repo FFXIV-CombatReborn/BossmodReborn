@@ -48,7 +48,7 @@ public enum SID : uint
 
 public enum IconID : uint
 {
-    GravitationalExplosion = 113,
+    GravitationalExplosion = 113, // player->self
 }
 
 sealed class GravitationalWave(BossModule module) : Components.RaidwideCast(module, (uint)AID.GravitationalWave);
@@ -76,15 +76,22 @@ sealed class AntiGravityGimbal(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (MustLevitate(actor))
+        {
             hints.Add("Levitate!");
+        }
         else if (!Levitating(actor) && GoldOrbs)
+        {
             hints.Add("Don't levitate", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor != Raid.Player() || !MustLevitate(actor))
+        {
             return;
+        }
+
         var duty = WorldState.Client.DutyActions;
         for (var i = 0; i < duty.Length; ++i)
         {
@@ -115,13 +122,18 @@ sealed class Petrospheres(BossModule module) : Components.GenericAOEs(module)
         var showPurple = purple && (!levitating || gold || dropping);
         var showGold = gold && levitating && !purple;
         if (!showPurple && !showGold)
+        {
             return [];
+        }
+
         var orbs = Module.Enemies(showGold ? (uint)OID.PotentPetrosphere : (uint)OID.Petrosphere);
         for (var i = 0; i < orbs.Count; ++i)
         {
             var orb = orbs[i];
             if (_activation.TryGetValue(orb.InstanceID, out var activation))
+            {
                 _aoes.Add(new(Shape, orb.Position, activation: activation));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -129,15 +141,22 @@ sealed class Petrospheres(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Antilight)
+        {
             _antilightExplosion = Module.CastFinishAt(spell, 13.1f);
+        }
         else if (spell.Action.ID == (uint)AID.Minus100Gs)
+        {
             _minusExplosion = Module.CastFinishAt(spell, 7.5f);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID is not (uint)OID.Petrosphere and not (uint)OID.PotentPetrosphere)
+        {
             return;
+        }
+
         var now = WorldState.CurrentTime;
         var activation = _minusExplosion > now ? _minusExplosion : _antilightExplosion > now ? _antilightExplosion : WorldState.FutureTime(8);
         _activation[actor.InstanceID] = activation;
@@ -160,7 +179,9 @@ sealed class Petrospheres(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < orbs.Count; ++i)
         {
             if (_activation.ContainsKey(orbs[i].InstanceID))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -179,11 +200,16 @@ sealed class MainQuake(BossModule module) : Components.GenericAOEs(module)
     {
         _aoes.Clear();
         if (_activation == default || !_resolved)
+        {
             return [];
+        }
+
         foreach (var pos in _marked.Values)
         {
             if ((RealCenter(pos) ?? InwardCenter(pos)) is WPos center)
+            {
                 _aoes.Add(new(Shape, center, activation: _activation));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -191,13 +217,18 @@ sealed class MainQuake(BossModule module) : Components.GenericAOEs(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_activation != default && !_resolved)
+        {
             hints.Add("Watch the tentacles");
+        }
     }
 
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (actor.OID != (uint)OID.FleshyMember)
+        {
             return;
+        }
+
         if (modelState == 4)
         {
             if (_activation == default)
@@ -205,18 +236,25 @@ sealed class MainQuake(BossModule module) : Components.GenericAOEs(module)
                 _activation = WorldState.FutureTime(16.1f);
                 _staleHelpers.Clear();
                 foreach (var helper in Module.Enemies((uint)OID.Helper))
+                {
                     _staleHelpers.Add(helper.Position);
+                }
             }
             _marked[actor.InstanceID] = actor.Position;
         }
         else if (modelState == 0 && _marked.Remove(actor.InstanceID))
+        {
             _resolved = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.MainQuake)
+        {
             return;
+        }
+
         ++NumCasts;
         _marked.Clear();
         _staleHelpers.Clear();
@@ -229,7 +267,10 @@ sealed class MainQuake(BossModule module) : Components.GenericAOEs(module)
         var off = tentacle - Arena.Center;
         var dist = off.Length();
         if (dist < 1)
+        {
             return null;
+        }
+
         return Arena.Center + off * ((2 * dist - 17) / dist);
     }
 
@@ -240,7 +281,10 @@ sealed class MainQuake(BossModule module) : Components.GenericAOEs(module)
         {
             var off = helper.Position - Arena.Center;
             if (off.LengthSq() < 36 || Math.Abs(axis.Cross(off)) > 4 || axis.Dot(off) <= 0)
+            {
                 continue;
+            }
+
             var stale = false;
             for (var i = 0; i < _staleHelpers.Count; ++i)
             {
@@ -251,7 +295,9 @@ sealed class MainQuake(BossModule module) : Components.GenericAOEs(module)
                 }
             }
             if (!stale)
+            {
                 return helper.Position;
+            }
         }
         return null;
     }
@@ -276,5 +322,5 @@ sealed class O2NCatastropheStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 253, NameID = 5631)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 253, NameID = 5631)]
 public sealed class O2NCatastrophe(WorldState ws, Actor primary) : BossModule(ws, primary, new(0, 0), new ArenaBoundsCircle(20));

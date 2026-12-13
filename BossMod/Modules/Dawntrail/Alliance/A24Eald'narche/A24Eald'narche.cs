@@ -37,7 +37,9 @@ sealed class Tornado(BossModule module) : Components.Voidzone(module, 3f, GetTor
         var enemies = module.Enemies((uint)OID.OrbitalWind);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -45,7 +47,9 @@ sealed class Tornado(BossModule module) : Components.Voidzone(module, 3f, GetTor
         {
             var z = enemies[i];
             if (z.Renderflags == 0)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

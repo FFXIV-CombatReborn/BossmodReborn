@@ -23,7 +23,10 @@ abstract class Ex4IfritAICommon(BossModule module) : BossComponent(module)
         boss.AttackStrength = 0.35f;
         boss.DesiredRotation = Angle.FromDirection(Module.PrimaryActor.Position - Arena.Center); // point to the wall
         if (!Module.PrimaryActor.Position.InCircle(Arena.Center, 13f)) // 13 == radius (20) - tank distance (2) - hitbox (5)
+        {
             boss.DesiredPosition = Arena.Center + 13f * boss.DesiredRotation.Value.ToDirection();
+        }
+
         if (player.Role == Role.Tank)
         {
             if (player.InstanceID == boss.Actor.TargetID)
@@ -36,7 +39,18 @@ abstract class Ex4IfritAICommon(BossModule module) : BossComponent(module)
             {
                 // taunt if safe
                 var dirIfTaunted = Angle.FromDirection(player.Position - Module.PrimaryActor.Position);
-                boss.PreferProvoking = boss.ShouldBeTanked = !Raid.WithoutSlot(false, true, true).Any(a => a.Role != Role.Tank && Incinerate.CleaveShape.Check(a.Position, Module.PrimaryActor.Position, dirIfTaunted));
+                var safe = true;
+                var party = Raid.WithoutSlot(false, true, true);
+                for (var i = 0; i < party.Length; ++i)
+                {
+                    var a = party[i];
+                    if (a.Role != Role.Tank && Incinerate.CleaveShape.Check(a.Position, Module.PrimaryActor.Position, dirIfTaunted))
+                    {
+                        safe = false;
+                        break;
+                    }
+                }
+                boss.PreferProvoking = boss.ShouldBeTanked = safe;
             }
         }
     }
@@ -50,8 +64,15 @@ abstract class Ex4IfritAICommon(BossModule module) : BossComponent(module)
     {
         // avoid non-baiters (TODO: should this be done by eruption component itself?)
         if (_eruption != null)
-            foreach (var (_, p) in Raid.WithSlot(false, true, true).ExcludedFromMask(_eruption.Baiters))
-                hints.AddForbiddenZone(new SDCircle(p.Position, Eruption.Radius));
+        {
+            foreach (var (s_, p) in Raid.WithSlot(false, true, true))
+            {
+                if (!_eruption.Baiters[s_])
+                {
+                    hints.AddForbiddenZone(new SDCircle(p.Position, Eruption.Radius));
+                }
+            }
+        }
     }
 
     // TODO: this shouldn't be here...
@@ -160,7 +181,10 @@ class Ex4IfritAINormal(BossModule module) : Ex4IfritAICommon(module)
             {
                 var pos = Module.PrimaryActor.Position + 6 * (bossAngle - 135.Degrees()).ToDirection();
                 if (actor.Class.GetClassCategory() == ClassCategory.Caster)
+                {
                     pos -= 15 * toBoss;
+                }
+
                 AddPositionHint(hints, pos);
             }
         }
@@ -200,20 +224,45 @@ abstract class Ex4IfritAINails : Ex4IfritAINormal
         {
             NailKillOrder.Add(startingNail);
             var startingDir = Angle.FromDirection(startingNail.Position - Arena.Center);
-            NailKillOrder.AddRange(smallNails.Exclude(startingNail).Select(n => (n, NailDirDist(n.Position - Arena.Center, startingDir))).OrderBy(t => t.Item2.Item1).ThenBy(t => t.Item2.Item2).Select(t => t.n));
+            // remaining small nails in order of angle from the starting nail, ties broken by distance
+            var center = Arena.Center;
+            var rest = new List<(Actor Nail, float Dir, float Dist)>(smallNails.Count);
+            for (var i = 0; i < smallNails.Count; ++i)
+            {
+                var n = smallNails[i];
+                if (n == startingNail)
+                {
+                    continue;
+                }
+
+                var (dir, dist) = NailDirDist(n.Position - center, startingDir);
+                rest.Add((n, dir, dist));
+            }
+            rest.Sort(static (a, b) => a.Dir != b.Dir ? a.Dir.CompareTo(b.Dir) : a.Dist.CompareTo(b.Dist));
+            for (var i = 0; i < rest.Count; ++i)
+            {
+                NailKillOrder.Add(rest[i].Nail);
+            }
         }
         NailKillOrder.AddRange(module.Enemies((uint)OID.InfernalNailLarge));
     }
 
     public override void Update()
     {
-        NailKillOrder.RemoveAll(a => a.IsDestroyed || a.IsDead);
+        for (var i = NailKillOrder.Count - 1; i >= 0; --i)
+        {
+            var a = NailKillOrder[i];
+            if (a.IsDestroyed || a.IsDead)
+            {
+                NailKillOrder.RemoveAt(i);
+            }
+        }
         BossTankRole = OTTankAtIncinerateCounts[IncinerateCount] ? PartyRolesConfig.Assignment.OT : PartyRolesConfig.Assignment.MT;
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var nextNail = NailKillOrder.FirstOrDefault();
+        var nextNail = NailKillOrder.Count != 0 ? NailKillOrder[0] : null;
         if (nextNail == null)
         {
             base.AddAIHints(slot, actor, assignment, hints);
@@ -240,7 +289,6 @@ abstract class Ex4IfritAINails : Ex4IfritAINormal
                         e.Priority = e.Actor == nextNail ? 2 : 0;
                         e.AttackStrength = 0;
                         e.ShouldBeTanked = false;
-                        e.ForbidDOTs = e.Actor.OID == (uint)OID.InfernalNailSmall;
                         break;
                 }
             }
@@ -272,29 +320,38 @@ abstract class Ex4IfritAINails : Ex4IfritAINormal
                 {
                     // in addition to usual hints, we want to avoid center (so that we don't bait eruption there)
                     if (!EruptionActive)
+                    {
                         hints.AddForbiddenZone(new SDCircle(Arena.Center, Eruption.Radius));
+                    }
                 }
             }
 
             // heavy raidwide on large nail death
             if (nextNail.OID == (uint)OID.InfernalNailLarge && nextNail.HPMP.CurHP < 0.5f * nextNail.HPMP.MaxHP)
+            {
                 hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), default);
+            }
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
-        var nextNail = NailKillOrder.FirstOrDefault();
+        var nextNail = NailKillOrder.Count != 0 ? NailKillOrder[0] : null;
         if (nextNail != null)
+        {
             Arena.ZoneCircleOutline(nextNail.Position, 2, Colors.Safe);
+        }
     }
 
-    private (float, float) NailDirDist(WDir offset, Angle startingDir)
+    private static (float, float) NailDirDist(WDir offset, Angle startingDir)
     {
         var dir = startingDir - Angle.FromDirection(offset);
         if (dir.Rad < 0f)
+        {
             dir += 360f.Degrees();
+        }
+
         return (dir.Rad, offset.LengthSq());
     }
 }

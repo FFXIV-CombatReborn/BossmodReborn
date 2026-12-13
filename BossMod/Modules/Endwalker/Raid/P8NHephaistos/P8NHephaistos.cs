@@ -137,7 +137,9 @@ sealed class Petrifaction(BossModule module) : Components.GenericGaze(module, (u
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Petrifaction)
+        {
             _eyes.Add(new(caster.Position, Module.CastFinishAt(spell, 1.5f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -152,29 +154,25 @@ sealed class Petrifaction(BossModule module) : Components.GenericGaze(module, (u
 
 sealed class ChthonicVent(BossModule module) : Components.GenericAOEs(module)
 {
-    private static readonly AOEShapeCircle _shape = new(23);
-    private readonly List<WPos> _centers = [];
+    private static readonly AOEShapeCircle _shape = new(23f);
+    private readonly List<AOEInstance> _aoes = [];
 
-    private readonly List<AOEInstance> _aoesBuffer = [];
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
-    {
-        _aoesBuffer.Clear();
-        var count = _centers.Count;
-        for (var i = 0; i < count; ++i)
-            _aoesBuffer.Add(new(_shape, _centers[i]));
-        return CollectionsMarshal.AsSpan(_aoesBuffer);
-    }
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.ChthonicVent)
-            Add(source.Position);
+        {
+            Add(source.Position, WorldState.FutureTime(8.9d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ChthonicVentAOE1 or (uint)AID.ChthonicVentAOE2 or (uint)AID.ChthonicVentAOE3)
-            Add(caster.Position);
+        {
+            Add(caster.Position, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -182,24 +180,34 @@ sealed class ChthonicVent(BossModule module) : Components.GenericAOEs(module)
         switch (spell.Action.ID)
         {
             case (uint)AID.ChthonicVentMoveNear:
-                Add(caster.Position + caster.Rotation.ToDirection() * 30);
+                Add(caster.Position + caster.Rotation.ToDirection() * 30f, WorldState.FutureTime(7.9d));
                 break;
             case (uint)AID.ChthonicVentMoveDiag:
-                Add(caster.Position + caster.Rotation.ToDirection() * 42.426407f);
+                Add(caster.Position + caster.Rotation.ToDirection() * 42.426407f, WorldState.FutureTime(7.9d));
                 break;
             case (uint)AID.ChthonicVentAOE1:
             case (uint)AID.ChthonicVentAOE2:
             case (uint)AID.ChthonicVentAOE3:
                 ++NumCasts;
-                _centers.RemoveAll(c => c.AlmostEqual(caster.Position, 2));
+                var pos = caster.Position;
+                _aoes.RemoveAll(c => c.Origin.AlmostEqual(pos, 2f));
                 break;
         }
     }
 
-    private void Add(WPos pos)
+    private void Add(WPos pos, DateTime activation)
     {
-        if (_centers.FindIndex(c => c.AlmostEqual(pos, 2)) < 0)
-            _centers.Add(pos);
+        var count = _aoes.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            ref var aoe = ref CollectionsMarshal.AsSpan(_aoes)[i];
+            if (aoe.Origin.AlmostEqual(pos, 2f))
+            {
+                aoe.Activation = activation;
+                return;
+            }
+        }
+        _aoes.Add(new(_shape, pos, default, activation));
     }
 }
 
@@ -347,5 +355,5 @@ sealed class P8NHephaistosStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 883, NameID = 11399)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 883, NameID = 11399)]
 public sealed class P8NHephaistos(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20));

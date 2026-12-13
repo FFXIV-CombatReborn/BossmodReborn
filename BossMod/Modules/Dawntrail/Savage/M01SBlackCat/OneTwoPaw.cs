@@ -11,7 +11,9 @@ sealed class OneTwoPawBoss(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var pounce = _pounce != null && _pounce.AOEs.Count != 0;
         var max = count > 2 ? 2 : count;
@@ -24,11 +26,16 @@ sealed class OneTwoPawBoss(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count == 2)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes;
     }
@@ -85,7 +92,10 @@ sealed class OneTwoPawShade(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -99,7 +109,9 @@ sealed class OneTwoPawShade(BossModule module) : Components.GenericAOEs(module)
             _ => default
         };
         if (dir != default)
+        {
             _firstDirection = dir;
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -123,7 +135,10 @@ sealed class OneTwoPawShade(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.OneTwoPawShadeAOERSecond:
                 ++NumCasts;
                 if (_aoes.Count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 break;
         }
     }
@@ -143,7 +158,9 @@ sealed class LeapingOneTwoPaw(BossModule module) : Components.GenericAOEs(module
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         for (var i = 0; i < count; ++i)
@@ -152,11 +169,16 @@ sealed class LeapingOneTwoPaw(BossModule module) : Components.GenericAOEs(module
             if (i == 0)
             {
                 if (count == 2)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes;
     }
@@ -164,7 +186,9 @@ sealed class LeapingOneTwoPaw(BossModule module) : Components.GenericAOEs(module
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_clone != null && NumCasts >= AOEs.Count)
+        {
             Arena.Actor(_clone.Position + 10f * (_clone.Rotation + _leapDirection).ToDirection(), _clone.Rotation, Colors.Object);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -178,7 +202,9 @@ sealed class LeapingOneTwoPaw(BossModule module) : Components.GenericAOEs(module
             _ => default
         };
         if (leapDir == default)
+        {
             return;
+        }
 
         _leapDirection = leapDir;
         _firstDirection = firstDir;
@@ -199,7 +225,10 @@ sealed class LeapingOneTwoPaw(BossModule module) : Components.GenericAOEs(module
             case (uint)AID.LeapingOneTwoPawShadeAOERSecond:
                 ++NumCasts;
                 if (AOEs.Count != 0)
+                {
                     AOEs.RemoveAt(0);
+                }
+
                 break;
         }
     }

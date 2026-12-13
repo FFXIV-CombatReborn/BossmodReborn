@@ -73,7 +73,7 @@ abstract class C030SnipperStates : StateMachineBuilder
 sealed class C030NSnipperStates(BossModule module) : C030SnipperStates(module, false);
 sealed class C030SSnipperStates(BossModule module) : C030SnipperStates(module, true);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.NSnipper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12537u, SortOrder = 2)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NSnipper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12537u, SortOrder = 2)]
 public sealed class C030NSnipper(WorldState ws, Actor primary) : C030Trash1(ws, primary)
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -83,7 +83,7 @@ public sealed class C030NSnipper(WorldState ws, Actor primary) : C030Trash1(ws, 
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SSnipper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12537u, SortOrder = 2)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SSnipper, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12537u, SortOrder = 2)]
 public sealed class C030SSnipper(WorldState ws, Actor primary) : C030Trash1(ws, primary)
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

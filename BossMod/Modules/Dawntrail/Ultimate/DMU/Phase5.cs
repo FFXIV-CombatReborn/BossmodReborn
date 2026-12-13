@@ -270,7 +270,10 @@ sealed class ChaoticFlood(BossModule module) : Components.SimpleAOEs(module, (ui
                         }
                     }
                     if (other == waymark)
+                    {
                         continue;
+                    }
+
                     var otherWaymark = other - Module.Center;
                     clockwise = otherWaymark.X * (waymark - Module.Center).Z - otherWaymark.Z * (waymark - Module.Center).X > 0;
                     currentDirection = (waymark - Module.Center).Normalized();
@@ -385,7 +388,10 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
         }
 
         if (targets.Count > 3)
+        {
             targets.RemoveRange(3, targets.Count - 3);
+        }
+
         BitMask forbiddenPlayers = default;
         var party = Raid.WithSlot(true, true, true);
         var slotsValid = partyConfig.SlotsPerAssignment(Raid).Length > 0;
@@ -784,7 +790,9 @@ sealed class Celestriad(BossModule module) : Components.GenericTowers(module)
         for (var i = 0; i < debuffs.Length; ++i)
         {
             if (debuffs[i] != Elements.NONE)
+            {
                 ++numDebuffs;
+            }
         }
         if (numDebuffs == 6)
         {
@@ -843,7 +851,10 @@ sealed class Celestriad(BossModule module) : Components.GenericTowers(module)
             var a2 = (Towers[secondIdx].Position - Arena.Center).ToAngle();
             var cw12 = (a1 - a2).Normalized().Deg;
             if (cw12 < 0f)
+            {
                 cw12 += 360f;
+            }
+
             var cwFirst = cw12 < 180f ? firstIdx : secondIdx;
             var cwSecond = cw12 < 180f ? secondIdx : firstIdx;
             dupeIndex = dmuConfig.P5Strat == DMUConfig.P5Strategy.LPDU ? cwFirst : cwSecond;

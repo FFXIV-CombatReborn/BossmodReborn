@@ -2,12 +2,12 @@
 
 public enum OID : uint
 {
-    CampeadorPiece = 0x4CA5,
+    CampeadorPiece = 0x4CA5, // R2.000, x1
     SabotenderPiece = 0x4CA6, // R0.800, x38
     FlowertenderPiece = 0x4CA7, // R1.600, x2
     GuardiaPiece = 0x4CA9, // R2.400, x1
     SoldadoPiece = 0x4CA8, // R2.000, x4
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x7, Helper type
 }
 
 public enum AID : uint

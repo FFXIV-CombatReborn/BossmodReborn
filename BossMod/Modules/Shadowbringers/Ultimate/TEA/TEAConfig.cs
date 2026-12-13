@@ -20,7 +20,9 @@ public sealed class GroupAssignmentFourUnique : GroupAssignment
         for (var i = 0; i < (int)PartyRolesConfig.Assignment.Unassigned; ++i)
         {
             if (Assignments[i] >= 0)
+            {
                 ++assigned[Assignments[i]];
+            }
         }
 
         // TODO: implement doll skip, i don't know what people do with dolls there

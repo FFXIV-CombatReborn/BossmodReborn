@@ -16,25 +16,33 @@ sealed class ViscousAetheroplasm(BossModule module) : Components.Cleave(module, 
         base.AddHints(slot, actor, hints);
 
         if (NeedTankSwap && actor.Role == Role.Tank)
+        {
             hints.Add(Module.PrimaryActor.TargetID == actor.InstanceID ? "Pass aggro to co-tank!" : "Taunt boss!");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ViscousAetheroplasm)
+        {
             UpdateStacks(actor, status.Extra);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ViscousAetheroplasm)
+        {
             UpdateStacks(actor, 0);
+        }
     }
 
     private void UpdateStacks(Actor actor, int stacks)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             _stacks[slot] = stacks;
+        }
     }
 }

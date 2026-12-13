@@ -16,7 +16,10 @@ sealed class Energy(BossModule module) : Components.GenericAOEs(module)
         }
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {

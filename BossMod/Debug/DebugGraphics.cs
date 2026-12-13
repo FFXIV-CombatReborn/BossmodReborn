@@ -1,7 +1,6 @@
 using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.Graphics.Scene;
-using Windows.UI.Input;
 
 namespace BossMod;
 
@@ -529,7 +528,9 @@ sealed class DebugGraphics
          */
         ImGui.Combo("Select Shape Template", ref _selectedShapeIndex, _shapeTemplates, _shapeTemplates.Length);
         if (_selectedShapeIndex > -0 && _selectedShapeIndex < _shapeTemplates.Length)
+        {
             InsertShapesIntoOverlay(_shapeTemplates[_selectedShapeIndex]);
+        }
 
         ArenaBoundsShapesTripleListTable();
         ImGui.NewLine();
@@ -553,7 +554,7 @@ sealed class DebugGraphics
          * This is drawing the line to move around and show the angle we are at.
          * Use the degrees slider to move the angle visualizer around the circle.
          */
-        var pickOffset = (_angleVisRotation.ToDirection() * (_overlayMaxOffset.X)).ToVec3();
+        var pickOffset = (_angleVisRotation.ToDirection() * _overlayMaxOffset.X).ToVec3();
         var outsideVec3 = center + pickOffset;
         Camera.Instance!.DrawWorldLine(center, outsideVec3, Colors.Danger, thickness: 3);
 
@@ -699,7 +700,7 @@ sealed class DebugGraphics
         // Originally wanted to be able to just enter coordinates and have template jump, but it is difficult because
         // location is tied to angle visualizer arm and offset variables also.
         ImGui.DragFloat2($"Center of Placed {shape}", ref _placedCenter, 0.25f, vMin: -(_overlayMaxOffset.X + 10),
-            vMax: (_overlayMaxOffset.X + 10));
+            vMax: _overlayMaxOffset.X + 10);
         _angleVisRotation = new Angle(_angVisRotDegrees * Angle.DegToRad);
     }
 
@@ -811,7 +812,7 @@ sealed class DebugGraphics
     // Generate a code snippet for a single shape. X and Z coordinates are rounded from 3 decimal places down to 2.
     public StringBuilder ShapeString(Shape shape)
     {
-        StringBuilder exportedShape = new StringBuilder();
+        var exportedShape = new StringBuilder();
         switch (shape)
         {
             case Circle c:
@@ -863,12 +864,14 @@ sealed class DebugGraphics
         var exportedList = new StringBuilder($"List<Shape>  {listName} = [");
 
         // TODO iterate through list and call StringBuilder function based off Shape Type pattern match.
-        for (int i = 0; i < shapes.Count; ++i)
+        for (var i = 0; i < shapes.Count; ++i)
         {
             // Pattern matching Shape type lets us cast to the shape.
             var shape = shapes[i];
             if (i == 0)
+            {
                 exportedList.Append(ShapeString(shape));
+            }
             else
             {
                 exportedList.Append($", {ShapeString(shape)}");
@@ -890,31 +893,37 @@ sealed class DebugGraphics
 
     public void AddShapeButtons(Shape addShape)
     {
-        Type typeInfo = addShape.GetType();
-        string shapeName = typeInfo.Name;
+        var typeInfo = addShape.GetType();
+        var shapeName = typeInfo.Name;
         // Only add the shape if it does not already exist in one of the lists.
-        bool shapeExists = (_unionShapes.Exists(shape => shape.ToString() == addShape.ToString()) ||
+        var shapeExists = _unionShapes.Exists(shape => shape.ToString() == addShape.ToString()) ||
                             _diffShapes.Exists(shape => shape.ToString() == addShape.ToString()) ||
-                            _additionalShapes.Exists(shape => shape.ToString() == addShape.ToString()));
+                            _additionalShapes.Exists(shape => shape.ToString() == addShape.ToString());
 
         if (ImGui.Button($"Add {shapeName} To UnionShapes[]"))
         {
             if (!shapeExists)
+            {
                 _unionShapes.Add(addShape);
+            }
         }
 
         ImGui.SameLine();
         if (ImGui.Button($"Add {shapeName} To DiffShapes[]"))
         {
             if (!shapeExists)
+            {
                 _diffShapes.Add(addShape);
+            }
         }
 
         ImGui.SameLine();
         if (ImGui.Button($"Add {shapeName} To AdditionalShapes[]"))
         {
             if (!shapeExists)
+            {
                 _additionalShapes.Add(addShape);
+            }
         }
     }
 
@@ -965,9 +974,9 @@ sealed class DebugGraphics
             ImGui.TableSetColumnIndex(0);
             ImGui.Text("UnionShapes");
             ImGui.BeginChild("UnionRegion", new Vector2(0, 100), true);
-            for (int i = 0; i < _unionShapes.Count; ++i)
+            for (var i = 0; i < _unionShapes.Count; ++i)
             {
-                bool isUnionSelected = (_selectedUnionShapesIdx == i);
+                var isUnionSelected = _selectedUnionShapesIdx == i;
                 if (ImGui.Selectable(_unionShapes[i].ToString(), isUnionSelected))
                 {
                     _selectedUnionShapesIdx = i;
@@ -1003,9 +1012,9 @@ sealed class DebugGraphics
             ImGui.TableSetColumnIndex(2);
             ImGui.Text("DiffShapes");
             ImGui.BeginChild("DiffRegion", new Vector2(0, 100), true);
-            for (int i = 0; i < _diffShapes.Count; ++i)
+            for (var i = 0; i < _diffShapes.Count; ++i)
             {
-                bool isSelected = (_selectedDiffShapesIdx == i);
+                var isSelected = _selectedDiffShapesIdx == i;
                 if (ImGui.Selectable(_diffShapes[i].ToString(), isSelected))
                 {
                     _selectedDiffShapesIdx = i;
@@ -1042,9 +1051,9 @@ sealed class DebugGraphics
             ImGui.TableSetColumnIndex(4);
             ImGui.Text("AdditionalShapes");
             ImGui.BeginChild("AdditionalRegion", new Vector2(0, 100), true);
-            for (int i = 0; i < _additionalShapes.Count; ++i)
+            for (var i = 0; i < _additionalShapes.Count; ++i)
             {
-                bool isSelected = _selectedAdditionalShapesIdx == i;
+                var isSelected = _selectedAdditionalShapesIdx == i;
                 if (ImGui.Selectable(_additionalShapes[i].ToString(), isSelected))
                 {
                     _selectedAdditionalShapesIdx = i;
@@ -1060,9 +1069,9 @@ sealed class DebugGraphics
 
             // Various item deletion options from Shapes lists
             if (ImGui.Button(" Remove Single Shape") &&
-                ((_selectedDiffShapesIdx >= 0 && _selectedDiffShapesIdx < _diffShapes.Count) ||
-                 (_selectedUnionShapesIdx >= 0 && _selectedUnionShapesIdx < _unionShapes.Count) ||
-                 (_selectedAdditionalShapesIdx >= 0 && _selectedAdditionalShapesIdx < _additionalShapes.Count)))
+                (_selectedDiffShapesIdx >= 0 && _selectedDiffShapesIdx < _diffShapes.Count ||
+                 _selectedUnionShapesIdx >= 0 && _selectedUnionShapesIdx < _unionShapes.Count ||
+                 _selectedAdditionalShapesIdx >= 0 && _selectedAdditionalShapesIdx < _additionalShapes.Count))
             {
                 if (_selectedDiffShapesIdx >= 0)
                 {

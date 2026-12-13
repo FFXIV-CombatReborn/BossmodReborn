@@ -36,7 +36,9 @@ sealed class FunkyFloor(BossModule module) : Components.GenericAOEs(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (index != 0x03 || _activeSet != null)
+        {
             return;
+        }
 
         var act = WorldState.FutureTime(3.2d);
         AddAOESet(ENVC20001, act);

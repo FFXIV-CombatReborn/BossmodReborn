@@ -28,7 +28,10 @@ abstract class ForbiddenFruitCommon(BossModule module, uint watchedAction) : Com
         var countA = _activeAOEs.Count;
         var aoesLen = countP + countA;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         for (var i = 0; i < countP; ++i)
@@ -65,9 +68,14 @@ abstract class ForbiddenFruitCommon(BossModule module, uint watchedAction) : Com
     {
         base.AddHints(slot, actor, hints);
         if (_tetherClips[slot].Any())
+        {
             hints.Add("Hitting others with tether!");
+        }
+
         if (_tetherClips.AnyBitInColumn(slot))
+        {
             hints.Add("Clipped by other tethers!");
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -79,10 +87,14 @@ abstract class ForbiddenFruitCommon(BossModule module, uint watchedAction) : Com
     {
         var tetherSource = TetherSources[pcSlot];
         if (tetherSource != null)
+        {
             Arena.AddLine(tetherSource.Position, pc.Position, TetherColor(tetherSource));
+        }
 
         foreach (var platform in SafePlatforms[pcSlot].SetBits())
+        {
             Arena.ZoneCircleOutline(Arena.Center + PlatformDirection(platform).ToDirection() * 16.5f, 10f, Colors.Safe);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -112,7 +124,9 @@ abstract class ForbiddenFruitCommon(BossModule module, uint watchedAction) : Com
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.StaticMoon or (uint)AID.StymphalianStrike or (uint)AID.BullishSwipeAOE)
+        {
             _activeAOEs.RemoveAll(i => i.Item1 == caster);
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)

@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x278A, // R4.0
     Orbs = 0x2896, // R1.1
     Helper2 = 0x2A4B, // R3.45
-    Helper = 0x233C
+    Helper = 0x233C // x3
 }
 
 public enum AID : uint

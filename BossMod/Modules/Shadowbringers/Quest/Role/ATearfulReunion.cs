@@ -47,7 +47,10 @@ class LightningGlobe(BossModule module) : Components.GenericLineOfSightAOE(modul
             var hollows = Module.Enemies((uint)OID.Hollow);
             var result = new List<(WPos Center, float Radius)>(hollows.Count);
             for (var i = 0; i < hollows.Count; ++i)
+            {
                 result.Add((hollows[i].Position, hollows[i].HitboxRadius));
+            }
+
             return result;
         }
     }
@@ -55,20 +58,26 @@ class LightningGlobe(BossModule module) : Components.GenericLineOfSightAOE(modul
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == 6)
+        {
             Balls.Add(source);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var b in Balls)
+        {
             Arena.AddLine(pc.Position, b.Position, Colors.Danger);
+        }
     }
 
     public override void Update()
     {
         var player = Raid.Player();
         if (player == null)
+        {
             return;
+        }
 
         Balls.RemoveAll(b => b.IsDead);
 
@@ -116,5 +125,5 @@ class PhronesisStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69164, NameID = 8931)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69164, NameID = 8931)]
 public class Phronesis(WorldState ws, Actor primary) : BossModule(ws, primary, new(-256, -284), new ArenaBoundsCircle(20));

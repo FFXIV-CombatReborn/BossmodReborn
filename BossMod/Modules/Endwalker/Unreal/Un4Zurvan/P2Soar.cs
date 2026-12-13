@@ -11,10 +11,16 @@ sealed class P2SoarTwinSpirit(BossModule module) : Components.GenericAOEs(module
     {
         var count = _pending.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -38,7 +44,10 @@ sealed class P2SoarTwinSpirit(BossModule module) : Components.GenericAOEs(module
             case (uint)AID.TwinSpiritFirst:
                 var index = _pending.FindIndex(p => p.caster == caster);
                 if (index >= 0)
+                {
                     _pending[index] = (caster, new(_shape, spell.LocXZ, Angle.FromDirection(Arena.Center - spell.LocXZ), WorldState.FutureTime(9.2d)));
+                }
+
                 break;
             case (uint)AID.TwinSpiritSecond:
                 _pending.RemoveAll(p => p.caster == caster);
@@ -53,13 +62,17 @@ sealed class P2SoarFlamingHalberd(BossModule module) : Components.UniformStackSp
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.FlamingHalberd)
+        {
             AddSpread(actor, WorldState.FutureTime(5.1d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.FlamingHalberd)
+        {
             Spreads.Clear(); // don't bother finding proper target, they all happen at the same time
+        }
     }
 }
 
@@ -70,7 +83,9 @@ sealed class P2SoarFlamingHalberdVoidzone(BossModule module) : Components.Voidzo
         var enemies = module.Enemies((uint)OID.FlamingHalberdVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -78,7 +93,9 @@ sealed class P2SoarFlamingHalberdVoidzone(BossModule module) : Components.Voidzo
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

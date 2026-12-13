@@ -5,6 +5,7 @@ sealed class Ad013LoneSwordmasterStates : StateMachineBuilder
     public Ad013LoneSwordmasterStates(BossModule module) : base(module)
     {
         TrivialPhase()
+            .ActivateOnEnter<MawOfTheWolf>()
             .ActivateOnEnter<DebuffTracker>()
             .ActivateOnEnter<SteelsbreathRelease>()
             .ActivateOnEnter<MaleficPortent>()

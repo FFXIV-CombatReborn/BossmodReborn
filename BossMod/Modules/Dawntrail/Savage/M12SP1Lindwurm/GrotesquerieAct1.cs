@@ -8,7 +8,9 @@ sealed class BurstingGrotesquerieAct1(BossModule module) : Components.UniformSta
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.BurstingGrotesquerie)
+        {
             _targets.Add(actor);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
@@ -19,7 +21,9 @@ sealed class BurstingGrotesquerieAct1(BossModule module) : Components.UniformSta
             for (var i = Spreads.Count - 1; i >= 0; --i)
             {
                 if (Spreads[i].Target == actor)
+                {
                     Spreads.RemoveAt(i);
+                }
             }
         }
     }
@@ -30,11 +34,15 @@ sealed class BurstingGrotesquerieAct1(BossModule module) : Components.UniformSta
         {
             var status = actor.FindStatus((uint)SID.BurstingGrotesquerie);
             if (status == null)
+            {
                 continue;
+            }
 
             var remaining = (status.Value.ExpireAt - WorldState.CurrentTime).TotalSeconds;
             if (remaining <= ShowThreshold && remaining > 0 && !HasSpread(actor))
+            {
                 AddSpread(actor, status.Value.ExpireAt);
+            }
         }
         base.Update();
     }
@@ -47,12 +55,16 @@ sealed class BurstingGrotesquerieAct1(BossModule module) : Components.UniformSta
             for (var i = Spreads.Count - 1; i >= 0; --i)
             {
                 if (Spreads[i].Target.InstanceID == id)
+                {
                     Spreads.RemoveAt(i);
+                }
             }
             for (var i = _targets.Count - 1; i >= 0; --i)
             {
                 if (_targets[i].InstanceID == id)
+                {
                     _targets.RemoveAt(i);
+                }
             }
         }
     }
@@ -63,7 +75,9 @@ sealed class BurstingGrotesquerieAct1(BossModule module) : Components.UniformSta
         for (var i = 0; i < count; ++i)
         {
             if (Spreads[i].Target == actor)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -77,7 +91,9 @@ sealed class SharedGrotesquerieAct1(BossModule module) : Components.UniformStack
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.SharedGrotesquerie)
+        {
             _target = actor;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
@@ -98,7 +114,9 @@ sealed class SharedGrotesquerieAct1(BossModule module) : Components.UniformStack
             {
                 var remaining = (status.Value.ExpireAt - WorldState.CurrentTime).TotalSeconds;
                 if (remaining <= ShowThreshold && remaining > 0 && Stacks.Count == 0)
+                {
                     AddStack(_target, status.Value.ExpireAt); // only one shared target is tracked, so any existing stack is this one
+                }
             }
         }
         base.Update();
@@ -129,7 +147,9 @@ sealed class DirectedGrotesquerieAct1(BossModule module) : Components.GenericBai
         {
             var extra = status.Extra;
             if (extra is >= ForwardDir and <= LeftDir)
+            {
                 _pending.Add(new(actor, extra));
+            }
         }
     }
 
@@ -140,12 +160,16 @@ sealed class DirectedGrotesquerieAct1(BossModule module) : Components.GenericBai
             for (var i = _pending.Count - 1; i >= 0; --i)
             {
                 if (_pending[i].Actor == actor)
+                {
                     _pending.RemoveAt(i);
+                }
             }
             for (var i = CurrentBaits.Count - 1; i >= 0; --i)
             {
                 if (CurrentBaits[i].Target == actor)
+                {
                     CurrentBaits.RemoveAt(i);
+                }
             }
         }
     }
@@ -156,7 +180,9 @@ sealed class DirectedGrotesquerieAct1(BossModule module) : Components.GenericBai
         {
             var status = pending.Actor.FindStatus((uint)SID.DirectedGrotesquerie);
             if (status == null)
+            {
                 continue;
+            }
 
             var remaining = (status.Value.ExpireAt - WorldState.CurrentTime).TotalSeconds;
             if (remaining <= ShowThreshold && remaining > 0 && !HasBait(pending.Actor))
@@ -174,7 +200,9 @@ sealed class DirectedGrotesquerieAct1(BossModule module) : Components.GenericBai
         for (var i = 0; i < count; ++i)
         {
             if (CurrentBaits[i].Target == actor)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -192,6 +220,8 @@ sealed class DirectedGrotesquerieAct1(BossModule module) : Components.GenericBai
     {
         base.AddHints(slot, actor, hints);
         if (ActiveBaitsOn(actor).Count > 0)
+        {
             hints.Add("Bait away!", false);
+        }
     }
 }

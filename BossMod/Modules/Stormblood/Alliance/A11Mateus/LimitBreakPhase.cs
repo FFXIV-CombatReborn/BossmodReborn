@@ -5,13 +5,17 @@ class BlizzardSphere(BossModule module) : Components.StretchTetherSingle(module,
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.BlizzardSphere) // same tether ID is used by 2 mechanics, so we need to filter
+        {
             base.OnTethered(source, tether);
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.BlizzardSphere)
+        {
             base.OnUntethered(source, tether);
+        }
     }
 }
 

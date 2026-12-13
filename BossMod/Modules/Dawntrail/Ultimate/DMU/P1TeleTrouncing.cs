@@ -2,6 +2,7 @@
 using Direction = BossMod.Dawntrail.Ultimate.DMU.P1TeleTrouncingData.Direction;
 
 namespace BossMod.Dawntrail.Ultimate.DMU;
+
 sealed class TeleTrouncing : Components.GenericAOEs
 {
     private readonly record struct ArrowDebuff(Direction Direction, DateTime Activation);

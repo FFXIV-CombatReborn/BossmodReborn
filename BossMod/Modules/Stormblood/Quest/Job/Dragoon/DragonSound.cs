@@ -31,23 +31,31 @@ class Enervation(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor.OID == 0 && status.ID == (uint)SID.Enervation)
+        {
             Active = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (actor.OID == 0 && status.ID == (uint)SID.Enervation)
+        {
             Active = false;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!Active)
+        {
             return;
+        }
 
         OrnKhai ??= WorldState.Actors.FirstMatching(x => x.OID == 0x1CDF);
         if (OrnKhai == null)
+        {
             return;
+        }
 
         hints.ActionsToExecute.Push(ActionID.MakeSpell(DRG.AID.ElusiveJump), actor, ActionQueue.Priority.Medium, facingAngle: -actor.AngleTo(OrnKhai));
 
@@ -68,6 +76,6 @@ class FaunehmStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68450, NameID = 6347)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68450, NameID = 6347)]
 public class Faunehm(WorldState ws, Actor primary) : BossModule(ws, primary, new(4, 248.5f), new ArenaBoundsCircle(25));
 

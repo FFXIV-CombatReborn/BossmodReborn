@@ -8,7 +8,7 @@ public enum OID : uint
     Lindwurm2 = 0x4AF9, // R1.000, x?, Helper type
     Lindwurm3 = 0x4AF8, // R4.000, x?, Helper type
     Lindwurm4 = 0x4AFA, // R0.000, x?, Part type
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -29,7 +29,10 @@ sealed class StickyMousse(BossModule module) : Components.GenericStackSpread(mod
             case (uint)AID.StickyMousse:
                 Spreads.Clear();
                 if (WorldState.Actors.Find(spell.MainTargetID) is Actor target)
+                {
                     Stacks.Add(new(target, 4f, 4, 4, WorldState.FutureTime(6d)));
+                }
+
                 break;
             case (uint)AID.BurstStickyMousse:
                 ++NumCasts;

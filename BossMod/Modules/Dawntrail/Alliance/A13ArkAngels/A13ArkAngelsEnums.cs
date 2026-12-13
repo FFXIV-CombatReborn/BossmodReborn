@@ -14,7 +14,7 @@ public enum OID : uint
     TachiGekkoOrigin1 = 0x1EBCC5, // R0.5
     TachiGekkoOrigin2 = 0x1EBCC6, // R0.5
     DominionSlashHelper = 0x1EBCC7, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

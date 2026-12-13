@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0xD3, // R5.000, x1, and more spawn during fight
     InfernalNailSmall = 0xD4, // R1.000, spawn during fight
     InfernalNailLarge = 0x91B, // R2.000, spawn during fight
-    Helper = 0x908
+    Helper = 0x908 // R0.500, x20
 }
 
 public enum AID : uint

@@ -32,7 +32,9 @@ sealed class DebuffTracker(BossModule module) : BossComponent(module)
     public Angle[] GetAngles(int slot)
     {
         if (slot is < 0 or > 3)
+        {
             return [];
+        }
 
         return Malefic[slot] switch
         {
@@ -56,7 +58,9 @@ sealed class DebuffTracker(BossModule module) : BossComponent(module)
     public Angle[] GetUnsafeAngles(int slot)
     {
         if (slot is < 0 or > 3)
+        {
             return [];
+        }
 
         return Malefic[slot] switch
         {
@@ -81,10 +85,14 @@ sealed class DebuffTracker(BossModule module) : BossComponent(module)
     public Angle? GetUnyieldingAngle(int slot, bool sourceNorthSouth)
     {
         if (slot is < 0 or > 3)
+        {
             return null;
+        }
 
         if (Malefic[slot] == 0)
+        {
             return null;
+        }
 
         Angle? angle = Malefic[slot] switch
         {
@@ -163,7 +171,9 @@ sealed class ConcentrativityKnockback(BossModule module) : Components.GenericKno
         var len = casters.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         var kb = new Knockback[1];
         var caster = casters[0];
@@ -217,7 +227,9 @@ sealed class ConcentravityMagnetFloor(BossModule module) : Components.GenericAOE
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (_aoes.Count == 0)
+        {
             return;
+        }
 
         // make outside of arena unsafe so there's leeway for knockback
         hints.AddForbiddenZone(_outside, Arena.Center);
@@ -259,15 +271,21 @@ sealed class ConcentrativityRocks(BossModule module) : Components.GenericKnockba
         var len = kbs.Length;
 
         if (len == 0)
+        {
             return;
+        }
 
         // if attract, want to be on away from helper such that we get pulled into middle
         // if repel, want to be next to helper such that we get pushed towards middle
         // don't need to consider 2nd kb, should be safe as long as sent to center
         if (kbs[0].Kind == Kind.AwayFromOrigin)
+        {
             hints.AddForbiddenZone(new SDKnockbackInAABBSquareAwayFromOriginIntoCircle(Arena.Center, kbs[0].Origin, 20f, 20f, Arena.Center, 2.5f), _finishAt);
+        }
         else
+        {
             hints.AddForbiddenZone(new SDKnockbackTowardsOriginIntoCircle(kbs[0].Origin, 20f, Arena.Center, 2.5f), _finishAt);
+        }
     }
 
     sealed class SDKnockbackTowardsOriginIntoCircle(WPos Origin, float MaxDistance, WPos CircleOrigin, float Radius) : ShapeDistance
@@ -315,7 +333,9 @@ sealed class HeavensConfluence(BossModule module) : Components.GenericAOEs(modul
         var len = aoes.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         return aoes[..1];
     }
@@ -409,7 +429,9 @@ sealed class WillOfTheUnderworldRocks(BossModule module) : Components.GenericAOE
 
                 // only rocks in same lane
                 if (Math.Abs(caster.Position.Z - rock.Position.Z) >= 1d)
+                {
                     continue;
+                }
 
                 var status = rock.FindStatus((uint)SID.RockMaleficE) ?? rock.FindStatus((uint)SID.RockMaleficW);
                 if (status == null)
@@ -433,7 +455,7 @@ sealed class WillOfTheUnderworldRocks(BossModule module) : Components.GenericAOE
     }
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        if (actor.OID == (uint)OID.FallenRock && (status.ID is (uint)SID.RockMaleficE or (uint)SID.RockMaleficW))
+        if (actor.OID == (uint)OID.FallenRock && status.ID is (uint)SID.RockMaleficE or (uint)SID.RockMaleficW)
         {
             _rocks.Add(actor);
         }
@@ -501,7 +523,10 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
         base.Update();
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         for (var i = 0; i < count; ++i)
         {
@@ -531,7 +556,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
         {
             var target = WorldState.Actors.Find(tether.Target);
             if (target == null)
+            {
                 return;
+            }
 
             _tethers.Add((source, target));
             CurrentBaits.Add(new(source, target, new AOEShapeRect(default, 2f)));
@@ -539,7 +566,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
             var isTargetPlayer = Raid.FindSlot(target.InstanceID) >= 0;
 
             if (!isTargetPlayer)
+            {
                 return;
+            }
 
             var tethers = CollectionsMarshal.AsSpan(_tethers);
             var len = tethers.Length;
@@ -561,7 +590,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
         // 2nd tether drops if player <= 2f from tether helper
         // does initial will have own rotation?
         if (ActiveBaits.Count == 0)
+        {
             return;
+        }
 
         var hasTether = _playerTethers.TryGetValue(actor, out var tethers);
         if (hasTether)
@@ -610,7 +641,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (OnlyShowOutlines || IgnoreOtherBaits)
+        {
             return;
+        }
 
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         var len = baits.Length;
@@ -646,17 +679,23 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (ActiveBaits.Count == 0)
+        {
             return;
+        }
 
         var angles = _debuffs.GetAngles(slot);
         var unsafeAngles = _debuffs.GetUnsafeAngles(slot);
         var len = angles.Length;
         if (len == 0)
+        {
             return;
+        }
 
         var hasTether = _playerTethers.TryGetValue(actor, out var tethers);
         if (!hasTether)
+        {
             return;
+        }
 
         var source = tethers.Source;
         var inter = tethers.Intermediate;

@@ -7,7 +7,7 @@ public enum OID : uint
     PetalodusProgeny2 = 0x47BC, // R1.95
     JumpMarkerRed = 0x4706, // R1.0
     JumpMarkerBlue = 0x4707, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x40 (spawn during fight), Helper type
 }
 
 public enum AID : uint
@@ -47,10 +47,16 @@ sealed class TidalGuillotine(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
@@ -100,13 +106,19 @@ abstract class OpenWater(BossModule module, int maxCasts, float timeToMove, Angl
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 5 ? 5 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var maxC = Math.Min(max, count - NumCasts);
 
         if (NumCasts < MaxCasts - 1)
+        {
             aoes[NumCasts].Color = Colors.Danger;
+        }
+
         return aoes.Slice(NumCasts, maxC);
     }
 
@@ -117,7 +129,10 @@ abstract class OpenWater(BossModule module, int maxCasts, float timeToMove, Angl
             var dir = caster.Position - CE111SharkAttack.ArenaCenter;
             var inside = dir.LengthSq() < 225f;
             if (isInner != inside)
+            {
                 return;
+            }
+
             var inc = (dir.OrthoR().Dot(caster.Rotation.ToDirection()) < 0f ? 1f : -1f) * increment;
             var pos = caster.Position;
             var shape = isInner ? circleIn : circleOut;
@@ -135,7 +150,10 @@ abstract class OpenWater(BossModule module, int maxCasts, float timeToMove, Angl
         {
             var inside = (caster.Position - CE111SharkAttack.ArenaCenter).LengthSq() < 225f;
             if (isInner != inside)
+            {
                 return;
+            }
+
             if (++NumCasts == MaxCasts)
             {
                 _aoes.Clear();

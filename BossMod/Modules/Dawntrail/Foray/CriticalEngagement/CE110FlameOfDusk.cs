@@ -7,7 +7,7 @@ public enum OID : uint
     AvianHusk = 0x46D2, // R4.0
     Deathwall = 0x1EBD55, // R0.5
     DeathwallHelper = 0x4863, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x16, Helper type
 }
 
 public enum AID : uint

@@ -6,7 +6,7 @@ public enum OID : uint
     LightningRod = 0x31B6, // R1.0
     BallOfLevin = 0x31A2, // R1.3
     SuperchargedLevin = 0x31A3, // R2.3
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x6, Helper type
 }
 
 public enum AID : uint

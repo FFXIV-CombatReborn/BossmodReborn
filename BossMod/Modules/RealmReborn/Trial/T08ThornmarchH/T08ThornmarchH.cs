@@ -11,7 +11,7 @@ public enum OID : uint
     PuknaPakoTheTailturner = 0x3922, // R0.900, x1 (fourth set)
     GoodKingMoggleMogXII = 0x3923, // R3.000, spawn during fight (main boss)
     PomBog = 0x1E8F67, // R0.500, EventObj type, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 
 }
 
@@ -77,7 +77,9 @@ class PomBog(BossModule module) : Components.VoidzoneAtCastTarget(module, 8f, (u
         var enemies = module.Enemies((uint)OID.PomBog);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -85,7 +87,9 @@ class PomBog(BossModule module) : Components.VoidzoneAtCastTarget(module, 8f, (u
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -122,7 +126,7 @@ class T08ThornmarchHStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.WhiskerwallKupdiKoop, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 66, NameID = 725)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.WhiskerwallKupdiKoop, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 66, NameID = 725)]
 public class T08ThornmarchH(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsCircle(21))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

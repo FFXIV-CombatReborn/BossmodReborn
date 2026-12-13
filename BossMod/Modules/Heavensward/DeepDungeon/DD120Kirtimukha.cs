@@ -32,7 +32,6 @@ class BossAdds(BossModule module) : Components.Adds(module, (uint)OID.DeepPalace
             {
                 case (uint)OID.DeepPalaceHornet:
                     e.Priority = 2;
-                    e.ForbidDOTs = true;
                     break;
                 case (uint)OID.Boss:
                     e.Priority = 1;
@@ -62,5 +61,5 @@ class DD120KirtimukhaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 210, NameID = 5384)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 210, NameID = 5384)]
 public class DD120Kirtimukha(WorldState ws, Actor primary) : BossModule(ws, primary, SharedBounds.ArenaBounds120130.Center, SharedBounds.ArenaBounds120130);

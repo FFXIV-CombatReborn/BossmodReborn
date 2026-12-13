@@ -35,10 +35,14 @@ sealed class DebuffTracker(BossModule module) : BossComponent(module)
     public Angle[] GetAngles(int slot)
     {
         if (slot is < 0 or > 3)
+        {
             return [];
+        }
 
         if (Malefic[slot] == 0)
+        {
             return [];
+        }
 
         Angle[] angles = Malefic[slot] switch
         {
@@ -65,10 +69,14 @@ sealed class DebuffTracker(BossModule module) : BossComponent(module)
     public Angle[] GetUnsafeAngles(int slot)
     {
         if (slot is < 0 or > 3)
+        {
             return [];
+        }
 
         if (Malefic[slot] == 0)
+        {
             return [];
+        }
 
         Angle[] angles = Malefic[slot] switch
         {
@@ -96,10 +104,14 @@ sealed class DebuffTracker(BossModule module) : BossComponent(module)
     public Angle? GetUnyieldingAngle(int slot, bool sourceNorthSouth)
     {
         if (slot is < 0 or > 3)
+        {
             return null;
+        }
 
         if (Malefic[slot] == 0)
+        {
             return null;
+        }
 
         Angle? angle = Malefic[slot] switch
         {
@@ -154,7 +166,9 @@ sealed class HeavensConfluence(BossModule module) : Components.GenericAOEs(modul
         var len = aoes.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         return aoes[..1];
     }
@@ -197,7 +211,9 @@ sealed class NearFarFromHeaven(BossModule module) : Components.UniformStackSprea
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (_target == null)
+        {
             return;
+        }
 
         if (spell.Action.ID is (uint)AID.NearToHeavenSoloCast or (uint)AID.FarFromHeavenSoloCast)
         {
@@ -231,7 +247,9 @@ sealed class EchoingHushPuddle(BossModule module) : Components.Voidzone(module, 
         var enemies = module.Enemies((uint)OID.EchoingHushPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -239,11 +257,14 @@ sealed class EchoingHushPuddle(BossModule module) : Components.Voidzone(module, 
         {
             var z = enemies[i];
             if (z.Renderflags == 0)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
 }
+sealed class MawOfTheWolf(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MawOfTheWolfCast, new AOEShapeRect(80f, 40f));
 sealed class EchoingEight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.EchoingEight, new AOEShapeCross(40f, 4f));
 sealed class StingOfTheScorpion(BossModule module) : Components.SingleTargetCast(module, (uint)AID.StingOfTheScorpion);
 sealed class WaitingWounds(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WaitingWounds, 10f, 6);
@@ -288,11 +309,15 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID is not (uint)TetherID.MaleficN and not (uint)TetherID.MaleficE and not (uint)TetherID.MaleficW and not (uint)TetherID.MaleficS)
+        {
             return;
+        }
 
         var slot = Raid.FindSlot(source.InstanceID);
         if (slot == -1)
+        {
             return;
+        }
 
         _tethers[source] = tether.ID;
         _tethered.Set(slot);
@@ -300,14 +325,20 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID is not (uint)TetherID.MaleficN and not (uint)TetherID.MaleficE and not (uint)TetherID.MaleficW and not (uint)TetherID.MaleficS)
+        {
             return;
+        }
 
         if (!_tethers.ContainsKey(source))
+        {
             return;
+        }
 
         var slot = Raid.FindSlot(source.InstanceID);
         if (slot == -1)
+        {
             return;
+        }
 
         _tethered.Clear(slot);
         _tethers.Remove(source);
@@ -323,7 +354,9 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_tethers.Count == 0)
+        {
             return;
+        }
 
         if (_tethered[slot])
         {
@@ -347,21 +380,23 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_tethers.Count == 0)
-            return;
-        /*
-        for (var i = 0; i < count; ++i)
         {
-            var player = keys[i];
-            var tether = _tethers[player];
-            var isSafe = IsPlayerSafe(player, tether);
-            Arena.AddLine(Module.PrimaryActor.Position, player.Position, isSafe ? Colors.Safe : default);
-
-            if (!isSafe)
-            {
-                Arena.ZoneCircleOutline(player.Position, 1.5f);
-            }
+            return;
         }
-        */
+        /*
+for (var i = 0; i < count; ++i)
+{
+   var player = keys[i];
+   var tether = _tethers[player];
+   var isSafe = IsPlayerSafe(player, tether);
+   Arena.AddLine(Module.PrimaryActor.Position, player.Position, isSafe ? Colors.Safe : default);
+
+   if (!isSafe)
+   {
+       Arena.ZoneCircleOutline(player.Position, 1.5f);
+   }
+}
+*/
         if (_tethered[pcSlot] && _tethers.TryGetValue(pc, out var tether))
         {
             var isTetherSafe = IsPlayerSafe(pc, tether);
@@ -373,11 +408,15 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
                 for (var i = 0; i < Raid.Members.Length; ++i)
                 {
                     if (i == pcSlot)
+                    {
                         continue;
+                    }
 
                     var player = Raid[i];
                     if (player == null)
+                    {
                         continue;
+                    }
 
                     // with 4man 1st time 2 players are safe to pass
                     if (IsPlayerSafe(player, tether))
@@ -402,10 +441,14 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
     {
         if (!_tethered[playerSlot])
+        {
             return PlayerPriority.Irrelevant;
+        }
 
         if (!_tethers.TryGetValue(player, out var tetherID))
+        {
             return PlayerPriority.Irrelevant;
+        }
 
         return IsPlayerSafe(player, tetherID) ? PlayerPriority.Normal : IsPlayerSafe(pc, tetherID) ? PlayerPriority.Danger : PlayerPriority.Normal;
     }
@@ -414,7 +457,9 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
         // each tether (N/E/W/S) can have up to 8 bad statuses
         var slot = Raid.FindSlot(pc.InstanceID);
         if ((uint)slot >= (uint)_debuffs.Malefic.Length)
+        {
             return true;
+        }
 
         var malefic = _debuffs.Malefic[slot];
         var unsafeIDs = tetherID switch
@@ -430,7 +475,9 @@ sealed class MaleficPortent(BossModule module) : Components.CastCounter(module, 
         for (var i = 0; i < count; ++i)
         {
             if (malefic == unsafeIDs[i])
+            {
                 return false;
+            }
         }
 
         return true;
@@ -573,7 +620,9 @@ sealed class SilentEight(BossModule module) : Components.GenericBaitAway(module)
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (ActiveBaits.Count == 0)
+        {
             return;
+        }
 
         Arena.ZoneCircleOutline(Arena.Center - new WDir(-18f, -18f), 2f);
         Arena.ZoneCircleOutline(Arena.Center - new WDir(-18f, 18f), 2f);

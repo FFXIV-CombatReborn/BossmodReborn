@@ -17,48 +17,48 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    TerminusEstVisual = 19635,
-    TerminusEst = 19636,
-    IgnisEstVisual = 19637,
-    IgnisEstLine = 19638,
-    IgnisEstCircle = 19653,
-    VentusEstVisual = 19654,
-    VentusEstLine = 19655,
-    VentusEstDonut = 19656,
-    FestinaLente = 19657,
-    Altius = 19658,
-    VivereMilitareEstVisual = 19660,
-    VivereMilitareEst = 19661,
-    Shockwave = 19662,
-    AleaIactaEst1 = 19666,
-    AleaIactaEst2 = 19667,
-    AleaIactaEst3 = 19668,
-    AleaIactaEst4 = 19669,
-    AleaIactaEst5 = 19670,
-    ElectrifiedGunshield = 19671,
-    LoadedGunshield = 19672,
-    ReinforcedGunshield = 19673,
-    MagitekShock = 19674,
-    MagitekShielding1 = 19675,
-    MagitekShielding2 = 19676,
-    Repay = 19677,
-    MagitekBurstVisual = 19678,
-    MagitekBurst = 19679,
-    AltiusEnrage = 19681,
-    MagitekTorch = 19683,
-    MagitekSpark = 19684,
-    FortiusVisual = 19685,
-    FortiusFirst = 19687,
-    FortiusRotateVisual = 19688,
-    FortiusRest = 19689,
-    Reinforcements = 19690,
-    AssaultCannon = 19691,
-    SelfDetonate = 19692,
-    AetherochemicalGrenado = 19693,
-    Citius = 19696,
-    MagitekTorchVisual = 20047,
-    MagitekSparkVisual = 20048,
-    FestinaLenteClone = 20107
+    TerminusEstVisual = 19635, // Terminus Est, single-target
+    TerminusEst = 19636, // Terminus Est, 5.0s base cast, 50y line, 8y wide
+    IgnisEstVisual = 19637, // Ignis Est, 3.0s base cast, 5y line, 8y wide
+    IgnisEstLine = 19638, // Ignis Est, 5.0s base cast, 50y line, 8y wide
+    IgnisEstCircle = 19653, // 10y circle
+    VentusEstVisual = 19654, // Ventus Est, 3.0s base cast, 5y line, 8y wide
+    VentusEstLine = 19655, // Ventus Est, 5.0s base cast, 50y line, 8y wide
+    VentusEstDonut = 19656, // 10–40y donut
+    FestinaLente = 19657, // Festina Lente, 6y circle
+    Altius = 19658, // raidwide cast
+    VivereMilitareEstVisual = 19660, // Vivere Militare Est, 5.0s base cast, single-target
+    VivereMilitareEst = 19661, // Vivere Militare Est, 60.0s base cast, single-target
+    Shockwave = 19662, // Shockwave, 60y circle
+    AleaIactaEst1 = 19666, // Alea Iacta Est, 4.0s base cast, 50y cone
+    AleaIactaEst2 = 19667, // Alea Iacta Est, 5.2s base cast, 50y cone
+    AleaIactaEst3 = 19668, // Alea Iacta Est, 5.6s base cast, 50y cone
+    AleaIactaEst4 = 19669, // Alea Iacta Est, 6.0s base cast, 50y cone
+    AleaIactaEst5 = 19670, // Alea Iacta Est, 8.7s base cast, 50y cone
+    ElectrifiedGunshield = 19671, // Electrified Gunshield, 5.0s base cast, single-target
+    LoadedGunshield = 19672, // Loaded Gunshield, 5.0s base cast, single-target
+    ReinforcedGunshield = 19673, // Reinforced Gunshield, 5.0s base cast, single-target
+    MagitekShock = 19674, // Magitek Shock, 60y circle
+    MagitekShielding1 = 19675, // Magitek Shielding, single-target
+    MagitekShielding2 = 19676, // Magitek Shielding, single-target
+    Repay = 19677, // Repay, single-target
+    MagitekBurstVisual = 19678, // Magitek Burst, single-target
+    MagitekBurst = 19679, // Magitek Burst, 6y circle
+    AltiusEnrage = 19681, // Altius, 52.0s base cast, 60y circle
+    MagitekTorch = 19683, // Magitek Torch, 50y line, 8y wide
+    MagitekSpark = 19684, // Magitek Spark, 50y cone
+    FortiusVisual = 19685, // Fortius, 6.0s base cast, single-target
+    FortiusFirst = 19687, // Fortius, 50y cone
+    FortiusRotateVisual = 19688, // Fortius, single-target
+    FortiusRest = 19689, // Fortius, 50y cone
+    Reinforcements = 19690, // Reinforcements, 2.0s base cast, single-target
+    AssaultCannon = 19691, // 75y line, 2y wide
+    SelfDetonate = 19692, // raidwide cast
+    AetherochemicalGrenado = 19693, // Aetherochemical Grenado, single-target
+    Citius = 19696, // Citius, 5.0s base cast, 60y cone
+    MagitekTorchVisual = 20047, // Magitek Torch, 5.0s base cast, single-target
+    MagitekSparkVisual = 20048, // Magitek Spark, 5.0s base cast, single-target
+    FestinaLenteClone = 20107 // Festina Lente, 6y circle
 }
 
 public enum IconID : uint
@@ -92,13 +92,17 @@ sealed class FestinaLente(BossModule module) : Components.UniformStackSpread(mod
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.FestinaLente)
+        {
             AddStack(actor, WorldState.FutureTime(5.1d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FestinaLente or (uint)AID.FestinaLenteClone)
+        {
             Stacks.RemoveAll(s => s.Target.InstanceID == spell.MainTargetID);
+        }
     }
 }
 
@@ -112,7 +116,9 @@ sealed class TerminusEst(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID is (uint)OID.TerminusEst or (uint)OID.IgnisEst or (uint)OID.VentusEst)
+        {
             _aoes.Add(new(_rect, actor.Position.Quantized(), actor.Rotation, WorldState.FutureTime(9d), actorID: actor.InstanceID));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -147,7 +153,9 @@ sealed class TerminusEst(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID is (uint)OID.TerminusEst or (uint)OID.IgnisEst or (uint)OID.VentusEst)
+        {
             Remove(actor.InstanceID);
+        }
     }
 
     private void Remove(ulong id)
@@ -195,7 +203,10 @@ sealed class GunshieldGauge(BossModule module) : BossComponent(module)
     public override void OnEventDirectorUpdate(uint updateID, uint param1, uint param2, uint param3, uint param4)
     {
         if (updateID != 0x8000000Cu || param1 != 0x27u || Kind == default)
+        {
             return;
+        }
+
         var now = WorldState.CurrentTime;
         if (!_started)
         {
@@ -206,7 +217,10 @@ sealed class GunshieldGauge(BossModule module) : BossComponent(module)
         }
         var elapsed = (now - _startTime).TotalSeconds;
         if (elapsed < 0.5d || param2 <= _startValue)
+        {
             return;
+        }
+
         var rate = (param2 - _startValue) / elapsed;
         Full = now.AddSeconds(Math.Max(0d, 10000d - param2) / rate);
     }
@@ -214,10 +228,16 @@ sealed class GunshieldGauge(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Kind == default)
+        {
             return;
+        }
+
         var left = Math.Max(0d, (Full - WorldState.CurrentTime).TotalSeconds);
         if (left > 30d)
+        {
             return;
+        }
+
         var name = Kind switch
         {
             (uint)AID.ElectrifiedGunshield => "Knockback",
@@ -266,14 +286,18 @@ sealed class LoadedGunshield(BossModule module) : Components.UniformStackSpread(
         {
             var activation = _gauge.Full.AddSeconds(3.2d);
             if ((activation - WorldState.CurrentTime).TotalSeconds < 7d)
+            {
                 AddSpreads(Raid.WithoutSlot(false, true, true), activation);
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MagitekBurst)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -284,11 +308,16 @@ sealed class FortiusBait(BossModule module) : Components.GenericBaitAway(module,
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.FortiusVisual)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot(false, true, true);
         var activation = Module.CastFinishAt(spell, 0.8d);
         for (var i = 0; i < party.Length; ++i)
+        {
             CurrentBaits.Add(new(caster, party[i], _cone, activation));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -313,9 +342,13 @@ sealed class FortiusRotation(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.RotateCW)
+        {
             _step = -20f.Degrees();
+        }
         else if (iconID == (uint)IconID.RotateCCW)
+        {
             _step = 20f.Degrees();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -324,7 +357,10 @@ sealed class FortiusRotation(BossModule module) : Components.GenericAOEs(module)
         if (id == (uint)AID.FortiusFirst)
         {
             if (_step == default)
+            {
                 return;
+            }
+
             _left[caster.InstanceID] = 3;
             _aoes.Add(new(_cone, caster.Position.Quantized(), spell.Rotation + _step, WorldState.FutureTime(3.1d), actorID: caster.InstanceID));
         }
@@ -335,7 +371,10 @@ sealed class FortiusRotation(BossModule module) : Components.GenericAOEs(module)
             for (var i = 0; i < count; ++i)
             {
                 if (_aoes[i].ActorID != caster.InstanceID)
+                {
                     continue;
+                }
+
                 var left = _left.GetValueOrDefault(caster.InstanceID) - 1;
                 if (left <= 0)
                 {
@@ -350,7 +389,9 @@ sealed class FortiusRotation(BossModule module) : Components.GenericAOEs(module)
                 break;
             }
             if (_aoes.Count == 0)
+            {
                 _step = default;
+            }
         }
     }
 }
@@ -362,11 +403,16 @@ sealed class MagitekSpark(BossModule module) : Components.GenericBaitAway(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.MagitekSparkVisual)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot(false, true, true);
         var activation = Module.CastFinishAt(spell, 0.1d);
         for (var i = 0; i < party.Length; ++i)
+        {
             CurrentBaits.Add(new(caster, party[i], _cone, activation));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

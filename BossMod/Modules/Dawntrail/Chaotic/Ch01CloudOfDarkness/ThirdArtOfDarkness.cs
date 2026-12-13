@@ -14,9 +14,15 @@ sealed class ThirdArtOfDarknessCleave(BossModule module) : Components.GenericAOE
     {
         var count = Mechanics.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         if (_aoesBuffer.Length < count)
+        {
             _aoesBuffer = new AOEInstance[count];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         foreach (var (caster, m) in Mechanics)
@@ -28,7 +34,9 @@ sealed class ThirdArtOfDarknessCleave(BossModule module) : Components.GenericAOE
                 _ => default
             };
             if (dir != default)
+            {
                 aoes[index++] = new(_shape, caster.Position.Quantized(), caster.Rotation + dir, m[0].activation);
+            }
         }
         return aoes.AsSpan()[..index];
     }
@@ -62,7 +70,10 @@ sealed class ThirdArtOfDarknessCleave(BossModule module) : Components.GenericAOE
                 {
                     ref var m = ref mechs[i];
                     if (i > 0)
+                    {
                         order += " > ";
+                    }
+
                     order += m.mechanic.ToString();
                 }
                 hints.Add($"Order: {order}", false);
@@ -75,13 +86,17 @@ sealed class ThirdArtOfDarknessCleave(BossModule module) : Components.GenericAOE
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.OuterDarkness)
+        {
             PlatformPlayers.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.OuterDarkness)
+        {
             PlatformPlayers.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -97,7 +112,9 @@ sealed class ThirdArtOfDarknessCleave(BossModule module) : Components.GenericAOE
                 _ => Mechanic.None
             };
             if (mechanic != Mechanic.None)
+            {
                 Mechanics.GetOrAdd(actor).Add((mechanic, WorldState.FutureTime(9.5d)));
+            }
         }
     }
 
@@ -128,7 +145,9 @@ sealed class ThirdArtOfDarknessCleave(BossModule module) : Components.GenericAOE
                 ++NumCasts;
                 m.RemoveAt(0);
                 if (m.Count == 0)
+                {
                     Mechanics.Remove(a);
+                }
             }
         }
     }
@@ -146,13 +165,19 @@ sealed class ThirdArtOfDarknessHyperFocusedParticleBeam(BossModule module) : Com
     {
         CurrentBaits.Clear();
         if (_main != null)
+        {
             foreach (var (a, m) in _main.Mechanics)
+            {
                 if (m.Count > 0 && m[0].mechanic == ThirdArtOfDarknessCleave.Mechanic.Spread)
                 {
                     Raid.WithoutSlot(false, false, true).SortedByRange(a.Position, _sorted);
                     for (var i = 0; i < _sorted.Count && i < 6; ++i)
+                    {
                         CurrentBaits.Add(new(a, _sorted[i], _shape, m[0].activation));
+                    }
                 }
+            }
+        }
     }
 }
 
@@ -166,13 +191,20 @@ sealed class ThirdArtOfDarknessMultiProngedParticleBeam(BossModule module) : Com
     {
         Stacks.Clear();
         if (_main != null)
+        {
             foreach (var (a, m) in _main.Mechanics)
+            {
                 if (m.Count > 0 && m[0].mechanic == ThirdArtOfDarknessCleave.Mechanic.Stack)
                 {
                     Raid.WithoutSlot(false, false, true).SortedByRange(a.Position, _sorted);
                     for (var i = 0; i < _sorted.Count && i < 3; ++i)
+                    {
                         AddStack(_sorted[i], m[0].activation, ~_main.PlatformPlayers);
+                    }
                 }
+            }
+        }
+
         base.Update();
     }
 }

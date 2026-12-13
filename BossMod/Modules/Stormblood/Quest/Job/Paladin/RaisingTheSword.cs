@@ -97,7 +97,9 @@ class TheFourWinds(BossModule module) : Components.Voidzone(module, 6f, GetVoidz
         var enemies = module.Enemies((uint)OID.TaintedWindSprite);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -105,7 +107,9 @@ class TheFourWinds(BossModule module) : Components.Voidzone(module, 6f, GetVoidz
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -124,5 +128,5 @@ class AldisSwordOfNaldStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 270, NameID = 6311)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 270, NameID = 6311)]
 public class AldisSwordOfNald(WorldState ws, Actor primary) : BossModule(ws, primary, new(-89.3f, default), new ArenaBoundsCircle(20.5f));

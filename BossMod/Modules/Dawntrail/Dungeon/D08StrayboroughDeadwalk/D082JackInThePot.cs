@@ -6,7 +6,7 @@ public enum OID : uint
     SpectralSamovar = 0x41CB, // R2.88
     StrayPhantagenitrix = 0x41D2, // R2.1
     TeacupHelper = 0x41D5, // R1.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -57,7 +57,9 @@ sealed class PipingPour(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.AreaOfInfluenceUp && status.Extra == 0x1)
+        {
             _aoes.Add(new(circle, actor.Position.Quantized()));
+        }
     }
 }
 
@@ -103,7 +105,9 @@ sealed class TeaAwhirl : Components.GenericAOEs
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.CupTether)
+        {
             _cups.Add(source);
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
@@ -111,7 +115,9 @@ sealed class TeaAwhirl : Components.GenericAOEs
         if (index is 0x23 or 0x01)
         {
             if (cupPositions.TryGetValue(state, out var action))
+            {
                 action.Invoke();
+            }
         }
     }
 
@@ -119,11 +125,13 @@ sealed class TeaAwhirl : Components.GenericAOEs
     {
         var activation = WorldState.FutureTime(futureTime);
         foreach (var (pos1, pos2, positions) in cups)
+        {
             if (CheckPositions(pos1, pos2))
             {
                 AddAOEs(activation, positions);
                 return;
             }
+        }
     }
 
     private bool CheckPositions(WPos pos1, WPos? pos2) => HasCupAt(pos1) && (pos2 is not WPos p2 || HasCupAt(p2));
@@ -145,7 +153,9 @@ sealed class TeaAwhirl : Components.GenericAOEs
     {
         var len = positions.Length;
         for (var i = 0; i < len; ++i)
+        {
             _aoes.Add(new(circle, positions[i], default, activation));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

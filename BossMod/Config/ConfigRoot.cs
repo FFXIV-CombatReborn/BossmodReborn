@@ -135,7 +135,9 @@ public sealed class ConfigRoot
     {
         List<string> result = [];
         if (!ResolveField(args, result, out var selectedNode, out var selectedField))
+        {
             return result;
+        }
 
         try
         {
@@ -156,11 +158,16 @@ public sealed class ConfigRoot
                     lock (_transient)
                     {
                         if (_transient.Remove((selectedNode, selectedField)))
+                        {
                             ++_transientVersion;
+                        }
+
                         selectedField.Setter(selectedNode, value);
                     }
                     if (save)
+                    {
                         selectedNode.Modified.Fire();
+                    }
                 }
             }
         }
@@ -179,7 +186,9 @@ public sealed class ConfigRoot
     {
         List<string> result = [];
         if (!ResolveField(args, result, out var selectedNode, out var selectedField))
+        {
             return result;
+        }
 
         if (args.Length < 3)
         {
@@ -222,7 +231,9 @@ public sealed class ConfigRoot
         lock (_transient)
         {
             if (_transient.Count == 0)
+            {
                 return 0;
+            }
 
             ++_transientVersion;
             foreach (var ((node, field), entry) in _transient)
@@ -238,7 +249,10 @@ public sealed class ConfigRoot
             _transient.Clear();
         }
         foreach (var node in modified)
+        {
             node.Modified.Fire();
+        }
+
         return restored;
     }
 
@@ -283,7 +297,10 @@ public sealed class ConfigRoot
             result.Add("Usage: /bmr cfg <config-type> <field> <value>");
             result.Add("Both config-type and field can be shortened. Valid config-types:");
             foreach (var type in _nodes.Keys)
+            {
                 result.Add($"- {type.Name}");
+            }
+
             return false;
         }
 
@@ -292,7 +309,10 @@ public sealed class ConfigRoot
         {
             var arg = args[0];
             if (!type.Name.Contains(arg, StringComparison.CurrentCultureIgnoreCase))
+            {
                 continue;
+            }
+
             if (type.Name.Length == arg.Length)
             {
                 matchingNodes.Clear();
@@ -306,14 +326,20 @@ public sealed class ConfigRoot
         {
             result.Add("Config type not found. Valid types:");
             foreach (var type in _nodes.Keys)
+            {
                 result.Add($"- {type.Name}");
+            }
+
             return false;
         }
         if (matchingNodes.Count > 1)
         {
             result.Add("Ambiguous config type, pass longer pattern. Matches:");
             foreach (var node in matchingNodes)
+            {
                 result.Add($"- {node.GetType().Name}");
+            }
+
             return false;
         }
 
@@ -324,7 +350,10 @@ public sealed class ConfigRoot
             result.Add("Usage: /bmr cfg <config-type> <field> <value>");
             result.Add($"Valid fields for {selectedNode.GetType().Name}:");
             foreach (var field in fields)
+            {
                 result.Add($"- {field.Name}");
+            }
+
             return false;
         }
 
@@ -333,7 +362,10 @@ public sealed class ConfigRoot
         {
             var arg = args[1];
             if (!field.Name.Contains(arg, StringComparison.CurrentCultureIgnoreCase))
+            {
                 continue;
+            }
+
             if (field.Name.Length == arg.Length)
             {
                 matchingFields.Clear();
@@ -347,14 +379,20 @@ public sealed class ConfigRoot
         {
             result.Add($"Field not found {args[1]}, Valid fields:");
             foreach (var field in fields)
+            {
                 result.Add($"- {field.Name}");
+            }
+
             return false;
         }
         if (matchingFields.Count > 1)
         {
             result.Add("Ambiguous field name, pass longer pattern. Matches:");
             foreach (var field in matchingFields)
+            {
                 result.Add($"- {field.Name}");
+            }
+
             return false;
         }
 

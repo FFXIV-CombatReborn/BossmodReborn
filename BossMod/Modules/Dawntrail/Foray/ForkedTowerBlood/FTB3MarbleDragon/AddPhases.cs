@@ -29,6 +29,8 @@ sealed class LifelessLegacy(BossModule module) : Components.RaidwideCastDelay(mo
     {
         var castInfo = Module.PrimaryActor.CastInfo;
         if (castInfo is ActorCastInfo info && info.RemainingTime < 6f)
+        {
             hints.Add(Hint);
+        }
     }
 }

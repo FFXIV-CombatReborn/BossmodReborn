@@ -7,14 +7,18 @@ sealed class VoiceOfThunder(BossModule module) : BossComponent(module)
         var orbs = module.Enemies((uint)OID.AramitamaSoul);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var filteredorbs = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = orbs[i];
             if (!z.IsDead)
+            {
                 filteredorbs.Add(z);
+            }
         }
         return filteredorbs;
     }
@@ -24,7 +28,9 @@ sealed class VoiceOfThunder(BossModule module) : BossComponent(module)
         var orbs = GetOrbs(Module);
         var count = orbs.Count;
         if (count != 0)
+        {
             hints.Add("Soak the orbs!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -48,7 +54,9 @@ sealed class VoiceOfThunder(BossModule module) : BossComponent(module)
         var orbs = GetOrbs(Module);
         var count = orbs.Count;
         for (var i = 0; i < count; ++i)
+        {
             Arena.ZoneCircleOutline(orbs[i].Position, 2f, Colors.Safe);
+        }
     }
 }
 
@@ -59,7 +67,9 @@ sealed class Intermission(BossModule module) : BossComponent(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID == (uint)OID.ArenaFeatures && state is 0x00040008 or 0x00100020)
+        {
             Active = state == 0x00040008;
+        }
     }
 }
 

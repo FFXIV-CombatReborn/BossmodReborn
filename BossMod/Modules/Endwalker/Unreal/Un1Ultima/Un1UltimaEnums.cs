@@ -50,7 +50,7 @@ public enum AID : uint
 public enum SID : uint
 {
     None = 0,
-    ViscousAetheroplasm = 369,
+    ViscousAetheroplasm = 369, // Boss->player, extra=0x1/0x2/0x3/0x4/0x5
 }
 
 public enum TetherID : uint

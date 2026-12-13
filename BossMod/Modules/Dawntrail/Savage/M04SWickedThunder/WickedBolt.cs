@@ -5,7 +5,9 @@ sealed class WickedBolt(BossModule module) : Components.StackWithIcon(module, (u
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == StackAction)
+        {
             ++NumFinishedStacks;
+        }
     }
 }
 

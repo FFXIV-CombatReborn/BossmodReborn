@@ -9,7 +9,9 @@ sealed class HypothermalCombustionShock(BossModule module) : Components.GenericA
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);

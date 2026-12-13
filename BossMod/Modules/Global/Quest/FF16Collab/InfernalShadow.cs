@@ -11,7 +11,9 @@ class SpreadingFire(BossModule module) : Components.ConcentricAOEs(module, _shap
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.SpreadingFire1st)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -48,7 +50,9 @@ class FireRampageCleave(BossModule module) : Components.GenericAOEs(module)
         {
             _aoes.Add(new(cone, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
             if (_aoes.Count > 1)
+            {
                 SortHelpers.SortAOEByActivation(_aoes);
+            }
         }
     }
 
@@ -75,15 +79,22 @@ class CrimsonStreak(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe;
+            }
         }
         return aoes;
     }
@@ -100,7 +111,9 @@ class CrimsonStreak(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.CrimsonStreakReal)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -115,7 +128,10 @@ class Eruption2(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var act0 = _aoes[0].Activation;
         var compareFL = (_aoes[count - 1].Activation - act0).TotalSeconds > 1d;
         var aoes = new AOEInstance[count];
@@ -134,7 +150,9 @@ class Eruption2(BossModule module) : Components.GenericAOEs(module)
         {
             _aoes.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell)));
             if (_aoes.Count > 1)
+            {
                 SortHelpers.SortAOEByActivation(_aoes);
+            }
         }
     }
 
@@ -154,7 +172,9 @@ class BurningStrike(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BurningStrikeVisual)
+        {
             casting = true;
+        }
     }
 
     public override void Update()
@@ -162,9 +182,14 @@ class BurningStrike(BossModule module) : BossComponent(module)
         var clives = Module.Enemies((uint)OID.DefendClive);
         var clive = clives.Count != 0 ? clives[0] : null;
         if (clive == null)
+        {
             return;
+        }
+
         if (clive.IsTargetable && casting)
+        {
             casting = false;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -172,11 +197,18 @@ class BurningStrike(BossModule module) : BossComponent(module)
         var clives = Module.Enemies((uint)OID.DefendClive);
         var clive = clives.Count != 0 ? clives[0] : null;
         if (clive == null)
+        {
             return;
+        }
+
         if (casting && !clive.IsTargetable)
+        {
             hints.Add("Prepare to defend Clive!");
+        }
         else if (clive.IsTargetable)
+        {
             hints.Add($"Interact with {clive.Name} and solve a QTE!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -184,9 +216,14 @@ class BurningStrike(BossModule module) : BossComponent(module)
         var clives = Module.Enemies((uint)OID.DefendClive);
         var clive = clives.Count != 0 ? clives[0] : null;
         if (clive == null)
+        {
             return;
+        }
+
         if (clive.IsTargetable)
+        {
             Arena.ZoneCircleOutline(clive.Position, 1.4f, Colors.Safe);
+        }
     }
 }
 
@@ -201,20 +238,26 @@ class SearingStomp(BossModule module) : BossComponent(module)
         {
             ++NumCasts;
             if (NumCasts == 2)
+            {
                 casting = true;
+            }
         }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.InfernalHowlReal)
+        {
             casting = false;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (casting)
+        {
             hints.Add("Prepare to solve a QTE!");
+        }
     }
 }
 

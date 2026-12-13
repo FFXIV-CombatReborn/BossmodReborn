@@ -2,38 +2,38 @@ namespace BossMod.Heavensward.Dungeon.D12LostCityOfAmdaporHard.D121Achamoth;
 
 public enum OID : uint
 {
-    Boss = 0x14CF,
-    WhisperOfExistence = 0x1510,
-    ToxicSquama = 0x14D0,
-    PollenPuddle = 0x1E9F40
+    Boss = 0x14CF, // R=3.600
+    WhisperOfExistence = 0x1510, // R=0.500
+    ToxicSquama = 0x14D0, // R=1.500
+    PollenPuddle = 0x1E9F40 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss->player, no cast, single-target
 
-    Proboscis = 5572,
-    NeuroSquama = 5573,
-    PsychoSquama = 5574,
-    ToxicSquamaVisual = 5575,
-    Dissipate = 5576,
-    Enthrallment = 5571
+    Proboscis = 5572, // Boss->player, no cast, single-target
+    NeuroSquama = 5573, // Boss->self, 6.0s cast, range 40 circle
+    PsychoSquama = 5574, // Boss->self, 4.0s cast, range 30+R 90.000-degree cone
+    ToxicSquamaVisual = 5575, // Boss->self, no cast, single-target
+    Dissipate = 5576, // ToxicSquama->self, no cast, range 6 circle
+    Enthrallment = 5571 // WhisperOfExistence->self, 3.0s cast, range 30+R 90.000-degree cone
 }
 
 public enum SID : uint
 {
-    VulnerabilityUp = 714,
-    Heavy = 240
+    VulnerabilityUp = 714, // Gobwalker->player, extra=0x1/0x2
+    Heavy = 240 // none->ToxicSquama, extra=0x32
 }
 
 public enum IconID : uint
 {
-    ToxicSquama = 1
+    ToxicSquama = 1 // player->self
 }
 
 public enum TetherID : uint
 {
-    ToxicSquama = 17
+    ToxicSquama = 17 // ToxicSquama->player
 }
 
 sealed class NeuroSquama(BossModule module) : Components.RaidwideCast(module, (uint)AID.NeuroSquama);

@@ -42,10 +42,16 @@ class HexingStaves(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0 || _aoe.Casters.Count != 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var risky = _aoes[0].Activation.AddSeconds(-5d) < WorldState.CurrentTime;
         for (var i = 0; i < count; ++i)

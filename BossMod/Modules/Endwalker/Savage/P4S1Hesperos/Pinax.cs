@@ -140,26 +140,42 @@ sealed class Pinax(BossModule module) : BossComponent(module)
             case (uint)AID.PinaxAcid:
                 _acid = caster;
                 if (_order == Order.WULU)
+                {
                     _order = Order.WALF;
+                }
                 else if (_order == Order.LUWU)
+                {
                     _order = Order.LAWF;
+                }
+
                 break;
             case (uint)AID.PinaxLava:
                 _fire = caster;
                 if (_order == Order.WULU)
+                {
                     _order = Order.WFLA;
+                }
                 else if (_order == Order.LUWU)
+                {
                     _order = Order.LFWA;
+                }
+
                 break;
             case (uint)AID.PinaxWell:
                 _water = caster;
                 if (_order == Order.Unknown)
+                {
                     _order = Order.WULU;
+                }
+
                 break;
             case (uint)AID.PinaxLevinstrike:
                 _lighting = caster;
                 if (_order == Order.Unknown)
+                {
                     _order = Order.LUWU;
+                }
+
                 break;
         }
     }

@@ -1,14 +1,11 @@
 ﻿using Dalamud.Bindings.ImGui;
-using Dalamud.Game.ClientState.JobGauge.Enums;
-using Dalamud.Interface.GameFonts;
-using Dalamud.Interface.ManagedFontAtlas;
 using Dalamud.Interface.Textures;
 using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility;
 using FFXIVClientStructs.FFXIV.Client.Game.Gauge;
 using Lumina.Data.Files;
 
-namespace BossMod.ReplayVisualization;
+namespace BossMod.Replays.Visualization;
 
 internal sealed class GaugeVisualizer
 {
@@ -29,7 +26,9 @@ internal sealed class GaugeVisualizer
     void DisposeInstance()
     {
         foreach (var t in _tex.Values)
+        {
             t.Dispose();
+        }
 
         _tex.Clear();
     }
@@ -65,7 +64,9 @@ internal sealed class GaugeVisualizer
             return Service.Texture.CreateFromRaw(im.ImageSpecification, im.Data);
         }
         else
+        {
             return Service.Texture.CreateEmpty(RawImageSpecification.Rgba32(1, 1), true, true);
+        }
     });
 
     private IDalamudTextureWrap Tint(string key, string path, int[] color) => Generate(key, () =>
@@ -81,9 +82,13 @@ internal sealed class GaugeVisualizer
             {
                 var col = color[i];
                 if (col > 0)
+                {
                     tint |= (uint)col << (i * 8);
+                }
                 else
+                {
                     bias |= (uint)-col << (i * 8);
+                }
             }
 
             id = id.Tint(tint, bias);
@@ -91,7 +96,9 @@ internal sealed class GaugeVisualizer
             return Service.Texture.CreateFromRaw(id.ImageSpecification, id.Data);
         }
         else
+        {
             return Service.Texture.CreateEmpty(RawImageSpecification.Rgba32(1, 1), true, true);
+        }
     });
 
     static Vector2 Scale(float x, float y) => new(x * ImGuiHelpers.GlobalScale, y * ImGuiHelpers.GlobalScale);
@@ -148,9 +155,13 @@ internal sealed class GaugeVisualizer
         var origin = ImGui.GetCursorPos();
 
         if (stance)
+        {
             DrawBar(origin + Scale(28, 4), "oath_stance", gauge.OathGauge, 100, [130, 100, -20], true);
+        }
         else
+        {
             DrawBar(origin + Scale(28, 4), "oath_normal", gauge.OathGauge, 100, [-50, 50, 120], true);
+        }
 
         if (stance && Service.Texture.GetFromGame("ui/uld/JobHudPLD_hr1.tex").TryGetWrap(out var wrap, out _))
         {
@@ -168,15 +179,21 @@ internal sealed class GaugeVisualizer
         DrawBar(origin + Scale(28, 0), "darkside", gauge.DarksideTimer * 0.001f, 60, [80, -60, 50], true);
         DrawDiamond(origin + Scale(30, 8), gauge.DarkArtsState == 1);
         if (stance)
+        {
             DrawBar(origin + Scale(28, 40), "blood_stance", gauge.Blood, 100, [10, -50, 200], true);
+        }
         else
+        {
             DrawBar(origin + Scale(28, 40), "blood_normal", gauge.Blood, 100, [150, 0, 0], true);
+        }
 
         if (stance)
         {
             ImGui.SetCursorPos(origin + Scale(0, 36));
             if (Service.Texture.GetFromGame("ui/uld/JobHudDRK0_hr1.tex").TryGetWrap(out var wrap, out _))
+            {
                 ImGui.Image(wrap.Handle, Scale(28, 28), new Vector2(0.8526f, 0), new Vector2(0.9263f, 0.0946f));
+            }
         }
     }
 
@@ -186,7 +203,9 @@ internal sealed class GaugeVisualizer
         var origin = ImGui.GetCursorPos();
 
         if (!Service.Texture.GetFromGame("ui/uld/JobHudMNK0_hr1.tex").TryGetWrap(out var wrap, out _))
+        {
             return;
+        }
 
         // beast chakra
         ImGui.Image(wrap.Handle, Scale(114, 48), new Vector2(0, 0.4602f), new Vector2(0.2767f, 0.6726f));
@@ -279,7 +298,9 @@ internal sealed class GaugeVisualizer
         var origin = ImGui.GetCursorPos() + Scale(0, 16);
 
         if (!Service.Texture.GetFromGame("ui/uld/JobHudBLM0_hr1.tex").TryGetWrap(out var wrap, out _))
+        {
             return;
+        }
 
         if (gauge.EnochianActive)
         {
@@ -295,14 +316,22 @@ internal sealed class GaugeVisualizer
         DrawDiamond(origin + Scale(182, 0), "blm_poly", gauge.PolyglotStacks > 0, [60, -60, -10]);
 
         if (player.Level >= 80)
+        {
             DrawDiamond(origin + Scale(202, 0), "blm_poly", gauge.PolyglotStacks > 1, [60, -60, -10]);
+        }
         else
+        {
             DrawLockedDiamond(origin + Scale(202, 0));
+        }
 
         if (player.Level >= 98)
+        {
             DrawDiamond(origin + Scale(222, 0), "blm_poly", gauge.PolyglotStacks > 2, [60, -60, -10]);
+        }
         else
+        {
             DrawLockedDiamond(origin + Scale(222, 0));
+        }
 
         if (gauge.ElementStance < 0)
         {
@@ -325,7 +354,9 @@ internal sealed class GaugeVisualizer
         }
 
         if (player.Level < 100)
+        {
             return;
+        }
 
         var chevron = Wrap("chevron", "ui/uld/JobHudSimple_StackB_hr1.tex");
         var chevronLit = Tint("astral", "ui/uld/JobHudSimple_StackB_hr1.tex", [100, -50, -120]);

@@ -62,7 +62,9 @@ sealed class ImmortalsObol(BossModule module) : Components.ProximityAOEs(module,
     {
         base.AddAIHints(slot, actor, assignment, hints);
         foreach (var c in Casters)
+        {
             hints.AddForbiddenZone(_margin, c.Origin, default, c.Activation);
+        }
     }
 }
 
@@ -76,8 +78,13 @@ sealed class HemitheossAeroIV(BossModule module) : Components.GenericKnockback(m
     {
         _kbBuffer.Clear();
         foreach (var c in _casters)
+        {
             foreach (var d in _distances)
+            {
                 _kbBuffer.Add(new(c.CastInfo!.LocXZ, d, Module.CastFinishAt(c.CastInfo)));
+            }
+        }
+
         return CollectionsMarshal.AsSpan(_kbBuffer);
     }
 
@@ -86,13 +93,17 @@ sealed class HemitheossAeroIV(BossModule module) : Components.GenericKnockback(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HemitheossAeroIVAOE)
+        {
             _casters.Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HemitheossAeroIVAOE)
+        {
             _casters.Remove(caster);
+        }
     }
 }
 
@@ -107,7 +118,9 @@ sealed class BoughOfAttisSide(BossModule module) : Components.SimpleAOEs(module,
     {
         base.AddAIHints(slot, actor, assignment, hints);
         foreach (var c in Casters)
+        {
             hints.AddForbiddenZone(_margin, c.Origin, c.Rotation, c.Activation);
+        }
     }
 }
 sealed class BoughOfAttisSideKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.BoughOfAttisSideAOE, 60, shape: new AOEShapeRect(50, 12.5f), kind: Kind.DirForward);
@@ -139,8 +152,13 @@ sealed class ForbiddenFruitPreview(BossModule module) : Components.GenericAOEs(m
     {
         _aoesBuffer.Clear();
         foreach (var a in Adds())
+        {
             if (_state.TryGetValue(a.InstanceID, out var st) && st.pending && a.CastInfo == null)
+            {
                 _aoesBuffer.Add(new(a.OID == (uint)OID.ImmatureIo ? _moon : _line, a.Position, a.Rotation, st.moved.AddSeconds(LeadToHit), risky: false));
+            }
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -149,18 +167,27 @@ sealed class ForbiddenFruitPreview(BossModule module) : Components.GenericAOEs(m
         foreach (var a in Adds())
         {
             if (!_parking.ContainsKey(a.OID))
+            {
                 _parking[a.OID] = a.Position;
+            }
+
             if (!_state.TryGetValue(a.InstanceID, out var st))
+            {
                 _state[a.InstanceID] = (a.Position, default, false);
+            }
             else if (!a.Position.AlmostEqual(st.pos, 1))
+            {
                 _state[a.InstanceID] = (a.Position, WorldState.CurrentTime, !a.Position.AlmostEqual(_parking[a.OID], 1));
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.StaticMoon or (uint)AID.StymphalianStrike && _state.TryGetValue(caster.InstanceID, out var st))
+        {
             _state[caster.InstanceID] = st with { pending = false };
+        }
     }
 }
 sealed class StymphalianStrike(BossModule module) : Components.SimpleAOEs(module, (uint)AID.StymphalianStrike, new AOEShapeRect(60, 4));
@@ -178,11 +205,16 @@ sealed class BladesOfAttis(BossModule module) : Components.Exaflare(module, 7)
         foreach (var l in Lines)
         {
             if (l.ExplosionsLeft <= 0)
+            {
                 continue;
+            }
+
             var pos = l.Next;
             var time = l.NextExplosion;
             for (var i = 0; i < l.ExplosionsLeft; ++i, pos += l.Advance, time = time.AddSeconds(l.TimeToMove))
+            {
                 hints.AddForbiddenZone(_margin, pos, default, time);
+            }
         }
     }
 
@@ -201,7 +233,10 @@ sealed class BladesOfAttis(BossModule module) : Components.Exaflare(module, 7)
         {
             var index = _casters.IndexOf(caster);
             if (index < 0)
+            {
                 return;
+            }
+
             AdvanceLine(Lines[index], caster.Position);
             if (Lines[index].ExplosionsLeft == 0)
             {
@@ -217,7 +252,9 @@ sealed class Towers(BossModule module) : Components.GenericTowers(module, (uint)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Tower)
+        {
             Towers.Add(new(actor.Position, 5, 1, 2, default, WorldState.FutureTime(9.7f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -232,7 +269,9 @@ sealed class Towers(BossModule module) : Components.GenericTowers(module, (uint)
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.Tower)
+        {
             Towers.RemoveAll(t => t.Position.AlmostEqual(actor.Position, 1));
+        }
     }
 }
 
@@ -254,7 +293,10 @@ sealed class Platforms(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_fallingAOE is not AOEInstance aoe)
+        {
             return [];
+        }
+
         _aoeBuffer[0] = aoe;
         return _aoeBuffer;
     }
@@ -262,17 +304,27 @@ sealed class Platforms(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ImmortalsObolAOE)
+        {
             _fallingAOE = new(_falling, _center, default, Module.CastFinishAt(spell));
+        }
     }
 
     private static Shape[] Pieces(bool bridges)
     {
         var pieces = new List<Shape>(6);
         for (var i = 0; i < 3; ++i)
+        {
             pieces.Add(new Polygon(_center + _centers[i], SmallRadius, 64));
+        }
+
         if (bridges)
+        {
             for (var i = 0; i < 3; ++i)
+            {
                 pieces.Add(new RectangleSE(_center + _centers[i], _center + _centers[(i + 1) % 3], BridgeHalfWidth));
+            }
+        }
+
         return [.. pieces];
     }
 
@@ -295,7 +347,10 @@ sealed class Platforms(BossModule module) : Components.GenericAOEs(module)
                 break;
             case (1 or 2 or 3, 0x00020001):
                 if (Arena.Bounds == _small)
+                {
                     SetArena(_bridged);
+                }
+
                 break;
         }
     }
@@ -326,5 +381,5 @@ sealed class P7NAgdistisStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 876, NameID = 11374)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 876, NameID = 11374)]
 public sealed class P7NAgdistis(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsCircle(20));

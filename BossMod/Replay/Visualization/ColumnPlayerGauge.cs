@@ -1,6 +1,6 @@
 ﻿using FFXIVClientStructs.FFXIV.Client.Game.Gauge;
 
-namespace BossMod.ReplayVisualization;
+namespace BossMod.Replays.Visualization;
 
 #region Base
 public abstract class ColumnPlayerGauge : Timeline.ColumnGroup, IToggleableColumn

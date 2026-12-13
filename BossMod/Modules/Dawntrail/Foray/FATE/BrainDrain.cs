@@ -3,7 +3,7 @@ namespace BossMod.Dawntrail.Foray.FATE.BrainDrain;
 public enum OID : uint
 {
     Boss = 0x4737,
-    Helper = 0x4738
+    Helper = 0x4738 // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint
@@ -60,7 +60,10 @@ sealed class TripleFlightCyclone(BossModule module) : Components.GenericAOEs(mod
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 1 ? 2 : 1;
         var aoes = CollectionsMarshal.AsSpan(_aoes)[..max];
         aoes[0].Risky = true;
@@ -92,7 +95,9 @@ sealed class TripleFlightCyclone(BossModule module) : Components.GenericAOEs(mod
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.TripleFlight or (uint)AID.Cyclone1 or (uint)AID.Cyclone2 or (uint)AID.CyclonicRing or (uint)AID.FlashFoehn)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 

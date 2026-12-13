@@ -134,7 +134,10 @@ sealed class Chess(BossModule module) : Components.GenericAOEs(module)
             var count = tiles.Count;
             var color = Colors.SafeFromAOE;
             if (AOEs[slot] == null)
+            {
                 AOEs[slot] = [with(count)];
+            }
+
             for (var i = 0; i < count; ++i)
             {
                 AOEs[slot].Add(new(square, tiles[i], default, _activation, color));
@@ -174,7 +177,10 @@ sealed class Chess(BossModule module) : Components.GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (slot is < 0 or > 23)
+        {
             return;
+        }
+
         if (distancesPending[slot] != default)
         {
             hints.Add("Prepare for movement!", false);
@@ -183,7 +189,9 @@ sealed class Chess(BossModule module) : Components.GenericAOEs(module)
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         if (len == 0)
+        {
             return;
+        }
 
         var isInside = false;
         for (var i = 0; i < len; ++i)
@@ -203,7 +211,10 @@ sealed class Chess(BossModule module) : Components.GenericAOEs(module)
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         if (len == 0)
+        {
             return;
+        }
+
         var forbidden = _forbiddenBuffer;
         forbidden.Clear();
         for (var i = 0; i < len; ++i)

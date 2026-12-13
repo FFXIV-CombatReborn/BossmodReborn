@@ -25,7 +25,9 @@ sealed class Parhelion(BossModule module) : BossComponent(module)
     {
         var active = ActiveParhelions();
         for (var i = 0; i < active.Count; ++i)
+        {
             _beacon.Draw(Arena, active[i]);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -49,7 +51,9 @@ sealed class Parhelion(BossModule module) : BossComponent(module)
         {
             var count = Math.Min(10, _completedParhelions.Count);
             for (var i = 0; i < count; ++i)
+            {
                 _active.Add(_completedParhelions[i]);
+            }
         }
         else
         {
@@ -57,7 +61,9 @@ sealed class Parhelion(BossModule module) : BossComponent(module)
             for (var i = 0; i < parhelions.Count; ++i)
             {
                 if (parhelions[i].CastInfo != null)
+                {
                     _active.Add(parhelions[i]);
+                }
             }
         }
         return _active;

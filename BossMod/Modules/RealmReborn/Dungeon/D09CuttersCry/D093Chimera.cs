@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Chimera = 0x4900, // R3.7
     Cacophony = 0x4901, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x2
 }
 
 public enum AID : uint
@@ -114,7 +114,7 @@ sealed class D093ChimeraStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", PrimaryActorOID = (uint)OID.Chimera, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 12u, NameID = 1590u)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.Chimera, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 12u, NameID = 1590u)]
 public sealed class D093Chimera : BossModule
 {
     public D093Chimera(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

@@ -37,7 +37,10 @@ sealed class AddInterruptHint(BossModule module) : BossComponent(module)
             e?.ShouldBeInterrupted = true;
         }
         if (countD != 0)
+        {
             return;
+        }
+
         var countC = castersCross.Count;
         for (var i = 0; i < countC; ++i)
         {

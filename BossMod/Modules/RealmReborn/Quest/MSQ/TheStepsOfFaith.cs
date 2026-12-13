@@ -122,7 +122,10 @@ class Earthrising(BossModule module) : Components.Exaflare(module, 8f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -196,27 +199,40 @@ class Cauterize(BossModule module) : Components.GenericAOEs(module, (uint)AID.Ca
     private static readonly AOEShapeRect rect = new(160f, 22f);
     private static readonly AOEShapeRect MoveIt = new(40f, 22f, 38f);
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Source == null)
+        {
             return [];
+        }
 
         if (Arena.Center.Z > 218f)
-            return new AOEInstance[1] { new(MoveIt, Arena.Center) };
+        {
+            _oneAOEInstance[0] = new(MoveIt, Arena.Center);
+            return _oneAOEInstance;
+        }
         else
-            return new AOEInstance[1] { new(rect, Source.Position, 180f.Degrees(), Module.CastFinishAt(Source.CastInfo)) };
+        {
+            _oneAOEInstance[0] = new(rect, Source.Position, 180f.Degrees(), Module.CastFinishAt(Source.CastInfo));
+            return _oneAOEInstance;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Source = Module.PrimaryActor;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Source = null;
+        }
     }
 }
 
@@ -225,22 +241,27 @@ class Touchdown(BossModule module) : Components.SimpleKnockbacks(module, (uint)A
 class ScorchingBreath(BossModule module) : Components.GenericAOEs(module)
 {
     private static readonly AOEShapeRect rect = new(100f, 10f, 100f);
+    private DateTime _activation;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.ScorchingBreathVisual)
+        {
+            _activation = Module.CastFinishAt(spell, 5d);
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ScorchingBreath)
         {
             ++NumCasts;
+            _activation = default;
         }
     }
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
-    {
-        if (NumCasts != 0)
-            return new AOEInstance[1] { new(rect, Module.PrimaryActor.Position, Module.PrimaryActor.Rotation, Module.CastFinishAt(Module.PrimaryActor.CastInfo)) };
-        else
-            return [];
-    }
+        => _activation != default ? new AOEInstance[1] { new(rect, Module.PrimaryActor.Position, Module.PrimaryActor.Rotation, _activation) } : [];
 }
 
 class ScrollingBounds(BossModule module) : BossComponent(module)
@@ -292,16 +313,23 @@ class ScrollingBounds(BossModule module) : BossComponent(module)
     {
         // force player to walk south to aggro vishap (status 1268 = In Event, not actionable)
         if (Phase == 1 && !actor.InCombat && actor.FindStatus(1268u) == null)
+        {
             hints.AddForbiddenZone(new SDRect(Arena.Center, new WDir(default, 1f), 38f, 22f, 40f));
+        }
         // subsequent state transitions don't trigger until player moves into the area
         else if (Phase == 3 && actor.PosRot.Z > 25f || Phase == 5 && actor.PosRot.Z > -135f)
+        {
             hints.AddForbiddenZone(new SDRect(Arena.Center, new WDir(default, 1f), 40f, 22f, 38f));
+        }
     }
 
     public override void Update()
     {
         if (WorldState.Party.Player() is not Actor p)
+        {
             return;
+        }
+
         Arena.Center = new(0, Math.Clamp(p.PosRot.Z, ZBounds.Min + HalfHeight, ZBounds.Max - HalfHeight));
     }
 }
@@ -331,12 +359,12 @@ class VishapStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70127, NameID = 3330)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70127, NameID = 3330)]
 public class Vishap(WorldState ws, Actor primary) : BossModule(ws, primary, new(default, 245f), ScrollingBounds.Bounds)
 {
     // vishap doesn't start targetable
     private static readonly uint[] all = [(uint)OID.HordeWyvern1, (uint)OID.HordeWyvern2, (uint)OID.HordeWyvern3, (uint)OID.HordeWyvern4, (uint)OID.HordeWyvern5,
-    (uint)OID.HordeWyvern6, (uint)OID.HordeWyvern7, (uint)OID.HordeWyvern8, (uint)OID.HordeWyvern8, (uint)OID.HordeWyvern9, (uint)OID.HordeWyvern10, (uint)OID.HordeDragonfly1,
+    (uint)OID.HordeWyvern6, (uint)OID.HordeWyvern7, (uint)OID.HordeWyvern8, (uint)OID.HordeWyvern9, (uint)OID.HordeWyvern10, (uint)OID.HordeDragonfly1,
     (uint)OID.HordeDragonfly2, (uint)OID.HordeDragonfly3, (uint)OID.HordeDragonfly4, (uint)OID.HordeDragonfly5, (uint)OID.HordeDragonfly6, (uint)OID.HordeDragonfly7,
     (uint)OID.HordeDragonfly8, (uint)OID.HordeAevis1, (uint)OID.HordeAevis2, (uint)OID.HordeAevis3, (uint)OID.HordeAevis4, (uint)OID.HordeAevis5, (uint)OID.HordeAevis6,
     (uint)OID.HordeAevis7, (uint)OID.HordeAevis8, (uint)OID.HordeAevis9, (uint)OID.HordeBiast1, (uint)OID.HordeBiast2, (uint)OID.HordeBiast3, (uint)OID.HordeBiast4,

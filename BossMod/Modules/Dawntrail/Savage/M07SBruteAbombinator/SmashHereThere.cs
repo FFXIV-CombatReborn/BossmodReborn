@@ -7,13 +7,18 @@ sealed class BrutalSmash(BossModule module) : Components.GenericSharedTankbuster
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Source != null)
+        {
             hints.Add($"Proximity shared tankbuster");
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Target == null)
+        {
             return;
+        }
+
         if (Target == actor)
         {
             if (actor.Role == Role.Tank)
@@ -44,7 +49,9 @@ sealed class BrutalSmash(BossModule module) : Components.GenericSharedTankbuster
                 hints.Add(!close ? "Move further away from boss!" : "Move closer to boss!");
             }
             else
+            {
                 hints.Add("Stack with tank!", !InAOE(actor));
+            }
         }
         else if (Target.Role == Role.Tank)
         {
@@ -75,7 +82,9 @@ sealed class BrutalSmash(BossModule module) : Components.GenericSharedTankbuster
     public override void Update()
     {
         if (Source != null)
+        {
             Target = FindActorByDistance(close);
+        }
     }
 
     private Actor? FindActorByDistance(bool findClosest)

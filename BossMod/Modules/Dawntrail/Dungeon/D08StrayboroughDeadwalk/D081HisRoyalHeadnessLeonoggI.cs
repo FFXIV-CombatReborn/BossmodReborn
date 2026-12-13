@@ -6,7 +6,7 @@ public enum OID : uint
     LittleLadyNogginette = 0x41BD, // R1.0
     LittleLordNoggington = 0x41BB, // R1.0
     NobleNoggin = 0x4205, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -130,7 +130,10 @@ sealed class SpiritedCharge(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _charges.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {
@@ -143,7 +146,9 @@ sealed class SpiritedCharge(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.SpiritedChargeStart)
+        {
             _charges.Add(caster);
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
@@ -178,7 +183,10 @@ sealed class EvilScheme(BossModule module) : Components.Exaflare(module, 4f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     break;
                 }
             }

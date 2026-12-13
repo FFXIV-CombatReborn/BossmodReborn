@@ -32,6 +32,12 @@ public enum TetherID : uint
     HydrosphereTether = 3, // Hydrosphere->player/3F75/40C0
 }
 
+public enum SID : uint
+{
+    Dropsy = 283, // none->player, extra=0x0
+    WaterResistanceDown = 431, // Hydrosphere->player, extra=0x1
+}
+
 sealed class RisingSeas(BossModule module) : Components.RaidwideCast(module, (uint)AID.RisingSeas);
 
 sealed class HydroPull(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.HydroPull, 20f, kind: Kind.DirBackward)
@@ -102,14 +108,18 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         var orbs = module.Enemies((uint)OID.WaterPuddles);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var filteredWater = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = orbs[i];
             if (!z.IsDead)
+            {
                 filteredWater.Add(z);
+            }
         }
         return filteredWater;
     }
@@ -119,7 +129,9 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         var orbs = GetPuddles(Module);
         var count = orbs.Count;
         if (count != 0)
+        {
             hints.Add("Avoid puddles.");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

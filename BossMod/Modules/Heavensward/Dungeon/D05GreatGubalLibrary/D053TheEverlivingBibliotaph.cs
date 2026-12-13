@@ -10,7 +10,7 @@ public enum OID : uint
     Bibliophile = 0xE87, // R0.45
     Bibliomancer = 0xE86, // R1.69
     AbyssalLance = 0xEA5, // R1.0
-    Helper = 0xEA4
+    Helper = 0xEA4 // R=0.500
 }
 
 public enum AID : uint
@@ -47,7 +47,9 @@ class VoidSparkBait(BossModule module) : Components.GenericBaitAway(module, cent
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.VoidSpark)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, Circle, WorldState.FutureTime(5.1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -73,13 +75,17 @@ class VoidSparkBait(BossModule module) : Components.GenericBaitAway(module, cent
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (CurrentBaits.Count != 0 && CurrentBaits.Ref(0).Target == actor)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 22.5f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count != 0 && CurrentBaits.Ref(0).Target == actor)
+        {
             hints.Add("Bait away!");
+        }
     }
 }
 
@@ -92,13 +98,17 @@ class VoidSpark(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Voidsphere)
+        {
             _aoes.Add(new(VoidSparkBait.Circle, actor.Position.Quantized(), default, WorldState.FutureTime(9.8d)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.VoidSpark)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -113,9 +123,13 @@ class VoidCall(BossModule module) : Components.GenericTowers(module, prioritizeI
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Tower)
+        {
             Towers.Add(new(actor.Position, 3, activation: WorldState.FutureTime(17.8d)));
+        }
         else if (actor.OID is (uint)OID.Biblioklept or (uint)OID.Bibliophile or (uint)OID.Bibliomancer)
+        {
             Towers.Clear();
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
@@ -140,7 +154,9 @@ class VoidCall(BossModule module) : Components.GenericTowers(module, prioritizeI
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.VoidCall) // there seems to be a rare bug where a tower bugs, safeguard against it
+        {
             Towers.Clear();
+        }
     }
 
     public override void Update()

@@ -18,7 +18,10 @@ sealed class GaleSphere(BossModule module) : Components.GenericAOEs(module)
             var count = spheres.Count;
             var aoesLen = count;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             for (var i = 0; i < count; ++i)
             {
@@ -33,7 +36,9 @@ sealed class GaleSphere(BossModule module) : Components.GenericAOEs(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_sides.Count > NumCasts)
+        {
             hints.Add($"Order: {string.Join(" -> ", _sides.GetRange(NumCasts, _sides.Count - NumCasts))}");
+        }
     }
 
     // note: PATE 11D5 happens 1.5s before all casts start, but we don't really care
@@ -41,16 +46,23 @@ sealed class GaleSphere(BossModule module) : Components.GenericAOEs(module)
     {
         var order = CastOrder(spell.Action);
         if (order >= 0)
+        {
             _spheres[order].Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         var order = CastOrder(spell.Action);
         if (order >= 0)
+        {
             _spheres[order].Remove(caster);
+        }
+
         if (order >= NumCasts)
+        {
             NumCasts = order + 1;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

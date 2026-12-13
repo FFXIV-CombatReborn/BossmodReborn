@@ -8,7 +8,9 @@ sealed class TwisterVoidzone(BossModule module) : Components.Voidzone(module, 5f
         var enemies = module.Enemies((uint)OID.TwisterVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -16,7 +18,9 @@ sealed class TwisterVoidzone(BossModule module) : Components.Voidzone(module, 5f
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -39,7 +43,10 @@ sealed class DarkTwister(BossModule module) : Components.SimpleKnockbacks(module
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         ref readonly var darkTwister = ref Casters.Ref(0);
         foreach (var burningTwister in BurningTwisters())
         {
@@ -59,7 +66,9 @@ sealed class DarkTwister(BossModule module) : Components.SimpleKnockbacks(module
             {
                 var twister = twisters[i];
                 if (twister.CastInfo != null && twister.CastInfo.IsSpell(AID.BurningTwister))
+                {
                     burningTwisters.Add(twister);
+                }
             }
             return burningTwisters;
         }

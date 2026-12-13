@@ -19,7 +19,9 @@ sealed class FlukeTyphoonBurst(BossModule module) : Components.GenericTowers(mod
                 _ => default
             };
             if (offset != default)
+            {
                 Towers.Add(new(Arena.Center + offset, 4f));
+            }
         }
     }
 

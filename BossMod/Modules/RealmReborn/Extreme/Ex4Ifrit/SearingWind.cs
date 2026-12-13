@@ -14,7 +14,9 @@ sealed class SearingWind(BossModule module) : Components.UniformStackSpread(modu
     {
         // we let AI provide soft positioning hints until resolve is imminent
         if (WorldState.CurrentTime > _showHintsAfter)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -23,7 +25,10 @@ sealed class SearingWind(BossModule module) : Components.UniformStackSpread(modu
         {
             Spreads.Clear();
             if (WorldState.Actors.Find(spell.TargetID) is var target && target != null)
+            {
                 AddSpread(target, WorldState.FutureTime(5.4d));
+            }
+
             _searingWindsLeft = 3;
             _showHintsAfter = WorldState.FutureTime(3.4d);
         }
@@ -42,7 +47,9 @@ sealed class SearingWind(BossModule module) : Components.UniformStackSpread(modu
             else
             {
                 foreach (ref var s in Spreads.AsSpan())
+                {
                     s.Activation = WorldState.FutureTime(6d);
+                }
             }
         }
     }

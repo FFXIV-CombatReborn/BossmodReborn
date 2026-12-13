@@ -2,40 +2,40 @@ namespace BossMod.Heavensward.Dungeon.D18SohmAlHard.D183LavaScorpion;
 
 public enum OID : uint
 {
-    Boss = 0x1918,
-    ScorpionsTail = 0x12AC,
-    ScorpionsClaw = 0x1919,
-    Helper = 0x19A,
-    Lava = 0x1EA260,
-    LavaPuddleSmall = 0x1EA261,
-    LavaPuddleMedium = 0x1EA262,
-    LavaPuddleLarge = 0x1EA263
+    Boss = 0x1918, // R=3.600
+    ScorpionsTail = 0x12AC, // R=1.800
+    ScorpionsClaw = 0x1919, // R=1.800
+    Helper = 0x19A, // R=0.500
+    Lava = 0x1EA260, // R=2.000
+    LavaPuddleSmall = 0x1EA261, // R=0.500
+    LavaPuddleMedium = 0x1EA262, // R=0.500
+    LavaPuddleLarge = 0x1EA263 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss/ScorpionsTail->player, no cast, single-target
 
-    FlyingPress = 7230,
-    VolcanicActivity = 7231,
-    DeadlyThrust = 7232,
-    RealmShaker = 7233,
-    MoltenSilkDonut = 7234,
-    MoltenSilkCone1 = 7235,
-    MoltenSilkCone2 = 7236,
-    Hiss = 7237,
-    Borehole = 7238,
-    DeadlyThrustTail = 7240
+    FlyingPress = 7230, // spread on cast targets
+    VolcanicActivity = 7231, // Helper->location, 3.0s cast, range 4 circle
+    DeadlyThrust = 7232, // Boss->player, 4.0s cast, single-target
+    RealmShaker = 7233, // Boss->self, 3.0s cast, range 3+R circle
+    MoltenSilkDonut = 7234, // Boss->self, 3.0s cast, range 5-10 donut
+    MoltenSilkCone1 = 7235, // Boss->self, 3.0s cast, range 8+R 270.000-degree cone
+    MoltenSilkCone2 = 7236, // Boss->self, 3.0s cast, range 8+R 270.000-degree cone
+    Hiss = 7237, // Boss->self, 3.0s cast, range 0 circle
+    Borehole = 7238, // ScorpionsClaw->location, 12.0s cast, single-target
+    DeadlyThrustTail = 7240 // ScorpionsTail->player, 3.0s cast, single-target
 }
 
 public enum SID : uint
 {
-    Burns = 284
+    Burns = 284 // none->player, extra=0x0
 }
 
 public enum IconID : uint
 {
-    FlyingPress = 23
+    FlyingPress = 23 // player->self
 }
 
 sealed class FlyingPress(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.FlyingPress, 6f);

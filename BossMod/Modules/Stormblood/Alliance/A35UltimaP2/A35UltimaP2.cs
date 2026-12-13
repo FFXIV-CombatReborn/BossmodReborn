@@ -21,9 +21,13 @@ class Shockwave(BossModule module) : Components.GenericKnockback(module, (uint)A
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.Cataclysm)
+        {
             _knockbacks.Add(new(Module.Center, 60f, WorldState.FutureTime(2d), direction: 0f.Degrees(), kind: Kind.DirForward));
+        }
         else if (spell.Action.ID == (uint)AID.Shockwave)
+        {
             _knockbacks.Clear();
+        }
     }
 }
 
@@ -36,7 +40,10 @@ sealed class CataclysmMaze(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (!_dirty)
+        {
             return;
+        }
+
         _dirty = false;
         var bounds = new ArenaBoundsCustom(baseArena, [.. _walls], AdjustForHitboxInwards: true);
         Arena.Bounds = bounds;
@@ -93,7 +100,10 @@ sealed class DamageFloor(BossModule module) : Components.GenericAOEs(module, def
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.DamageFloor)
+        {
             return;
+        }
+
         switch (state)
         {
             case 0x00100020u:
@@ -132,9 +142,14 @@ sealed class DamageFloor(BossModule module) : Components.GenericAOEs(module, def
     {
         _aoes.Clear();
         if (_stage < 3)
+        {
             _aoes.Add(new(stages[_stage], origin, rotation, next));
+        }
+
         if (_stage > 0)
+        {
             _aoes.Add(new(stages[_stage - 1], origin, rotation));
+        }
     }
 }
 
@@ -145,19 +160,25 @@ sealed class BossHitbox(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Cataclysm)
+        {
             _active = true;
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID == (uint)OID.DamageFloor && state == 0x00040008u)
+        {
             _active = false;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_active && actor.FindStatus((uint)SID.OutOfTheAction) != null)
+        {
             hints.Add("Stand inside boss hitbox to use actions!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -181,7 +202,9 @@ sealed class BombardmentDominions(BossModule module) : Components.Voidzone(modul
         {
             var e = enemies[i];
             if (e.ModelState.ModelState == 20)
+            {
                 active.Add(e);
+            }
         }
         return active;
     }
@@ -196,7 +219,10 @@ class GrandCross(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _shards.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var res = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {
@@ -236,13 +262,17 @@ class GrandCross(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.GrandCrossAOE)
+        {
             RemoveShard(caster.InstanceID);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.GrandCrossAOE)
+        {
             RemoveShard(caster.InstanceID);
+        }
     }
 
     private void ShiftShards(float dx)
@@ -260,7 +290,9 @@ class GrandCross(BossModule module) : Components.GenericAOEs(module)
         for (var i = _shards.Count - 1; i >= 0; --i)
         {
             if (_shards[i].ActorID == actorID)
+            {
                 _shards.RemoveAt(i);
+            }
         }
     }
 }
@@ -275,7 +307,10 @@ class RayOfLight(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _casters.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var res = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {
@@ -293,16 +328,22 @@ class RayOfLight(BossModule module) : Components.GenericAOEs(module)
         {
             var a = enemies[i];
             if (!a.IsDead && MathF.Abs(a.Position.Z - Module.Center.Z) > 25f && _seen.Add(a.InstanceID))
+            {
                 _casters.Add((a.InstanceID, a.Position, a.Rotation, WorldState.FutureTime(11d)));
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.EastwardMarchVisual1)
+        {
             ShiftCasters(10f);
+        }
         else if (spell.Action.ID == (uint)AID.WestwardMarchVisual1)
+        {
             ShiftCasters(-10f);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -313,7 +354,9 @@ class RayOfLight(BossModule module) : Components.GenericAOEs(module)
             {
                 var c = _casters[i];
                 if (c.ActorID == caster.InstanceID || caster.Position.InCircle(c.Pos, 2f))
+                {
                     _casters.RemoveAt(i);
+                }
             }
         }
     }
@@ -341,7 +384,9 @@ class DemiVirgoTowers(BossModule module) : Components.GenericTowers(module)
         {
             var a = enemies[i];
             if (!a.IsDead && _seen.Add(a.InstanceID))
+            {
                 Towers.Add(new(a.Position, 1f, 1, 1, activation: WorldState.FutureTime(10.9d), actorID: a.InstanceID));
+            }
         }
     }
 
@@ -353,7 +398,9 @@ class DemiVirgoTowers(BossModule module) : Components.GenericTowers(module)
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position.InCircle(pos, 2f))
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -365,7 +412,9 @@ class DemiVirgoTowers(BossModule module) : Components.GenericTowers(module)
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].ActorID == actor.InstanceID)
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -378,7 +427,9 @@ class DemiVirgoTowers(BossModule module) : Components.GenericTowers(module)
             {
                 var t = Towers[i];
                 if (t.ActorID == caster.InstanceID || t.Position.InCircle(caster.Position, 2f))
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -396,7 +447,9 @@ class EmbraceTraps(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Embrace2)
+        {
             _aoes.Add(new(_shape, spell.LocXZ, default, WorldState.FutureTime(16.3d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -421,13 +474,17 @@ class Cataclysm(BossModule module) : Components.StayMove(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if ((SID)status.ID == SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = new(Requirement.Stay, status.ExpireAt);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if ((SID)status.ID == SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             PlayerStates[slot] = default;
+        }
     }
 }
 

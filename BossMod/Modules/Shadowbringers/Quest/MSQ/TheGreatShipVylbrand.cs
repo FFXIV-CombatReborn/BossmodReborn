@@ -78,7 +78,9 @@ class Breakthrough(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.Breakthrough)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -104,7 +106,9 @@ class Breakthrough(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return;
+        }
 
         var risky = true;
         for (var i = 0; i < count; ++i)
@@ -129,18 +133,28 @@ class Bulldoze(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe;
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -157,7 +171,9 @@ class Bulldoze(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.BulldozeTelegraph1 or (uint)AID.Bulldoze)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -167,7 +183,9 @@ class Uplift(BossModule module) : Components.ConcentricAOEs(module, [new AOEShap
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Uplift1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -206,13 +224,17 @@ class BombTether(BossModule module) : Components.InterceptTetherAOE(module, (uin
     {
         base.OnTethered(source, tether);
         if (Activation != default && tether.ID == TID)
+        {
             Activation = WorldState.FutureTime(15d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Activation = default;
+        }
     }
 }
 
@@ -234,7 +256,7 @@ public class SecondOrderRocksplitterStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69551)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69551)]
 public class SecondOrderRocksplitter(WorldState ws, Actor primary) : BossModule(ws, primary, default, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(default, 26.5f, 24)]);
@@ -249,6 +271,7 @@ public class SecondOrderRocksplitter(WorldState ws, Actor primary) : BossModule(
         var aether = Enemies((uint)OID.ChannelAether);
         var aethercount = aether.Count;
         if (aethercount != 0)
+        {
             for (var i = 0; i < aethercount; ++i)
             {
                 var interact = aether[i];
@@ -258,13 +281,18 @@ public class SecondOrderRocksplitter(WorldState ws, Actor primary) : BossModule(
                     break;
                 }
             }
+        }
 
         if (Enemies((uint)OID.Grenade2).Count != 0)
+        {
             for (var i = 0; i < hints.PotentialTargets.Count; ++i)
             {
                 var e = hints.PotentialTargets[i];
                 if (e.Actor.OID == (uint)OID.Grenade2)
+                {
                     e.Priority = AIHints.Enemy.PriorityPointless;
+                }
             }
+        }
     }
 }

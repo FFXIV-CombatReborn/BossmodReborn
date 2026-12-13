@@ -7,7 +7,7 @@ public enum OID : uint
     CrescentTomato = 0x4C4C, // R0.900, x4
     CrescentOnion = 0x4C4D, // R0.900, x4
     UnknownActor = 0x4C4E, // R1.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x32, Helper type
 }
 
 public enum AID : uint
@@ -46,6 +46,11 @@ public enum AID : uint
     Malady1 = 50425, // Helper->self, 3.0s cast, range 11 circle
 
     Regurgitonion = 48107, // Algol->location, no cast, single-target
+}
+
+public enum SID : uint
+{
+    Stun = 5411, // Algol/Helper->player, extra=0xEC7
 }
 
 sealed class CursedScreech(BossModule module) : Components.RaidwideCast(module, (uint)AID.CursedScreech);

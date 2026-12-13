@@ -12,7 +12,10 @@ abstract class PuffTethers(BossModule module, bool originAtBoss) : BossComponent
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_tracker == null)
+        {
             return;
+        }
+
         DrawTetherHints(pc, _tracker.ChillingPuffs, false);
         DrawTetherHints(pc, _tracker.FizzlingPuffs, true);
     }
@@ -20,7 +23,10 @@ abstract class PuffTethers(BossModule module, bool originAtBoss) : BossComponent
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_tracker == null)
+        {
             return;
+        }
+
         DrawTether(pc, _tracker.ChillingPuffs);
         DrawTether(pc, _tracker.FizzlingPuffs);
     }
@@ -28,17 +34,24 @@ abstract class PuffTethers(BossModule module, bool originAtBoss) : BossComponent
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor != Module.PrimaryActor)
+        {
             return;
+        }
+
         var color = SlipperySoap.ColorForStatus(status.ID);
         if (color != SlipperySoap.Color.None)
+        {
             _bossColor = color;
+        }
     }
 
     private void DrawTetherHints(Actor player, List<Actor> puffs, bool yellow)
     {
         var source = puffs.Find(p => p.Tether.Target == player.InstanceID);
         if (source == null)
+        {
             return;
+        }
 
         var moveDir = (player.Position - source.Position).Normalized();
         var movePos = source.Position + 10f * moveDir;

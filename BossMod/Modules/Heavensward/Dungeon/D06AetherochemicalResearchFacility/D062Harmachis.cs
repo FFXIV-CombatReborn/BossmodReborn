@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0xE9A, // R2.000-5.300, x1
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint
@@ -52,7 +52,9 @@ sealed class CircleOfFlames(BossModule module) : Components.UniformStackSpread(m
         {
             var party = Raid.WithoutSlot();
             for (var i = 0; i < party.Length; ++i)
+            {
                 AddSpread(party[i]);
+            }
         }
     }
 
@@ -79,13 +81,17 @@ sealed class BallisticMissile(BossModule module) : Components.UniformStackSpread
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Bind)
+        {
             AddStack(actor, WorldState.FutureTime(6.2d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.BallisticMissile2)
+        {
             Stacks.Clear();
+        }
     }
 }
 

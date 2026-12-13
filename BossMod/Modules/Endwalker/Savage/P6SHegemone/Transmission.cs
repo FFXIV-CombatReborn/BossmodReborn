@@ -26,11 +26,19 @@ sealed class Transmission(BossModule module) : Components.CastCounter(module, (u
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_snakeInfection[slot])
+        {
             hints.Add("Face away from raid", _clips[slot].Any());
+        }
+
         if (_wingInfection[slot])
+        {
             hints.Add("Face raid", _clips[slot].Any());
+        }
+
         if (_clippedByOthers[slot] && ExpireImminent(slot))
+        {
             hints.Add("Avoid transmission aoe!");
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -41,8 +49,12 @@ sealed class Transmission(BossModule module) : Components.CastCounter(module, (u
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var e in ActiveAOEs())
+        {
             if (e.slot == pcSlot || ExpireImminent(e.slot))
+            {
                 _shape.Draw(Arena, e.player.Position, e.direction);
+            }
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -66,7 +78,10 @@ sealed class Transmission(BossModule module) : Components.CastCounter(module, (u
             case (uint)SID.Chelomorph:
                 var slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     _infectionExpire[slot] = status.ExpireAt;
+                }
+
                 break;
             case (uint)SID.OutOfControlSnake:
             case (uint)SID.OutOfControlWing:
@@ -91,9 +106,14 @@ sealed class Transmission(BossModule module) : Components.CastCounter(module, (u
         foreach (var (slot, player) in Raid.WithSlot(true, true, true))
         {
             if (_snakeInfection[slot])
+            {
                 yield return (slot, player, player.Rotation);
+            }
+
             if (_wingInfection[slot])
+            {
                 yield return (slot, player, player.Rotation + 180f.Degrees());
+            }
         }
     }
 

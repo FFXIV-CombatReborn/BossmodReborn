@@ -19,9 +19,13 @@ sealed class P3Apocalypse(BossModule module) : Components.GenericAOEs(module)
         void addAt(int position, DateTime activation)
         {
             if (position >= 0 && Starting != null)
+            {
                 addPair(14 * (Starting.Value + Rotation * position).ToDirection(), activation);
+            }
             else if (position == -1)
+            {
                 addPair(default, activation);
+            }
         }
 
         var activation = WorldState.FutureTime(delay);
@@ -38,7 +42,10 @@ sealed class P3Apocalypse(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 6 ? 6 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -52,13 +59,17 @@ sealed class P3Apocalypse(BossModule module) : Components.GenericAOEs(module)
             if (actor.Position.AlmostEqual(Arena.Center, 1f))
             {
                 if (Starting == null)
+                {
                     Starting = actor.Rotation;
+                }
             }
             else
             {
                 var rot = 0.5f * (actor.Rotation - Angle.FromDirection(actor.Position - Arena.Center)).Normalized();
                 if (Rotation == default)
+                {
                     Rotation = rot;
+                }
             }
         }
     }
@@ -70,7 +81,9 @@ sealed class P3Apocalypse(BossModule module) : Components.GenericAOEs(module)
             ++NumCasts;
             var index = _aoes.FindIndex(aoe => aoe.Origin.AlmostEqual(caster.Position, 1));
             if (index >= 0)
+            {
                 _aoes.RemoveAt(index);
+            }
         }
     }
 }
@@ -145,7 +158,7 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
     private void InitAssignments()
     {
         Span<int> slotPerAssignment = [-1, -1, -1, -1, -1, -1, -1, -1];
-        foreach (var (slot, group) in _config.P3ApocalypseAssignments.Resolve(Raid))
+        foreach (var (slot, group) in _config.ApocalypseAssignments.Resolve(Raid))
         {
             ref var state = ref States[slot];
             state.InitialGroup = state.AssignedGroup = group < 4 ? 1 : 2;
@@ -156,7 +169,7 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
         if (slotPerAssignment[0] < 0)
             return; // no valid assignments
 
-        var swap = _config.P3ApocalypseUptime ? FindUptimeSwap(slotPerAssignment) : FindStandardSwap(slotPerAssignment);
+        var swap = _config.ApocalypseUptime ? FindUptimeSwap(slotPerAssignment) : FindStandardSwap(slotPerAssignment);
         //var debugSwap = swap.Raw;
         for (var role = 0; role < slotPerAssignment.Length; ++role)
         {
@@ -277,17 +290,26 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
     public void ShowOrder(int order)
     {
         for (var i = 0; i < States.Length; ++i)
+        {
             if (States[i].Order == order && Raid[i] is var player && player != null)
+            {
                 AddStack(player, States[i].Expiration);
+            }
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         ref var state = ref States[slot];
         if (state.AssignedGroup > 0)
+        {
             hints.Add($"Group: {state.AssignedGroup}", false);
+        }
+
         if (state.Order > 0)
+        {
             hints.Add($"Order: {state.Order}", false);
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
@@ -303,19 +325,25 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
             var midDir = safe;
             var midIsForG2 = midDir.Deg is >= -20 and < 160;
             if (!midIsForG2)
+            {
                 midDir += 180f.Degrees();
+            }
 
             var bait = (midDir - _apoc.Rotation).Normalized();
 
             if (text.Length > 0)
+            {
                 text += "\n";
+            }
 
             text += $"AOEs start {DirectionPair(start)} {(_apoc.Rotation.Rad < 0 ? "CW" : "CCW")}, Safe {DirectionPair(safe)}";
             text += $"\nDarkest Dance Bait {DirectionPair(bait)}";
         }
 
         if (text.Length > 0)
+        {
             hints.Add(text);
+        }
     }
 
     private static string DirectionPair(Angle dir)
@@ -350,20 +378,24 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
                 _ => 3,
             };
             if (++NumStatuses == 6)
+            {
                 InitAssignments();
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DarkWater)
+        {
             Stacks.Clear();
+        }
     }
 
     private void InitAssignments()
     {
         Span<int> slotPerAssignment = [-1, -1, -1, -1, -1, -1, -1, -1];
-        foreach (var (slot, group) in _config.P3ApocalypseAssignments.Resolve(Raid))
+        foreach (var (slot, group) in _config.ApocalypseAssignments.Resolve(Raid))
         {
             ref var state = ref States[slot];
             state.InitialGroup = state.AssignedGroup = group < 4 ? 1 : 2;
@@ -372,14 +404,18 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
         }
 
         if (slotPerAssignment[0] < 0)
+        {
             return; // no valid assignments
+        }
 
-        var swap = _config.P3ApocalypseUptime ? FindUptimeSwap(slotPerAssignment) : FindStandardSwap(slotPerAssignment);
+        var swap = _config.ApocalypseUptime ? FindUptimeSwap(slotPerAssignment) : FindStandardSwap(slotPerAssignment);
         //var debugSwap = swap.Raw;
         for (var role = 0; role < slotPerAssignment.Length; ++role)
         {
             if (!swap[role])
+            {
                 continue;
+            }
 
             var slot = slotPerAssignment[role];
             ref var state = ref States[slot];
@@ -389,11 +425,15 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
             for (var candidateRole = role + 1; candidateRole < slotPerAssignment.Length; ++candidateRole)
             {
                 if (!swap[candidateRole])
+                {
                     continue; // this guy doesn't want to swap, skip
+                }
 
                 var candidateSlot = slotPerAssignment[candidateRole];
                 if (States[candidateSlot].AssignedGroup == state.AssignedGroup)
+                {
                     continue; // this guy is from same group, skip
+                }
 
                 var positionDiff = state.AssignedPosition ^ States[candidateSlot].AssignedPosition;
                 var candidateQuality = positionDiff switch
@@ -448,7 +488,9 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
             {
                 var swap = lowSwap ^ new BitMask(highSwap.Raw << 2);
                 if (IsSwapValid(swap, slotPerAssignment))
+                {
                     return swap;
+                }
             }
         }
 
@@ -466,9 +508,13 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
             var order = States[slot].Order;
             ref var partner = ref assignmentPerOrder[order];
             if (partner < 0)
+            {
                 partner = role;
+            }
             else if ((role < 4) == (partner < 4))
+            {
                 swap.Set(partner);
+            }
             // else: partner is naturally in other group
         }
         return swap;
@@ -509,7 +555,9 @@ sealed class P3ApocalypseDarkEruption(BossModule module) : Components.SpreadFrom
         {
             Arena.ZoneCircleOutline(Arena.Center + safeSpot, 1f, Colors.Safe);
             if (refSafeSpot != safeSpot)
+            {
                 Arena.ZoneCircleOutline(Arena.Center + refSafeSpot, 1f);
+            }
         }
         else if (refSafeSpot != default)
         {
@@ -519,19 +567,33 @@ sealed class P3ApocalypseDarkEruption(BossModule module) : Components.SpreadFrom
         }
     }
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (_config.UseNAUR && SafeOffset(slot, out _) is var offset && offset != default)
+        {
+            var front = _water != null && (_config.ApocalypseStaticSpreads ? _water.States[slot].InitialPosition : _water.States[slot].AssignedPosition) < 2;
+            hints.Add($"NAUR: eruption spread {FRUNaur.Direction(offset)}, {(front ? "in front" : "behind, near the wall")}", false);
+        }
+    }
+
     private WDir SafeOffset(int slot, out WDir reference)
     {
         reference = default;
         if (_apoc?.Starting == null || _water == null)
+        {
             return default;
+        }
 
         var midDir = (_apoc.Starting.Value - _apoc.Rotation).Normalized();
         reference = 10 * midDir.ToDirection();
 
         ref var state = ref _water.States[slot];
-        var (group, pos) = _config.P3ApocalypseStaticSpreads ? (state.InitialGroup, state.InitialPosition) : (state.AssignedGroup, state.AssignedPosition);
+        var (group, pos) = _config.ApocalypseStaticSpreads ? (state.InitialGroup, state.InitialPosition) : (state.AssignedGroup, state.AssignedPosition);
         if (group == 0)
+        {
             return default; // no assignments - oh well, at least we know reference directions
+        }
 
         // G1 takes dir CCW from N, G2 takes 0/45/90/135
         var midIsForG2 = midDir.Deg is >= -20 and < 160;
@@ -574,6 +636,17 @@ sealed class P3DarkestDanceBait(BossModule module) : Components.GenericBaitAway(
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // we have dedicated components for this...
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        var config = Service.Config.Get<FRUConfig>();
+        if (_source != null && actor.Role == Role.Tank && config.UseNAUR)
+        {
+            var baiter = config.DarkestDanceOTBait ? PartyRolesConfig.Assignment.OT : PartyRolesConfig.Assignment.MT;
+            hints.Add(FRUNaur.Assignment(Module, slot) == baiter ? "NAUR: bait Darkest Dance far, out at your safe marker" : $"NAUR: {baiter} baits Darkest Dance, stay in", false);
+        }
+    }
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DarkestDance)
@@ -593,7 +666,10 @@ sealed class P3DarkestDanceKnockback(BossModule module) : Components.GenericKnoc
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (Caster != null)
+        {
             return new Knockback[1] { new(Caster.Position, 21f, Activation, ignoreImmunes: true) };
+        }
+
         return [];
     }
 
@@ -621,10 +697,15 @@ sealed class P3ApocalypseAIWater1(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_water == null)
+        {
             return;
+        }
+
         ref var state = ref _water.States[slot];
         if (state.AssignedGroup == 0)
+        {
             return; // no assignment (yet?)
+        }
 
         var (dir, range) = state.AssignedPosition switch
         {
@@ -634,10 +715,53 @@ sealed class P3ApocalypseAIWater1(BossModule module) : BossComponent(module)
             3 => (10f.Degrees(), 8f),
             _ => (default, default)
         };
-        dir += _config.P3ApocalypseDarkWater1ReferenceDirection.Degrees();
+        dir += _config.ApocalypseDarkWater1ReferenceDirection.Degrees();
         if (state.AssignedGroup == 2)
+        {
             dir += 180f.Degrees();
+        }
+
         hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center + range * dir.ToDirection(), 1f), _water.Stacks.Count > 0 ? _water.Stacks.Ref(0).Activation : DateTime.MaxValue);
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (_config.UseNAUR && _water != null && _water.States[slot].AssignedGroup != 0)
+        {
+            ref var state = ref _water.States[slot];
+            var swapped = state.AssignedGroup != state.InitialGroup;
+            hints.Add($"NAUR: {(state.AssignedGroup == 1 ? "west" : "east")} box{(swapped ? " (swapped)" : "")}; eruption spreads stay static", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (!_config.UseNAUR || _water == null)
+        {
+            return;
+        }
+
+        ref var state = ref _water.States[pcSlot];
+        if (state.AssignedGroup == 0)
+        {
+            return;
+        }
+
+        var (dir, range) = state.AssignedPosition switch
+        {
+            0 => (-15f.Degrees(), 5f),
+            1 => (15f.Degrees(), 5f),
+            2 => (-10f.Degrees(), 8f),
+            3 => (10f.Degrees(), 8f),
+            _ => (default, default)
+        };
+        dir += _config.ApocalypseDarkWater1ReferenceDirection.Degrees();
+        if (state.AssignedGroup == 2)
+        {
+            dir += 180f.Degrees();
+        }
+
+        FRUNaur.DrawSpot(Arena, Arena.Center + range * dir.ToDirection());
     }
 }
 
@@ -690,25 +814,33 @@ sealed class P3ApocalypseAIWater2(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_apoc?.Starting == null || _water == null)
+        {
             return;
+        }
 
         // add imminent apoc aoes
         foreach (var aoe in _apoc.ActiveAOEs(slot, actor))
+        {
             hints.AddForbiddenZone(aoe.Shape.Distance(aoe.Origin, aoe.Rotation), aoe.Activation);
+        }
 
         ref var state = ref _water.States[slot];
         if (state.AssignedGroup == 0)
+        {
             return; // no assignments - oh well
+        }
 
         var midDir = (_apoc.Starting.Value - _apoc.Rotation).Normalized();
 
         // G1 takes dir CCW from N, G2 takes 0/45/90/135
         var midIsForG2 = midDir.Deg is >= -20 and < 160;
         if (midIsForG2 != (state.AssignedGroup == 2))
+        {
             midDir += 180.Degrees();
+        }
 
         var distance = 4.5f;
-        if (_apoc.NumCasts >= 28 && assignment == (_config.P3DarkestDanceOTBait ? PartyRolesConfig.Assignment.OT : PartyRolesConfig.Assignment.MT))
+        if (_apoc.NumCasts >= 28 && assignment == (_config.DarkestDanceOTBait ? PartyRolesConfig.Assignment.OT : PartyRolesConfig.Assignment.MT))
         {
             // bait darkest dance (but make sure to share water first!)
             distance = _water.Stacks.Count == 0 ? 19 : 8;
@@ -721,10 +853,30 @@ sealed class P3ApocalypseAIWater2(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (pc.Role != Role.Tank || _apoc?.Starting == null || _water == null || _apoc.NumCasts < 16)
+        {
             return;
+        }
 
         var midDir = (_apoc.Starting.Value - _apoc.Rotation).Normalized();
         var destOff = (_water.Stacks.Count == 0 ? 19f : 8f) * (midDir - _apoc.Rotation).ToDirection();
+
+        if (_config.UseNAUR)
+        {
+            var assignment = FRUNaur.Assignment(Module, pcSlot);
+            if (assignment != (_config.DarkestDanceOTBait ? PartyRolesConfig.Assignment.OT : PartyRolesConfig.Assignment.MT))
+            {
+                return;
+            }
+
+            var group = _water.States[pcSlot].AssignedGroup;
+            if (group != 0 && (midDir.Deg is >= -20 and < 160) != (group == 2))
+            {
+                destOff = -destOff;
+            }
+
+            FRUNaur.DrawSpot(Arena, Arena.Center + destOff);
+            return;
+        }
 
         Arena.ZoneCircleOutline(Arena.Center + destOff, 1f, Colors.Safe);
         Arena.ZoneCircleOutline(Arena.Center - destOff, 1f, Colors.Safe);
@@ -739,11 +891,15 @@ sealed class P3ApocalypseAIWater3(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_water == null || _knockback?.Caster == null)
+        {
             return;
+        }
 
         var toCenter = Arena.Center - _knockback.Caster.Position;
         if (toCenter.LengthSq() < 1f)
+        {
             return; // did not jump yet, wait...
+        }
 
         var angle = 20f.Degrees(); //(_knockback.NumCasts == 0 ? 30 : 45).Degrees();
         var dir = Angle.FromDirection(toCenter) + _water.States[slot].AssignedGroup switch
@@ -763,5 +919,39 @@ sealed class P3ApocalypseAIWater3(BossModule module) : BossComponent(module)
             // stack at maxmelee
             hints.AddForbiddenZone(new SDInvertedCircle(_knockback.Caster.Position + 10f * dir.ToDirection(), 1f), _water.Stacks.Ref(0).Activation);
         }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!Service.Config.Get<FRUConfig>().UseNAUR || _water == null || _knockback?.Caster == null || (Arena.Center - _knockback.Caster.Position).LengthSq() < 1f)
+        {
+            return;
+        }
+
+        var side = _water.States[slot].AssignedGroup == 1 ? "left" : "right";
+        hints.Add(_knockback.NumCasts == 0 ? $"NAUR: knockback, {side} side facing Gaia, don't get knocked into the wall" : "NAUR: final stack, melee gap close, step back to meet ranged", false);
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (!Service.Config.Get<FRUConfig>().UseNAUR || _water == null || _knockback?.Caster == null)
+        {
+            return;
+        }
+
+        var toCenter = Arena.Center - _knockback.Caster.Position;
+        if (toCenter.LengthSq() < 1f || _knockback.NumCasts > 0 && _water.Stacks.Count == 0)
+        {
+            return;
+        }
+
+        var angle = 20f.Degrees();
+        var dir = Angle.FromDirection(toCenter) + _water.States[pcSlot].AssignedGroup switch
+        {
+            1 => -angle,
+            2 => angle,
+            _ => default
+        };
+        FRUNaur.DrawSpot(Arena, _knockback.Caster.Position + (_knockback.NumCasts == 0 ? 2f : 10f) * dir.ToDirection());
     }
 }

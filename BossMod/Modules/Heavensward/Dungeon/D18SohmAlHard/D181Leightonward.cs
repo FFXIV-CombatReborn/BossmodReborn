@@ -2,28 +2,28 @@ namespace BossMod.Heavensward.Dungeon.D18SohmAlHard.D181Leightonward;
 
 public enum OID : uint
 {
-    Boss = 0x1913,
-    SporeSac = 0x1914,
-    SmallSporeSac = 0x1915,
-    Helper = 0x19A
+    Boss = 0x1913, // R=6.960
+    SporeSac = 0x1914, // R=2.000
+    SmallSporeSac = 0x1915, // R=1.200
+    Helper = 0x19A // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 1461,
+    AutoAttack = 1461, // Boss->player, no cast, single-target
 
-    WildHorn = 7213,
-    Excretion = 7214,
-    SporeSac = 7215,
-    InflammableFumesVisual = 7216,
-    InflammableFumes = 7217,
-    GloriousBlazeBig = 7218,
-    GloriousBlazeSmall = 7219
+    WildHorn = 7213, // Boss->player, no cast, range 10+R ?-degree cone
+    Excretion = 7214, // Boss->player, 3.0s cast, single-target
+    SporeSac = 7215, // Boss->self, 3.0s cast, range 50 circle
+    InflammableFumesVisual = 7216, // Boss->self, 3.0s cast, range 50 circle
+    InflammableFumes = 7217, // Helper->self, no cast, range 50 circle
+    GloriousBlazeBig = 7218, // SporeSac->self, 3.0s cast, range 50 circle
+    GloriousBlazeSmall = 7219 // SmallSporeSac->self, 3.0s cast, range 8 circle
 }
 
 public enum SID : uint
 {
-    Heavy = 14
+    Heavy = 14 // Boss->player, extra=0x32
 }
 
 sealed class WildHorn(BossModule module) : Components.Cleave(module, (uint)AID.WildHorn, new AOEShapeCone(16.96f, 60f.Degrees()));

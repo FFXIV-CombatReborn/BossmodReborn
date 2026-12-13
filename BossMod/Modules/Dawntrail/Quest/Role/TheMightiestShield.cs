@@ -87,7 +87,10 @@ sealed class Fractures(BossModule module) : Components.DirectionalParry(module, 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor.OID is not (uint)OID.CrackedMettle1 and not (uint)OID.CrackedMettle2)
+        {
             return;
+        }
+
         var sides = status.ID switch
         {
             (uint)SID.RightwardFracture => Side.Front | Side.Back | Side.Left,
@@ -96,13 +99,17 @@ sealed class Fractures(BossModule module) : Components.DirectionalParry(module, 
             _ => Side.None
         };
         if (sides != Side.None)
+        {
             PredictParrySide(actor.InstanceID, sides);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.RightwardFracture or (uint)SID.LeftwardFracture or (uint)SID.BackwardFracture)
+        {
             UpdateState(actor.InstanceID, 0);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -138,7 +145,9 @@ sealed class MagitekMissile(BossModule module) : Components.Voidzone(module, 3f,
         var enemies = module.Enemies((uint)OID.MagitekMissile);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -146,7 +155,9 @@ sealed class MagitekMissile(BossModule module) : Components.Voidzone(module, 3f,
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -162,7 +173,10 @@ sealed class NeedleGunOilShower(BossModule module) : Components.GenericAOEs(modu
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         aoes[0].Risky = true;
         return aoes;
@@ -200,6 +214,7 @@ sealed class NeedleGunOilShower(BossModule module) : Components.GenericAOEs(modu
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.OilShower1:
@@ -209,6 +224,7 @@ sealed class NeedleGunOilShower(BossModule module) : Components.GenericAOEs(modu
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 
@@ -222,16 +238,20 @@ sealed class HomingLaser(BossModule module) : Components.GenericBaitAway(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HomingLaserMarker)
+        {
             if (WorldState.Actors.Find(spell.TargetID) is Actor target)
             {
                 CurrentBaits.Add(new(caster, target, rect, WorldState.FutureTime(5.7d)));
             }
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.HomingLaser)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 

@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    DaryaTheSeaMaid = 0x4A8F,
-    Helper = 0x233C,
+    DaryaTheSeaMaid = 0x4A8F, // R5.000, x?
+    Helper = 0x233C, // R0.500, x?, Helper type
     // Path 5
     _Gen_Actor1ea1a1 = 0x1EA1A1, // R2.000, x1, EventObj type
     _Gen_Actor1e8f2f = 0x1E8F2F, // R0.500, x1, EventObj type

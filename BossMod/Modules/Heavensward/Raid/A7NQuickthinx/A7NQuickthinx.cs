@@ -44,8 +44,8 @@ public enum AID : uint
     UndyingAffection = 5612, // Shanoa->Boss, 3.0s cast, single-target
     AutoAttackAdd = 871, // SturmDoll/Vangob->player, no cast, single-target
     Kugelblitz = 5815, // SturmDoll->self, 4.0s cast, range 100 circle
-    CorporalPunishment = 5613,
-    CermetDrill = 5812
+    CorporalPunishment = 5613, // Helper->location, 3.0s cast, range 8 circle
+    CermetDrill = 5812 // Vangob->self, no cast, range 6+R width 5 rect
 }
 
 public enum SID : uint

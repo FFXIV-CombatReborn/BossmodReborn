@@ -7,6 +7,9 @@ class A13KingBehemothStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<EclipticMeteor>()
             .ActivateOnEnter<SelfDestruct>()
-            .ActivateOnEnter<CharybdisAOE>();
+            .ActivateOnEnter<CharybdisAOE>()
+            .ActivateOnEnter<Trounce>()
+            .ActivateOnEnter<WildHorn>()
+            .ActivateOnEnter<GrandSword>();
     }
 }

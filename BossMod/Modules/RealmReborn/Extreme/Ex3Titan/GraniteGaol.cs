@@ -11,7 +11,9 @@ sealed class GraniteGaol(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Fetters)
+        {
             PendingFetters.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

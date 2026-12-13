@@ -25,19 +25,25 @@ sealed class FatefulWords(BossModule module) : Components.GenericKnockback(modul
             _ => Kind.None
         };
         if (kind != Kind.None)
+        {
             AssignMechanic(actor, kind);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.WanderersFate or (uint)SID.SacrificesFate)
+        {
             AssignMechanic(actor, Kind.None);
+        }
     }
 
     private void AssignMechanic(Actor actor, Kind mechanic)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0 && slot < _mechanics.Length)
+        {
             _mechanics[slot] = mechanic;
+        }
     }
 }

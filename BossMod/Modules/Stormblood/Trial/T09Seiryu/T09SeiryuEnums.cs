@@ -15,7 +15,7 @@ public enum OID : uint
     BlueOrochi3 = 0x2659, // R1.0
     YamaNoShiki = 0x25F9, // R12.0
     Tower = 0x1EAA3C, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

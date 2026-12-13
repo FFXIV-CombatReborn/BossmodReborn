@@ -25,7 +25,10 @@ sealed class RuinationExaflare(BossModule module) : Components.Exaflare(module, 
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }

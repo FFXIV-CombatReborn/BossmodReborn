@@ -1,11 +1,11 @@
+using Clipper2Lib;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Common.Component.BGCollision;
 using FFXIVClientStructs.FFXIV.Common.Component.BGCollision.Math;
-using Dalamud.Bindings.ImGui;
 using Vector3 = System.Numerics.Vector3;
 using Vector4 = System.Numerics.Vector4;
-using Clipper2Lib;
 
 namespace BossMod;
 
@@ -69,7 +69,7 @@ public static unsafe class CollisionOutlinesExtractor
         var yLUT = new Dictionary<Point64, float>(1 << 15);
         var edges = new List<EdgeY>(1 << 17);
 
-        int n = streamed->Header->NumMeshes;
+        var n = streamed->Header->NumMeshes;
         for (var i = 0; i < n; ++i)
         {
             var elem = streamed->Elements + i;
@@ -133,8 +133,8 @@ public static unsafe class CollisionOutlinesExtractor
     {
         var mesh = (MeshPCB*)coll->Mesh;
         var world = coll->World;
-        ulong objMask = coll->Collider.ObjectMaterialMask;
-        ulong objId = coll->Collider.ObjectMaterialValue & objMask;
+        var objMask = coll->Collider.ObjectMaterialMask;
+        var objId = coll->Collider.ObjectMaterialValue & objMask;
 
         CollectNode(mesh->RootNode, ref world, objId, objMask, wantedId, wantedMask, centerXZ, radius, strictRadius, matchMode, scale, snapInt, subjects, yLUT, edges);
     }
@@ -152,7 +152,7 @@ public static unsafe class CollisionOutlinesExtractor
             return;
         }
 
-        int nv = node->NumVertsRaw + node->NumVertsCompressed;
+        var nv = node->NumVertsRaw + node->NumVertsCompressed;
         int np = node->NumPrims;
 
         if (nv > 0 && np > 0)
@@ -1295,7 +1295,9 @@ public sealed unsafe class DebugCollision() : IDisposable
     private void DrawCollider(Collider* coll)
     {
         if (!FilterCollider(coll))
+        {
             return;
+        }
 
         var raycastFlag = (coll->VisibilityFlags & 1) != 0;
         var globalVisitFlag = (coll->VisibilityFlags & 2) != 0;
@@ -1785,7 +1787,9 @@ public sealed unsafe class DebugCollision() : IDisposable
                     {
                         var effectiveMaterial = objMatId | (prim.Material & objMatInvMask);
                         if (((effectiveMaterial ^ filterId) & filterMask) != 0ul)
+                        {
                             continue;
+                        }
                     }
 
                     AddVisualizeEdge(prim.V1, prim.V2, vertexCount, localVertices);
@@ -2274,7 +2278,9 @@ public sealed unsafe class DebugCollision() : IDisposable
                             {
                                 var addr = (ulong)(nuint)cm;
                                 if (ids.Contains(addr))
+                                {
                                     meshPtrs.Add((nint)cm);
+                                }
                             }
                             break;
                         }

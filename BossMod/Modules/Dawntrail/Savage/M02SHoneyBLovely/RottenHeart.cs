@@ -10,7 +10,9 @@ sealed class RottenHeartBigBurst(BossModule module) : Components.CastCounter(mod
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_order[slot] > NumCasts)
+        {
             hints.Add($"Order: {_order[slot]}", ResolveImminent(slot));
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -20,7 +22,9 @@ sealed class RottenHeartBigBurst(BossModule module) : Components.CastCounter(mod
     {
         var partner = _order[pcSlot] > NumCasts ? FindPartner(pcSlot) : null;
         if (partner != null)
+        {
             Arena.AddLine(pc.Position, partner.Position, ResolveImminent(pcSlot) ? Colors.Danger : Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -54,10 +58,18 @@ sealed class RottenHeartBigBurst(BossModule module) : Components.CastCounter(mod
     {
         var order = _order[slot];
         if (order == 0)
+        {
             return null;
+        }
+
         for (var i = 0; i < 8; ++i)
+        {
             if (i != slot && _order[i] == order)
+            {
                 return Raid[i];
+            }
+        }
+
         return null;
     }
 

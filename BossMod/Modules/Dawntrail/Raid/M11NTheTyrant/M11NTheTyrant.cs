@@ -8,7 +8,9 @@ sealed class CrownOfArcadia(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var color = Colors.AOE;
@@ -54,7 +56,9 @@ sealed class VoidStardust(BossModule module) : Components.SpreadFromIcon(module,
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if ((AID)spell.Action.ID is AID._Spell_VoidStardust)
+        {
             _numCasts = 0;
+        }
     }
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
@@ -101,7 +105,9 @@ sealed class Maelstrom(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var color = Colors.AOE;
@@ -306,7 +312,9 @@ sealed class Flatliner(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var color = Colors.AOE;
@@ -435,7 +443,9 @@ sealed class ArcadionAvalanche(BossModule module) : Components.GenericAOEs(modul
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var color = Colors.AOE;
@@ -474,7 +484,10 @@ sealed class HeartbreakKick(BossModule module) : Components.CastTowers(module, (
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Towers.Add(new(spell.LocXZ, Radius, MinSoakers, MaxSoakers, activation: Module.CastFinishAt(spell)));
+        }
+
         if ((uint)(AID)spell.Action.ID is (uint)AID._Spell_MajesticMeteor)
         {
             var pos = spell.LocXZ;

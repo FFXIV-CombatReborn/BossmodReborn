@@ -4,7 +4,7 @@ public enum OID : uint
 {
     BanemitePiece = 0x4B8B, // R3.000, x?
     MitelingPiece = 0x4B8C, // R1.800, x?
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -31,7 +31,9 @@ sealed class BedrockUplift(BossModule module) : Components.ConcentricAOEs(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BedrockUplift1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell, 1d), spell.Rotation);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

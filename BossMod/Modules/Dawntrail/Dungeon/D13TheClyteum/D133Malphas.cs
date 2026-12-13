@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    Malphas = 0x4C28,
-    Helper = 0x233C,
+    Malphas = 0x4C28, // R=5.460
+    Helper = 0x233C, // R=0.500
 }
 
 public enum AID : uint
@@ -33,6 +33,21 @@ public enum AID : uint
     MetallicMiasma3 = 48943, // Helper->self, 14.5s cast, range 60 30.000-degree cone
     CastOffHalo3 = 48940, // Helper->self, 14.5s cast, range 7 circle
     WrathfulWire = 48928, // Helper->player, 5.0s cast, range 5 circle
+}
+
+public enum IconID : uint
+{
+    Stack = 62, // 41F0->self
+    Countdown = 706, // player/41F3/41F0/41EA->self
+    Checkmark = 136, // player/41F3/41F0/41EA->self
+    Tankbuster = 344, // 41F3->self
+    Spread = 558, // player/41F3/41F0/41EA->self
+}
+
+public enum SID : uint
+{
+    Unk1 = 2056, // none->4C29/4C2A, extra=0x469/0x468
+    Unk2 = 2552, // Malphas->player/41F3/41F0/41EA, extra=0x479
 }
 
 sealed class RubbishDisposal(BossModule module) : Components.RaidwideCast(module, (uint)AID.RubbishDisposal);

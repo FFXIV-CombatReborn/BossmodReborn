@@ -1,11 +1,11 @@
-namespace BossMod.RealmReborn.Dungeon.D26Snowcloak.D261Wandil;
+﻿namespace BossMod.RealmReborn.Dungeon.D26Snowcloak.D261Wandil;
 
 public enum OID : uint
 {
     Boss = 0xD07, // R3.23
     FrostBomb = 0xD09, // R0.9
     Voidzone = 0x1E9661, // R2.0
-    Helper = 0xD2E
+    Helper = 0xD2E // R0.500, x?
 }
 
 public enum AID : uint
@@ -71,6 +71,7 @@ sealed class SnowDriftMove(BossModule module) : Components.StayMove(module, 3d)
 }
 
 sealed class ColdWave(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ColdWave, 8f);
+sealed class HypothermalCombustion(BossModule module) : Components.RaidwideCast(module, (uint)AID.HypothermalCombustion);
 
 sealed class D261WandilStates : StateMachineBuilder
 {
@@ -80,6 +81,7 @@ sealed class D261WandilStates : StateMachineBuilder
             .ActivateOnEnter<SnowDriftRaidwide>()
             .ActivateOnEnter<SnowDriftMove>()
             .ActivateOnEnter<ColdWave>()
+            .ActivateOnEnter<HypothermalCombustion>()
             .ActivateOnEnter<IceGuillotine>()
             .ActivateOnEnter<TundraArenaChange>();
     }

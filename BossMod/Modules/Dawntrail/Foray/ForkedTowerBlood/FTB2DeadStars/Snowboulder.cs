@@ -141,7 +141,10 @@ sealed class SnowBoulderKnockback(BossModule module) : Components.GenericKnockba
     {
         var count = _kbs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var kbs = CollectionsMarshal.AsSpan(_kbs);
         var max = count > 2 ? 2 : count;
         return kbs[..max];

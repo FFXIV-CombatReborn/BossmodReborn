@@ -6,13 +6,17 @@ sealed class PinaxUptime(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (pc.Role != Role.Tank)
+        {
             return;
+        }
 
         // draw position between lighting and fire squares
         var assignments = Module.FindComponent<SettingTheScene>()!;
         var doubleOffset = assignments.Direction(assignments.Assignment(SettingTheScene.Element.Fire)) + assignments.Direction(assignments.Assignment(SettingTheScene.Element.Lightning));
         if (doubleOffset == default)
+        {
             return;
+        }
 
         Arena.ZoneCircleOutline(Arena.Center + 9f * doubleOffset, 2f, Colors.Safe);
     }

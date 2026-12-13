@@ -115,7 +115,9 @@ sealed class TrinityOfSouls(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (offset != null && _caster != null && _aoes.Count > 0)
+        {
             _aoes.Add(new(_shape, _caster.Position, _caster.Rotation + offset.Value, _aoes[^1].Activation.AddSeconds(2.6f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -124,7 +126,9 @@ sealed class TrinityOfSouls(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (_aoes.Count > 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 }
@@ -140,11 +144,17 @@ sealed class Superchain(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var deadline = _aoes[0].Activation.AddSeconds(1d);
         var n = 1;
         while (n < count && _aoes[n].Activation < deadline)
+        {
             ++n;
+        }
+
         return CollectionsMarshal.AsSpan(_aoes)[..n];
     }
 
@@ -175,7 +185,9 @@ sealed class Superchain(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (shape != null)
+        {
             _pending.Add((source, shape));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -186,7 +198,9 @@ sealed class Superchain(BossModule module) : Components.GenericAOEs(module)
             var shape = spell.Action.ID == (uint)AID.SuperchainBurst ? (AOEShape)_circle : _donut;
             var index = _aoes.FindIndex(a => a.Shape == shape && a.Origin.AlmostEqual(caster.Position, 1));
             if (index >= 0)
+            {
                 _aoes.RemoveAt(index);
+            }
         }
     }
 }
@@ -203,13 +217,22 @@ sealed class PalladionJumps(BossModule module) : Components.GenericAOEs(module, 
     {
         _aoesBuffer.Clear();
         if (!_active || _targets.Count == 0)
+        {
             return CollectionsMarshal.AsSpan(_aoesBuffer);
+        }
+
         var target = _targets[0];
         if (target == actor)
+        {
             return CollectionsMarshal.AsSpan(_aoesBuffer);
+        }
+
         var dir = target.Position - _from;
         if (dir.LengthSq() > 1)
+        {
             _aoesBuffer.Add(new(new AOEShapeRect(dir.Length(), 2), _from, Angle.FromDirection(dir)));
+        }
+
         _aoesBuffer.Add(new(_landing, target.Position));
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
@@ -219,7 +242,9 @@ sealed class PalladionJumps(BossModule module) : Components.GenericAOEs(module, 
         base.AddHints(slot, actor, hints);
         var order = _targets.IndexOf(actor);
         if (_active && order >= 0)
+        {
             hints.Add(order == 0 ? "Jump on you: move away from the party!" : $"Jump order: {order + 1}", order == 0 && Raid.WithoutSlot().AnyInRadiusExcluding(actor, _landing.Radius));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -235,7 +260,9 @@ sealed class PalladionJumps(BossModule module) : Components.GenericAOEs(module, 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (_active && iconID == (uint)IconID.PalladionOrSpread)
+        {
             _targets.Add(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -246,7 +273,10 @@ sealed class PalladionJumps(BossModule module) : Components.GenericAOEs(module, 
                 ++NumCasts;
                 _from = spell.TargetXZ;
                 if (_targets.Count > 0)
+                {
                     _targets.RemoveAt(0);
+                }
+
                 break;
             case (uint)AID.PalladionEnd:
                 _active = false;
@@ -266,7 +296,9 @@ sealed class UnnaturalEnchainment(BossModule module) : Components.GenericAOEs(mo
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.UnnaturalEnchainment)
+        {
             _aoes.Add(new(_shape, source.Position, default, WorldState.FutureTime(8.2f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -292,22 +324,36 @@ sealed class Tiles(BossModule module) : BossComponent(module)
     {
         if (index == 10)
         {
-            var octagon = state == 0x00020001 || (state != 0x00080004 && _octagonActive);
+            var octagon = state == 0x00020001 || state != 0x00080004 && _octagonActive;
             if (octagon == _octagonActive)
+            {
                 return;
+            }
+
             _octagonActive = octagon;
             UpdateBounds();
             return;
         }
         if (index > 7)
+        {
             return;
+        }
+
         var prev = _removed;
         if (state is 0x00020001 or 0x00200001)
+        {
             _removed |= 1 << index;
+        }
         else if (state == 0x00080004)
+        {
             _removed &= ~(1 << index);
+        }
+
         if (prev == _removed)
+        {
             return;
+        }
+
         UpdateBounds();
     }
 
@@ -330,7 +376,9 @@ sealed class Tiles(BossModule module) : BossComponent(module)
         for (var i = 0; i < 8; ++i)
         {
             if ((_removed & (1 << i)) == 0)
+            {
                 pieces.Add(new Rectangle(center + TileCenter(i), 10f, 5f));
+            }
         }
         if (pieces.Count > 0)
         {
@@ -361,14 +409,19 @@ sealed class PalladionArenaEdge(BossModule module) : Components.GenericAOEs(modu
     {
         _aoesBuffer.Clear();
         if (_active && WorldState.FutureTime(ShowLead) >= _activation)
+        {
             _aoesBuffer.Add(new(_shape, Module.Center, default, _activation));
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_active && _activation > WorldState.CurrentTime)
+        {
             hints.Add("Raidwide, then the floor outside the octagon is lethal");
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
@@ -396,7 +449,9 @@ sealed class PalladionArenaEdge(BossModule module) : Components.GenericAOEs(modu
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PalladionCut)
+        {
             _active = false;
+        }
     }
 }
 
@@ -425,5 +480,5 @@ sealed class P12NAthenaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 942, NameID = 12377)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 942, NameID = 12377)]
 public sealed class P12NAthena(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20));

@@ -6,7 +6,7 @@ public enum OID : uint
     ZenosP2 = 0x3365, // R2.001
     AvatarVisual = 0x3366, // R0.92
     Puddles = 0x1E950D, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x28, 523 type
 }
 
 public enum AID : uint

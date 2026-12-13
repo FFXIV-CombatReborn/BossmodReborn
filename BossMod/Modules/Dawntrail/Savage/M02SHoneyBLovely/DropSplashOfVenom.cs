@@ -10,7 +10,9 @@ sealed class DropSplashOfVenom(BossModule module) : Components.UniformStackSprea
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (NextMechanic != Mechanic.None)
+        {
             hints.Add(NextMechanic.ToString());
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -46,7 +48,9 @@ sealed class DropSplashOfVenom(BossModule module) : Components.UniformStackSprea
                         {
                             var p = supports[i];
                             if (p.Class.IsSupport())
+                            {
                                 AddStack(p, Activation);
+                            }
                         }
                         break;
                     case Mechanic.Spread:

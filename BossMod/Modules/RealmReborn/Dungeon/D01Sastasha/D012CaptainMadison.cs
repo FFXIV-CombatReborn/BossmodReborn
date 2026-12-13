@@ -1,0 +1,53 @@
+﻿namespace BossMod.RealmReborn.Dungeon.D01Sastasha.D012CaptainMadison;
+
+public enum OID : uint
+{
+    Boss = 0x19D, // R0.65, Captain Madison first combat (NameID 1382)
+    BossSecond = 0x1A0, // R0.65, Captain Madison after Waverider Gate
+    ShallowtailReaver = 0x3EE, // R0.50, NameID 342 (also used as trash elsewhere)
+    ScurvyDog = 0x19E, // R1.32, NameID 1205 (second Madison)
+    ScurvyDogSmall = 0x19F // R0.66, NameID 1205
+}
+
+public enum AID : uint
+{
+    AutoAttack = 870, // Boss->player, no cast, single-target
+    FastBlade = 9, // BossSecond->player, no cast, single-target
+    Sandslinger = 1000 // BossSecond->player, no cast, single-target (Accuracy Down)
+}
+
+// only adds that are already in combat get prioritised, so the AI doesn't pull the rest of the deck
+sealed class MadisonAdds(BossModule module) : Components.AddsMulti(module, [(uint)OID.ShallowtailReaver, (uint)OID.ScurvyDog, (uint)OID.ScurvyDogSmall], 1)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var targets = hints.PotentialTargets;
+        var count = targets.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var e = targets[i];
+            if (e.Actor.InCombat && Array.IndexOf(OIDs, e.Actor.OID) >= 0)
+            {
+                e.Priority = Math.Max(e.Priority, 1);
+            }
+        }
+    }
+}
+
+sealed class D012CaptainMadisonStates : StateMachineBuilder
+{
+    public D012CaptainMadisonStates(BossModule module) : base(module)
+    {
+        // Madison surrenders (turns friendly) instead of dying
+        TrivialPhase()
+            .ActivateOnEnter<MadisonAdds>()
+            .Raw.Update = () => module.PrimaryActor.IsDeadOrDestroyed || module.PrimaryActor.IsAlly;
+    }
+}
+
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 4, NameID = 1382)]
+public class D012CaptainMadison(WorldState ws, Actor primary) : BossModule(ws, primary, primary.Position, new ArenaBoundsCircle(20f));
+
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 4, NameID = 1382,
+PrimaryActorOID = (uint)OID.BossSecond, StatesType = typeof(D012CaptainMadisonStates), SortOrder = 2)]
+public sealed class D012CaptainMadisonSecond(WorldState ws, Actor primary) : D012CaptainMadison(ws, primary);

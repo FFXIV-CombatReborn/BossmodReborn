@@ -20,7 +20,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Invincibility = 325
+    Invincibility = 325 // Invulnerable to all damage.
 }
 
 class OneOneOneTonzeSwing(BossModule module) : Components.SimpleAOEs(module, (uint)AID.W111TonzeSwing, 12f);
@@ -44,10 +44,16 @@ class AetherochemicalExplosive(BossModule module) : Components.GenericAOEs(modul
     {
         var count = Explosives.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -128,7 +134,7 @@ class SummoningNodeStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68165, NameID = 6695)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68165, NameID = 6695)]
 public class SummoningNode(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos[] vertices = [new(-115.5f, -272.34f), new(-106.5f, -272.34f), new(-93f, -280.25f),

@@ -1,13 +1,15 @@
-﻿using BossMod.Autorotation;
+using BossMod.Autorotation;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.ImGuiFileDialog;
 using Dalamud.Interface.Utility.Raii;
+using RebornMaterial;
 using System.IO;
 using System.Threading;
 
 namespace BossMod;
 
-public sealed class ReplayManager(RotationDatabase rotationDB, string logDirectory) : IDisposable
+public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDisposable
 {
     private sealed class ReplayEntry : IDisposable
     {
@@ -15,7 +17,7 @@ public sealed class ReplayManager(RotationDatabase rotationDB, string logDirecto
         public float Progress;
         public CancellationTokenSource Cancel = new();
         public Task<Replay> Replay;
-        public ReplayVisualization.ReplayDetailsWindow? Window;
+        public Replays.Visualization.ReplayDetailsWindow? Window;
         public bool AutoShowWindow;
         public bool Selected;
         public bool Disposed;
@@ -78,17 +80,18 @@ public sealed class ReplayManager(RotationDatabase rotationDB, string logDirecto
             }, Cancel, TaskScheduler.Default);
         }
 
-        public void Show(RotationDatabase rotationDB)
+        public void Show(PlanDatabase plans)
         {
-            Window ??= new(Replay.Result, rotationDB, InitialTime);
+            Window ??= new(Replay.Result, plans, InitialTime);
             Window.IsOpen = true;
+            Window.Restore();
             Window.BringToFront();
         }
     }
 
     private sealed record class AnalysisEntry(string Identifier, List<ReplayEntry> Replays) : IDisposable
     {
-        public ReplayAnalysis.AnalysisManager? Analysis;
+        public Replays.Analysis.AnalysisManager? Analysis;
         public UISimpleWindow? Window;
         public bool Disposed;
 
@@ -128,7 +131,7 @@ public sealed class ReplayManager(RotationDatabase rotationDB, string logDirecto
     private bool _convertAnonymize;
     private FileDialog? _fileDialog;
     private string _logDirectory = logDirectory;
-    private readonly RotationDatabase _rotationDB = rotationDB;
+    private readonly PlanDatabase _plans = plans;
 
     public void SetLogDirectory(string logDirectory) => _logDirectory = logDirectory;
 
@@ -177,7 +180,7 @@ public sealed class ReplayManager(RotationDatabase rotationDB, string logDirecto
             var e = _replayEntries[i];
             if (e.AutoShowWindow && e.Window == null && e.Replay.IsCompletedSuccessfully && e.Replay.Result.Ops.Count > 0)
             {
-                e.Show(_rotationDB);
+                e.Show(_plans);
             }
         }
         // auto-show analysis windows that are now ready, auto dispose entries that had their windows closed
@@ -197,13 +200,29 @@ public sealed class ReplayManager(RotationDatabase rotationDB, string logDirecto
 
     public void Draw()
     {
-        DrawNewEntry();
-        if (_activeConversions > 0)
+        using (M3Card.Begin("replay_import", "Open replays", FontAwesomeIcon.FolderOpen))
         {
-            ImGui.TextUnformatted($"Converting {_activeConversions} replay(s) in background...");
+            DrawNewEntry();
+            var active = Volatile.Read(ref _activeConversions);
+            if (active > 0)
+            {
+                M3Text.Draw(active == 1 ? "Converting 1 replay…" : $"Converting {active} replays…", M3TextStyle.Muted);
+                M3Widgets.LinearProgressIndeterminate(new(ContentWidth(), 4f * M3.Scale));
+            }
         }
-        DrawEntries();
-        DrawEntriesOperations();
+
+        using (M3Card.Begin("replay_entries", "Loaded replays", FontAwesomeIcon.List))
+        {
+            if (_replayEntries.Count == 0)
+            {
+                M3Widgets.EmptyState("##no_replays", "No replays loaded", "Open a replay file or load replays from a folder.", FontAwesomeIcon.FolderOpen);
+            }
+            else
+            {
+                DrawEntriesOperations();
+                DrawEntries();
+            }
+        }
 
         if (_fileDialog?.Draw() ?? false)
         {
@@ -218,229 +237,233 @@ public sealed class ReplayManager(RotationDatabase rotationDB, string logDirecto
         }
     }
 
+    private static float ContentWidth()
+        => MathF.Max(1f, ImGui.GetContentRegionAvail().X - M3Card.RightInset);
+
+    internal static bool ActionButton(ref M3Flow flow, string id, string label, M3ButtonStyle style, FontAwesomeIcon icon, bool enabled = true)
+    {
+        flow.Next(M3Widgets.ButtonWidth(icon, label));
+        return M3Widgets.Button(id, label, style, icon, enabled: enabled);
+    }
+
     private void DrawEntries()
     {
-        using var table = ImRaii.Table("entries", 3);
+        var disposed = false;
+        foreach (var entry in _replayEntries)
+        {
+            if (entry.Disposed)
+            {
+                continue;
+            }
 
-        if (!table)
+            using var id = ImRaii.PushId(entry.Path);
+            M3Widgets.Divider();
+            var filename = Path.GetFileName(entry.Path);
+            if (string.IsNullOrEmpty(filename))
+            {
+                filename = entry.Path;
+            }
+
+            var labelWidth = MathF.Max(1f, ContentWidth() - M3Widgets.CheckboxHitSize().X - 8f * M3.Scale);
+            var label = M3Navigation.Truncate(filename, labelWidth);
+            M3Widgets.LabeledCheckbox($"{label}###select", ref entry.Selected, tooltip: entry.Path);
+            M3Text.Draw(entry.Path, M3TextStyle.Muted, wrap: true);
+
+            var flow = new M3Flow();
+            var loading = !entry.Replay.IsCompleted;
+            if (loading)
+            {
+                var progress = Math.Clamp(Volatile.Read(ref entry.Progress), 0f, 1f);
+                M3Text.Draw($"Loading replay ({progress:P0})", M3TextStyle.Muted);
+                M3Widgets.LinearProgress(new(ContentWidth(), 4f * M3.Scale), progress);
+            }
+            else if (!entry.Replay.IsCompletedSuccessfully || entry.Replay.Result.Ops.Count == 0)
+            {
+                M3Text.Draw("Could not load this replay.", M3TextStyle.Error);
+            }
+            else
+            {
+                if (ActionButton(ref flow, "##show", "Show", M3ButtonStyle.Tonal, FontAwesomeIcon.Play))
+                {
+                    entry.Show(_plans);
+                }
+
+                if (ActionButton(ref flow, "##convert", "Convert", M3ButtonStyle.Outlined, FontAwesomeIcon.ExchangeAlt))
+                {
+                    M3Menu.Open("##formats");
+                }
+
+                DrawConversionMenu(entry.Replay.Result);
+            }
+
+            if (ActionButton(ref flow, "##unload", loading ? "Cancel loading" : "Unload", M3ButtonStyle.Text, FontAwesomeIcon.Times))
+            {
+                entry.Dispose();
+                foreach (var analysis in _analysisEntries)
+                {
+                    if (!analysis.Disposed && analysis.Replays.Contains(entry))
+                    {
+                        analysis.Dispose();
+                    }
+                }
+                disposed = true;
+            }
+        }
+
+        if (disposed)
+        {
+            Plugin.GarbageCollection();
+        }
+    }
+
+    private void DrawConversionMenu(Replay replay)
+    {
+        using var menu = M3Menu.Begin("##formats");
+        if (!menu.IsOpen)
         {
             return;
         }
 
-        var dispose = false;
-        ImGui.TableSetupColumn("op", ImGuiTableColumnFlags.WidthFixed, 100f);
-        ImGui.TableSetupColumn("unload", ImGuiTableColumnFlags.WidthFixed, 70f);
-
-        for (var i = 0; i < _replayEntries.Count; ++i)
+        if (M3Menu.Item("##verbose", "Verbose text"))
         {
-            var e = _replayEntries[i];
-            using var idScope = ImRaii.PushId(e.Path);
-
-            ImGui.TableNextColumn();
-            if (!e.Replay.IsCompleted)
-            {
-                ImGui.ProgressBar(e.Progress, new Vector2(100f, default));
-            }
-            else if (e.Replay.IsFaulted || e.Replay.Result.Ops.Count == 0)
-            {
-                ImGui.TextUnformatted("(failed)");
-            }
-            else
-            {
-                if (ImGui.Button("Actions...", new(100f, default)))
-                {
-                    ImGui.OpenPopup("ctx");
-                }
-
-                using var popup = ImRaii.Popup("ctx");
-                if (popup)
-                {
-                    if (ImGui.MenuItem("Show"))
-                    {
-                        e.Show(_rotationDB);
-                    }
-                    if (ImGui.MenuItem("Convert to verbose"))
-                    {
-                        ConvertLog(e.Replay.Result, ReplayLogFormat.TextVerbose, _convertAnonymize);
-                    }
-
-                    if (ImGui.MenuItem("Convert to short text"))
-                    {
-                        ConvertLog(e.Replay.Result, ReplayLogFormat.TextCondensed, _convertAnonymize);
-                    }
-
-                    if (ImGui.MenuItem("Convert to uncompressed binary"))
-                    {
-                        ConvertLog(e.Replay.Result, ReplayLogFormat.BinaryUncompressed, _convertAnonymize);
-                    }
-
-                    if (ImGui.MenuItem("Convert to compressed binary"))
-                    {
-                        ConvertLog(e.Replay.Result, ReplayLogFormat.BinaryCompressed, _convertAnonymize);
-                    }
-                    ImGui.Separator();
-                    ImGuiP.PushItemFlag(ImGuiItemFlags.SelectableDontClosePopup, true);
-                    if (ImGui.MenuItem("Anonymize replay during conversion", _convertAnonymize))
-                    {
-                        _convertAnonymize = !_convertAnonymize;
-                    }
-                    ImGuiP.PopItemFlag();
-                }
-            }
-
-            ImGui.TableNextColumn();
-            if (ImGui.Button(e.Replay.IsCompleted ? "Unload" : "Cancel"))
-            {
-                e.Dispose();
-                for (var ai = 0; ai < _analysisEntries.Count; ++ai)
-                {
-                    var a = _analysisEntries[ai];
-                    if (!a.Disposed && a.Replays.Contains(e))
-                    {
-                        a.Dispose();
-                    }
-                }
-                dispose = true;
-            }
-
-            ImGui.TableNextColumn();
-            ImGui.Checkbox($"{e.Path}", ref e.Selected);
+            ConvertLog(replay, ReplayLogFormat.TextVerbose, _convertAnonymize);
         }
-        if (dispose) // replays somehow don't get cleaned up correctly without this?
+
+        if (M3Menu.Item("##short", "Short text"))
         {
-            Plugin.GarbageCollection();
+            ConvertLog(replay, ReplayLogFormat.TextCondensed, _convertAnonymize);
         }
+
+        if (M3Menu.Item("##uncompressed", "Uncompressed binary"))
+        {
+            ConvertLog(replay, ReplayLogFormat.BinaryUncompressed, _convertAnonymize);
+        }
+
+        if (M3Menu.Item("##compressed", "Compressed binary"))
+        {
+            ConvertLog(replay, ReplayLogFormat.BinaryCompressed, _convertAnonymize);
+        }
+
+        M3Menu.Divider();
+        M3Widgets.LabeledCheckbox("Anonymize during conversion", ref _convertAnonymize);
     }
 
     private void DrawEntriesOperations()
     {
-        if (_replayEntries.Count == 0)
-        {
-            return;
-        }
-
-        var dispose = false;
         var numSelected = 0;
-        for (var i = 0; i < _replayEntries.Count; ++i)
+        var numLoaded = 0;
+        foreach (var entry in _replayEntries)
         {
-            if (_replayEntries[i].Selected)
+            if (!entry.Disposed)
             {
-                ++numSelected;
-            }
-        }
-        var shouldSelectAll = _replayEntries.Count == 0 || numSelected < _replayEntries.Count;
-        if (ImGui.Button(shouldSelectAll ? "Select all" : "Unselect all"))
-        {
-            for (var i = 0; i < _replayEntries.Count; ++i)
-            {
-                _replayEntries[i].Selected = shouldSelectAll;
-            }
-        }
-        using (ImRaii.Disabled(numSelected == 0))
-        {
-            ImGui.SameLine();
-            if (ImGui.Button("Analyze selected"))
-            {
-                var selected = new List<ReplayEntry>(numSelected);
-                for (var i = 0; i < _replayEntries.Count; ++i)
+                ++numLoaded;
+                if (entry.Selected)
                 {
-                    if (_replayEntries[i].Selected)
-                    {
-                        selected.Add(_replayEntries[i]);
-                    }
-                }
-                _analysisEntries.Add(new((++_nextAnalysisId).ToString(), selected));
-            }
-            ImGui.SameLine();
-            if (ImGui.Button("Unload selected"))
-            {
-                for (var i = 0; i < _analysisEntries.Count; ++i)
-                {
-                    var a = _analysisEntries[i];
-                    for (var j = 0; j < a.Replays.Count; ++j)
-                    {
-                        if (a.Replays[j].Selected)
-                        {
-                            a.Dispose();
-                            break;
-                        }
-                    }
-                }
-
-                for (var i = 0; i < _replayEntries.Count; ++i)
-                {
-                    if (_replayEntries[i].Selected)
-                    {
-                        _replayEntries[i].Dispose();
-                        dispose = true;
-                    }
+                    ++numSelected;
                 }
             }
         }
-        ImGui.SameLine();
-        if (ImGui.Button("Unload all"))
+
+        M3Text.Draw($"{numSelected} of {numLoaded} selected", M3TextStyle.Muted);
+        var flow = new M3Flow();
+        var selectAll = numSelected < numLoaded;
+        if (ActionButton(ref flow, "##select_all", selectAll ? "Select all" : "Clear selection", M3ButtonStyle.Text, FontAwesomeIcon.CheckSquare, numLoaded > 0))
         {
-            for (var i = 0; i < _replayEntries.Count; ++i)
+            foreach (var entry in _replayEntries)
             {
-                _replayEntries[i].Dispose();
+                entry.Selected = !entry.Disposed && selectAll;
+            }
+        }
+
+        if (ActionButton(ref flow, "##analyze_selected", "Analyze selected", M3ButtonStyle.Tonal, FontAwesomeIcon.ChartLine, numSelected > 0))
+        {
+            var selected = new List<ReplayEntry>(numSelected);
+            foreach (var entry in _replayEntries)
+            {
+                if (!entry.Disposed && entry.Selected)
+                {
+                    selected.Add(entry);
+                }
+            }
+            _analysisEntries.Add(new((++_nextAnalysisId).ToString(), selected));
+        }
+
+        if (ActionButton(ref flow, "##unload_selected", "Unload selected", M3ButtonStyle.Text, FontAwesomeIcon.Times, numSelected > 0))
+        {
+            UnloadReplays(onlySelected: true);
+        }
+
+        if (ActionButton(ref flow, "##unload_all", "Unload all", M3ButtonStyle.Text, FontAwesomeIcon.Times, numLoaded > 0))
+        {
+            UnloadReplays(onlySelected: false);
+        }
+    }
+
+    private void UnloadReplays(bool onlySelected)
+    {
+        foreach (var analysis in _analysisEntries)
+        {
+            if (analysis.Disposed)
+            {
+                continue;
             }
 
-            for (var i = 0; i < _analysisEntries.Count; ++i)
+            foreach (var entry in analysis.Replays)
             {
-                _analysisEntries[i].Dispose();
+                if (!onlySelected || entry.Selected)
+                {
+                    analysis.Dispose();
+                    break;
+                }
             }
+        }
 
-            dispose = true;
-        }
-        if (dispose) // replays somehow don't get cleaned up correctly without this?
+        foreach (var entry in _replayEntries)
         {
-            Plugin.GarbageCollection();
+            if (!entry.Disposed && (!onlySelected || entry.Selected))
+            {
+                entry.Dispose();
+            }
         }
+
+        Plugin.GarbageCollection();
     }
 
     private void DrawNewEntry()
     {
-        ImGui.InputText("###path", ref _path, 500);
-        ImGui.SameLine();
-        if (ImGui.Button("..."))
+        M3Widgets.TextField("##replay_path", "File or folder path", ref _path, ContentWidth(), 500);
+        var flow = new M3Flow();
+        if (ActionButton(ref flow, "##browse", "Browse", M3ButtonStyle.Outlined, FontAwesomeIcon.FolderOpen))
         {
-            _fileDialog ??= new FileDialog("select_log", "Select file or directory", "Log files{.log},All files{.*}", _logDirectory, "", ".log", 1, false, ImGuiFileDialogFlags.SelectOnly);
-            // work around an oversight(?) in dalamud
-            // TODO: we should use FileDialogManager instead
-            _fileDialog.SelectionChanged += static (e, s) => { };
+            if (_fileDialog == null)
+            {
+                _fileDialog = new FileDialog("select_log", "Select file or directory", "Log files{.log},All files{.*}", _logDirectory, "", ".log", 1, false, ImGuiFileDialogFlags.SelectOnly);
+                _fileDialog.SelectionChanged += static (e, s) => { };
+            }
             _fileDialog.Show();
         }
 
         var cleanPath = GetCleanPath();
-        ImGui.SameLine();
-        using (ImRaii.Disabled(cleanPath.Length == 0 || HasReplayEntry(cleanPath)))
+        var hasPath = cleanPath.Length > 0;
+        if (ActionButton(ref flow, "##open", "Open", M3ButtonStyle.Filled, FontAwesomeIcon.Play, hasPath && !HasReplayEntry(cleanPath)))
         {
-            if (ImGui.Button("Open"))
-            {
-                _path = cleanPath;
-                _replayEntries.Add(new(cleanPath, true, _parseThrottle));
-            }
+            _path = cleanPath;
+            _replayEntries.Add(new(cleanPath, true, _parseThrottle));
         }
-        ImGui.SameLine();
-        using (ImRaii.Disabled(cleanPath.Length == 0 || HasAnalysisEntry(cleanPath)))
+
+        if (ActionButton(ref flow, "##load_all", "Load all", M3ButtonStyle.Tonal, FontAwesomeIcon.FileImport, hasPath))
         {
-            if (ImGui.Button("Analyze all"))
-            {
-                _path = cleanPath;
-                var replays = LoadAll(cleanPath);
-                if (replays.Count > 0)
-                {
-                    _analysisEntries.Add(new(cleanPath, replays));
-                }
-            }
+            _path = cleanPath;
+            LoadAll(cleanPath);
         }
-        ImGui.SameLine();
-        using (ImRaii.Disabled(cleanPath.Length == 0))
+
+        if (ActionButton(ref flow, "##analyze_all", "Analyze all", M3ButtonStyle.Text, FontAwesomeIcon.ChartLine, hasPath && !HasAnalysisEntry(cleanPath)))
         {
-            if (ImGui.Button("Load all"))
+            _path = cleanPath;
+            var replays = LoadAll(cleanPath);
+            if (replays.Count > 0)
             {
-                _path = cleanPath;
-                LoadAll(cleanPath);
+                _analysisEntries.Add(new(cleanPath, replays));
             }
         }
     }

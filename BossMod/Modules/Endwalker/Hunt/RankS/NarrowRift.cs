@@ -54,7 +54,10 @@ class EmptyPromise(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (caster != Module.PrimaryActor)
+        {
             return;
+        }
+
         switch (spell.Action.ID)
         {
             case (uint)AID.EmptyPromiseCircle:
@@ -77,7 +80,9 @@ class EmptyPromise(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (caster == Module.PrimaryActor && _pendingShapes.Count > 0)
+        {
             _pendingShapes.RemoveAt(0);
+        }
     }
 }
 
@@ -100,7 +105,10 @@ class VanishingRay(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (caster != Module.PrimaryActor)
+        {
             return;
+        }
+
         switch (spell.Action.ID)
         {
             case (uint)AID.VanishingRayStart:
@@ -118,7 +126,9 @@ class ContinualMeddling(BossModule module) : Components.StatusDrivenForcedMarch(
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Module.PrimaryActor.CastInfo != null && Module.PrimaryActor.CastInfo.IsSpell() && Module.PrimaryActor.CastInfo.Action.ID is (uint)AID.ContinualMeddlingFR or (uint)AID.ContinualMeddlingFL or (uint)AID.ContinualMeddlingBL or (uint)AID.ContinualMeddlingBR)
+        {
             hints.Add("Apply march debuffs");
+        }
     }
 }
 
@@ -133,5 +143,5 @@ class NarrowRiftStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10622)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10622)]
 public class NarrowRift(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

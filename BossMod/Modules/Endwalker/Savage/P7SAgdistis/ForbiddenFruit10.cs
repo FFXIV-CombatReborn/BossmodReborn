@@ -24,7 +24,10 @@ sealed class ForbiddenFruit10(BossModule module) : ForbiddenFruitCommon(module, 
     {
         var slot = TryAssignTether(source, tether);
         if (slot < 0)
+        {
             return;
+        }
+
         var safe = tether.ID switch
         {
             (uint)TetherID.Bull => _bullPlatforms,

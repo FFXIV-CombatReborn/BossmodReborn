@@ -9,7 +9,35 @@ sealed class P2Incinerate(BossModule module) : Components.Cleave(module, (uint)A
 sealed class P3RockBuster(BossModule module) : Components.Cleave(module, (uint)AID.RockBuster, new AOEShapeCone(10.55f, 60f.Degrees()), [(uint)OID.Titan]); // TODO: verify angle
 sealed class P3MountainBuster(BossModule module) : Components.Cleave(module, (uint)AID.MountainBuster, new AOEShapeCone(15.55f, 45f.Degrees()), [(uint)OID.Titan]); // TODO: verify angle
 sealed class P3WeightOfTheLand(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WeightOfTheLandAOE, 6f);
-sealed class P3Tumult(BossModule module) : Components.CastCounter(module, (uint)AID.Tumult);
+sealed class P3Tumult(BossModule module) : Components.CastCounter(module, (uint)AID.Tumult)
+{
+    private DateTime _next;
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            _next = WorldState.FutureTime(1.1d);
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_next != default)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), _next);
+        }
+    }
+}
+
+sealed class Raidwides : Components.RaidwideCasts
+{
+    public Raidwides(BossModule module) : base(module, [(uint)AID.AerialBlast, (uint)AID.Hellfire, (uint)AID.EarthenFury, (uint)AID.TankPurge, (uint)AID.Ultima])
+    {
+        KeepOnPhaseChange = true;
+    }
+}
 sealed class P4Blight(BossModule module) : Components.CastCounter(module, (uint)AID.Blight);
 sealed class P4HomingLasers(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.HomingLasers, 4f);
 sealed class P4DiffractiveLaser(BossModule module) : Components.Cleave(module, (uint)AID.DiffractiveLaser, new AOEShapeCone(18f, 45f.Degrees()), [(uint)OID.UltimaWeapon]); // TODO: verify angle
@@ -20,7 +48,7 @@ sealed class P5AetherochemicalLaser(BossModule module) : Components.SimpleAOEGro
 
 sealed class P5LightPillar(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LightPillarAOE, 3); // TODO: consider showing circle around baiter
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.Garuda, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 539u, NameID = 2137u, PlanLevel = 70)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", PrimaryActorOID = (uint)OID.Garuda, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 539u, NameID = 2137u, PlanLevel = 70)]
 public sealed class UWU : BossModule
 {
     public UWU(WorldState ws, Actor primary) : this(ws, primary, BuildArena())

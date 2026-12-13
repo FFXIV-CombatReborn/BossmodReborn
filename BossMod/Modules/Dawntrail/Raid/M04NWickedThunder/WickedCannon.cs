@@ -13,14 +13,20 @@ sealed class WickedCannon(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes)[..max];
 
         ref var aoe = ref aoes[0];
 
         if (count > 1)
+        {
             aoe.Color = Colors.Danger;
+        }
+
         aoe.Risky = true;
 
         return aoes;
@@ -50,12 +56,15 @@ sealed class WickedCannon(BossModule module) : Components.GenericAOEs(module)
             _aoes.Add(new(rect, Module.PrimaryActor.Position, rotation, WorldState.FutureTime(currentDelays[_aoes.Count]), risky: false));
         }
         if (status.ID == (uint)SID.WickedCannon && currentDelays.Length > _aoes.Count)
+        {
             AddAOE(status.Extra);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.WickedCannon1:
@@ -66,5 +75,6 @@ sealed class WickedCannon(BossModule module) : Components.GenericAOEs(module)
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }

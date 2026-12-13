@@ -15,6 +15,7 @@ public enum OID : uint
     OpenFetter2 = 0x1E9733, // R0.500, x?, EventObj type
     MagickedFetter1 = 0x1E9736, // R2.000, x?, EventObj type
     MagickedFetter2 = 0x1E9737, // R2.000, x?, EventObj type
+    SlabberVoidzone = 0x1E968C, // R=0.500
 }
 
 public enum AID : uint

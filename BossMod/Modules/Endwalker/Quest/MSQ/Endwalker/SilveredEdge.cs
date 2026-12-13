@@ -42,7 +42,9 @@ sealed class SilveredEdge(BossModule module) : Components.GenericAOEs(module)
         {
             casting = false;
             if (Raid.Player() is Actor player)
+            {
                 _rotation = Angle.FromDirection(player.Position - caster.Position);
+            }
         }
     }
 
@@ -61,6 +63,8 @@ sealed class SilveredEdge(BossModule module) : Components.GenericAOEs(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!casting)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }

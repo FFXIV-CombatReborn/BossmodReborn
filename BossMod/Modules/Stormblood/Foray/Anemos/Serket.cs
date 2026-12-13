@@ -8,10 +8,10 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10840,
+    AutoAttack = 10840, // attack, single-target
 
-    VenomShotVisual = 10699,
-    VenomShot = 10700
+    VenomShotVisual = 10699, // Venom Shot, 5.0s base cast, single-target
+    VenomShot = 10700 // spread on cast targets
 }
 
 sealed class VenomShot(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.VenomShot, 5f);

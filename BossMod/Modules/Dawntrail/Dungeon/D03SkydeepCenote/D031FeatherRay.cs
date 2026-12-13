@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x41D3, // R5.0
     AiryBubble = 0x41D4, // R1.1-2.2
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -28,6 +28,11 @@ public enum AID : uint
     WaterWave = 38185, // Helper->self, 5.0s cast, range 68 width 32 rect, only affects the bubbles
     Burst = 36738, // AiryBubble->self, 1.5s cast, range 6 circle
     TroubleBubbles = 38787 // Boss->self, 3.0s cast, single-target
+}
+
+public enum IconID : uint
+{
+    Nuisance = 514, // player/41F6/41EB/41F8->self
 }
 
 sealed class HydroRing(BossModule module) : Components.GenericAOEs(module)
@@ -165,7 +170,9 @@ sealed class Burst(BossModule module) : Components.GenericAOEs(module)
             {
                 var b = bubbles[i];
                 if (b.HitboxRadius != 1.1f)
+                {
                     _aoes.Add(new(circle, b.Position + new WDir(offset, default), default, Module.CastFinishAt(spell, 3.4d)));
+                }
             }
         }
     }

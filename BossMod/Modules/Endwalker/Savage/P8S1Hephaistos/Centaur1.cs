@@ -20,7 +20,9 @@ sealed class UpliftStompDead : Components.UniformStackSpread
         {
             Stacks.Clear();
             if (Raid.WithoutSlot().FarthestFrom(Module.PrimaryActor.Position) is var target && target != null)
+            {
                 AddStack(target);
+            }
         }
         base.Update();
     }

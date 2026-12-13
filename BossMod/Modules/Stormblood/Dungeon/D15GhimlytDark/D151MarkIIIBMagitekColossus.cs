@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x25DA, // R3.5
     FireVoidzone = 0x1EA1A1, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x10, Helper type
 }
 
 public enum AID : uint
@@ -61,13 +61,17 @@ class MagitektSlashRotation(BossModule module) : Components.GenericRotatingAOE(m
             _activation = Module.CastFinishAt(spell, 2.2d);
         }
         if (_rotation != default)
+        {
             InitIfReady();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.MagitekSlashFirst or (uint)AID.MagitekSlashRest)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 
     private void InitIfReady()
@@ -90,7 +94,10 @@ class MagitektSlashVoidzone(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorEState(Actor actor, ushort state)
     {
         if (actor.OID != (uint)OID.FireVoidzone)
+        {
             return;
+        }
+
         if (state == 0x001)
         {
             _aoes.Add(new(MagitektSlashRotation.Cone, D151MarkIIIBMagitekColossus.ArenaCenter, actor.Rotation));
@@ -132,7 +139,7 @@ class D151MarkIIIBMagitekColossusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 611, NameID = 7855, SortOrder = 1)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 611, NameID = 7855, SortOrder = 1)]
 public class D151MarkIIIBMagitekColossus(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly WPos ArenaCenter = new(-180.569f, 68.523f);

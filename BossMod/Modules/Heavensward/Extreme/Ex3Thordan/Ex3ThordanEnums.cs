@@ -19,7 +19,7 @@ public enum OID : uint
     MeteorCircle = 0x1461, // R1.0- big middle meteor
     CometCircle = 0x1462, // R1.0 - small meteors in a circle
 
-    HiemalStorm = 0x1E9729,
+    HiemalStorm = 0x1E9729, // R0.500, EventObj type, spawn during fight
 
     DragonEyeN = 0x1E9E27, // R2.0
     DragonEyeNE = 0x1E9E28, // R2.0
@@ -111,9 +111,9 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    DamageUp = 290,
-    SwordOfTheHeavens = 944,
-    ShieldOfTheHeavens = 945
+    DamageUp = 290, // Damage dealt is increased.
+    SwordOfTheHeavens = 944, // Damage dealt by self and nearby allies is increased.
+    ShieldOfTheHeavens = 945 // Damage taken by self and all nearby allies is reduced.
 }
 
 public enum IconID : uint
@@ -130,6 +130,6 @@ public enum IconID : uint
 public enum TetherID : uint
 {
     ThordanInvul = 1,
-    SpiralPierce = 5,
+    SpiralPierce = 5, // tethered bait
     BurningChains = 9
 }

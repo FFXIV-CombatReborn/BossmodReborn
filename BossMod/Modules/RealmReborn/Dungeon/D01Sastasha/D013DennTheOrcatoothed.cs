@@ -42,15 +42,23 @@ class TrashSpawning(BossModule module) : BossComponent(module)
     private static readonly AOEShapeRect _rippleShape = new(6, 2, 0, _rippleDirectionOffset);
 
     // Using bitwise check to determine if the ripple state matches 0x00040000 (to indicate active spawn)
-    private IEnumerable<Actor?> ActiveRipples => _ripples.Where((ripple, index) => ripple != null && (_rippleStates[index] & 0x00040000) == 0x00040000);
+    private bool RippleActive(int index) => _ripples[index] != null && (_rippleStates[index] & 0x00040000) == 0x00040000;
 
     public override void Update()
     {
         // Loop through all possible ripple OIDs to populate the _ripples array
         for (var i = 0; i < _ripples.Length; ++i)
         {
-            var oid = (uint)((uint)OID.UnnaturalRipples1 + i);
-            _ripples[i] ??= Module.Enemies(oid).FirstOrDefault();
+            if (_ripples[i] != null)
+            {
+                continue;
+            }
+
+            var ripples = Module.Enemies((uint)OID.UnnaturalRipples1 + (uint)i);
+            if (ripples.Count != 0)
+            {
+                _ripples[i] = ripples[0];
+            }
         }
     }
 
@@ -70,18 +78,22 @@ class TrashSpawning(BossModule module) : BossComponent(module)
     // Add hint if active ripples exist
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        if (ActiveRipples.Any())
+        for (var i = 0; i < _ripples.Length; ++i)
         {
-            hints.Add("Adds spawning soon!");
+            if (RippleActive(i))
+            {
+                hints.Add("Adds spawning soon!");
+                return;
+            }
         }
     }
 
     // Drawing the ripple shapes where adds will spawn
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
-        foreach (var ripple in ActiveRipples)
+        for (var i = 0; i < _ripples.Length; ++i)
         {
-            if (ripple != null)
+            if (RippleActive(i) && _ripples[i] is Actor ripple)
             {
                 // Apply the offset
                 var offsetPosition = ripple.Position + _rippleOffset;

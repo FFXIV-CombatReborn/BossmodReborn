@@ -12,7 +12,7 @@ public enum OID : uint
     DarkblazeTwister = 0x3547, // R2.5, spawned mid fight, tornadoes
     TwisterVoidzone = 0x1EA1FA, // R0.5
     SparkfledgedHelper = 0x3800, // R2.3, spawned mid fight, have weird kind... - look like "eyes" during death toll?..
-    Helper = 0x233C
+    Helper = 0x233C // x45
 }
 
 public enum AID : uint
@@ -98,7 +98,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    DeathsToll = 2762,
+    DeathsToll = 2762, // Cursed to die. Know the pain of death or face it in sooth.
     Invincibility = 775, // none->DarkenedFire, extra=0x0
 }
 

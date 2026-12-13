@@ -13,7 +13,9 @@ sealed class P1FlameThrower(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         var max = count > 2 ? 2 : count;
@@ -33,7 +35,9 @@ sealed class P1FlameThrower(BossModule module) : Components.GenericAOEs(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (AOEs.Count == 0 || NumCasts > 0)
+        {
             return;
+        }
 
         var group = _pantokrator != null ? _pantokrator.PlayerStates[pcSlot].Group : 0;
         if (group > 0)
@@ -41,7 +45,9 @@ sealed class P1FlameThrower(BossModule module) : Components.GenericAOEs(module)
             var flame1Dir = AOEs.Ref(0).Rotation - Module.PrimaryActor.Rotation;
             // if ne/sw, set of safe cones is offset by 1 rotation
             if (_config.P1PantokratorNESW)
+            {
                 flame1Dir += 60f.Degrees();
+            }
 
             var dir = flame1Dir.Normalized().Deg switch
             {
@@ -54,7 +60,10 @@ sealed class P1FlameThrower(BossModule module) : Components.GenericAOEs(module)
             };
             // undo direction adjustment to correct target safe spot
             if (_config.P1PantokratorNESW)
+            {
                 dir -= 60f.Degrees();
+            }
+
             var offset = 12f * (Module.PrimaryActor.Rotation + dir).ToDirection();
             var pos = group == 1 ? Arena.Center + offset : Arena.Center - offset;
             Arena.ZoneCircleOutline(pos, 1f, Colors.Safe);
@@ -102,7 +111,9 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
 
         var ps = PlayerStates[slot];
         if (ps.Order == 0)
+        {
             return;
+        }
 
         var stackOrder = NextStackOrder();
         if (ps.Order == NextSpreadOrder())
@@ -114,7 +125,9 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
             var stackTargetSlot = Array.FindIndex(PlayerStates, s => s.Order == stackOrder && s.Group == ps.Group);
             var stackTarget = Raid[stackTargetSlot];
             if (stackTarget != null && !_stackShape.Check(actor.Position, Module.PrimaryActor.Position, Angle.FromDirection(stackTarget.Position - Module.PrimaryActor.Position)))
+            {
                 hints.Add("Stack!");
+            }
         }
     }
 
@@ -207,6 +220,8 @@ sealed class P1WaveCannonKyrios(BossModule module) : Components.GenericBaitAway(
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.WaveCannonKyrios)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape));
+        }
     }
 }

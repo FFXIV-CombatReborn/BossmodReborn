@@ -12,7 +12,10 @@ sealed class Hotspot(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         var last = count - 1;
@@ -25,7 +28,10 @@ sealed class Hotspot(BossModule module) : Components.GenericAOEs(module)
             if (i == NumCasts)
             {
                 if (i != last)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
@@ -90,7 +96,9 @@ sealed class Hotspot(BossModule module) : Components.GenericAOEs(module)
         base.AddAIHints(slot, actor, assignment, hints);
         var count = AOEs.Count;
         if (count == 0 || count == 16 && NumCasts >= 15 || count == 8 && NumCasts >= 7 || _kb != null && _kb.State.Count != 0)
+        {
             return;
+        }
         // force ai to stay close to the borders of the 4 panels since there is usually just 1.2s between hits
         hints.AddForbiddenZone(new SDInvertedCross(Arena.Center, default, 20f, 1f), DateTime.MaxValue);
     }

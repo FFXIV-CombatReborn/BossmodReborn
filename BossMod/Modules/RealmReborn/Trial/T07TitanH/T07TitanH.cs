@@ -6,7 +6,7 @@ public enum OID : uint
     GraniteGaol = 0x5E1, // spawn during fight
     BombBoulder = 0x5A3, // spawn during fight
     TitansHeart = 0x5E4, // Part type, spawn during fight
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint
@@ -35,7 +35,7 @@ class Hints(BossModule module) : BossComponent(module)
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        var heartExists = ((T07TitanH)Module).ActiveHeart.Any();
+        var heartExists = ((T07TitanH)Module).HeartActive;
         if (_heartSpawn == default && heartExists)
         {
             _heartSpawn = WorldState.CurrentTime;
@@ -60,12 +60,19 @@ class Geocrush(BossModule module) : Components.GenericAOEs(module, (uint)AID.Geo
     private AOEShapeCircle? _inner;
     private DateTime _innerFinish;
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_outer != null)
-            return new AOEInstance[1] { new(_outer, Arena.Center) };
+        {
+            _oneAOEInstance[0] = new(_outer, Arena.Center);
+            return _oneAOEInstance;
+        }
         if (_inner != null)
-            return new AOEInstance[1] { new(_inner, Arena.Center, default, _innerFinish) };
+        {
+            _oneAOEInstance[0] = new(_inner, Arena.Center, default, _innerFinish);
+            return _oneAOEInstance;
+        }
         return [];
     }
 
@@ -115,11 +122,26 @@ class T07TitanHStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 60, NameID = 1801)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 60, NameID = 1801)]
 public class T07TitanH : BossModule
 {
     private readonly List<Actor> _heart;
-    public IEnumerable<Actor> ActiveHeart => _heart.Where(h => h.IsTargetable && !h.IsDead);
+    public bool HeartActive
+    {
+        get
+        {
+            var count = _heart.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                var a = _heart[i];
+                if (a.IsTargetable && !a.IsDead)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     public T07TitanH(WorldState ws, Actor primary) : base(ws, primary, default, new ArenaBoundsCircle(25))
     {

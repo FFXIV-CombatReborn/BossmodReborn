@@ -42,7 +42,9 @@ sealed class Constrictor(BossModule module) : Components.GenericAOEs(module)
         _act2Active = hasVessels;
 
         if (!_act2Active && _aoes.Count > 0)
+        {
             _aoes.Clear();
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -57,6 +59,8 @@ sealed class Constrictor(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Constrictor3)
+        {
             _aoes.Clear();
+        }
     }
 }

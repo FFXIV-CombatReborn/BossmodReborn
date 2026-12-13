@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x3416, // R=6.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 public enum AID : uint
 {
@@ -24,8 +24,8 @@ public enum AID : uint
 
 public enum IconID : uint
 {
-    SniperCannon1 = 79,
-    SniperCannon4 = 82
+    SniperCannon1 = 79, // player
+    SniperCannon4 = 82 // player
 }
 
 sealed class AutoMobileSniperCannon(BossModule module) : Components.GenericBaitAway(module, (uint)AID.AutoMobileSniperCannon2)

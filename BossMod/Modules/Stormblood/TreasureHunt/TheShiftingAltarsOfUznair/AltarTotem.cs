@@ -44,7 +44,9 @@ class FlamesOfFury(BossModule module) : Components.VoidzoneAtCastTarget(module, 
         var enemies = module.Enemies((uint)OID.FireVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -52,7 +54,9 @@ class FlamesOfFury(BossModule module) : Components.VoidzoneAtCastTarget(module, 
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -65,13 +69,18 @@ class FlamesOfFuryBait(BossModule module) : Components.GenericBaitAway(module, c
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Baitaway)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, circle));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FlamesOfFury)
+        {
             ++NumCasts;
+        }
+
         if (NumCasts == 3)
         {
             CurrentBaits.Clear();
@@ -83,17 +92,26 @@ class FlamesOfFuryBait(BossModule module) : Components.GenericBaitAway(module, c
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (CurrentBaits.Count != 0 && CurrentBaits[0].Target == actor)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 17.5f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
+
         if (CurrentBaits[0].Target != actor)
+        {
             base.AddHints(slot, actor, hints);
+        }
         else
+        {
             hints.Add("Bait away! (3 times)");
+        }
     }
 }
 

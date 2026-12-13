@@ -2,34 +2,34 @@ namespace BossMod.Heavensward.Dungeon.D01DuskVigil.D013Opinicus;
 
 public enum OID : uint
 {
-    Boss = 0xE8D,
-    Rubble1 = 0xE8E,
-    Rubble2 = 0x12EE,
-    Rubble3 = 0x13A7,
-    Rubble4 = 0x13A8,
-    Rubble5 = 0x13A9,
-    Rubble6 = 0x12EF,
-    WhirlingGaol = 0x10A3
+    Boss = 0xE8D, // R=4.600
+    Rubble1 = 0xE8E, // R=2.500
+    Rubble2 = 0x12EE, // R=2.500
+    Rubble3 = 0x13A7, // R=2.500
+    Rubble4 = 0x13A8, // R=2.500
+    Rubble5 = 0x13A9, // R=2.500
+    Rubble6 = 0x12EF, // R=2.500
+    WhirlingGaol = 0x10A3 // R=1.000
 }
 
 public enum AID : uint
 {
-    AutoAttack = 871,
-    GoldenTalons = 3692,
-    Freefall = 3693,
-    AlpineDraft = 3694,
-    WhirlingGaolVisual = 3695,
-    WindsOfWinter = 3696,
-    WhirlingGaol = 3697,
+    AutoAttack = 871, // Boss->player, no cast, single-target
+    GoldenTalons = 3692, // Boss->player, 5.0s cast, single-target
+    Freefall = 3693, // Boss->players, 5.0s cast, range 8 circle
+    AlpineDraft = 3694, // Boss->self, 2.5s cast, range 60+R width 5 rect
+    WhirlingGaolVisual = 3695, // Boss->self, 6.0s cast, single-target
+    WindsOfWinter = 3696, // Winds of Winter, 6.0s base cast
+    WhirlingGaol = 3697, // Whirling Gaol, 6.0s base cast, 8y circle
     Imprison = 3698,
     Whirligig = 3699,
-    FallingRubble = 3700
+    FallingRubble = 3700 // 4.5y circle
 }
 
 public enum IconID : uint
 {
-    GoldenTalons = 218,
-    Freefall = 499
+    GoldenTalons = 218, // player->self
+    Freefall = 499 // player->self
 }
 
 sealed class GoldenTalons(BossModule module) : Components.SingleTargetCast(module, (uint)AID.GoldenTalons);
@@ -72,7 +72,9 @@ sealed class Freefall(BossModule module) : Components.SpreadFromCastTargets(modu
             }
         }
         if (!found)
+        {
             return;
+        }
 
         var rubble = Module.Enemies(D013Opinicus.RubbleOIDs);
         var count = rubble.Count;
@@ -80,7 +82,9 @@ sealed class Freefall(BossModule module) : Components.SpreadFromCastTargets(modu
         {
             var r = rubble[i];
             if (!r.IsDeadOrDestroyed)
+            {
                 hints.AddForbiddenZone(new SDCircle(r.Position, SpreadRadius + r.HitboxRadius), activation);
+            }
         }
     }
 }
@@ -98,7 +102,9 @@ sealed class WhirlingGaol(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.WhirlingGaol)
+        {
             _aoes.Add(new(_shape, actor.Position, default, WorldState.FutureTime(6d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -122,7 +128,9 @@ sealed class WhirlingGaol(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.WhirlingGaol)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -132,8 +140,13 @@ sealed class WindsOfWinter(BossModule module) : Components.CastLineOfSightAOE(mo
     {
         var rubble = Module.Enemies(D013Opinicus.RubbleOIDs);
         for (var i = rubble.Count - 1; i >= 0; --i)
+        {
             if (rubble[i].IsDeadOrDestroyed)
+            {
                 rubble.RemoveAt(i);
+            }
+        }
+
         return CollectionsMarshal.AsSpan(rubble);
     }
 }
@@ -151,7 +164,9 @@ sealed class Imprison(BossModule module) : Components.GenericLineOfSightAOE(modu
             {
                 var r = rubble[i];
                 if (!r.IsDeadOrDestroyed)
+                {
                     blockers.Add((r.Position, r.HitboxRadius));
+                }
             }
             var activation = WorldState.FutureTime(8.9d);
             Modify(actor.Position, blockers, activation);

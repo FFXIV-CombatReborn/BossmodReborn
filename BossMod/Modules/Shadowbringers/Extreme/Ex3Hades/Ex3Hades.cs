@@ -2,124 +2,124 @@ namespace BossMod.Shadowbringers.Extreme.Ex3Hades;
 
 public enum OID : uint
 {
-    Boss = 0x2C1C,
-    HadesGiant = 0x2C1D,
-    HadesFinal = 0x2C1E,
-    Helper = 0x233C,
-    ShadowOfTheAncients = 0x2C23,
-    NabrialesShade = 0x2C24,
-    LahabreasShade = 0x2C25,
-    IgeyorhmsShade = 0x2C26,
-    AscianPrimesShade = 0x2C27,
-    AetherialGaol = 0x2C28,
-    CombinedShades = 0x2C57,
-    CometMarker = 0x1EAE95
+    Boss = 0x2C1C, // R=6.750
+    HadesGiant = 0x2C1D, // R=20.000
+    HadesFinal = 0x2C1E, // R=19.992
+    Helper = 0x233C, // R=0.500
+    ShadowOfTheAncients = 0x2C23, // R=1.250
+    NabrialesShade = 0x2C24, // R=1.000
+    LahabreasShade = 0x2C25, // R=1.000
+    IgeyorhmsShade = 0x2C26, // R=1.000
+    AscianPrimesShade = 0x2C27, // R=3.800
+    AetherialGaol = 0x2C28, // R=8.000
+    CombinedShades = 0x2C57, // R=0.500
+    CometMarker = 0x1EAE95 // R=0.500
 }
 
 public enum AID : uint
 {
-    AncientDouble = 18341,
-    RavenousAssault = 18342,
-    RavenousAssaultRepeat = 18343,
-    ShadowSpreadVisual = 18344,
-    ShadowSpreadFirst = 18345,
-    ShadowSpreadSecond = 18346,
-    BadFaithVisual1 = 18347,
-    BadFaithVisual2 = 18348,
-    BadFaith1 = 18349,
-    BadFaith2 = 18350,
-    BadFaith3 = 18351,
-    BadFaith4 = 18352,
-    BrokenFaithVisual = 18353,
-    BrokenFaith = 18354,
-    ArcaneUtterance = 18355,
-    ArcaneControl = 18356,
-    MagicChakram = 18357,
-    MagicSpear = 18358,
-    AncientDarkIV = 18359,
-    QuakeIII = 18360,
-    CometFail = 18361,
-    DarkII = 18362,
-    AncientDarkness = 18363,
-    AncientWaterIII = 18364,
-    BlizzardSphere = 18365,
-    FireSphere = 18366,
-    Annihilation = 18367,
-    FireIV = 18370,
-    BlizzardIV = 18371,
-    DarkFreezeVisual = 18372,
-    DarkFreeze = 18373,
-    DarkFlameVisual = 18374,
-    DarkFlame = 18375,
-    UniversalManipulation = 18376,
-    ForkedLightning = 18377,
-    AncientCircle = 18378,
-    DeathShriek = 18379,
-    Blight = 18380,
-    MegiddoFlameVisual = 18381,
-    MegiddoFlame = 18383,
-    ShadowFlare = 18384,
-    HeightOfChaos = 18385,
-    AncientEruptionVisual = 18386,
-    AncientEruption = 18387,
-    ShadowFlareEnrage = 18388,
-    AgainTheMajestic = 18389,
-    CaptivityVisual = 18390,
-    Captivity = 18391,
-    ChorusOfTheLost = 18395,
-    CometFailGiant = 18397,
-    AgainTheMartyr = 18398,
-    WailOfTheLost = 18401,
-    AgainTheAbyssalCelebrant = 18402,
-    Bident = 18403,
-    BidentShadowSpread = 18404,
-    BidentShadowSpreadRepeat = 18405,
-    NetherBlast = 18406,
-    BidentMegiddoFlame = 18408,
-    DarkSeal = 18409,
-    ShadowStream = 18410,
-    PolydegmonsPurgationVisual = 18411,
-    PolydegmonsPurgation1 = 18412,
-    PolydegmonsPurgation2 = 18413,
-    Titanomachy = 18415,
-    DarkCurrentVisual = 18416,
-    DarkCurrentFirst = 18417,
-    DarkCurrentRest = 18418,
-    Gigantomachy = 18419,
-    QuadrastrikeVisual = 18420,
-    QuadrastrikeRaidwide1 = 18421,
-    QuadrastrikeTower = 18422,
-    GigantomachyEnrage = 18425,
-    ShadowFlareRaidwide = 18428,
-    ShadowFlareRaidwideEnrage = 18429,
-    LifeInCaptivity = 18760,
-    BlackCauldron = 18762,
-    Comet = 18769,
-    CometGiant = 18770
+    AncientDouble = 18341, // Boss->self, 3.0s cast, single-target
+    RavenousAssault = 18342, // baited AoE
+    RavenousAssaultRepeat = 18343, // Ravenous Assault, 5y circle
+    ShadowSpreadVisual = 18344, // Boss->self, 5.0s cast, single-target
+    ShadowSpreadFirst = 18345, // Helper->self, no cast, range 40 ?-degree cone
+    ShadowSpreadSecond = 18346, // Helper->self, 2.4s cast, range 40 ?-degree cone
+    BadFaithVisual1 = 18347, // Boss->self, 5.0s cast, single-target
+    BadFaithVisual2 = 18348, // Bad Faith, 5.0s base cast, single-target
+    BadFaith1 = 18349, // Helper->self, 5.0s cast, range 20 width 20 rect
+    BadFaith2 = 18350, // Bad Faith, 5.0s base cast, 20y line, 20y wide
+    BadFaith3 = 18351, // Bad Faith, 3.0s base cast, 20y line, 20y wide
+    BadFaith4 = 18352, // Helper->self, 3.0s cast, range 20 width 20 rect
+    BrokenFaithVisual = 18353, // Broken Faith, 3.0s base cast, single-target
+    BrokenFaith = 18354, // Broken Faith, 10y circle
+    ArcaneUtterance = 18355, // Arcane Utterance, 3.0s base cast, single-target
+    ArcaneControl = 18356, // Arcane Control, 5.0s base cast, single-target
+    MagicChakram = 18357, // Magic Chakram, 10y circle
+    MagicSpear = 18358, // Magic Spear, 40y line, 20y wide
+    AncientDarkIV = 18359, // Ancient Dark IV, 3.0s base cast, 100y circle
+    QuakeIII = 18360, // NabrialesShade->self, 28.0s cast, range 55 circle
+    CometFail = 18361, // Helper->self, no cast, range 50 circle
+    DarkII = 18362, // ShadowOfTheAncients->self/players, 8.0s cast, range 50 ?-degree cone
+    AncientDarkness = 18363, // ShadowOfTheAncients->player, 5.0s cast, range 5 circle
+    AncientWaterIII = 18364, // ShadowOfTheAncients->player, 5.0s cast, range 6 circle
+    BlizzardSphere = 18365, // IgeyorhmsShade->self, 5.0s cast, single-target
+    FireSphere = 18366, // LahabreasShade->self, 5.0s cast, single-target
+    Annihilation = 18367, // CombinedShades->self, 5.0s cast, range 100 circle
+    FireIV = 18370, // LahabreasShade->player, 4.0s cast, single-target
+    BlizzardIV = 18371, // IgeyorhmsShade->player, 4.0s cast, single-target
+    DarkFreezeVisual = 18372, // ShadowOfTheAncients->self, 8.0s cast, single-target
+    DarkFreeze = 18373, // Helper->players, no cast, range 6 circle
+    DarkFlameVisual = 18374, // ShadowOfTheAncients->self, 8.0s cast, single-target
+    DarkFlame = 18375, // Helper->players, no cast, range 6 circle
+    UniversalManipulation = 18376, // Universal Manipulation, 10.0s base cast
+    ForkedLightning = 18377, // Forked Lightning, 8y circle
+    AncientCircle = 18378, // Helper->self, no cast, range ?-20 donut
+    DeathShriek = 18379, // Death Shriek, 40y circle
+    Blight = 18380, // AscianPrimesShade->self, 17.0s cast, range 40 circle
+    MegiddoFlameVisual = 18381, // Megiddo Flame, 5.0s base cast, single-target
+    MegiddoFlame = 18383, // Megiddo Flame, 50y line + hitbox, 8y wide
+    ShadowFlare = 18384, // Shadow Flare, 4.0s base cast, 40y circle
+    HeightOfChaos = 18385, // baited AoE
+    AncientEruptionVisual = 18386, // Ancient Eruption, 2.3s base cast, single-target
+    AncientEruption = 18387, // 5y circle
+    ShadowFlareEnrage = 18388, // Shadow Flare, 10.0s base cast, 40y circle
+    AgainTheMajestic = 18389, // HadesGiant->self, 4.0s cast, single-target
+    CaptivityVisual = 18390, // HadesGiant->self, 5.0s cast, single-target
+    Captivity = 18391, // Captivity, 8y circle
+    ChorusOfTheLost = 18395, // HadesGiant->self, 25.0s cast, range 100 circle
+    CometFailGiant = 18397, // Comet, 50y circle
+    AgainTheMartyr = 18398, // Again the Martyr, 4.0s base cast, single-target
+    WailOfTheLost = 18401, // Wail of the Lost, 4.0s base cast, 100y circle
+    AgainTheAbyssalCelebrant = 18402, // Again the Abyssal Celebrant, 4.0s base cast, single-target
+    Bident = 18403, // Bident, 5.0s base cast, single-target
+    BidentShadowSpread = 18404, // 40y 30° cone
+    BidentShadowSpreadRepeat = 18405, // Shadow Spread, 40y cone
+    NetherBlast = 18406, // Nether Blast, 6y circle
+    BidentMegiddoFlame = 18408, // Megiddo Flame, 50y line + hitbox, 8y wide
+    DarkSeal = 18409, // Dark Seal, 3.0s base cast, single-target
+    ShadowStream = 18410, // Shadow Stream, 5.0s base cast, 100y line, 16y wide
+    PolydegmonsPurgationVisual = 18411, // Polydegmon's Purgation, 5.0s base cast, single-target
+    PolydegmonsPurgation1 = 18412, // Polydegmon's Purgation, 5.0s base cast, 100y line, 16y wide
+    PolydegmonsPurgation2 = 18413, // Polydegmon's Purgation, 5.0s base cast, 100y line, 16y wide
+    Titanomachy = 18415, // Titanomachy, 4.0s base cast, 100y circle
+    DarkCurrentVisual = 18416, // HadesFinal->self, 4.0s cast, single-target
+    DarkCurrentFirst = 18417, // Helper->self, 4.0s cast, range 6 circle
+    DarkCurrentRest = 18418, // Helper->self, no cast, range 6 circle
+    Gigantomachy = 18419, // HadesFinal->self, 5.0s cast, range 100 circle
+    QuadrastrikeVisual = 18420, // Quadrastrike, 4.0s base cast, single-target
+    QuadrastrikeRaidwide1 = 18421, // Quadrastrike, 100y circle
+    QuadrastrikeTower = 18422, // Quadrastrike, 4.0s base cast, 5y circle
+    GigantomachyEnrage = 18425, // Gigantomachy, 25.0s base cast, 100y circle
+    ShadowFlareRaidwide = 18428, // Shadow Flare, 4.0s base cast, 100y circle
+    ShadowFlareRaidwideEnrage = 18429, // Shadow Flare, 10.0s base cast, 100y circle
+    LifeInCaptivity = 18760, // HadesGiant->self, 4.0s cast, range 100 circle
+    BlackCauldron = 18762, // Helper->self, no cast, range 100 circle
+    Comet = 18769, // Helper->self, no cast, range 4 circle
+    CometGiant = 18770 // Helper->self, no cast, range 4 circle
 }
 
 public enum SID : uint
 {
-    AncientDouble = 2201,
-    BurningBrand = 2128,
-    FreezingBrand = 2129,
-    AncientCircle = 2110,
-    ForkedLightning = 587,
-    CursedShriek = 452,
-    BeyondDeath = 1382,
-    Doom = 1769
+    AncientDouble = 2201, // Boss->Boss, extra=0x0
+    BurningBrand = 2128, // none->player, extra=0x0
+    FreezingBrand = 2129, // none->player, extra=0x0
+    AncientCircle = 2110, // none->player, extra=0x0
+    ForkedLightning = 587, // none->player, extra=0x0
+    CursedShriek = 452, // none->player, extra=0x0
+    BeyondDeath = 1382, // none->player, extra=0x0
+    Doom = 1769 // none->player, extra=0x0
 }
 
 public enum IconID : uint
 {
-    Captivity = 120
+    Captivity = 120 // player->self
 }
 
 public enum TetherID : uint
 {
-    DarkII = 17,
-    DarkFlame = 96,
-    DarkFreeze = 97
+    DarkII = 17, // ShadowOfTheAncients->player
+    DarkFlame = 96, // ShadowOfTheAncients->player
+    DarkFreeze = 97 // ShadowOfTheAncients->player
 }
 
 sealed class Raidwides(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.Annihilation, (uint)AID.BlizzardSphere, (uint)AID.FireSphere, (uint)AID.UniversalManipulation,
@@ -153,11 +153,16 @@ sealed class ShadowSpreadFirst(BossModule module) : Components.GenericBaitAway(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.ShadowSpreadVisual)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot();
         var activation = Module.CastFinishAt(spell, 1d);
         for (var i = 0; i < party.Length; ++i)
+        {
             CurrentBaits.Add(new(caster, party[i], _cone, activation));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -175,30 +180,42 @@ sealed class CometTowers(BossModule module) : Components.GenericTowers(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.CometMarker)
+        {
             Towers.Add(new(actor.Position, 4f, 1, 1, activation: WorldState.FutureTime(5.7d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.Comet or (uint)AID.CometGiant or (uint)AID.CometFail or (uint)AID.CometFailGiant))
+        {
             return;
+        }
+
         ++NumCasts;
         var pos = spell.TargetXZ;
         for (var i = Towers.Count - 1; i >= 0; --i)
         {
             if (Towers[i].Position.AlmostEqual(pos, 1f))
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID != (uint)OID.CometMarker)
+        {
             return;
+        }
+
         for (var i = Towers.Count - 1; i >= 0; --i)
         {
             if (Towers[i].Position.AlmostEqual(actor.Position, 1f))
+            {
                 Towers.RemoveAt(i);
+            }
         }
     }
 }
@@ -211,9 +228,15 @@ sealed class Brands(BossModule module) : Components.GenericInvincible(module)
     {
         _forbidden.Clear();
         if (actor.FindStatus((uint)SID.BurningBrand) != null)
+        {
             _forbidden.AddRange(Module.Enemies((uint)OID.LahabreasShade));
+        }
+
         if (actor.FindStatus((uint)SID.FreezingBrand) != null)
+        {
             _forbidden.AddRange(Module.Enemies((uint)OID.IgeyorhmsShade));
+        }
+
         return CollectionsMarshal.AsSpan(_forbidden);
     }
 }
@@ -228,12 +251,17 @@ sealed class AncientCircle(BossModule module) : Components.GenericAOEs(module)
     {
         _aoes.Clear();
         if (actor.FindStatus((uint)SID.BeyondDeath) != null)
+        {
             return [];
+        }
+
         for (var i = 0; i < _circles.Count; ++i)
         {
             var c = _circles[i];
             if (c.Owner != actor)
+            {
                 _aoes.Add(new(_donut, c.Owner.Position, default, c.Expire));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -241,26 +269,37 @@ sealed class AncientCircle(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.AncientCircle)
+        {
             _circles.Add((actor, status.ExpireAt));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.AncientCircle)
+        {
             return;
+        }
+
         for (var i = _circles.Count - 1; i >= 0; --i)
         {
             if (_circles[i].Owner == actor)
+            {
                 _circles.RemoveAt(i);
+            }
         }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_circles.Count != 0 && actor.FindStatus((uint)SID.BeyondDeath) != null)
+        {
             hints.Add("Get hit by one Ancient Circle!");
+        }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -279,10 +318,14 @@ sealed class AncientCircle(BossModule module) : Components.GenericAOEs(module)
                 }
             }
             if (best is var (owner, _))
+            {
                 hints.GoalZones.Add(AIHints.GoalDonut(owner.Position, 11f, 19f, 5f));
+            }
         }
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -298,7 +341,9 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
         {
             var s = _shrieks[i];
             if (s.Owner != actor)
+            {
                 _eyes.Add(new(s.Owner.Position, s.Expire));
+            }
         }
         return CollectionsMarshal.AsSpan(_eyes);
     }
@@ -306,17 +351,24 @@ sealed class CursedShriek(BossModule module) : Components.GenericGaze(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.CursedShriek)
+        {
             _shrieks.Add((actor, status.ExpireAt));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.CursedShriek)
+        {
             return;
+        }
+
         for (var i = _shrieks.Count - 1; i >= 0; --i)
         {
             if (_shrieks[i].Owner == actor)
+            {
                 _shrieks.RemoveAt(i);
+            }
         }
     }
 }
@@ -326,13 +378,18 @@ sealed class DarkCurrent(BossModule module) : Components.Exaflare(module, 6f)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DarkCurrentFirst)
+        {
             Lines.Add(new(spell.LocXZ, 10f * spell.Rotation.ToDirection(), Module.CastFinishAt(spell), 1.46d, 5, 2));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.DarkCurrentFirst or (uint)AID.DarkCurrentRest))
+        {
             return;
+        }
+
         var pos = caster.Position;
         for (var i = 0; i < Lines.Count; ++i)
         {
@@ -341,7 +398,10 @@ sealed class DarkCurrent(BossModule module) : Components.Exaflare(module, 6f)
             {
                 AdvanceLine(line, pos);
                 if (line.ExplosionsLeft == 0)
+                {
                     Lines.RemoveAt(i);
+                }
+
                 return;
             }
         }
@@ -387,7 +447,9 @@ sealed class Ex3HadesStates : StateMachineBuilder
                 for (var i = 0; i < finals.Count; ++i)
                 {
                     if (finals[i].IsDead)
+                    {
                         return true;
+                    }
                 }
                 return false;
             };
@@ -407,7 +469,9 @@ public sealed class Ex3Hades(WorldState ws, Actor primary) : BossModule(ws, prim
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.OID == (uint)OID.AetherialGaol)
+            {
                 e.Priority = 2;
+            }
         }
     }
 

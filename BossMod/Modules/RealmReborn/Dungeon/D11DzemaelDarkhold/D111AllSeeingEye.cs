@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     AllSeeingEye = 0x4A8A, // R2.7
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -42,7 +42,7 @@ StatusIDType = null,
 TetherIDType = null,
 IconIDType = null,
 PrimaryActorOID = (uint)OID.AllSeeingEye,
-Contributors = "The Combat Reborn Team (Malediktus)",
+Contributors = "veyn, Kagekazu (ported from upstream and modified by The Combat Reborn Team - Malediktus)",
 Expansion = BossModuleInfo.Expansion.RealmReborn,
 Category = BossModuleInfo.Category.Dungeon,
 GroupType = BossModuleInfo.GroupType.CFC,

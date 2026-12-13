@@ -3,10 +3,10 @@ namespace BossMod.Global.Quest.FF15Collab.Garuda;
 public enum OID : uint
 {
     Boss = 0x257A, //R=1.7
-    Helper = 0x233C,
+    Helper = 0x233C, // R=0.500
     Monolith = 0x2654, //R=2.3
-    Noctis = 0x2651,
-    GravityVoidzone = 0x1E91C1,
+    Noctis = 0x2651, // R=0.500
+    GravityVoidzone = 0x1E91C1, // R=0.500
     Turbulence = 0x2653 // cage just before quicktime event
 }
 
@@ -37,9 +37,13 @@ class GustFront(BossModule module) : Components.UniformStackSpread(module, 1.2f,
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.GustFront)
+        {
             AddStack(Module.Enemies((uint)OID.Noctis)[0]);
+        }
         else if (spell.Action.ID == (uint)AID.GustFront2)
+        {
             Stacks.Clear();
+        }
     }
 }
 
@@ -51,27 +55,35 @@ class Microburst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Mi
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == (uint)AID.Microburst)
+        {
             casting = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         base.OnCastFinished(caster, spell);
         if (spell.Action.ID == (uint)AID.Microburst)
+        {
             casting = false;
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (casting)
+        {
             hints.Add($"Keep using duty action on the {Module.Enemies((uint)OID.Monolith)[0].Name}s to stay out of the AOE!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (casting && actor.Position.AlmostEqual(Module.PrimaryActor.Position, 15f))
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(AID.Warpstrike), Module.Enemies((uint)OID.Monolith)[0], ActionQueue.Priority.High);
+        }
     }
 }
 
@@ -84,21 +96,28 @@ class MistralShriek(BossModule module) : Components.SimpleAOEs(module, (uint)AID
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == (uint)AID.MistralShriek)
+        {
             casting = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         base.OnCastFinished(caster, spell);
         if (spell.Action.ID == (uint)AID.MistralShriek)
+        {
             casting = false;
+        }
+
         done = WorldState.CurrentTime;
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (casting)
+        {
             hints.Add($"Use duty action to teleport to the {Module.Enemies((uint)OID.Monolith)[0].Name} at the opposite side of Garuda!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -122,7 +141,9 @@ class MistralShriek(BossModule module) : Components.SimpleAOEs(module, (uint)AID
             }
         }
         if (WorldState.CurrentTime > done && WorldState.CurrentTime < done.AddSeconds(2d))
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(AID.Warpstrike), Module.PrimaryActor, ActionQueue.Priority.High);
+        }
     }
 }
 

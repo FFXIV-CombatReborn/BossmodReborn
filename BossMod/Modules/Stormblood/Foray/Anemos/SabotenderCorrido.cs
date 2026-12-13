@@ -7,11 +7,11 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10736,
+    AutoAttack = 10736, // attack, single-target
 
-    CactusCrush = 10732,
-    ThirtyThousandNeedles = 10876,
-    CountlessNeedles = 10730
+    CactusCrush = 10732, // Cactus Crush, single-target
+    ThirtyThousandNeedles = 10876, // 9y circle
+    CountlessNeedles = 10730 // Countless Needles, 6.0s base cast, 40y circle + hitbox
 }
 
 sealed class ThirtyThousandNeedles(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ThirtyThousandNeedles, 9f);

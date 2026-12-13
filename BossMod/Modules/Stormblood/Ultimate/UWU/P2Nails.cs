@@ -145,7 +145,6 @@ sealed class P2Nails(BossModule module) : BossComponent(module)
             var n = _nails[i];
             if (hints.FindEnemy(n) is { } e)
             {
-                e.ForbidDOTs = true;
                 var stacked = n.FindStatus(1544u)?.Extra >= 2;
                 if (countOrder == 0)
                 {

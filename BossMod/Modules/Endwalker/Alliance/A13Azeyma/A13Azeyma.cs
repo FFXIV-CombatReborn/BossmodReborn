@@ -6,7 +6,7 @@ sealed class SolarFold(BossModule module) : Components.SimpleAOEs(module, (uint)
 sealed class Sunbeam(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Sunbeam, 9f, 14);
 sealed class SublimeSunset(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SublimeSunsetAOE, 40f); // TODO: check falloff
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 866u, NameID = 11277u, SortOrder = 5, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 866u, NameID = 11277u, SortOrder = 5, PlanLevel = 90)]
 public sealed class A13Azeyma : BossModule
 {
     public A13Azeyma(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

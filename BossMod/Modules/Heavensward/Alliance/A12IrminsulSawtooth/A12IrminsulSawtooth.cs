@@ -16,14 +16,18 @@ class MucusBombTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether44 || WorldState.Actors.Find(tether.Target) is not { } target)
+        {
             return;
+        }
 
         var count = _tethers.Count;
         for (var i = 0; i < count; ++i)
         {
             var (a, b) = _tethers[i];
-            if ((a == source && b == target) || (a == target && b == source))
+            if (a == source && b == target || a == target && b == source)
+            {
                 return;
+            }
         }
         _tethers.Add((source, target));
     }
@@ -31,13 +35,17 @@ class MucusBombTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether44)
+        {
             return;
+        }
 
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var (a, b) = _tethers[i];
             if (a == source || b == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -47,7 +55,9 @@ class MucusBombTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a.IsDeadOrDestroyed || b.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -58,7 +68,9 @@ class MucusBombTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a == pc || b == pc)
+            {
                 Arena.AddLine(a.Position, b.Position, Colors.Danger);
+            }
         }
     }
 
@@ -84,9 +96,13 @@ class MucusBombTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a == actor)
+            {
                 hints.AddForbiddenZone(new SDCircle(b.Position, 12f), deadline);
+            }
             else if (b == actor)
+            {
                 hints.AddForbiddenZone(new SDCircle(a.Position, 12f), deadline);
+            }
         }
     }
 }
@@ -97,14 +113,22 @@ class ResistanceHint(BossModule module) : BossComponent(module)
     {
         var target = WorldState.Actors.Find(actor.TargetID);
         if (target == null || target.OID is not ((uint)OID.Irminsul or (uint)OID.Sawtooth))
+        {
             return;
+        }
 
         if (target.FindStatus((uint)SID.Invincibility2) != null)
+        {
             hints.Add("Target is invincible - switch target!");
+        }
         else if (actor.ClassCategory == ClassCategory.PhysRanged && target.FindStatus((uint)SID.RangedResistance) != null)
+        {
             hints.Add("Target resists ranged - switch target!");
+        }
         else if (actor.ClassCategory is ClassCategory.Caster or ClassCategory.Healer && target.FindStatus((uint)SID.MagicResistance) != null)
+        {
             hints.Add("Target resists magic - switch target!");
+        }
     }
 }
 
@@ -118,13 +142,17 @@ class MucusSpray(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MucusSpray1)
+        {
             _aoes.Add(new(_shape, caster.Position.Quantized(), default, Module.CastFinishAt(spell, 2.2f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MucusSpray2)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -136,14 +164,19 @@ class ShockwaveStomp(BossModule module) : Components.CastLineOfSightAOE(module, 
         var boulders = Module.Enemies((uint)OID.Irminsul);
         var count = boulders.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var actors = _actorsBuffer;
         actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var b = boulders[i];
             if (!b.IsDead)
+            {
                 actors.Add(b);
+            }
         }
         return CollectionsMarshal.AsSpan(actors);
     }
@@ -177,15 +210,25 @@ public class A12IrminsulSawtooth(WorldState ws, Actor primary) : BossModule(ws, 
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.FindStatus((uint)SID.Invincibility2) != null)
+            {
                 e.Priority = AIHints.Enemy.PriorityInvincible;
+            }
             else if (actor.ClassCategory == ClassCategory.PhysRanged && e.Actor.FindStatus((uint)SID.RangedResistance) != null)
+            {
                 e.Priority = AIHints.Enemy.PriorityInvincible;
+            }
             else if (actor.ClassCategory is ClassCategory.Caster or ClassCategory.Healer && e.Actor.FindStatus((uint)SID.MagicResistance) != null)
+            {
                 e.Priority = AIHints.Enemy.PriorityInvincible;
+            }
             else if (e.Actor.OID == (uint)OID.ArkKed)
+            {
                 e.Priority = 2;
+            }
             else
+            {
                 e.Priority = 1;
+            }
         }
     }
 }

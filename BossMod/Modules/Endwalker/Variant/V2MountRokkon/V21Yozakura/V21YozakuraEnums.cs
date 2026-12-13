@@ -17,8 +17,8 @@ public enum OID : uint
     Water = 0x1EB88D, // R0.5
     Fire = 0x1EB88B, // R0.5
     LivingGaol = 0x3EE2, // R3.7
-    Helper2 = 0x3F53,
-    Helper = 0x233C
+    Helper2 = 0x3F53, // R=0.500
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

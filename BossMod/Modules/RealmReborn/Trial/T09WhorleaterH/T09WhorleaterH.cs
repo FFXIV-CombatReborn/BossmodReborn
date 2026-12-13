@@ -1,4 +1,4 @@
-namespace BossMod.RealmReborn.Trial.T09WhorleaterH;
+﻿namespace BossMod.RealmReborn.Trial.T09WhorleaterH;
 
 sealed class GrandFall(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GrandFall, 8f);
 sealed class Hydroshot(BossModule module) : Components.VoidzoneAtCastTarget(module, 5f, (uint)AID.Hydroshot, GetVoidzones)
@@ -8,7 +8,9 @@ sealed class Hydroshot(BossModule module) : Components.VoidzoneAtCastTarget(modu
         var enemies = module.Enemies((uint)OID.HydroshotZone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -16,7 +18,9 @@ sealed class Hydroshot(BossModule module) : Components.VoidzoneAtCastTarget(modu
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -28,7 +32,9 @@ sealed class Dreadstorm(BossModule module) : Components.VoidzoneAtCastTarget(mod
         var enemies = module.Enemies((uint)OID.DreadstormZone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -36,7 +42,9 @@ sealed class Dreadstorm(BossModule module) : Components.VoidzoneAtCastTarget(mod
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -58,10 +66,10 @@ sealed class T09WhorleaterHStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "taurenkey, Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 72, NameID = 2505)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "taurenkey, Kagekazu (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 72, NameID = 2505)]
 public sealed class T09WhorleaterH(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsRect(14.5f, 19.5f))
 {
-    private static readonly uint[] adds = [(uint)OID.Tail, (uint)OID.WavespineSahagin, (uint)OID.WavespineSahagin, (uint)OID.WavetoothSahagin];
+    private static readonly uint[] adds = [(uint)OID.Tail, (uint)OID.WavespineSahagin, (uint)OID.WavetoothSahagin];
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         Arena.Actor(PrimaryActor);

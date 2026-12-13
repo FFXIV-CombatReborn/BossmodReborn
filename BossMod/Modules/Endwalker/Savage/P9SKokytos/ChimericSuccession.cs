@@ -19,7 +19,10 @@ sealed class ChimericSuccession(BossModule module) : Components.UniformStackSpre
             foreach (var (s, p) in Raid.WithSlot(false, true, true))
             {
                 if (_forbiddenStack[s])
+                {
                     continue;
+                }
+
                 var distSq = (p.Position - Module.PrimaryActor.Position).LengthSq();
                 if (distSq > bestDistSq)
                 {
@@ -29,14 +32,19 @@ sealed class ChimericSuccession(BossModule module) : Components.UniformStackSpre
             }
         }
         if (target != null)
+        {
             AddStack(target, _jumpActivation, _forbiddenStack);
+        }
+
         base.Update();
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.FrontFirestrikes or (uint)AID.RearFirestrikes)
+        {
             _jumpActivation = Module.CastFinishAt(spell, 0.4d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -68,11 +76,16 @@ sealed class ChimericSuccession(BossModule module) : Components.UniformStackSpre
             _ => -1
         };
         if (order < 0)
+        {
             return;
+        }
+
         _baitOrder[order] = actor;
         _forbiddenStack.Set(Raid.FindSlot(actor.InstanceID));
         if (order == 0)
+        {
             InitBaits();
+        }
     }
 
     private void InitBaits()
@@ -80,7 +93,9 @@ sealed class ChimericSuccession(BossModule module) : Components.UniformStackSpre
         Spreads.Clear();
         var target = NumCasts < _baitOrder.Length ? _baitOrder[NumCasts] : null;
         if (target != null)
+        {
             AddSpread(target, WorldState.FutureTime(NumCasts == 0 ? 10.1d : 3d));
+        }
     }
 }
 

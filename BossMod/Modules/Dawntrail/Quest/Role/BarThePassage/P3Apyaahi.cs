@@ -79,7 +79,9 @@ sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
                 _aoe = [];
             }
             else if (state == 0x00080004u)
+            {
                 SetArena(ApyaahiTheArchitect.StartingArena);
+            }
         }
     }
 }

@@ -15,7 +15,10 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
         base.Update();
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         for (var i = 0; i < count; ++i)
         {
@@ -45,7 +48,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
         {
             var target = WorldState.Actors.Find(tether.Target);
             if (target == null)
+            {
                 return;
+            }
 
             _tethers.Add((source, target));
             CurrentBaits.Add(new(source, target, new AOEShapeRect(default, 2f)));
@@ -53,7 +58,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
             var isTargetPlayer = Raid.FindSlot(target.InstanceID) >= 0;
 
             if (!isTargetPlayer)
+            {
                 return;
+            }
 
             var tethers = CollectionsMarshal.AsSpan(_tethers);
             var len = tethers.Length;
@@ -75,7 +82,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
         // 2nd tether drops if player <= 2f from tether helper
         // does initial will have own rotation?
         if (ActiveBaits.Count == 0)
+        {
             return;
+        }
 
         var hasTether = _playerTethers.TryGetValue(actor, out var tethers);
         if (hasTether)
@@ -124,7 +133,9 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (OnlyShowOutlines || IgnoreOtherBaits)
+        {
             return;
+        }
 
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         var len = baits.Length;
@@ -160,17 +171,23 @@ sealed class UnyieldingWill(BossModule module) : Components.GenericBaitAway(modu
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (ActiveBaits.Count == 0)
+        {
             return;
+        }
 
         var angles = _debuffs.GetAngles(slot);
         var unsafeAngles = _debuffs.GetUnsafeAngles(slot);
         var len = angles.Length;
         if (len == 0)
+        {
             return;
+        }
 
         var hasTether = _playerTethers.TryGetValue(actor, out var tethers);
         if (!hasTether)
+        {
             return;
+        }
 
         var source = tethers.Source;
         var inter = tethers.Intermediate;

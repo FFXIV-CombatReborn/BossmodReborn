@@ -1,11 +1,11 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Text;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
 
 namespace BossMod.SourceGen;
 
@@ -82,7 +82,9 @@ public sealed class EnumMetadataGenerator : IIncrementalGenerator
                 && SourceGenUtilities.HasMetadataName(constructedTrack.OriginalDefinition, TrackMetadataName)
                 && constructedTrack.TypeArguments.Length != 0
                 && constructedTrack.TypeArguments[0] is INamedTypeSymbol { TypeKind: TypeKind.Enum } optionEnum)
+            {
                 enumType = optionEnum;
+            }
 
             if (enumType == null)
             {

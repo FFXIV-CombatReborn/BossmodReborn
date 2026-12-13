@@ -7,7 +7,7 @@ public enum OID : uint
     Venom = 0x1EBFED, // R0.500, x4, EventObj type
     Actor1ec007 = 0x1EC007, // R0.500, x1, EventObj type
     UnknownActor = 0x4BCD, // R2.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x40, Helper type
 }
 
 public enum AID : uint
@@ -36,6 +36,14 @@ public enum AID : uint
     VenomMist4 = 50549, // Helper->self, 6.0s cast, range 30 90-degree cone
     VenomMist5 = 47227, // Pelekys->self, 5.0s cast, single-target
     VenomMist6 = 47228, // PelekysHelper->self, 6.0s cast, range 30 90-degree cone
+}
+
+public enum SID : uint
+{
+    Toxicosis = 4379, // Helper->player, extra=0x0
+    Poison = 5425, // Helper->player, extra=0x0
+    UnkBoss = 2552, // none->Boss, extra=0x3F2/0x3F3
+    UnkAdds = 2056, // none->4BCD, extra=0x3C2
 }
 
 sealed class AcridRain(BossModule module) : Components.RaidwideCast(module, (uint)AID.AcridRain1, "Raidwide + poison");

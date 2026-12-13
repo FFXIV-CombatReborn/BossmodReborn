@@ -37,19 +37,25 @@ class HallowedBolt(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (shape != null)
+        {
             _casts.Add((caster.InstanceID, shape, spell.LocXZ, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.HallowedBolt1 or (uint)AID.HallowedBolt2)
+        {
             RemoveCast(caster.InstanceID);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.HallowedBolt1 or (uint)AID.HallowedBolt2)
+        {
             RemoveCast(caster.InstanceID);
+        }
     }
 
     private void RemoveCast(ulong actorID)
@@ -93,7 +99,9 @@ class ShadowbladePuddles(BossModule module) : Components.GenericAOEs(module)
         for (var i = _puddles.Count - 1; i >= 0; --i)
         {
             if (now >= _puddles[i].Expire)
+            {
                 _puddles.RemoveAt(i);
+            }
         }
     }
 
@@ -149,7 +157,9 @@ class CrushHelm(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.CrushHelm1)
+        {
             _activation = Module.CastFinishAt(spell, 1.1d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -158,7 +168,9 @@ class CrushHelm(BossModule module) : BossComponent(module)
         {
             var slot = Raid.FindSlot(spell.MainTargetID);
             if (slot >= 0)
+            {
                 _targets.Set(slot);
+            }
         }
         else if (spell.Action.ID == (uint)AID.CrushHelm3)
         {
@@ -170,19 +182,25 @@ class CrushHelm(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_activation != default)
+        {
             hints.Add("Tankbusters");
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_activation != default && _targets[slot])
+        {
             hints.Add("Tankbuster on you!", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_activation != default && _targets != default)
+        {
             hints.AddPredictedDamage(_targets, _activation, AIHints.PredictedDamageType.Tankbuster);
+        }
     }
 }
 class CrushWeapon(BossModule module) : Components.StandardChasingAOEs(module, 6f, (uint)AID.CrushWeapon2, (uint)AID.CrushWeapon3, 5f, 0.75d, 4, true, (uint)IconID.Nox);
@@ -196,25 +214,34 @@ sealed class CrushAccessory(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.CrushAccessory2)
+        {
             _aoes.Add(new(donut, spell.LocXZ, default, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (state == 0x00040008u && actor.OID == (uint)OID.ArenaCollision && actor.Position.AlmostEqual(Arena.Center, 1f))
+        {
             _aoes.Clear();
+        }
     }
 
     public override void OnActorDeath(Actor actor)
     {
         if (_aoes.Count == 0 || actor.OID != (uint)OID.Icewolf)
+        {
             return;
+        }
+
         var wolves = Module.Enemies((uint)OID.Icewolf);
         var count = wolves.Count;
         for (var i = 0; i < count; ++i)
         {
             if (!wolves[i].IsDead)
+            {
                 return;
+            }
         }
         _aoes.Clear();
     }
@@ -234,7 +261,9 @@ sealed class CrushAccessory(BossModule module) : Components.GenericAOEs(module)
             }
         }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 }
 class CrushArmor(BossModule module) : Components.InterceptTetherStatus(module, (uint)AID.CrushArmor2, (uint)TetherID.Tether84, (uint)SID.PhysicalVulnerabilityUp2);
@@ -252,21 +281,27 @@ class Duskblade(BossModule module) : Components.GenericTowers(module, (uint)AID.
             Towers.Clear();
             var activation = Module.CastFinishAt(spell);
             for (var i = 0; i < _towerPositions.Length; ++i)
+            {
                 Towers.Add(new(_towerPositions[i], 3f, 3, 8, activation: activation));
+            }
         }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Towers.Clear();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             Towers.Clear();
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -277,9 +312,14 @@ class Duskblade(BossModule module) : Components.GenericTowers(module, (uint)AID.
             BitMask affected = default;
             var raid = Raid.WithSlot();
             for (var i = 0; i < raid.Length; ++i)
+            {
                 affected.Set(raid[i].Item1);
+            }
+
             if (affected != default)
+            {
                 hints.AddPredictedDamage(affected, Towers[0].Activation, DamageType);
+            }
         }
     }
 }
@@ -291,9 +331,13 @@ class ColosseumArena(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Colosseum)
+        {
             Arena.Bounds = _colosseumArena;
+        }
         else if (spell.Action.ID == (uint)AID.BalanceAsunder2)
+        {
             Arena.Bounds = A33ThunderGod.DefaultArena;
+        }
     }
 }
 
@@ -303,7 +347,9 @@ class BalanceAsunder(BossModule module) : Components.RaidwideInstant(module, (ui
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.BalanceAsunder1)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -363,7 +409,9 @@ class TGHolySword(BossModule module) : Components.GenericAOEs(module)
     private void AddCircles(AOEShapeCircle shape, Angle[] offsets, Angle baseRot, DateTime activation, double delay = default)
     {
         for (var i = 0; i < offsets.Length; ++i)
+        {
             _aoes.Add(new(shape, Module.Center + 25f * (baseRot + offsets[i]).ToDirection(), default, activation.AddSeconds(i * delay)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

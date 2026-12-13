@@ -47,18 +47,28 @@ class PyricBreath(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe;
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -66,7 +76,9 @@ class PyricBreath(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.MiddleHead or (uint)SID.LeftHead or (uint)SID.RightHead)
+        {
             buffs.Add(status.ID);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

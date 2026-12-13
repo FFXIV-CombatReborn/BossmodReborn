@@ -23,6 +23,11 @@ public enum AID : uint
     GripOfNight = 29337, // Boss->self, 6.0s cast, range 40 150-degree cone
 }
 
+public enum SID : uint
+{
+    InEvent = 2999, // none->player, extra=0x0
+}
+
 class BurstFlare(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.BurstFlare, 10f)
 {
     private readonly FireSphere _aoe = module.FindComponent<FireSphere>()!;
@@ -31,9 +36,14 @@ class BurstFlare(BossModule module) : Components.SimpleKnockbacks(module, (uint)
     {
         // don't add any hints if Burst hasn't gone off yet, it tends to spook AI mode into running into deathwall
         if (_aoe.ActiveAOEs(slot, actor).Length != 0)
+        {
             return;
+        }
+
         if (Casters.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center, 5f), Casters.Ref(0).Activation);
+        }
     }
 }
 
@@ -50,25 +60,39 @@ class FireSphere(BossModule module) : Components.GenericAOEs(module, (uint)AID.B
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FiresphereSummon)
+        {
             _predictedCast = WorldState.CurrentTime.AddSeconds(12d);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Burst)
+        {
             _predictedCast = Module.CastFinishAt(spell);
+        }
     }
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_predictedCast is DateTime dt && dt > WorldState.CurrentTime)
         {
             var spheres = Module.Enemies((uint)OID.Firesphere);
             var count = spheres.Count;
-            var aoes = new AOEInstance[count];
+            var aoesLen = count;
+            if (_aoesBuffer.Length < aoesLen)
+            {
+                _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
+            var aoes = _aoesBuffer;
             for (var i = 0; i < count; ++i)
+            {
                 aoes[i] = new(circle, spheres[i].Position.Quantized(), default, dt);
-            return aoes;
+            }
+
+            return aoes.AsSpan(0, aoesLen);
         }
         return [];
     }
@@ -111,7 +135,9 @@ class SeaOfPitch(BossModule module) : Components.Voidzone(module, 4f, GetVoidzon
         var enemies = module.Enemies((uint)OID.SeaOfPitch);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -119,7 +145,9 @@ class SeaOfPitch(BossModule module) : Components.Voidzone(module, 4f, GetVoidzon
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -150,7 +178,7 @@ class LahabreaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70058, NameID = 2143)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan, Kagekazu (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70058, NameID = 2143)]
 public class Lahabrea(WorldState ws, Actor primary) : BossModule(ws, primary, new(-704f, 480f), new ArenaBoundsCircle(20f))
 {
     public static readonly ArenaBoundsCircle SmallerBounds = new(15);

@@ -37,6 +37,11 @@ public enum TetherID : uint
     BombTether = 17 // TerminusDetonator->Estinien
 }
 
+public enum IconID : uint
+{
+    Stack = 218, // 35F5
+}
+
 class DeadlyCharge(BossModule module) : Components.ChargeAOEs(module, (uint)AID.DeadlyCharge, 5f);
 class GriefOfParting(BossModule module) : Components.RaidwideCast(module, (uint)AID.GriefOfParting);
 class DeadlyTentaclesTB(BossModule module) : Components.SingleTargetCast(module, (uint)AID.DeadlyTentaclesTB);
@@ -53,7 +58,9 @@ class TentacleWhip : Components.SimpleAOEGroups
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (Casters.Count != 2)
+        {
             return;
+        }
         // make ai stay close to boss to ensure successfully dodging the combo
         var aoe = Casters[0];
         hints.AddForbiddenZone(new SDInvertedRect(Module.PrimaryActor.Position, aoe.Rotation, 2f, 2f, 20f), aoe.Activation);
@@ -67,7 +74,9 @@ class SelfDestruct(BossModule module) : Components.GenericStackSpread(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (Stacks.Count == 0 && tether.ID == (uint)TetherID.BombTether)
+        {
             Stacks.Add(new(WorldState.Actors.Find(tether.Target)!, 3f, 2, 2, activation: WorldState.FutureTime(9.1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -75,14 +84,16 @@ class SelfDestruct(BossModule module) : Components.GenericStackSpread(module)
         if (spell.Action.ID == (uint)AID.SelfDestruct)
         {
             if (++numCasts == 6)
+            {
                 Stacks.Clear();
+            }
         }
     }
 }
 class Petrifaction(BossModule module) : Components.CastGaze(module, (uint)AID.Petrifaction);
 class Whack(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Whack);
 
-class AutoAlphinaud(BossModule module) : QuestBattle.RotationModule<AlphinaudAI>(module);
+class AutoAlphinaud(BossModule module) : QuestBattle.UnmanagedRotationComponent<AlphinaudAI>(module);
 
 class TerminusIdolizerStates : StateMachineBuilder
 {
@@ -100,7 +111,7 @@ class TerminusIdolizerStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 804, NameID = 10932)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 804, NameID = 10932)]
 public class TerminusIdolizer(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(-300.75f, 151.46f), 19.5f, 20)]);

@@ -6,7 +6,7 @@ public enum OID : uint
     Boulder1 = 0x1EBCC0, // R0.5
     Boulder2 = 0x1EBCC1, // R0.5
     Boulder3 = 0x1EBCC2, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x28, Helper type
 }
 
 public enum AID : uint
@@ -35,6 +35,13 @@ public enum AID : uint
     TuraliStoneIV = 40616, // Helper->players, 5.0s cast, range 6 circle, stack
     SonicHowl = 40618, // Boss->self, 5.0s cast, range 60 circle, raidwide
     Slabber = 40619 // Boss->player, 5.0s cast, single-target, tankbuster
+}
+
+public enum IconID : uint
+{
+    JaggedEdge = 139, // player->self
+    TuraliStone = 161, // player->self
+    Slabber = 218, // player->self
 }
 
 sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)

@@ -108,14 +108,18 @@ new AOEShapeDonutSector(12f, 18f, 135f.Degrees()), new AOEShapeDonutSector(18f, 
         {
             var s = Sequences[i];
             if (s.NextActivation != default && s.NextActivation < cutoff)
+            {
                 Sequences.RemoveAt(i);
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HeavyImpact1)
+        {
             AddSequence(caster.Position, Module.CastFinishAt(spell), spell.Rotation);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -129,7 +133,9 @@ new AOEShapeDonutSector(12f, 18f, 135f.Degrees()), new AOEShapeDonutSector(18f, 
             _ => -1
         };
         if (order >= 0 && !AdvanceSequence(order, caster.Position, WorldState.FutureTime(1.9d), spell.Rotation))
+        {
             ReportError($"Unexpected ring {order}");
+        }
     }
 }
 
@@ -170,7 +176,9 @@ sealed class BrightFlare(BossModule module) : Components.GenericAOEs(module, (ui
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Brightsphere)
+        {
             _spheres.Add((actor, WorldState.FutureTime(4.8d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -181,7 +189,9 @@ sealed class BrightFlare(BossModule module) : Components.GenericAOEs(module, (ui
             for (var i = _spheres.Count - 1; i >= 0; --i)
             {
                 if (_spheres[i].Sphere == caster)
+                {
                     _spheres.RemoveAt(i);
+                }
             }
         }
     }
@@ -196,13 +206,17 @@ sealed class LightOfAscalonHits(BossModule module) : Components.CastCounter(modu
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_remaining > 0)
+        {
             hints.Add($"Raidwide x{_remaining}");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_remaining > 0)
+        {
             hints.AddPredictedDamage(Raid.WithSlot().Mask(), _next);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -232,7 +246,10 @@ sealed class LightOfAscalon(BossModule module) : Components.GenericKnockback(mod
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_next == default || NumCasts >= NumHits)
+        {
             return [];
+        }
+
         var origin = _origin ?? AscalonPosition();
         {
             _oneKnockback[0] = new(origin, 3f * (NumHits - NumCasts), _next);
@@ -301,5 +318,5 @@ sealed class T03ThordanStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu, ported from upstream and improved by LTS", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 90, NameID = 3632)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 90, NameID = 3632)]
 public sealed class T03Thordan(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsCircle(24f));

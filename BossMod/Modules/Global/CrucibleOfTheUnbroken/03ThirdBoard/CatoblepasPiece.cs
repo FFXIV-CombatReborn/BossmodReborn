@@ -2,10 +2,10 @@
 
 public enum OID : uint
 {
-    CatoblepasPiece = 0x4C9B,
+    CatoblepasPiece = 0x4C9B, // R=4.600
     DemonicEyeCircle = 0x4C9C, // R1.500, x0 (spawn during fight)
     DemonicEyeDonut = 0x4C9D, // R1.500, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -52,7 +52,9 @@ sealed class DemonicEyeCircle(BossModule module) : Components.Voidzone(module, 2
         for (var i = 0; i < enemies.Count; ++i)
         {
             if (enemies[i].Renderflags == 0)
+            {
                 result.Add(enemies[i]);
+            }
         }
         return result;
     }

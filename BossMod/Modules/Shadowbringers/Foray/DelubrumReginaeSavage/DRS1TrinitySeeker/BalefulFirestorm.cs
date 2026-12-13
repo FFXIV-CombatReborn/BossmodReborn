@@ -10,7 +10,10 @@ sealed class BalefulFirestorm(BossModule module) : Components.GenericAOEs(module
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 3 ? 3 : count;
         return CollectionsMarshal.AsSpan(AOEs)[..max];
     }

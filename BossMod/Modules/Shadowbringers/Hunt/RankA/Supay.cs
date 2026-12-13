@@ -14,6 +14,11 @@ public enum AID : uint
     Beakaxe = 17857 // Boss->player, no cast, single-target, instantlyy kills petrified players
 }
 
+public enum IconID : uint
+{
+    Baitaway = 159, // player
+}
+
 class BlasphemousHowl(BossModule module) : Components.BaitAwayCast(module, (uint)AID.BlasphemousHowl, 8f)
 {
     public override void AddHints(int slot, Actor actor, TextHints hints)

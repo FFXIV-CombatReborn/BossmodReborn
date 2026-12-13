@@ -55,7 +55,9 @@ sealed class GrandSword(BossModule module) : Components.GenericRotatingAOE(modul
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.GrandSword)
+        {
             Sequences.Add(new(_shape, caster.Position, caster.Rotation, -120f.Degrees(), Module.CastFinishAt(spell), 2.8d, NumCasts > 0 ? 6 : 3));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -86,11 +88,16 @@ sealed class CacusStates : StateMachineBuilder
             .Raw.Update = () =>
             {
                 if (!module.PrimaryActor.IsDeadOrDestroyed)
+                {
                     return false;
+                }
+
                 foreach (var e in module.Enemies((uint)OID.SartauvoirTheInferno))
                 {
                     if (!(e.HPRatio < 1f && !e.IsTargetable))
+                    {
                         return false;
+                    }
                 }
                 return true;
             };
@@ -98,7 +105,7 @@ sealed class CacusStates : StateMachineBuilder
 }
 
 // ported from upstream, which marks it incomplete
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "ported from upstream", GroupType = BossModuleInfo.GroupType.ForayFATE, GroupID = 735u, NameID = 1626u)] // bozja skirmishes are keyed by zone + fate id here (upstream: Fate 1626, boss name 9634)
+[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.ForayFATE, GroupID = 735u, NameID = 1626u)] // bozja skirmishes are keyed by zone + fate id here (upstream: Fate 1626, boss name 9634)
 public sealed class Cacus(WorldState ws, Actor primary) : BossModule(ws, primary, new(-234.1f, 260.1f), new ArenaBoundsCircle(50f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

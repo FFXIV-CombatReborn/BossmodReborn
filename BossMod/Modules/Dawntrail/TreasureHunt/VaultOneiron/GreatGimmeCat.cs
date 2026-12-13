@@ -5,7 +5,7 @@ public enum OID : uint
     GreatGimmeCat = 0x48AC, // R3.3
     GoldyCat = 0x48B7, // R1.87
     CatCollar = 0x48AD, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

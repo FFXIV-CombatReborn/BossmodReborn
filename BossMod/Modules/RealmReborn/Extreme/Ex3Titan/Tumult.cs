@@ -13,6 +13,8 @@ sealed class Tumult(BossModule module) : Components.CastCounter(module, (uint)AI
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             _nextExpected = WorldState.FutureTime(1.2d);
+        }
     }
 }

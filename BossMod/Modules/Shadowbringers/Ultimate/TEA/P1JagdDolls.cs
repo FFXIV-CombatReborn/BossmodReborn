@@ -23,7 +23,9 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
             {
                 var d = _dolls[i];
                 if (d.IsTargetable && !d.IsDead)
+                {
                     result.Add(d);
+                }
             }
             return result;
         }
@@ -44,7 +46,6 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
         {
             if (hints.FindEnemy(t) is AIHints.Enemy enemy)
             {
-                enemy.ForbidDOTs = true;
                 if (enemy.Actor.PendingHPRatio < 0.25f)
                 {
                     enemy.Priority = AIHints.Enemy.PriorityForbidden;
@@ -54,9 +55,13 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
                 if (_haveDollAssignments)
                 {
                     if (_dollsByAssignment[slot] == t)
+                    {
                         enemy.Priority = 1;
+                    }
                     else if (_forbidDolls)
+                    {
                         enemy.Priority = AIHints.Enemy.PriorityForbidden;
+                    }
                 }
             }
         }
@@ -71,13 +76,19 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
             Arena.Actor(doll, isMine ? Colors.Enemy : Colors.Object);
 
             if (NumExhausts < 2)
+            {
                 Arena.ZoneCircleOutline(doll.Position, _exhaustRadius);
+            }
 
             var tether = WorldState.Actors.Find(doll.Tether.Target);
             if (tether != null)
+            {
                 Arena.AddLine(doll.Position, tether.Position);
+            }
             else if (isMine)
+            {
                 Arena.ZoneCircleOutline(doll.Position, 1.5f, Colors.Safe);
+            }
         }
     }
 
@@ -103,22 +114,31 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
         {
             _dolls.Add(actor);
             if (_dolls.Count == 4)
+            {
                 AssignDolls();
+            }
         }
     }
 
     private void AssignDolls()
     {
         if (!_assignment.Validate())
+        {
             return;
+        }
 
         var pairs = _assignment.Resolve(Raid);
         if (pairs.Count == 0)
+        {
             return;
+        }
 
         var rages = Module.Enemies((uint)OID.LiquidRage);
         if (rages.Count == 0)
+        {
             return;
+        }
+
         float sumX = 0f, sumZ = 0f;
         for (var i = 0; i < rages.Count; ++i)
         {
@@ -158,7 +178,9 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
         foreach (var (slot, ass) in pairs)
         {
             if (ass is >= 0 and < 4)
+            {
                 _dollsByAssignment[slot] = dolls[ass];
+            }
         }
     }
 }

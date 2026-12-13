@@ -1,8 +1,8 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.Text;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.Text;
 
 namespace BossMod.SourceGen;
 
@@ -13,7 +13,7 @@ public sealed class FactoryGenerator : IIncrementalGenerator
     private const string RendererMetadataName = "BossMod.Autorotation.IStrategyRenderer";
     private const string PropertyRendererMetadataName = "BossMod.PropertyRenderer";
     private const string UnmanagedRotationMetadataName = "BossMod.QuestBattle.UnmanagedRotation";
-    private const string RotationWrapperMetadataName = "BossMod.QuestBattle.RotationModule`1";
+    private const string RotationWrapperMetadataName = "BossMod.QuestBattle.UnmanagedRotationComponent`1";
     private const string BossModuleMetadataName = "BossMod.BossModule";
     private const string WorldStateMetadataName = "BossMod.WorldState";
 

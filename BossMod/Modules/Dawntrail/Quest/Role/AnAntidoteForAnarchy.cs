@@ -11,7 +11,7 @@ public enum OID : uint
     PoisonCloud = 0x425C, // R1.0-1.5
     SuffocatingCloud = 0x425D, // R1.3
     PoisonVoidzone = 0x1EBABD, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -74,12 +74,16 @@ sealed class StingingMaladyBait(BossModule module) : Components.GenericBaitAway(
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.StingingMaladyMarker)
+        {
             if (WorldState.Actors.Find(spell.MainTargetID) is Actor target)
             {
                 CurrentBaits.Add(new(caster, target, Cone, WorldState.FutureTime(5d)));
             }
             else if (spell.Action.ID == (uint)AID.StingingMaladyBait)
+            {
                 CurrentBaits.Clear();
+            }
+        }
     }
 }
 
@@ -127,13 +131,17 @@ sealed class Esuna(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.Bleeding or (uint)SID.HPRecoveryDown)
+        {
             _affected.Add(actor);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.Bleeding or (uint)SID.HPRecoveryDown)
+        {
             _affected.Remove(actor);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -141,16 +149,23 @@ sealed class Esuna(BossModule module) : BossComponent(module)
         var loashkanaL = Module.Enemies((uint)OID.LoashkanaTheLeal);
         var loashkana = loashkanaL.Count != 0 ? loashkanaL[0] : null;
         if (_affected.Contains(actor))
+        {
             hints.Add("Use Esuna on yourself.");
+        }
+
         if (loashkana != null && _affected.Contains(loashkana))
+        {
             hints.Add($"Use Esuna on {loashkana.Name}!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var count = _affected.Count;
         for (var i = 0; i < count; ++i)
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(ClassShared.AID.Esuna), _affected[i], ActionQueue.Priority.High);
+        }
     }
 }
 

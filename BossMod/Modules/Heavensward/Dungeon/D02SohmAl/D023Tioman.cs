@@ -6,7 +6,7 @@ public enum OID : uint
     Comet = 0x13AD, // R1.44
     RightWingOfInjury = 0x10B5, // R6.84
     LeftWingOfTragedy = 0x10B4, // R6.84
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint
@@ -38,14 +38,18 @@ class HeavensfallBait(BossModule module) : Components.BaitAwayIcon(module, 5f, (
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (IsBaitTarget(actor))
+        {
             hints.AddForbiddenZone(new SDCircle(D023Tioman.ArenaCenter, 27f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         base.AddHints(slot, actor, hints);
         if (IsBaitTarget(actor))
+        {
             hints.Add("Bait away!");
+        }
     }
 }
 
@@ -55,20 +59,26 @@ class Meteor(BossModule module) : Components.BaitAwayIcon(module, 20f, (uint)Ico
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (IsBaitTarget(actor))
+        {
             hints.AddForbiddenZone(new SDCircle(D023Tioman.ArenaCenter, 27f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         base.AddHints(slot, actor, hints);
         if (IsBaitTarget(actor))
+        {
             hints.Add("Bait away!");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell) { }
@@ -84,13 +94,17 @@ class MeteorImpact(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MeteorImpactVisual)
+        {
             _aoes.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell, 1.5f)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.MeteorImpact)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -118,7 +132,7 @@ class D023TiomanStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 37, NameID = 3798)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 37, NameID = 3798)]
 public class D023Tioman(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly WPos ArenaCenter = new(-104f, -395f);

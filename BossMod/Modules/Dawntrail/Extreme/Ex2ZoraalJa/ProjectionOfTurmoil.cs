@@ -14,7 +14,9 @@ sealed class ProjectionOfTurmoil(BossModule module) : Components.CastCounter(mod
         {
             var actor = Raid[slot];
             if (actor != null)
+            {
                 Arena.ZoneCircleOutline(actor.Position, 8f, Colors.Safe);
+            }
         }
         var count = _line.Count;
         for (var i = 0; i < count; ++i)
@@ -28,12 +30,16 @@ sealed class ProjectionOfTurmoil(BossModule module) : Components.CastCounter(mod
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Projection)
+        {
             _targets.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Projection)
+        {
             _targets.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }

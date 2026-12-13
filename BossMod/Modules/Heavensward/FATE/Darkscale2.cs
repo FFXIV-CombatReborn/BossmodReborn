@@ -41,7 +41,7 @@ sealed class Darkscale2States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "Xan, ported from upstream and modified by LTS", PrimaryActorOID = (uint)OID.Etamin, GroupType = BossModuleInfo.GroupType.Fate, GroupID = 869, NameID = 3982)]
+[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", PrimaryActorOID = (uint)OID.Etamin, GroupType = BossModuleInfo.GroupType.Fate, GroupID = 869, NameID = 3982)]
 public sealed class Darkscale2(WorldState ws, Actor primary) : BossModule(ws, primary, new(-202.19f, -504.73f), new ArenaBoundsCircle(25f))
 {
     public Actor? Boss2;
@@ -50,9 +50,14 @@ public sealed class Darkscale2(WorldState ws, Actor primary) : BossModule(ws, pr
     protected override void UpdateModule()
     {
         if (Boss2 == null && Enemies((uint)OID.Rastaban) is var r && r.Count != 0)
+        {
             Boss2 = r[0];
+        }
+
         if (Boss3 == null && Enemies((uint)OID.Thuban) is var t && t.Count != 0)
+        {
             Boss3 = t[0];
+        }
     }
 
     protected override void DrawEnemies(int pcSlot, Actor pc)

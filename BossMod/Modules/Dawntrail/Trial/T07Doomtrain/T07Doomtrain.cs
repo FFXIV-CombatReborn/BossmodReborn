@@ -111,7 +111,10 @@ class LevinSignal(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _casters.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {
@@ -253,13 +256,17 @@ class AetherialRay(BossModule module) : Components.GenericBaitAway(module, (uint
                 _ => default
             };
             if (_nextRotation == default)
+            {
                 ReportError($"Unrecognized status {status.Extra:X} on Ghost Train, don't know where to predict");
+            }
         }
 
         if ((SID)status.ID == SID.Stop)
         {
             foreach (ref var bait in CollectionsMarshal.AsSpan(CurrentBaits))
+            {
                 bait.Source = actor;
+            }
         }
     }
 
@@ -294,7 +301,9 @@ sealed class RunawayTrainRaidwide(BossModule module) : Components.RaidwideInstan
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.RunawayTrainVisual)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -311,7 +320,9 @@ sealed class ArcaneRevelation(BossModule module) : Components.GenericBaitAway(mo
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.ArcaneRevelation)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, new AOEShapeCircle(16f)));
+        }
     }
     //when arcane revelation mob is gone, remove it.
     public override void Update()
@@ -371,7 +382,9 @@ sealed class Shockwave(BossModule module) : Components.RaidwideInstant(module, (
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.ShockwaveVisual)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -418,7 +431,7 @@ sealed class ArenaChangeCar4(BossModule module) : BossComponent(module)
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.Doomtrain, Contributors = "wen, Xan", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1076u, NameID = 14284u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.Doomtrain, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - wen, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1076u, NameID = 14284u)]
 public class T07Doomtrain(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsRect(10f, 15f))
 {
     public Actor? AetherIntermission;

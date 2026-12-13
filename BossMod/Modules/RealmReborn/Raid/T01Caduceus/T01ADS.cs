@@ -7,7 +7,7 @@ public enum OID : uint
     AttackNode = 0x889, // spawn during fight
     DefenseNode = 0x88A, // spawn during fight
     GravityField = 0x1E8728, // EventObj type, spawn during fight
-    Helper = 0x8EC
+    Helper = 0x8EC // x1
 }
 
 public enum AID : uint
@@ -48,7 +48,7 @@ class T01ADSStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 93, NameID = 1459, SortOrder = 1)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 93, NameID = 1459, SortOrder = 1)]
 public class T01ADS(WorldState ws, Actor primary) : BossModule(ws, primary, new(-3, 27), new ArenaBoundsRect(7, 28))
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

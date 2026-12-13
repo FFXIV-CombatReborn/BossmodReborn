@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x3600, // second phase boss (exists from start, but recreated on checkpoint)
     Akantha = 0x3601, // ?? 'akantha', 12 exist at start
-    Helper = 0x233C
+    Helper = 0x233C // 38 exist at start
 }
 
 public enum AID : uint
@@ -58,7 +58,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Thornpricked = 2804
+    Thornpricked = 2804 // Flesh has been pierced by aetherial barbs. When this effect expires, the thorns' aether will disperse, resulting in attack damage.
 }
 
 public enum TetherID : uint

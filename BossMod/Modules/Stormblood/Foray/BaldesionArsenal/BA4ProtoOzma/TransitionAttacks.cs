@@ -70,6 +70,7 @@ sealed class TransitionAttacks(BossModule module) : Components.GenericAOEs(modul
                     TransfigurationCounter();
                 }
                 else
+                {
                     switch ((int)caster.PosRot.X)
                     {
                         case -58:
@@ -82,6 +83,8 @@ sealed class TransitionAttacks(BossModule module) : Components.GenericAOEs(modul
                             AddAOE(rect, -60f.Degrees());
                             break;
                     }
+                }
+
                 break;
             case (uint)AID.Execration:
             case (uint)AID.FlareStar:

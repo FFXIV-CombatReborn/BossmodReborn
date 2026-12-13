@@ -18,13 +18,17 @@ sealed class P2DemonsClawKnockback(BossModule module) : Components.GenericKnockb
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _caster = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _caster = null;
+        }
     }
 }
 
@@ -51,6 +55,8 @@ sealed class P2DemonsClawWaveCannon(BossModule module) : Components.GenericWildC
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Source = null;
+        }
     }
 }

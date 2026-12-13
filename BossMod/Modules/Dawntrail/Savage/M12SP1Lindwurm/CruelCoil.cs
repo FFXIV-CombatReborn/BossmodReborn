@@ -20,24 +20,36 @@ sealed class CruelCoil(BossModule module) : BossComponent(module)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0 || slot >= 8)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID.BondsOfFleshBeta)
+        {
             _betaExpiry[slot] = status.ExpireAt;
+        }
         else if (status.ID == (uint)SID.UnbreakableFlesh1)
+        {
             _hasUnbreakableFlesh[slot] = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0 || slot >= 8)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID.BondsOfFleshBeta)
+        {
             _betaExpiry[slot] = default;
+        }
         else if (status.ID == (uint)SID.UnbreakableFlesh1)
+        {
             _hasUnbreakableFlesh[slot] = false;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -61,9 +73,13 @@ sealed class CruelCoil(BossModule module) : BossComponent(module)
         if (index == 0x0A)
         {
             if (state == 0x00010001u)
+            {
                 _active = false;
+            }
             else if (state == 0x00040004u)
+            {
                 _active = true;
+            }
         }
 
         // index 0x02-0x09 indicates opening direction (see the comment in the normal variant)
@@ -77,7 +93,9 @@ sealed class CruelCoil(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_active)
+        {
             _skinsplitterDonut.Draw(Arena, Arena.Center);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -106,7 +124,9 @@ sealed class CruelCoil(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_active && _skinsplitterDonut.Check(actor.Position, Arena.Center))
+        {
             hints.Add("Get out of the snake coil!");
+        }
 
         var betaExpiry = _betaExpiry[slot];
         var hasUnbreakable = _hasUnbreakableFlesh[slot];
@@ -114,20 +134,26 @@ sealed class CruelCoil(BossModule module) : BossComponent(module)
         if (betaExpiry != default && (betaExpiry - WorldState.CurrentTime).TotalSeconds < 2.5f)
         {
             if (!_centerTower.Check(actor.Position, Arena.Center))
+            {
                 hints.Add("Go to center!");
+            }
         }
         else if (hasUnbreakable && _active)
         {
             var towerPos = Arena.Center + _oppositeTowerOffset * _openingDir.ToDirection();
             if (!_oppositeTower.Check(actor.Position, towerPos))
+            {
                 hints.Add("Go to opposite tower!");
+            }
         }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_active)
+        {
             hints.AddForbiddenZone(_skinsplitterDonut, Arena.Center);
+        }
     }
 
     private void UpdateArena(int openingIndex = 0)

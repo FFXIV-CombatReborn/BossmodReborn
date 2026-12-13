@@ -157,7 +157,7 @@ sealed class C012LoneSwordmasterStates : StateMachineBuilder
             .DeactivateOnExit<PlummetProximity>()
             .DeactivateOnExit<LavaRect>();
 
-        ComponentCondition<SilentEightRock>(id + 0x10u, 2.2f, static r => r.NumRocks > 0, "Rocks appear")
+        ComponentCondition<SilentEightRock>(id + 0x10u, 2.2f, static r => r.RocksTargetable, "Rocks appear")
             .ActivateOnEnter<SilentEightRock>()
             .ActivateOnEnter<RockPuddle>()
             .ActivateOnEnter<EchoingHush>()

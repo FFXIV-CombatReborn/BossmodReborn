@@ -21,7 +21,9 @@ sealed class Slither(BossModule module) : Components.GenericAOEs(module)
             return _oneAOEInstance;
         }
         else
+        {
             return [];
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

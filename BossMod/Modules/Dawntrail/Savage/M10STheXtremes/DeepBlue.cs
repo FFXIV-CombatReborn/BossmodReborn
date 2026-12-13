@@ -113,7 +113,9 @@ sealed class AwesomeSplashSlab(BossModule module) : Components.GenericStackSprea
         base.AddHints(slot, actor, hints);
 
         if (_mech == Mechanic.None)
+        {
             return;
+        }
 
         // TODO: only display hint if watersnaking
     }
@@ -164,7 +166,9 @@ sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(modul
         var len = party.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         var actors = new Actor[len];
         for (var i = 0; i < len; ++i)
@@ -184,7 +188,9 @@ sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(modul
         if (_config.ShowWaterAlleyOopHints)
         {
             if (CurrentBaits.Count == 0)
+            {
                 return;
+            }
 
             DrawPlayerPosition(pcSlot, pc);
         }
@@ -199,18 +205,26 @@ sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(modul
         // don't use resolve since it returns empty unless everyone's assigned
 
         if (CurrentState == State.None)
+        {
             return;
+        }
 
         if (!_config.WaterAlleyOopAssignment.Validate())
+        {
             return;
+        }
 
         var assignment = _partyConfig[Raid.Members[pcSlot].ContentId];
         if (assignment == PartyRolesConfig.Assignment.Unassigned)
+        {
             return;
+        }
 
         var enemies = Module.Enemies((uint)OID.DeepBlue);
         if (enemies.Count == 0)
+        {
             return;
+        }
 
         var deepblue = enemies[0];
         var position = deepblue.Position;
@@ -252,7 +266,9 @@ sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(modul
             if (waters.Any())
             {
                 if (!waters[pcSlot])
+                {
                     return;
+                }
             }
 
             var middle = new WPos(position.X, 100f);
@@ -407,13 +423,17 @@ sealed class DeepImpactKnockback(BossModule module) : Components.GenericKnockbac
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_impact.ActiveBaits.Count == 0)
+        {
             return [];
+        }
 
         var baits = CollectionsMarshal.AsSpan(_impact.ActiveBaits);
         var bait = baits[0];
 
         if (!_impact.IsBaitTarget(ref bait, actor))
+        {
             return [];
+        }
 
         var direction = (actor.Position - bait.Position).ToAngle();
         _kb[0] = new(actor.Position, 10f, bait.Activation, null, direction, Kind.DirForward);
@@ -438,7 +458,9 @@ sealed class DeepVarial(BossModule module) : Components.SimpleAOEs(module, (uint
         {
             var enemies = Module.Enemies((uint)OID.DeepBlue);
             if (enemies.Count == 0)
+            {
                 return;
+            }
 
             var deepblue = enemies[0];
             var rotation = actor.Rotation + 180f.Degrees();
@@ -477,10 +499,14 @@ sealed class AwesomeSplashSlabAerial(BossModule module) : Components.GenericStac
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is not 0x02 and not 0x04)
+        {
             return;
+        }
 
         if (state is not 0x00800040 and not 0x08000400)
+        {
             return;
+        }
 
         var party = _debuff.GetWaterActors();
         var len = party.Length;

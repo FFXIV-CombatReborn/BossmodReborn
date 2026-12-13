@@ -12,25 +12,36 @@ sealed class ColorRiot(BossModule module) : Components.GenericBaitAway(module, d
     {
         CurrentBaits.Clear();
         if (warmClose == null)
+        {
             return;
+        }
+
         var (closest, furthest) = GetTargets();
         if (closest != null)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, closest, circle, activation));
+        }
 
         if (furthest != null)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, furthest, circle, activation));
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (warmClose != null)
+        {
             hints.Add($"Proximity tankbusters");
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (warmClose is not bool isWarmClose)
+        {
             return;
+        }
 
         var (closest, furthest) = GetTargets();
         base.AddHints(slot, actor, hints);
@@ -62,7 +73,9 @@ sealed class ColorRiot(BossModule module) : Components.GenericBaitAway(module, d
         var isFurthest = actor == furthest;
 
         if (closest == null || furthest == null)
+        {
             return;
+        }
 
         if (isWarm)
         {

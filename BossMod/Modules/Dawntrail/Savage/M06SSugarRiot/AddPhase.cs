@@ -17,7 +17,10 @@ sealed class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.M
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!_config.EnablePriorityList)
+        {
             return;
+        }
+
         var count = hints.PotentialTargets.Count;
         var config = _config.AddsPriorityOrder;
         Span<int> priorities = stackalloc int[9];
@@ -128,12 +131,19 @@ sealed class HuffyCatHint(BossModule module) : BossComponent(module)
         {
             var cat = _cats[i];
             if (cat.IsDead)
+            {
                 continue;
+            }
+
             if (cat.FindStatus((uint)SID.HuffyCat) is ActorStatus status && status.Extra > max)
+            {
                 max = status.Extra;
+            }
         }
         if (max > 0)
+        {
             hints.Add($"Cat stacks: {max}");
+        }
     }
 }
 class WaterIIIBait(BossModule module) : Components.BaitAwayTethers(module, 8f, (uint)TetherID.WaterIII, (uint)AID.WaterIII, (uint)OID.FeatherRay, 7.3f);
@@ -144,7 +154,9 @@ class WaterIIIVoidzone(BossModule module) : Components.VoidzoneAtCastTarget(modu
         var enemies = module.Enemies((uint)OID.WaterVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -152,7 +164,9 @@ class WaterIIIVoidzone(BossModule module) : Components.VoidzoneAtCastTarget(modu
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

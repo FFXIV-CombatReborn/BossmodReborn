@@ -10,7 +10,7 @@ public enum OID : uint
     LeannanSeed3 = 0x1EAEA0, // R0.5
     LeannanSeed4 = 0x1EAEA1, // R0.5
     DirtTiles = 0x1EAEC6, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -204,7 +204,7 @@ sealed class GreenTiles(BossModule module) : Components.GenericAOEs(module)
             }
             hints.InteractWithTarget = closest;
         }
-        else if ((AI.AIManager.Instance?.Beh != null || Autorotation.MiscAI.NormalMovement.Instance != null) && !shape.Check(actor.Position)) // only automatically drop seeds if AI is on
+        else if (AI.AIManager.Instance?.Beh != null && !shape.Check(actor.Position)) // only automatically drop seeds if AI is on
         {
             HandleTransportingActor(slot, hints);
         }

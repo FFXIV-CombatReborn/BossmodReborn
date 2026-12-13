@@ -14,7 +14,10 @@ sealed class WaltzOfTheRegaliaBait(BossModule module) : Components.GenericAOEs(m
     {
         var count = _targets.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {

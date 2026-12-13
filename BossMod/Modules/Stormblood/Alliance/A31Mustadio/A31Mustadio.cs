@@ -9,7 +9,9 @@ class LegShot(BossModule module) : Components.Voidzone(module, 6f, GetVoidzones)
         var enemies = module.Enemies((uint)OID.LegShotVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -17,7 +19,9 @@ class LegShot(BossModule module) : Components.Voidzone(module, 6f, GetVoidzones)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -38,21 +42,29 @@ class MaintenanceTethers(BossModule module) : Components.GenericAOEs(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Tether86)
+        {
             _aoes.Add(new(_compress, source.Position, source.Rotation, WorldState.FutureTime(14.6d), actorID: source.InstanceID));
+        }
         else if (tether.ID == (uint)TetherID.Tether88)
+        {
             _aoes.Add(new(_satellite, source.Position, source.Rotation, WorldState.FutureTime(14.6d), actorID: source.InstanceID));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.Compress or (uint)AID.SatelliteBeam)
+        {
             RemoveByActor(caster.InstanceID);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.Compress or (uint)AID.SatelliteBeam)
+        {
             RemoveByActor(caster.InstanceID);
+        }
     }
 
     private void RemoveByActor(ulong instanceID)
@@ -60,7 +72,9 @@ class MaintenanceTethers(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].ActorID == instanceID)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -82,10 +96,15 @@ sealed class Searchlight(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _reticles.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < count; ++i)
+        {
             aoes[i].Origin = _reticles[i].Position;
+        }
     }
 
     public override void OnActorCreated(Actor actor)

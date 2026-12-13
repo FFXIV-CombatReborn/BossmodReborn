@@ -86,7 +86,9 @@ sealed class Adds(BossModule module) : BossComponent(module)
         if (pc.Role == Role.Tank && stonepack != default)
         {
             if (FontPosition(Windpack[pcSlot]) is WPos font)
+            {
                 Arena.ZoneCircleOutline(font, 1.5f, Colors.Vulnerable, 2f);
+            }
         }
     }
 
@@ -95,7 +97,10 @@ sealed class Adds(BossModule module) : BossComponent(module)
         if (stonepack == default)
         {
             if (windtether == default)
+            {
                 return;
+            }
+
             var tether = windtether[slot] ? "Earth" : "Wind";
             hints.Add($"Target: {tether} wolf", false);
         }
@@ -132,7 +137,9 @@ sealed class EarthWindborneEnd(BossModule module) : BossComponent(module)
             var remaining = Math.Max(0d, (player.Expiration - WorldState.CurrentTime).TotalSeconds);
             var fonts = Module.Enemies(player.wind ? (uint)OID.FontOfWindAether : (uint)OID.FontOfEarthAether);
             if (fonts.Count != 0)
+            {
                 Arena.ZoneCircleOutline(fonts[0].Position, 1.5f, remaining < 9d && vulnerability == default ? Colors.Safe : default, 2f);
+            }
         }
     }
 
@@ -142,7 +149,10 @@ sealed class EarthWindborneEnd(BossModule module) : BossComponent(module)
         {
             var slot = WorldState.Party.FindSlot(actor.InstanceID);
             if (slot < 0)
+            {
                 return;
+            }
+
             var order = (status.ExpireAt - WorldState.CurrentTime).TotalSeconds switch
             {
                 < 22d => 1,
@@ -163,7 +173,10 @@ sealed class EarthWindborneEnd(BossModule module) : BossComponent(module)
         {
             var slot = WorldState.Party.FindSlot(actor.InstanceID);
             if (slot < 0)
+            {
                 return;
+            }
+
             expirationBySlot[slot] = default;
         }
         else if (status.ID == (uint)SID.MagicVulnerabilityUp)

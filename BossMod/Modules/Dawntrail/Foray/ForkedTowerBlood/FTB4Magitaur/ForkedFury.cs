@@ -22,7 +22,10 @@ sealed class ForkedFury(BossModule module) : Components.GenericAOEs(module)
         targets.Clear();
         var squareActors = _squareActors;
         for (var j = 0; j < 3; ++j)
+        {
             squareActors[j].Clear();
+        }
+
         var players = _playersBuffer;
         players.Clear();
         var primaryPos = Module.PrimaryActor.Position;
@@ -127,7 +130,10 @@ sealed class ForkedFury(BossModule module) : Components.GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!active || actor.IsDead)
+        {
             return;
+        }
+
         if (actor.Role == Role.Tank)
         {
             var inSquare = -1;
@@ -171,7 +177,9 @@ sealed class ForkedFury(BossModule module) : Components.GenericAOEs(module)
             }
             var countS = squareActors.Count;
             if (countS < 2)
+            {
                 return;
+            }
 
             (Actor actor, float distSq)[] distances = new (Actor, float)[countS];
 
@@ -187,9 +195,14 @@ sealed class ForkedFury(BossModule module) : Components.GenericAOEs(module)
             {
                 ref readonly var dist = ref distances[j].distSq;
                 if (dist < distances[minIdx].distSq)
+                {
                     minIdx = j;
+                }
+
                 if (dist > distances[maxIdx].distSq)
+                {
                     maxIdx = j;
+                }
             }
 
             var targetClose = distances[minIdx].actor;

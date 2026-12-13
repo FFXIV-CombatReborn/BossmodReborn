@@ -10,8 +10,20 @@ sealed class P2MirrorMirrorReflectedScytheKickBlue : Components.GenericAOEs
 
     public P2MirrorMirrorReflectedScytheKickBlue(BossModule module) : base(module, (uint)AID.ReflectedScytheKickBlue)
     {
-        foreach (var (slot, group) in Service.Config.Get<FRUConfig>().P2MirrorMirror1SpreadSpots.Resolve(Raid))
-            _rangedSpots[slot] = group >= 4;
+        if (Service.Config.Get<FRUConfig>().UseNAUR)
+        {
+            for (var slot = 0; slot < PartyState.MaxPartySize; ++slot)
+            {
+                _rangedSpots[slot] = FRUNaur.Assignment(module, slot) is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2 or PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2;
+            }
+        }
+        else
+        {
+            foreach (var (slot, group) in Service.Config.Get<FRUConfig>().P2MirrorMirror1SpreadSpots.Resolve(Raid))
+            {
+                _rangedSpots[slot] = group >= 4;
+            }
+        }
     }
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
@@ -95,7 +107,10 @@ sealed class P2MirrorMirrorHouseOfLight(BossModule module) : Components.GenericB
             foreach (var p in Raid.WithoutSlot(false, true, true).SortedByRange(s.Actor.Position))
             {
                 if (taken++ == 4)
+                {
                     break;
+                }
+
                 CurrentBaits.Add(new(s.Actor, p, _shape, s.Activation));
             }
         }
@@ -103,10 +118,22 @@ sealed class P2MirrorMirrorHouseOfLight(BossModule module) : Components.GenericB
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        if (_config.UseNAUR)
+        {
+            if (NAURBait(assignment) is { } bait)
+            {
+                hints.AddForbiddenZone(new SDInvertedCone(bait.origin.Actor.Position, 4f, bait.dir, 15f.Degrees()), bait.origin.Activation);
+            }
+
+            return;
+        }
+
         var group = (NumCasts == 0 ? _config.P2MirrorMirror1SpreadSpots : _config.P2MirrorMirror2SpreadSpots)[assignment];
         var sources = CurrentSources;
         if (sources.Count < 2 || _blueMirror == null || group < 0)
+        {
             return; // inactive or no valid assignments
+        }
 
         var origin = sources[group < 4 ? 0 : 1];
         Angle dir;
@@ -139,6 +166,53 @@ sealed class P2MirrorMirrorHouseOfLight(BossModule module) : Components.GenericB
         hints.AddForbiddenZone(new SDInvertedCone(origin.Actor.Position, 4f, dir, 15f.Degrees()), origin.Activation);
     }
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (!_config.UseNAUR || _blueMirror == null)
+        {
+            return;
+        }
+
+        var assignment = FRUNaur.Assignment(Module, slot);
+        if (assignment == PartyRolesConfig.Assignment.Unassigned)
+        {
+            return;
+        }
+
+        var melee = !IsRangedGroup(assignment);
+        var target = NumCasts == 0 ? melee ? "boss (drag away from blue mirror)" : "blue mirror" : melee ? "red mirror near boss" : "red mirror near blue";
+        var side = FRUNaur.IsGroup1(assignment) ? "left" : "right";
+        var spot = assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT or PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2 ? "wall" : "inner";
+        hints.Add($"NAUR: bait {target}, {side} {spot} spot (facing out)", false);
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+        if (_config.UseNAUR && NAURBait(FRUNaur.Assignment(Module, pcSlot)) is { } bait)
+        {
+            FRUNaur.DrawSpot(Arena, bait.origin.Actor.Position + 3f * bait.dir.ToDirection());
+        }
+    }
+
+    private static bool IsRangedGroup(PartyRolesConfig.Assignment assignment) => assignment is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2 or PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2;
+
+    private (Source origin, Angle dir)? NAURBait(PartyRolesConfig.Assignment assignment)
+    {
+        var sources = CurrentSources;
+        if (sources.Count < 2 || _blueMirror == null || assignment == PartyRolesConfig.Assignment.Unassigned)
+        {
+            return null;
+        }
+
+        var origin = sources[IsRangedGroup(assignment) ? 1 : 0];
+        var outward = NumCasts == 0 && !IsRangedGroup(assignment) ? _blueMirror.Value + 180f.Degrees() : Angle.FromDirection(origin.Actor.Position - Arena.Center);
+        var wall = assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT or PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2;
+        var offset = (wall ? 95f : 135f).Degrees();
+        return (origin, FRUNaur.IsGroup1(assignment) ? outward + offset : outward - offset);
+    }
+
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is >= 0x01 and <= 0x08 && state == 0x00020001u)
@@ -156,7 +230,10 @@ sealed class P2MirrorMirrorHouseOfLight(BossModule module) : Components.GenericB
                 FirstSources.Add(new(caster, activation));
                 var mirror = _blueMirror != null ? Module.Enemies((uint)OID.FrozenMirror).Closest(Arena.Center + 20f * _blueMirror.Value.ToDirection()) : null;
                 if (mirror != null)
+                {
                     FirstSources.Add(new(mirror, activation));
+                }
+
                 break;
             case (uint)AID.ReflectedScytheKickRed:
                 SecondSources.Add(new(caster, Module.CastFinishAt(spell, 0.6d)));
@@ -171,7 +248,9 @@ sealed class P2MirrorMirrorHouseOfLight(BossModule module) : Components.GenericB
                         ? d2.Rad > 0 // swap if currently second one is CCW from blue mirror
                         : d2abs.Rad > d1abs.Rad; // swap if currently second one is further from the blue mirror
                     if (swap)
+                    {
                         (SecondSources[1], SecondSources[0]) = (SecondSources[0], SecondSources[1]);
+                    }
 
                     RedRangedLeftOfMelee = (SecondSources[0].Actor.Position - Arena.Center).OrthoL().Dot(SecondSources[1].Actor.Position - Arena.Center) > 0;
                 }
@@ -195,22 +274,40 @@ sealed class P2MirrorMirrorBanish : P2Banish
         {
             _anchorMelee = proteans.FirstSources[0].Actor.Position;
             _anchorRanged = Arena.Center + 0.5f * (proteans.SecondSources[1].Actor.Position - Arena.Center);
-            foreach (var (slot, group) in Service.Config.Get<FRUConfig>().P2MirrorMirror2SpreadSpots.Resolve(Raid))
+            if (Service.Config.Get<FRUConfig>().UseNAUR)
             {
-                _aroundRanged[slot] = group >= 4;
-                _closerToCenter[slot] = (group & 2) != 0;
-                _leftSide[slot] = group switch
+                for (var slot = 0; slot < PartyState.MaxPartySize; ++slot)
                 {
-                    0 => !proteans.RedRangedLeftOfMelee,
-                    1 => proteans.RedRangedLeftOfMelee,
-                    2 => proteans.RedRangedLeftOfMelee,
-                    3 => !proteans.RedRangedLeftOfMelee,
-                    4 => false,
-                    5 => true,
-                    6 => false,
-                    7 => true,
-                    _ => false
-                };
+                    var assignment = FRUNaur.Assignment(module, slot);
+                    if (assignment == PartyRolesConfig.Assignment.Unassigned)
+                    {
+                        continue;
+                    }
+
+                    _aroundRanged[slot] = assignment is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2 or PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2;
+                    _closerToCenter[slot] = assignment is PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2 or PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2;
+                    _leftSide[slot] = FRUNaur.IsGroup1(assignment);
+                }
+            }
+            else
+            {
+                foreach (var (slot, group) in Service.Config.Get<FRUConfig>().P2MirrorMirror2SpreadSpots.Resolve(Raid))
+                {
+                    _aroundRanged[slot] = group >= 4;
+                    _closerToCenter[slot] = (group & 2) != 0;
+                    _leftSide[slot] = group switch
+                    {
+                        0 => !proteans.RedRangedLeftOfMelee,
+                        1 => proteans.RedRangedLeftOfMelee,
+                        2 => proteans.RedRangedLeftOfMelee,
+                        3 => !proteans.RedRangedLeftOfMelee,
+                        4 => false,
+                        5 => true,
+                        6 => false,
+                        7 => true,
+                        _ => false
+                    };
+                }
             }
         }
     }
@@ -219,9 +316,31 @@ sealed class P2MirrorMirrorBanish : P2Banish
     {
         var prepos = PrepositionLocation(slot, assignment);
         if (prepos != null)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(prepos.Value, 1f), DateTime.MaxValue);
+        }
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        base.AddHints(slot, actor, hints);
+        if (Service.Config.Get<FRUConfig>().UseNAUR && (Stacks.Count > 0 || Spreads.Count > 0))
+        {
+            hints.Add($"NAUR: {(Stacks.Count > 0 ? "partner stack" : "spread")} on your {(_leftSide[slot] ? "left" : "right")} side at the {(_aroundRanged[slot] ? "ranged" : "melee")} group", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+        if (Service.Config.Get<FRUConfig>().UseNAUR && PrepositionLocation(pcSlot, default) is { } pos)
+        {
+            FRUNaur.DrawSpot(Arena, pos);
+        }
     }
 
     private WPos? PrepositionLocation(int slot, PartyRolesConfig.Assignment assignment)

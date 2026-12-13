@@ -5,8 +5,8 @@ public enum OID : uint
     Boss = 0x2744, // R6.875, x1
     Tentacle = 0x276E, // R7.2
     Gorpokkur = 0x26BA, // R1.0-3.0
-    Helper1 = 0x276A,
-    Helper2 = 0x276B
+    Helper1 = 0x276A, // R0.500, x0 (spawn during fight)
+    Helper2 = 0x276B // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint
@@ -58,7 +58,7 @@ class DaphneStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan, Malediktus", GroupType = BossModuleInfo.GroupType.EurekaNM, GroupID = 639, NameID = 1417, SortOrder = 5)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.EurekaNM, GroupID = 639, NameID = 1417, SortOrder = 5)]
 public class Daphne(WorldState ws, Actor primary) : SimpleBossModule(ws, primary)
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

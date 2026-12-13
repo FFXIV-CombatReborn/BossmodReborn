@@ -27,7 +27,9 @@ sealed class FlamespireClaw(BossModule module) : Components.GenericBaitAway(modu
                 _ => NumCasts is 0 or 1,
             };
             if (shouldBeTethered != _tethers[slot])
+            {
                 hints.Add(shouldBeTethered ? "Intercept tether!" : "Pass the tether!");
+            }
         }
     }
 
@@ -35,8 +37,12 @@ sealed class FlamespireClaw(BossModule module) : Components.GenericBaitAway(modu
     {
         base.DrawArenaForeground(pcSlot, pc);
         foreach (var (s_, player) in Raid.WithSlot(true, true, true))
+        {
             if (_tethers[s_])
+            {
                 Arena.AddLine(player.Position, Module.PrimaryActor.Position, Colors.Danger);
+            }
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -48,20 +54,26 @@ sealed class FlamespireClaw(BossModule module) : Components.GenericBaitAway(modu
             var nextSlot = Array.IndexOf(_order, NumCasts + 1);
             var nextTarget = nextSlot >= 0 ? Raid[nextSlot] : null;
             if (nextTarget != null)
+            {
                 CurrentBaits.Add(new(Module.PrimaryActor, nextTarget, _shape));
+            }
         }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.FlamespireClaw)
+        {
             _tethers.Set(Raid.FindSlot(source.InstanceID));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.FlamespireClaw)
+        {
             _tethers.Clear(Raid.FindSlot(source.InstanceID));
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -71,9 +83,14 @@ sealed class FlamespireClaw(BossModule module) : Components.GenericBaitAway(modu
             var slot = Raid.FindSlot(actor.InstanceID);
             var order = (int)iconID - (int)IconID.FlamespireClaw1 + 1;
             if (slot >= 0)
+            {
                 _order[slot] = order;
+            }
+
             if (order == 1)
+            {
                 CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape));
+            }
         }
     }
 }

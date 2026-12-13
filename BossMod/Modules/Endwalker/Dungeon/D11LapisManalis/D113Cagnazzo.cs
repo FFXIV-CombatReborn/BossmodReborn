@@ -56,7 +56,7 @@ public enum TetherID : uint
 
 public enum NPCYell : uint
 {
-    LimitBreakStart = 15175
+    LimitBreakStart = 15175 // Cagnazzo starts charging the Tsunami raidwide
 }
 
 sealed class StygianDelugeArenaChange(BossModule module) : Components.GenericAOEs(module)
@@ -163,7 +163,9 @@ sealed class HydraulicRam(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.HydraulicRam)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 

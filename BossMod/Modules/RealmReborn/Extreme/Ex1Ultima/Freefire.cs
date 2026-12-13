@@ -8,15 +8,28 @@ sealed class Freefire(BossModule module) : Components.GenericAOEs(module, (uint)
 
     private static readonly AOEShapeCircle _shape = new(15f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = _casters.Count;
         if (count == 0)
+        {
             return [];
-        var aoes = new AOEInstance[count];
+        }
+
+        var aoesLen = count;
+        if (_aoesBuffer.Length < aoesLen)
+        {
+            _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
+        var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
+        {
             aoes[i] = new(_shape, _casters[i].Position, default, _resolve);
-        return aoes;
+        }
+
+        return aoes.AsSpan(0, aoesLen);
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -53,6 +66,8 @@ sealed class Freefire(BossModule module) : Components.GenericAOEs(module, (uint)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             _casters.Remove(caster);
+        }
     }
 }

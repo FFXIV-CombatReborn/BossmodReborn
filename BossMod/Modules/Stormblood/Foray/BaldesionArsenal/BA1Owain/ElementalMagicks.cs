@@ -17,7 +17,9 @@ sealed class ElementalMagicks(BossModule module) : Components.GenericAOEs(module
             {
                 var spear = mundberg[i];
                 if (spear.FindStatus(sid) != null)
+                {
                     AOEs.Add(new(circle, spear.Position.Quantized(), default, activation));
+                }
             }
             AOEs.Add(new(circle, spell.LocXZ, default, activation));
         }
@@ -35,6 +37,8 @@ sealed class ElementalMagicks(BossModule module) : Components.GenericAOEs(module
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (AOEs.Count != 0 && spell.Action.ID is (uint)AID.ElementalMagicksFireBoss or (uint)AID.ElementalMagicksFireSpears or (uint)AID.ElementalMagicksIceBoss or (uint)AID.ElementalMagicksIceSpears)
+        {
             AOEs.RemoveAt(0);
+        }
     }
 }

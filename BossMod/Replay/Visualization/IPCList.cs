@@ -2,7 +2,7 @@
 using BossMod.Network.ServerIPC;
 using Dalamud.Bindings.ImGui;
 
-namespace BossMod.ReplayVisualization;
+namespace BossMod.Replays.Visualization;
 
 sealed class IPCList(Replay replay, Replay.Encounter? enc, IEnumerable<WorldState.Operation> ops, Action<DateTime> scrollTo)
 {
@@ -144,6 +144,8 @@ sealed class IPCList(Replay replay, Replay.Encounter? enc, IEnumerable<WorldStat
         }
         ImGui.Separator();
         if (ImGui.MenuItem("Jump to timestamp", "double click"))
+        {
             scrollTo(op.Timestamp);
+        }
     }
 }

@@ -13,7 +13,10 @@ sealed class RubyGlow1(BossModule module) : RubyGlowCommon(module)
         var len = poison.Length;
         var aoesLen = countS + len;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         for (var i = 0; i < countS; ++i)

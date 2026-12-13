@@ -1,11 +1,10 @@
 ﻿using BossMod.AI;
 using BossMod.Autorotation;
-using BossMod.Pathfinding;
 
 namespace BossMod.Dawntrail.Ultimate.FRU;
 
 // note: this assumes the positions my static was using
-sealed class FRUAI(RotationModuleManager manager, Actor player) : AIRotationModule(manager, player)
+sealed class FRUAI(IRotationModuleHost manager, Actor player) : AIRotationModule(manager, player)
 {
     public enum Track { Movement }
     public enum MovementStrategy { None, Pathfind, PathfindMeleeGreed, Explicit, ExplicitMelee, Prepull, DragToCenter }
@@ -31,7 +30,7 @@ sealed class FRUAI(RotationModuleManager manager, Actor player) : AIRotationModu
     {
         if (Bossmods.ActiveModule is FRU module && module.Raid.FindSlot(Player.InstanceID) is var playerSlot && playerSlot >= 0)
         {
-            SetForcedMovement(CalculateDestination(module, primaryTarget, strategy.Option(Track.Movement), _prc[module.Raid.Members[playerSlot].ContentId]));
+            SetDestination(CalculateDestination(module, primaryTarget, strategy.Option(Track.Movement), _prc[module.Raid.Members[playerSlot].ContentId]));
         }
     }
 
@@ -47,10 +46,13 @@ sealed class FRUAI(RotationModuleManager manager, Actor player) : AIRotationModu
     };
 
     // TODO: account for leeway for casters
-    private WPos PathfindPosition(Actor? meleeGreedTarget)
+    private WPos? PathfindPosition(Actor? meleeGreedTarget)
     {
-        var res = NavigationDecision.Build(NavigationContext, World.CurrentTime, Hints, Player, Speed());
-        return meleeGreedTarget != null && res.Destination != null ? ClosestInMelee(res.Destination.Value, meleeGreedTarget) : (res.Destination ?? Player.Position);
+        if (meleeGreedTarget != null)
+        {
+            Hints.GoalZones.Add(AIHints.GoalSingleTarget(meleeGreedTarget, meleeGreedTarget.HitboxRadius + 2.6f));
+        }
+        return null;
     }
 
     private WPos ExplicitMeleePosition(WPos ideal, Actor? target) => target != null ? ClosestInMelee(ideal, target) : ideal;
@@ -60,14 +62,20 @@ sealed class FRUAI(RotationModuleManager manager, Actor player) : AIRotationModu
     {
         var safeRange = 12.5f;
         var desiredRange = assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2 ? 5 : 10;
-        var dir = _config.P1CyclonicBreakSpots[assignment];
+        var dir = _config.CyclonicBreakSpots[assignment];
         if (dir < 0)
+        {
             dir = 0;
+        }
+
         var desiredPos = module.Center + desiredRange * (180f - 45f * dir).Degrees().ToDirection();
         var off = desiredPos - module.PrimaryActor.Position;
         var distSq = off.LengthSq();
         if (distSq >= safeRange * safeRange)
+        {
             return desiredPos;
+        }
+
         off /= MathF.Sqrt(distSq);
         return module.PrimaryActor.Position + off * safeRange;
     }
@@ -77,7 +85,10 @@ sealed class FRUAI(RotationModuleManager manager, Actor player) : AIRotationModu
     private WPos DragToCenterPosition(FRU module)
     {
         if (module.PrimaryActor.PosRot.Z >= module.Center.Z - 1)
+        {
             return module.Center - new WDir(0, 6); // boss is positioned, go to N clockspot
+        }
+
         var dragDistance = module.PrimaryActor.HitboxRadius + Player.HitboxRadius + 2.25f; // we need to stay approx here, it's fine to overshoot a little bit - then when boss teleports, it won't turn
         var meleeDistance = module.PrimaryActor.HitboxRadius + Player.HitboxRadius + 2.75f; // -0.25 is a small extra leeway
         var dragDir = (module.Center - module.PrimaryActor.Position).Normalized();

@@ -43,7 +43,7 @@ sealed class DD50EddaBlackbosomStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 178u, NameID = 5038u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 178u, NameID = 5038u)]
 public sealed class DD50EddaBlackbosom : BossModule
 {
     public DD50EddaBlackbosom(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

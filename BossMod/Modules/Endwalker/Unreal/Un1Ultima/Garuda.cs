@@ -17,13 +17,19 @@ sealed class Garuda(BossModule module) : BossComponent(module)
         {
             var adjPos = _vulcanBurstImminent ? Arena.ClampToBounds(Components.GenericKnockback.AwayFromSource(actor.Position, _mistralSong, 30)) : actor.Position;
             if (_aoeMistralSong.Check(adjPos, _mistralSong))
+            {
                 hints.Add("GTFO from aoe!");
+            }
         }
 
         if (_eots != null)
+        {
             hints.Add("Stand near inner edge", _aoeEOTS.Check(actor.Position, _eots));
+        }
         else if (_aoeGeocrush.Check(actor.Position, _geocrush))
+        {
             hints.Add("Go to edge!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
@@ -31,7 +37,9 @@ sealed class Garuda(BossModule module) : BossComponent(module)
         _aoeMistralSong.Draw(Arena, _mistralSong);
         _aoeEOTS.Draw(Arena, _eots);
         if (_eots == null)
+        {
             _aoeGeocrush.Draw(Arena, _geocrush);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -81,6 +89,8 @@ sealed class Garuda(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.VulcanBurst)
+        {
             _vulcanBurstImminent = false;
+        }
     }
 }

@@ -13,7 +13,9 @@ sealed class DualityOfDeath(BossModule module) : Components.GenericBaitAway(modu
         {
             var b = baits[i];
             if (IsClippedBy(actor, ref b))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -23,9 +25,14 @@ sealed class DualityOfDeath(BossModule module) : Components.GenericBaitAway(modu
         if (IsBaitTarget(actor))
         {
             if (Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, _shape.Radius))
+            {
                 hints.Add("GTFO from raid!");
+            }
+
             if (Module.PrimaryActor.TargetID == _firstFireTarget)
+            {
                 hints.Add(actor.InstanceID != _firstFireTarget ? "Taunt!" : "Pass aggro!");
+            }
         }
         else if (ClippedByAny(actor))
         {

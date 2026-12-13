@@ -7,14 +7,14 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // attack, single-target
 
-    CrossAttack = 10972,
-    CrossAttackRepeat = 10973,
-    Inhale = 10974,
-    Flood = 10975,
-    WaterIII = 10976,
-    Benight = 10977
+    CrossAttack = 10972, // single-target cast
+    CrossAttackRepeat = 10973, // Cross Attack, single-target
+    Inhale = 10974, // Inhale, 4.0s base cast, 30y circle
+    Flood = 10975, // Flood, 8y circle
+    WaterIII = 10976, // 8y circle
+    Benight = 10977 // Benight, 3.0s base cast, single-target
 }
 
 sealed class CrossAttack(BossModule module) : Components.SingleTargetCast(module, (uint)AID.CrossAttack);

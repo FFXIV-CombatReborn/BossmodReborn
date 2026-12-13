@@ -7,7 +7,7 @@ public enum OID : uint
     Tower = 0x1EBCC9, // R0.5
     Helper3 = 0x4696, // R0.465
     Helper2 = 0x46CF, // R1.2
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -56,4 +56,16 @@ public enum AID : uint
 public enum SID : uint
 {
     Knockback = 3517 // Helper->player, extra=0x0
+}
+
+public enum TetherID : uint
+{
+    BossJump = 215, // Helper2->Boss
+    AuroralUppercut = 297, // player->Helper2
+}
+
+public enum IconID : uint
+{
+    NullifyingDropkick = 570, // player->self
+    Holy = 215, // player->self
 }

@@ -21,7 +21,9 @@ sealed class MalformedPrayer1(BossModule module) : Components.GenericTowers(modu
             _ => -1,
         };
         if (order >= 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             OrangeSoakOrder[slot] = order;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -30,7 +32,9 @@ sealed class MalformedPrayer1(BossModule module) : Components.GenericTowers(modu
         {
             ++NumCasts;
             if ((NumCasts & 1) == 0)
+            {
                 UpdateTowers();
+            }
         }
     }
 
@@ -60,7 +64,9 @@ sealed class MalformedPrayer1(BossModule module) : Components.GenericTowers(modu
             {
                 _towerOrder.Add(towerIndex);
                 if (_towerOrder.Count == 2)
+                {
                     UpdateTowers();
+                }
             }
         }
     }
@@ -93,7 +99,9 @@ sealed class PointedPurgation : Components.BaitAwayTethers
         {
             var soakOrder = malformedPlayer?.OrangeSoakOrder[index] ?? -1;
             if (soakOrder is 0 or 2)
+            {
                 _oddSoakers.Set(index);
+            }
         }
         ForbiddenPlayers = _oddSoakers;
     }

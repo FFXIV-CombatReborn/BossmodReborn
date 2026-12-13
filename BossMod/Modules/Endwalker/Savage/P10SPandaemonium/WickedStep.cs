@@ -12,7 +12,9 @@ sealed class WickedStep(BossModule module) : Components.GenericKnockback(module)
     {
         var len = _towers.Length;
         if (len == 0)
+        {
             return [];
+        }
 
         var sources = _sourcesBuffer;
         sources.Clear();
@@ -36,7 +38,9 @@ sealed class WickedStep(BossModule module) : Components.GenericKnockback(module)
         var soaking = (_towers[0]?.Position.InCircle(actor.Position, _towerRadius) ?? false) || (_towers[1]?.Position.InCircle(actor.Position, _towerRadius) ?? false);
         var shouldSoak = actor.Role == Role.Tank;
         if (soaking != shouldSoak)
+        {
             hints.Add(shouldSoak ? "Soak the tower!" : "GTFO from tower!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -44,12 +48,17 @@ sealed class WickedStep(BossModule module) : Components.GenericKnockback(module)
         base.DrawArenaForeground(pcSlot, pc);
         var len = _towers.Length;
         if (len == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < len; ++i)
         {
             ref var t = ref _towers[i];
             if (t != null)
+            {
                 Components.GenericTowers.DrawTower(Arena, t.Position, _towerRadius, pc.Role == Role.Tank);
+            }
         }
     }
 
@@ -57,7 +66,9 @@ sealed class WickedStep(BossModule module) : Components.GenericKnockback(module)
     {
         var index = ActionToIndex(spell.Action);
         if (index >= 0)
+        {
             _towers[index] = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

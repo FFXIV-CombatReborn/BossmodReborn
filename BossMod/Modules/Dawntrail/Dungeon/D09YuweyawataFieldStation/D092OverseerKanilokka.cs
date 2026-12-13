@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x464A, // R9.0
     RawElectrope = 0x4642, // R1.0
     PreservedSoul = 0x464B, // R2.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x16, Helper type
 }
 
 public enum AID : uint
@@ -33,6 +33,13 @@ public enum AID : uint
     Necrohazard = 40646, // Boss->self, 15.0s cast, range 20 circle, damage fall off AOE, very extreme damage if not almost at the border
     Bloodburst = 40647, // Boss->self, 5.0s cast, range 45 circle
     SoulDouse = 40651, // Helper->players, 5.0s cast, range 6 circle
+}
+
+public enum IconID : uint
+{
+    DarkSouls = 218, // player->self
+    TelltaleTears = 558, // player->self
+    SoulDouse = 62, // player->self
 }
 
 sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
@@ -148,7 +155,10 @@ sealed class Soulweave(BossModule module) : Components.GenericAOEs(module)
             if (aoe.Activation < deadline)
             {
                 if (isNotLastSet)
+                {
                     aoe.Color = color;
+                }
+
                 aoe.Risky = true;
             }
         }

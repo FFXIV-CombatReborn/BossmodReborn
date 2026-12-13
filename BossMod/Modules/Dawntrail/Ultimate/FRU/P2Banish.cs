@@ -13,7 +13,9 @@ abstract class P2Banish(BossModule module) : Components.UniformStackSpread(modul
                 {
                     var p = stackParty[i];
                     if (p.Class.IsSupport())
+                    {
                         AddStack(p, Module.CastFinishAt(spell, 0.1d));
+                    }
                 }
                 break;
             case (uint)AID.BanishSpread:

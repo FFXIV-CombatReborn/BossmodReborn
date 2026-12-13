@@ -24,6 +24,22 @@ public enum AID : uint
     Dark = 42246 // Boss->location, 3.0s cast, range 5 circle
 }
 
+public enum TetherID : uint
+{
+    MythrilChains = 31, // MythrilVergePulse->player
+}
+
+public enum IconID : uint
+{
+    Tankbuster = 218, // Player->self
+}
+
+public enum SID : uint
+{
+    Stun = 3408, // MythrilVergePulse->player, extra=0x0
+    Bind = 3625, // MythrilVergePulse->player, extra=0x0
+}
+
 sealed class LoomingJudgement(BossModule module) : Components.SingleTargetCast(module, (uint)AID.LoomingJudgement);
 sealed class CreepingDarknessSelfDestruct(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.CreepingDarkness, (uint)AID.SelfDestruct]);
 sealed class DarkII(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DarkII, new AOEShapeCone(40f, 60f.Degrees()));
@@ -43,7 +59,7 @@ sealed class D083AdjudicatorStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Chuggalo", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 9, NameID = 1570)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Chuggalo)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 9, NameID = 1570)]
 public sealed class D083Adjudicator(WorldState ws, Actor primary) : BossModule(ws, primary, new(236, 0), new ArenaBoundsCircle(20))
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

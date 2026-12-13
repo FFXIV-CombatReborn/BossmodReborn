@@ -20,11 +20,17 @@ sealed class RubyGlow2(BossModule module) : RubyGlowCommon(module, (uint)AID.Dou
         var len = poison.Length;
         var aoesLen = countSadj + len;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         if (magic != null)
+        {
             aoes[index++] = new(ShapeHalf, Arena.Center, Angle.FromDirection(QuadrantDir(QuadrantForPosition(magic.Position))));
+        }
+
         for (var i = 0; i < len; ++i)
         {
             aoes[index++] = poison[i];
@@ -35,7 +41,9 @@ sealed class RubyGlow2(BossModule module) : RubyGlowCommon(module, (uint)AID.Dou
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_hint.Length > 0)
+        {
             hints.Add(_hint);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -54,6 +62,8 @@ sealed class RubyGlow2(BossModule module) : RubyGlowCommon(module, (uint)AID.Dou
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _hint = "";
+        }
     }
 }

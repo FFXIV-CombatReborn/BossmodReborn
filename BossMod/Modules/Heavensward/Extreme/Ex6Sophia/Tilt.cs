@@ -23,14 +23,18 @@ abstract class Tilt(BossModule module) : Components.GenericKnockback(module, (ui
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Distance > 0f)
+        {
             hints.AddForbiddenZone(new SDKnockbackInAABBRectFixedDirection(Arena.Center, Distance * Direction.ToDirection(), Ex6Sophia.SafeHalfWidth, 15f), Activation);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             Distance = 0;
+        }
     }
 }
 
@@ -79,9 +83,13 @@ sealed class Quasar(BossModule module) : Tilt(module)
         if (weight != 0)
         {
             if (caster.PosRot.X < 0)
+            {
                 WeightLeft += weight;
+            }
             else
+            {
                 WeightRight += weight;
+            }
 
             Distance = (WeightLeft - WeightRight) switch
             {

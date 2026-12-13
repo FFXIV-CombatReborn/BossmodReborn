@@ -8,7 +8,7 @@ public enum OID : uint
     Koana = 0x4630, // R0.5
     WukLamat = 0x4631, // R0.5
     Orbs = 0x463A, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x21, Helper type
 }
 
 public enum AID : uint
@@ -56,29 +56,57 @@ public enum IconID : uint
     Spreadmarker = 140 // WukLamat/Koana/player->self
 }
 
+public enum TetherID : uint
+{
+    Holmgang = 294, // 4631->Boss
+    Analysis = 295, // 4630->Boss
+    Orb = 2, // 463A->Boss
+}
+
+public enum SID : uint
+{
+    Unk2056 = 2056, // none->4630/Boss, extra=0x32C/0x33C
+    AdamantScales = 4173, // none->4648, extra=0x0
+    InEvent = 1268, // none->player, extra=0x0
+    Rehabilitation = 279, // Boss->Boss, extra=0x0
+    BloodOfTheBraax = 4170, // 4631->4631, extra=0x64
+    LuwatenaPulse = 3785, // 4631->4631, extra=0x0
+}
+
 sealed class CandescentRayLineStack(BossModule module) : Components.LineStack(module, aidMarker: default, (uint)AID.CandescentRayLineStack, minStackSize: 3, maxStackSize: 3);
 sealed class CandescentRayTB(BossModule module) : Components.CastSharedTankbuster(module, (uint)AID.CandescentRayTB, new AOEShapeRect(50f, 4f))
 {
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Target == null)
+        {
             return;
+        }
+
         hints.Add("Stack with Wuk Lamat!");
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Target == null)
+        {
             return;
+        }
+
         var koanas = Module.Enemies((uint)OID.Koana);
         var wuks = Module.Enemies((uint)OID.WukLamat);
         var koana = koanas.Count != 0 ? koanas[0] : null;
         var wuk = wuks.Count != 0 ? wuks[0] : null;
         var primary = Module.PrimaryActor;
         if (koana != null)
+        {
             hints.AddForbiddenZone(new SDCone(primary.Position, 100f, primary.AngleTo(koana), Angle.Asin(Math.Min(1f, 4f / (koana.Position - primary.Position).Length()))), Activation);
+        }
+
         if (wuk != null)
+        {
             hints.AddForbiddenZone(new SDInvertedRect(primary.Position, primary.AngleTo(wuk), 50f, default, 4f), Activation);
+        }
     }
 }
 
@@ -103,14 +131,18 @@ sealed class OrbCollecting(BossModule module) : BossComponent(module)
         var orbs = module.Enemies((uint)OID.Orbs);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var filteredorbs = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = orbs[i];
             if (z.Tether.ID != 0)
+            {
                 filteredorbs.Add(z);
+            }
         }
         return filteredorbs;
     }
@@ -118,7 +150,9 @@ sealed class OrbCollecting(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (GetOrbs(Module).Count != 0)
+        {
             hints.Add("Soak the orbs!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -143,7 +177,9 @@ sealed class OrbCollecting(BossModule module) : BossComponent(module)
         var orbs = GetOrbs(Module);
         var count = orbs.Count;
         for (var i = 0; i < count; ++i)
+        {
             Arena.ZoneCircleOutline(orbs[i].Position, 1f, Colors.Safe);
+        }
     }
 }
 
@@ -157,7 +193,10 @@ sealed class FlameBlast(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 10 ? 10 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -166,13 +205,18 @@ sealed class FlameBlast(BossModule module) : Components.GenericAOEs(module)
             if (i < 5)
             {
                 if (count > 5)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
             {
                 if (aoes[0].Rotation.AlmostEqual(aoes[5].Rotation, Angle.DegToRad))
+                {
                     aoe.Risky = false;
+                }
             }
         }
         return aoes[..max];
@@ -181,13 +225,17 @@ sealed class FlameBlast(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.BallOfFire)
+        {
             _aoes.Add(new(rect, actor.Position, actor.Rotation + a90, WorldState.FutureTime(6.7d)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.FlameBlast)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 

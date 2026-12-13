@@ -6,7 +6,7 @@ public enum OID : uint
     MagitekChakram = 0x1BD8, // R3.0
     RetunedMagitekBit = 0x1BD6, // R0.9
     RetunedMagitekBitHelper = 0x1BD7, // R0.5
-    Helper = 0x1BD5
+    Helper = 0x1BD5 // R0.500, x?, Helper type
 }
 
 public enum AID : uint
@@ -91,7 +91,9 @@ class ChainMine(BossModule module) : Components.GenericAOEs(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.HexadroneBits)
+        {
             _aoes.Add(new(rect, source.Position.Quantized(), source.Rotation, WorldState.FutureTime(5.6d)));
+        }
     }
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
@@ -115,7 +117,9 @@ class ChainMine(BossModule module) : Components.GenericAOEs(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_aoe.Casters.Count <= 1)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -126,27 +130,37 @@ class ThermobaricChargeBait(BossModule module) : Components.GenericBaitAway(modu
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Prey)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, circle, status.ExpireAt));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Prey)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count != 0 && CurrentBaits.Ref(0).Target == actor)
+        {
             hints.Add("Bait away!");
+        }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (CurrentBaits.Count != 0 && CurrentBaits.Ref(0).Target == actor)
+        {
             hints.AddForbiddenZone(new SDCircle(Arena.Center, 23f));
+        }
     }
 }
 
@@ -196,5 +210,5 @@ class D043HypertunedGrynewahtStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 241, NameID = 6205)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 241, NameID = 6205)]
 public class D043HypertunedGrynewaht(WorldState ws, Actor primary) : BossModule(ws, primary, new(-240, -198), new ArenaBoundsSquare(19.5f));

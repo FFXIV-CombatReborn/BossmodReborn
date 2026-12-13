@@ -27,7 +27,9 @@ sealed class WyvernsVengeance(BossModule module) : Components.Exaflare(module, 6
         {
             var idx = _casters.IndexOf(caster.InstanceID);
             if (idx < 0)
+            {
                 return; // not one of our tracked helpers
+            }
 
             var line = Lines[idx];
             var loc = spell.TargetXZ;

@@ -7,7 +7,9 @@ sealed class MagitekCannonVoidzone(BossModule module) : Components.VoidzoneAtCas
         var enemies = module.Enemies((uint)OID.MagitekCannonVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -15,7 +17,9 @@ sealed class MagitekCannonVoidzone(BossModule module) : Components.VoidzoneAtCas
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

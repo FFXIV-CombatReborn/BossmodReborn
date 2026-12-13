@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x278B, // R1.8
     HolyWaterVoidzone = 0x1EABF9, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // x3
 }
 
 public enum AID : uint
@@ -56,7 +56,9 @@ sealed class FeveredFlagellation(BossModule module) : Components.GenericBaitAway
     {
         var count = CurrentBaits.Count;
         if (count == 0)
+        {
             return;
+        }
 
         var count2 = count - 1;
         for (var i = count2; i >= 0; --i)
@@ -88,7 +90,9 @@ sealed class HolyWater(BossModule module) : Components.VoidzoneAtCastTarget(modu
         var enemies = module.Enemies((uint)OID.HolyWaterVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -96,7 +100,9 @@ sealed class HolyWater(BossModule module) : Components.VoidzoneAtCastTarget(modu
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

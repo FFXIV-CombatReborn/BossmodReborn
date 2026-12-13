@@ -13,7 +13,10 @@ sealed class StageCombo(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var deadline = aoes[0].Activation.AddSeconds(1d);
 
@@ -75,7 +78,9 @@ sealed class StageCombo(BossModule module) : Components.GenericAOEs(module)
             var firstActivation = _aoes.Count > 0 ? _aoes[0].Activation : default;
             var count = _aoes.RemoveAll(aoe => aoe.Shape == shape && aoe.Rotation.AlmostEqual(caster.Rotation, 0.1f) && aoe.Activation == firstActivation);
             if (count != 1)
+            {
                 ReportError($"Unexpected aoe: {spell.Action} @ {caster.Rotation}deg");
+            }
         }
     }
 }

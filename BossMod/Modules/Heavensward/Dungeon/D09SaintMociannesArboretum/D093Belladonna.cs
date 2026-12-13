@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x1434, // R5.0
     BloatedBulb = 0x1435, // R0.75
     LilyOfTheSaint = 0x1436, // R1.0)
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint
@@ -91,6 +91,7 @@ sealed class Mildew(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (actor.OID == (uint)OID.BloatedBulb)
+        {
             if (animState1 == 0x01)
             {
                 _aoes.Add(new(circle, actor.Position.Quantized(), default, WorldState.FutureTime(10d))); // despite spawning at the same time, there can be multiple seconds difference between explosions, taking a low estimate here
@@ -99,6 +100,7 @@ sealed class Mildew(BossModule module) : Components.GenericAOEs(module)
             {
                 _aoes.Clear();
             }
+        }
     }
 }
 
