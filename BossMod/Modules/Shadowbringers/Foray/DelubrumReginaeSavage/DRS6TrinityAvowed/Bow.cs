@@ -45,11 +45,16 @@ abstract class ShimmeringShot(BossModule module, double spawnToActivation) : Tem
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_arrowsInited.Raw != 0x1B)
+        {
             return [];
+        }
+
         var temp = Temperature(actor);
         var cell = Array.IndexOf(_slotTempAdjustments, -temp);
         if (cell < 0)
+        {
             return [];
+        }
 
         var xOffset = _pattern is Pattern.EWNormal or Pattern.EWInverted ? -20f : +20f;
         var zOffset = 10f * (cell - 2);
@@ -102,10 +107,15 @@ abstract class ShimmeringShot(BossModule module, double spawnToActivation) : Tem
             _ => false
         };
         if (posInFlames)
+        {
             return true;
+        }
 
         if (_arrowsInited.Raw != 0x1B)
+        {
             return false; // no arrows yet, any position is safe
+        }
+
         var row = RowIndex(pos);
         return _slotTempAdjustments[row] != -Temperature(actor);
     }
@@ -122,14 +132,22 @@ abstract class ShimmeringShot(BossModule module, double spawnToActivation) : Tem
     private void InitArrow(uint oid, int temp)
     {
         if (_arrowsInited[temp + 2])
+        {
             return;
+        }
+
         var arrows = Module.Enemies(oid);
         var arrow = arrows.Count != 0 ? arrows[0] : null;
         if (arrow == null)
+        {
             return;
+        }
 
         if ((arrow.PosRot.X < Arena.Center.X) != _pattern is Pattern.WENormal or Pattern.WEInverted)
+        {
             ReportError("Unexpected arrow X coord");
+        }
+
         var srcRow = RowIndex(arrow.Position);
         var destRow = _remap[(int)_pattern, srcRow];
         _slotTempAdjustments[destRow] = temp;
@@ -160,7 +178,9 @@ sealed class ShimmeringShot1(BossModule module) : ShimmeringShot(module, 12.8d)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (ActorUnsafeAt(actor, actor.Position))
+        {
             hints.Add("Go to safe zone!");
+        }
     }
 }
 

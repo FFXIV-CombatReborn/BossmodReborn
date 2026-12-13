@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    LoneSwordmaster = 0x4B12,
-    Helper = 0x233C,
+    LoneSwordmaster = 0x4B12, // R5.000, x?
+    Helper = 0x233C, // R0.500, x?, Helper type
     // Path 9
     _Gen_Actor1e8f2f = 0x1E8F2F, // R0.500, x1, EventObj type
     _Gen_Actor1e8fb8 = 0x1E8FB8, // R2.000, x1, EventObj type

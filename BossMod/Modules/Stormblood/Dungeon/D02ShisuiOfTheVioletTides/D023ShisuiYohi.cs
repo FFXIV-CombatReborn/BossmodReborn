@@ -48,7 +48,9 @@ class BlackTide(BossModule module) : Components.GenericAOEs(module)
             activation = WorldState.FutureTime(4f); // seen activation times from 4-6s
         }
         else if (spell.Action.ID == (uint)AID.BlackTide)
+        {
             NumCasts = 0;
+        }
     }
 }
 

@@ -17,7 +17,10 @@ sealed class TripleKasumiGiri(BossModule module) : Components.GenericAOEs(module
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -25,7 +28,9 @@ sealed class TripleKasumiGiri(BossModule module) : Components.GenericAOEs(module
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_hints.Count > 0)
+        {
             hints.Add($"Safespots: {string.Join(" > ", _hints)}");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -60,22 +65,32 @@ sealed class TripleKasumiGiri(BossModule module) : Components.GenericAOEs(module
     {
         var (dir, donut, order) = ClassifyAction(spell.Action);
         if (order < 0)
+        {
             return; // irrelevant spell
+        }
 
         if (order == 0)
         {
             // first cast: create first aoe pair, first status may or may not be known yet, so verify consistency on cast-finish
             if (_aoes.Count > 0 || NumCasts > 0)
+            {
                 ReportError("Unexpected state on first cast start");
+            }
         }
         else if (order > 0)
         {
             // subsequent casts: ensure predicted state is correct, then update aoes in case it was not
             if (NumCasts == 0 || NumCasts >= 3 || _aoes.Count != 2)
+            {
                 ReportError("Unexpected state on subsequent cast");
+            }
+
             var mismatch = _aoes.FindIndex(aoe => !aoe.Rotation.AlmostEqual(spell.Rotation, 0.1f));
             if (mismatch >= 0)
+            {
                 ReportError($"Mispredicted rotation: {spell.Rotation} vs predicted {_aoes[mismatch].Rotation}");
+            }
+
             _aoes.Clear();
         }
         _aoes.Add(new(donut ? _shapeIn : _shapeOut, caster.Position, spell.Rotation, Module.CastFinishAt(spell)));
@@ -86,20 +101,36 @@ sealed class TripleKasumiGiri(BossModule module) : Components.GenericAOEs(module
     {
         var (_, _, order) = ClassifyAction(spell.Action);
         if (order < 0)
+        {
             return; // irrelevant spell
+        }
 
         if (order == 0 != (NumCasts == 0))
+        {
             ReportError($"Unexpected cast order: spell {order} at num-casts {NumCasts}");
+        }
+
         if (_aoes.Count != 2)
+        {
             ReportError("No predicted casts");
+        }
+
         if (NumCasts >= _directionOffsets.Count)
+        {
             ReportError($"Unexpected cast #{NumCasts}");
+        }
+
         if (order == 0 && NumCasts == 0 && _directionOffsets.Count > 0 && !spell.Rotation.AlmostEqual(caster.Rotation + _directionOffsets[0], 0.1f))
+        {
             ReportError($"Mispredicted first rotation: expected {caster.Rotation}+{_directionOffsets[0]}, got {spell.Rotation}");
+        }
 
         // complete part of mechanic
         if (_hints.Count > 0)
+        {
             _hints.RemoveAt(0);
+        }
+
         ++NumCasts;
         _aoes.Clear();
 
@@ -224,7 +255,9 @@ class IaiGiriBait : Components.GenericBaitAway
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FleetingIaiGiriJump or (uint)AID.ShadowKasumiGiriJump)
+        {
             CurrentBaits.Clear(); // TODO: this is a hack, if we ever mark baits as dirty again, they will be recreated - but we need instances for resolve
+        }
     }
 
     private Instance InstanceFor(Actor source)
@@ -376,7 +409,10 @@ sealed class IaiGiriResolve(BossModule module) : Components.GenericAOEs(module)
                 ++NumCasts;
                 var instance = _instances.Find(i => i.Source == caster);
                 if (instance?.AOEs.Count > 0)
+                {
                     instance.AOEs.RemoveAt(0);
+                }
+
                 break;
         }
     }
@@ -387,7 +423,9 @@ sealed class FleetingIaiGiriBait(BossModule module) : IaiGiriBait(module, 3f, 60
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Instances.Count == 1 && Instances[0].Hints.Count == 1)
+        {
             hints.Add($"Safespot: {Instances[0].Hints[0]}");
+        }
     }
 }
 
@@ -397,18 +435,25 @@ sealed class DoubleIaiGiriBait(BossModule module) : IaiGiriBait(module, 1f, 23f)
     {
         var count = Instances.Count;
         if (count == 0)
+        {
             return;
+        }
+
         List<string> safespotsList = [with(count)];
 
         for (var i = 0; i < count; ++i)
         {
             var instance = Instances[i];
             if (instance.Hints.Count == 2)
+            {
                 safespotsList.Add(instance.Hints[1]);
+            }
         }
 
         var safespots = string.Join(", ", safespotsList);
         if (safespots.Length > 0)
+        {
             hints.Add($"Second safespots: {safespots}");
+        }
     }
 }

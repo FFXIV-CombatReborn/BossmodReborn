@@ -32,7 +32,9 @@ sealed class P7Trinity(DSW2 module) : Components.GenericBaitAway(module, centerA
                 }
             }
             if (closest != null)
+            {
                 CurrentBaits.Add(new(_source, closest, _shape));
+            }
         }
     }
 

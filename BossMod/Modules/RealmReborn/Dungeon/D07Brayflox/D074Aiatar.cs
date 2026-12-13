@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x38C5, // x1
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -34,7 +34,7 @@ class D074AiatarStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 8, NameID = 1279)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 8, NameID = 1279)]
 public class D074Aiatar(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly ArenaBoundsCustom arena = new([new Circle(new(-26, -236), 19.5f)], [new Rectangle(new(-46.75f, -236), 2, 20)]);

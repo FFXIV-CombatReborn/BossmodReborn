@@ -10,13 +10,17 @@ sealed class IncandescentInterlude(BossModule module) : Components.GenericTowers
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Towers)
+        {
             TowerCache.Add(new(actor.Position.Quantized(), 4f, activation: WorldState.FutureTime(9.7d))); // no use to draw towers before spread markers are out
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.Burn or (uint)AID.IncandescentInterlude)
+        {
             Towers.Clear();
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -25,7 +29,9 @@ sealed class IncandescentInterlude(BossModule module) : Components.GenericTowers
         {
             _forbidden[slot] = true;
             if (Towers.Count == 0)
+            {
                 Towers = TowerCache;
+            }
 
             if (party == 8) // don't affect unsync farming
             {

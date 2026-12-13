@@ -11,7 +11,7 @@ public enum OID : uint
     GymnasticTomato = 0x3D52, // R0.84, icon 4, needs to be killed in order from 1 to 5 for maximum rewards
     GymnasiouLampas = 0x3D4D, //R=2.001, bonus loot adds
     GymnasiouLyssa = 0x3D4E, //R=3.75, bonus loot adds
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -45,6 +45,12 @@ public enum AID : uint
     Telega = 9630 // BonusAdds->self, no cast, single-target, bonus add disappear
 }
 
+public enum IconID : uint
+{
+    RotateCW = 167, // Boss
+    RotateCCW = 168, // Boss->self
+}
+
 class DoubleHammer(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly List<AOEInstance> _aoes = [];
@@ -56,18 +62,28 @@ class DoubleHammer(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe with { Risky = false };
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -93,7 +109,9 @@ class DoubleHammer(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.LeftHammer or (uint)AID.RightHammer or (uint)AID.DoubleHammerFirst)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -124,7 +142,9 @@ class QuadrupleHammer(BossModule module) : Components.GenericRotatingAOE(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.QuadrupleHammerFirst or (uint)AID.LeftHammer or (uint)AID.RightHammer)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 
     private void InitIfReady(Actor source)

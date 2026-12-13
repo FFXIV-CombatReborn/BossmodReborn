@@ -7,7 +7,7 @@ public enum OID : uint
     SigniferPraetorianus = 0x2C9A, // R0.5
     LembusPraetorianus = 0x2C99, // R2.4
     MagitekBit = 0x2C9C, // R0.6
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x15, 523 type
 }
 
 public enum AID : uint
@@ -77,7 +77,10 @@ class EstinienAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
     protected override void Exec(Actor? primaryTarget)
     {
         if (primaryTarget == null)
+        {
             return;
+        }
+
         var hints = Hints.PotentialTargets;
         var count = hints.Count;
         for (var i = 0; i < count; ++i)
@@ -90,13 +93,17 @@ class EstinienAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
         }
 
         if (World.Party.LimitBreakCur == 10000)
+        {
             UseAction(Roleplay.AID.DragonshadowDive, primaryTarget, 100f);
+        }
 
         if (primaryTarget.OID == (uint)OID.Boss)
         {
             var dotRemaining = StatusDetails(primaryTarget, Roleplay.SID.StabWound, Player.InstanceID).Left;
             if (dotRemaining < 2.3f)
+            {
                 UseAction(Roleplay.AID.Drachenlance, primaryTarget);
+            }
         }
 
         UseAction(Roleplay.AID.AlaMorn, primaryTarget);
@@ -104,7 +111,7 @@ class EstinienAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
     }
 }
 
-class AutoEstinien(BossModule module) : QuestBattle.RotationModule<EstinienAI>(module)
+class AutoEstinien(BossModule module) : QuestBattle.UnmanagedRotationComponent<EstinienAI>(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -142,7 +149,7 @@ class ArchUltimaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69218, NameID = 9189)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69218, NameID = 9189)]
 public class ArchUltima(WorldState ws, Actor primary) : BossModule(ws, primary, new(240f, 230f), new ArenaBoundsSquare(19.5f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -150,7 +157,9 @@ public class ArchUltima(WorldState ws, Actor primary) : BossModule(ws, primary, 
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

@@ -2,9 +2,9 @@
 
 public enum OID : uint
 {
-    EyeOfTheScorpion = 0x4C2C,
+    EyeOfTheScorpion = 0x4C2C, // R=6.000
     MotionScanner = 0x4C2D, // R1.000, x2
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -27,6 +27,13 @@ public enum AID : uint
 public enum SID : uint
 {
     MotionTracker = 5191, // none->41EF/41F0/41F1/player, extra=0x0
+}
+
+public enum IconID : uint
+{
+    Checkmark = 136, // player/41F3/41F0/41EA->self
+    Stack = 62, // 41F0->self
+    Spread = 139, // player/41F3/41F0/41EA->self
 }
 
 sealed class PetrifyingBeam(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.PetrifyingBeam, (uint)AID.PetrifyingBeam2], new AOEShapeCone(70f, 50f.Degrees()), maxCasts: 2);

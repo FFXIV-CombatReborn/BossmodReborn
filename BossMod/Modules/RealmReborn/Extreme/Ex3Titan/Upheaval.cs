@@ -5,10 +5,14 @@ sealed class Upheaval(BossModule module) : Components.GenericKnockback(module, (
 {
     private DateTime _remainInPosition;
 
+    private readonly Knockback[] _oneKnockback = new Knockback[1];
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_remainInPosition > WorldState.CurrentTime)
-            return new Knockback[1] { new(Module.PrimaryActor.Position, 13f) };
+        {
+            _oneKnockback[0] = new(Module.PrimaryActor.Position, 13f);
+            return _oneKnockback;
+        }
         return [];
     }
 
@@ -26,12 +30,16 @@ sealed class Upheaval(BossModule module) : Components.GenericKnockback(module, (
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _remainInPosition = Module.CastFinishAt(spell, 1d); // TODO: just wait for effectresult instead...
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _remainInPosition = WorldState.FutureTime(1d); // TODO: just wait for effectresult instead...
+        }
     }
 }

@@ -11,14 +11,23 @@ sealed class StrewnBubbles(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 4 ? 4 : count;
         var aoesLen = max;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < max; ++i)
+        {
             aoes[i] = _aoes[i];
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
@@ -36,7 +45,10 @@ sealed class StrewnBubbles(BossModule module) : Components.GenericAOEs(module)
         {
             var count = _aoes.RemoveAll(aoe => aoe.Origin.AlmostEqual(caster.Position, 1));
             if (count != 1)
+            {
                 ReportError($"{spell.Action} removed {count} aoes");
+            }
+
             ++NumCasts;
         }
     }
@@ -83,7 +95,10 @@ sealed class RecedingEncroachingTwintides(BossModule module) : Components.Generi
             case (uint)AID.SEncroachingTwintides:
             case (uint)AID.SFarTide:
                 if (_aoes.Count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 ++NumCasts;
                 break;
         }

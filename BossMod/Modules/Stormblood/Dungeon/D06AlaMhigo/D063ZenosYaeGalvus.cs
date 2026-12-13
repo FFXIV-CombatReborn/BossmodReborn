@@ -8,9 +8,9 @@ public enum OID : uint
     TheSwell = 0x1BAC, // R3.0
     AmeNoHabakiri = 0x1BAE, // R3.0
     TheStorm = 0x1BAD, // R3.0
-    ArenaVoidzone = 0x1EA1A1,
-    Helper1 = 0x18D6,
-    Helper2 = 0x1DD3,
+    ArenaVoidzone = 0x1EA1A1, // R=2.000
+    Helper1 = 0x18D6, // R=0.500
+    Helper2 = 0x1DD3, // R0.500, x0 (spawn during fight)
     Helper3 = 0x1DCB,
     Helper4 = 0x1DCC,
 }
@@ -56,8 +56,8 @@ public enum AID : uint
 
 public enum NPCYell : ushort
 {
-    Begin = 5371,
-    Kill = 5372
+    Begin = 5371, // Zenos says "Let us begin."
+    Kill = 5372 // Zenos signals the imminent Unmoving Troika cleave
 }
 
 public enum TetherID : uint
@@ -101,31 +101,41 @@ class UnmovingTroikaFirst(BossModule module) : Components.Cleave(module, (uint)A
     public override void OnActorNpcYell(Actor actor, ushort id)
     {
         if ((ushort)NPCYell.Kill == id)
+        {
             imminent = true;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (imminent)
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (imminent)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (imminent)
+        {
             base.DrawArenaForeground(pcSlot, pc);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.UnmovingTroikaFirst)
+        {
             imminent = false;
+        }
     }
 }
 
@@ -146,7 +156,9 @@ abstract class ArtOfTheSwell(BossModule module, uint aid) : Components.SimpleKno
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center, 5f), Casters.Ref(0).Activation);
+        }
     }
 }
 class ArtOfTheSwell1(BossModule module) : ArtOfTheSwell(module, (uint)AID.ArtOfTheSwell1);
@@ -163,14 +175,18 @@ class ArtOfTheSword(BossModule module) : Components.GenericBaitAway(module)
             var party = Raid.WithoutSlot(false, true, true);
             var len = party.Length;
             for (var i = 0; i < len; ++i)
+            {
                 CurrentBaits.Add(new(caster, party[i], rect, WorldState.FutureTime(6.3d)));
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.ArtOfTheSword1 or (uint)AID.ArtOfTheSword2)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -180,7 +196,10 @@ class LightlessSparkBaitaway(BossModule module) : Components.BaitAwayTethers(mod
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_kb.Casters.Count != 0) // resolve knockback before baits
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
         var baits = ActiveBaitsOn(actor);
         if (baits.Count != 0)

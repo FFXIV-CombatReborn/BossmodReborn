@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x415F, // R7.000, x1
     AuraSphere = 0x4162, // R1.0
     BitingWind = 0x4160, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x32, Helper type
 }
 
 public enum AID : uint
@@ -43,6 +43,11 @@ public enum AID : uint
     Whirlwind = 36311 // Helper->self, no cast, range 5 circle
 }
 
+public enum IconID : uint
+{
+    VolcanicDrop = 139, // player
+}
+
 sealed class ArenaChange(BossModule module) : Components.GenericAOEs(module)
 {
     private AOEInstance[] _aoe = [];
@@ -76,14 +81,18 @@ sealed class AuraSphere(BossModule module) : BossComponent(module)
         var orbs = module.Enemies((uint)OID.AuraSphere);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var filteredorbs = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = orbs[i];
             if (!z.IsDead)
+            {
                 filteredorbs.Add(z);
+            }
         }
         return filteredorbs;
     }
@@ -144,7 +153,9 @@ sealed class Whirlwind(BossModule module) : Components.Voidzone(module, 5f, GetV
         var enemies = module.Enemies((uint)OID.BitingWind);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -152,7 +163,9 @@ sealed class Whirlwind(BossModule module) : Components.Voidzone(module, 5f, GetV
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -165,7 +178,9 @@ sealed class GreatFlood(BossModule module) : Components.SimpleKnockbacks(module,
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
 
         if (_aoe.AOEs.Count == 0)
         {
@@ -186,11 +201,15 @@ sealed class Allfire(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         if (!first)
+        {
             return aoes;
+        }
 
         var max = count >= 12 ? 12 : count >= 8 ? 8 : count >= 4 ? 4 : count;
         var deadline = aoes[0].Activation.AddSeconds(1d);
@@ -201,11 +220,16 @@ sealed class Allfire(BossModule module) : Components.GenericAOEs(module)
             if (aoe.Activation < deadline)
             {
                 if (count > 4)
+                {
                     aoe.Color = color;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes[..max];
     }
@@ -313,7 +337,9 @@ sealed class Windswrath2(BossModule module) : Windswrath(module, (uint)AID.Winds
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
 
         if (_aoe.ActiveAOEs(slot, actor).Length != 0)
         {

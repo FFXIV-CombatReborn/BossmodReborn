@@ -219,7 +219,9 @@ abstract class Hypernova(BossModule module) : Components.VoidzoneAtCastTarget(mo
         var enemies = module.Enemies((uint)OID.VoidzoneHypernova);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -227,7 +229,9 @@ abstract class Hypernova(BossModule module) : Components.VoidzoneAtCastTarget(mo
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

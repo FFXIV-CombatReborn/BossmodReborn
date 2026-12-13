@@ -1,4 +1,4 @@
-﻿namespace BossMod.ReplayAnalysis;
+﻿namespace BossMod.Replays.Analysis;
 
 class CommonEnumInfo
 {
@@ -55,6 +55,8 @@ class CommonEnumInfo
         }
         return seen;
     }
+
+    public static string MissingLinesText(List<string> members) => MemberLinesText(members);
 
     protected static string MemberLinesText(List<string> members)
     {

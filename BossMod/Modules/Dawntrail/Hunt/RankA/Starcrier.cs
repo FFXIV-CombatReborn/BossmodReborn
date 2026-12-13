@@ -15,6 +15,11 @@ public enum AID : uint
     SwiftwindSerenade = 37305 // Boss->self, 4.0s cast, range 40 width 8 rect
 }
 
+public enum SID : uint
+{
+    TemporaryMisdirection = 3909, // Boss->player, extra=0x168
+}
+
 sealed class WingsbreadthWinds(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WingsbreadthWinds, 8f);
 sealed class StormwallWinds(BossModule module) : Components.SimpleAOEs(module, (uint)AID.StormwallWinds, new AOEShapeDonut(8f, 25f));
 sealed class DirgeOfTheLost(BossModule module) : Components.TemporaryMisdirection(module, (uint)AID.DirgeOfTheLost);

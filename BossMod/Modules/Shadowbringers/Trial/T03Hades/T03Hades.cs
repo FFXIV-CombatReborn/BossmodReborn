@@ -138,7 +138,9 @@ sealed class BrokenFaith(BossModule module) : Components.SimpleAOEs(module, (uin
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID is (uint)OID.BrokenFaithObject && state == 0x00010002u && actor.OID != (uint)OID.Actor1ea1a1)
+        {
             Casters.Add(new(Shape, actor.Position, actor.Rotation, WorldState.FutureTime(8.5f), shapeDistance: Shape.Distance(actor.Position, actor.Rotation)));
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
@@ -148,7 +150,9 @@ sealed class BrokenFaith(BossModule module) : Components.SimpleAOEs(module, (uin
             for (var i = Casters.Count - 1; i >= 0; --i)
             {
                 if (Casters[i].Origin == actor.Position)
+                {
                     Casters.RemoveAt(i);
+                }
             }
         }
     }
@@ -268,7 +272,9 @@ sealed class NetherBlast(BossModule module) : Components.BaitAwayTethers(module,
             for (var i = CurrentBaits.Count - 1; i >= 0; --i)
             {
                 if (CurrentBaits[i].Target.IsDead)
+                {
                     CurrentBaits.RemoveAt(i);
+                }
             }
         }
     }
@@ -284,7 +290,9 @@ sealed class BlackCauldron(BossModule module) : Components.RaidwideInstant(modul
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.BlackCauldron)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -323,12 +331,17 @@ sealed class HadesStates : StateMachineBuilder
             .Raw.Update = () =>
             {
                 if (!module.PrimaryActor.IsDeadOrDestroyed)
+                {
                     return false;
+                }
+
                 var big = module.Enemies((uint)OID.HadesBig);
                 for (var i = 0; i < big.Count; ++i)
                 {
                     if (!big[i].IsDeadOrDestroyed)
+                    {
                         return false;
+                    }
                 }
                 return true;
             };
@@ -360,7 +373,9 @@ public sealed class Hades(WorldState ws, Actor primary) : BossModule(ws, primary
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x1BD0, // R4.24
     HexadroneBit = 0x1BD2, // R0.9
     HexadroneBitHelper = 0x1BD3, // R0.5
-    Helper = 0x1BD1
+    Helper = 0x1BD1 // R0.500, x?
 }
 
 public enum AID : uint
@@ -43,7 +43,9 @@ class ChainMine(BossModule module) : Components.GenericAOEs(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.HexadroneBits)
+        {
             _aoes.Add(new(rect, source.Position.Quantized(), source.Rotation, WorldState.FutureTime(5.6d)));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
@@ -76,5 +78,5 @@ class D042MagitekHexadroneStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 241, NameID = 6203)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 241, NameID = 6203)]
 public class D042MagitekHexadrone(WorldState ws, Actor primary) : BossModule(ws, primary, new(-240f, 130.5f), new ArenaBoundsSquare(19.5f));

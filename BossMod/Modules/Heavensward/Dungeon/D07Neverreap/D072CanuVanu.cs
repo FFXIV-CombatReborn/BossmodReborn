@@ -2,39 +2,39 @@ namespace BossMod.Heavensward.Dungeon.D07Neverreap.D072CanuVanu;
 
 public enum OID : uint
 {
-    Boss = 0xF82,
-    CanuVanusTotem = 0xEC8,
-    Helper = 0x19A,
-    Totem1 = 0x1E997D,
-    Totem2 = 0x1E997E,
-    Totem3 = 0x1E997F,
-    Totem4 = 0x1E9980,
-    Totem5 = 0x1E9981,
-    Totem6 = 0x1E9982
+    Boss = 0xF82, // R=1.600
+    CanuVanusTotem = 0xEC8, // R=1.000
+    Helper = 0x19A, // R=0.500
+    Totem1 = 0x1E997D, // R=0.500
+    Totem2 = 0x1E997E, // R=0.500
+    Totem3 = 0x1E997F, // R=0.500
+    Totem4 = 0x1E9980, // R=0.500
+    Totem5 = 0x1E9981, // R=0.500
+    Totem6 = 0x1E9982 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss/CanuVanusTotem->player, no cast, single-target
 
-    SacredTotemVisual = 4108,
-    SacredTotem = 4109,
-    TotemChant = 4110,
-    VanuStripe = 4111,
-    Morrowcloud = 4112,
-    Wriggle = 4985
+    SacredTotemVisual = 4108, // Boss->self, 5.0s cast, single-target
+    SacredTotem = 4109, // Helper->location, no cast, range 1 circle
+    TotemChant = 4110, // Boss->location, 12.0s cast, range 12 circle
+    VanuStripe = 4111, // Boss->self, 2.0s cast, range 9+R 90.000-degree cone
+    Morrowcloud = 4112, // Boss->player, 2.0s cast, single-target
+    Wriggle = 4985 // CanuVanusTotem->location, 1.0s cast, range 6 circle
 }
 
 public enum SID : uint
 {
-    Bleeding = 273,
-    Invincibility = 325,
-    DamageUp = 443
+    Bleeding = 273, // Boss->player, extra=0x0
+    Invincibility = 325, // none->Boss, extra=0x0
+    DamageUp = 443 // Damage dealt is increased.
 }
 
 public enum IconID : uint
 {
-    SacredTotem = 23
+    SacredTotem = 23 // player->self
 }
 
 sealed class VanuStripe(BossModule module) : Components.SimpleAOEs(module, (uint)AID.VanuStripe, new AOEShapeCone(10.6f, 45f.Degrees()));

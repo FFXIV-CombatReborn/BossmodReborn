@@ -9,14 +9,20 @@ sealed class P2EarthMissileIce(BossModule module) : Components.VoidzoneAtCastTar
         foreach (var z in m.Enemies((uint)OID.VoidzoneEarthMissileIceSmall))
         {
             if (!(z.EventState != 7))
+            {
                 continue;
+            }
+
             yield return z;
             yield break;
         }
         foreach (var z in m.Enemies((uint)OID.VoidzoneEarthMissileIceLarge))
         {
             if (!(z.EventState != 7))
+            {
                 continue;
+            }
+
             yield return z;
             yield break;
         }
@@ -62,20 +68,26 @@ sealed class P2HiddenMinefield(BossModule module) : Components.SimpleAOEs(module
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var m in _mines)
+        {
             Arena.Actor(m, default, Colors.Object);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             _mines.Add(caster.Position);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID is (uint)AID.HiddenMine or (uint)AID.HiddenMineShrapnel)
+        {
             _mines.RemoveAll(m => m.AlmostEqual(caster.Position, 1f));
+        }
     }
 }

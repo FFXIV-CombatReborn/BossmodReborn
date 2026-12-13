@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x404C, // R9.496
     Clone = 0x404D, // R9.496
     HieroglyphikaIndicator = 0x40AA, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x44, 523 type
 }
 
 public enum AID : uint

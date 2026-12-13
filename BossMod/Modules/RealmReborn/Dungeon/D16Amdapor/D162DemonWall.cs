@@ -32,19 +32,22 @@ class Repel(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.R
 
 class ForbiddenZones(BossModule module) : Components.GenericAOEs(module)
 {
-    private static readonly AOEShapeRect _shape = new(50, 10);
+    private static readonly AOEShapeRect _shape = new(50f, 10f);
+    private readonly List<AOEInstance> _aoes = [with(2)];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        var aoes = new List<AOEInstance>(2)
-        {
-            new(_shape, Module.PrimaryActor.Position, 180f.Degrees()) // area behind boss
-        };
+        var aoes = _aoes;
+        aoes.Clear();
+        aoes.Add(new(_shape, Module.PrimaryActor.Position, 180f.Degrees())); // area behind boss
 
         var pollens = Module.Enemies((uint)OID.Pollen);
         var pollen = pollens.Count != 0 ? pollens[0] : null;
         if (pollen != null && pollen.EventState == 0)
+        {
             aoes.Add(new(_shape, new(200f, -122f)));
+        }
+
         return CollectionsMarshal.AsSpan(aoes);
     }
 }
@@ -62,5 +65,5 @@ class D162DemonWallStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 14, NameID = 1694)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 14, NameID = 1694)]
 public class D162DemonWall(WorldState ws, Actor primary) : BossModule(ws, primary, new(200f, -131f), new ArenaBoundsRect(10f, 21f));

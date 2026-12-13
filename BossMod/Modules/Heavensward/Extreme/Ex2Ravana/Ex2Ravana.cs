@@ -72,33 +72,45 @@ sealed class IronGates(BossModule module) : BossComponent(module)
             var g = gates[i];
             var slot = SlotIndex(g.Position);
             if (g.IsDead)
+            {
                 dead[slot] = true;
+            }
             else
             {
                 alive[slot] = true;
                 if (g.HPMP.CurHP < g.HPMP.MaxHP)
+                {
                     _damaged[slot] = true;
+                }
             }
         }
         for (var i = 0; i < 8; ++i)
         {
             if (alive[i])
+            {
                 _seen[i] = _anySeen = true;
+            }
         }
         for (var i = 0; i < 8; ++i)
+        {
             _open[i] = _broken[i] || dead[i] || _anySeen && !alive[i];
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (state == BarrierBreakState && BarrierSlot(actor.OID) is var slot && slot >= 0)
+        {
             _broken[slot] = true;
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.IronGate && !actor.IsDead)
+        {
             _broken[SlotIndex(actor.Position)] = false;
+        }
     }
 
     public bool AnyOpen
@@ -108,7 +120,9 @@ sealed class IronGates(BossModule module) : BossComponent(module)
             for (var i = 0; i < 8; ++i)
             {
                 if (_open[i])
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -120,7 +134,9 @@ sealed class IronGates(BossModule module) : BossComponent(module)
         for (var i = 0; i < 8; ++i)
         {
             if (_open[i])
+            {
                 names.Add(_slotNames[i]);
+            }
         }
         return string.Join(", ", names);
     }
@@ -130,7 +146,9 @@ sealed class IronGates(BossModule module) : BossComponent(module)
         for (var i = 0; i < 8; ++i)
         {
             if (_open[i] && dir.AlmostEqual(SlotAngle(i), _halfArc.Rad))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -148,7 +166,10 @@ sealed class IronGates(BossModule module) : BossComponent(module)
         for (var i = 0; i < 8; ++i)
         {
             if (!_open[i])
+            {
                 continue;
+            }
+
             var a = SlotAngle(i);
             var d1 = Angle.FromDirection(center + EdgeRadius * (a - _halfArc).ToDirection() - origin);
             var d2 = Angle.FromDirection(center + EdgeRadius * (a + _halfArc).ToDirection() - origin);
@@ -162,7 +183,9 @@ sealed class IronGates(BossModule module) : BossComponent(module)
         for (var i = 0; i < 8; ++i)
         {
             if (_seen[i] && !_open[i])
+            {
                 hints.AddForbiddenZone(new SDCircle(SlotPosition(i), aoeRadius + GateHitbox), activation);
+            }
         }
     }
 
@@ -173,7 +196,9 @@ sealed class IronGates(BossModule module) : BossComponent(module)
             for (var i = 0; i < 8; ++i)
             {
                 if (_seen[i] && !_open[i])
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -184,22 +209,32 @@ sealed class IronGates(BossModule module) : BossComponent(module)
         for (var i = 0; i < 8; ++i)
         {
             if (!_seen[i] || _open[i])
+            {
                 continue;
+            }
+
             var pos = SlotPosition(i);
             if ((pos - origin).LengthSq() <= (reach + GateHitbox) * (reach + GateHitbox))
+            {
                 hints.AddForbiddenZone(new SDCone(origin, 60f, Angle.FromDirection(pos - origin), halfAngle));
+            }
         }
     }
 
     public void AddLineProtectHints(AIHints hints, WPos origin, float halfWidth, DateTime activation)
     {
         if (!AnyOpen)
+        {
             return;
+        }
+
         var half = MathF.Asin(MathF.Min(1f, (halfWidth + GateHitbox) / GateDistance)).Radians() + 2f.Degrees();
         for (var i = 0; i < 8; ++i)
         {
             if (_seen[i] && !_open[i])
+            {
                 hints.AddForbiddenZone(new SDCone(origin, 60f, Angle.FromDirection(SlotPosition(i) - origin), half), activation);
+            }
         }
     }
 
@@ -210,7 +245,9 @@ sealed class IronGates(BossModule module) : BossComponent(module)
             for (var i = 0; i < 8; ++i)
             {
                 if (!_open[i])
+                {
                     return false;
+                }
             }
             return true;
         }
@@ -221,7 +258,10 @@ sealed class IronGates(BossModule module) : BossComponent(module)
         var center = Arena.Center;
         var dir = pos - origin;
         if (dir.LengthSq() < 0.01f)
+        {
             return false;
+        }
+
         dir = dir.Normalized();
         var rel = pos - center;
         var b = rel.Dot(dir);
@@ -233,10 +273,16 @@ sealed class IronGates(BossModule module) : BossComponent(module)
     public void AddKnockbackSafetyHints(Actor actor, AIHints hints, WPos origin, DateTime activation, bool immune)
     {
         if (immune || !AnyOpen)
+        {
             return;
+        }
+
         var allOpen = AllOpen;
         if (!allOpen)
+        {
             AddKnockbackHints(hints, origin, activation);
+        }
+
         var left = (activation - WorldState.CurrentTime).TotalSeconds;
         if (left < 4d && (allOpen || left < 1.5d && WouldFall(origin, actor.Position)))
         {
@@ -250,7 +296,10 @@ sealed class IronGates(BossModule module) : BossComponent(module)
         for (var i = 0; i < 8; ++i)
         {
             if (!_open[i] && !_damaged[i])
+            {
                 continue;
+            }
+
             var a = SlotAngle(i);
             Arena.PathArcTo(Arena.Center, EdgeRadius - 0.75f, (a - _halfArc).Rad, (a + _halfArc).Rad);
             Arena.PathStroke(false, _open[i] ? Colors.Danger : Colors.Vulnerable, _open[i] ? 4f : 2f);
@@ -265,19 +314,25 @@ sealed class BlindingBlade(BossModule module) : Components.Cleave(module, (uint)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Active)
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Active)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Active)
+        {
             base.DrawArenaForeground(pcSlot, pc);
+        }
     }
 }
 sealed class AtmaLinga(BossModule module) : Components.CastCounter(module, (uint)AID.AtmaLinga);
@@ -296,7 +351,9 @@ sealed class TheSeeing(BossModule module) : Components.DirectionalParry(module, 
             _ => Side.None
         };
         if (sides != Side.None)
+        {
             PredictParrySide(caster.InstanceID, sides);
+        }
     }
 }
 
@@ -324,7 +381,9 @@ sealed class Tapasya(BossModule module) : Components.GenericAOEs(module, (uint)A
         base.AddHints(slot, actor, hints);
         if (Module.PrimaryActor.TargetID == actor.InstanceID && (Module.FindComponent<Avatars>()?.Dragonfly ?? false) && Module.FindComponent<IronGates>() is IronGates gates && gates.AnyIntact
             && (Module.PrimaryActor.Position - Arena.Center).LengthSq() > 49f)
+        {
             hints.Add("Pull the boss back to the center - Tapasya breaks barriers!");
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -335,7 +394,9 @@ sealed class Tapasya(BossModule module) : Components.GenericAOEs(module, (uint)A
             _aoe = [new(_shape, caster.Position.Quantized(), caster.Rotation, WorldState.FutureTime(2.7d))];
         }
         else if (spell.Action.ID == WatchedAction && ++NumCasts % 2 == 0)
+        {
             _aoe = [];
+        }
     }
 }
 
@@ -349,7 +410,10 @@ sealed class WarlordFlame(BossModule module) : Components.GenericKnockback(modul
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (_activation == default)
+        {
             return [];
+        }
+
         _kb[0] = new(Module.PrimaryActor.Position, 40f, _activation);
         return _kb;
     }
@@ -361,7 +425,10 @@ sealed class WarlordFlame(BossModule module) : Components.GenericKnockback(modul
         if (_earthLost != default && WorldState.CurrentTime > _earthLost.AddSeconds(0.5d))
         {
             if (Module.PrimaryActor.FindStatus((uint)SID.BlessingOfFire) == null)
+            {
                 _activation = default;
+            }
+
             _earthLost = default;
         }
     }
@@ -369,14 +436,19 @@ sealed class WarlordFlame(BossModule module) : Components.GenericKnockback(modul
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor != Module.PrimaryActor)
+        {
             return;
+        }
+
         if (status.ID == (uint)SID.BlessingOfEarth)
         {
             _shellUp = true;
             _activation = WorldState.FutureTime(20.6d);
         }
         else if (status.ID == (uint)SID.BlessingOfFire)
+        {
             _activation = WorldState.FutureTime(1.6d);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
@@ -400,15 +472,22 @@ sealed class WarlordFlame(BossModule module) : Components.GenericKnockback(modul
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_activation != default)
+        {
             Module.FindComponent<IronGates>()?.AddKnockbackSafetyHints(actor, hints, Module.PrimaryActor.Position, _activation, IsImmune(slot, _activation));
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_shellUp)
+        {
             hints.Add("Break the shell before Warlord Flame!");
+        }
+
         if (_activation != default && Module.FindComponent<IronGates>() is IronGates gates && gates.AnyOpen)
+        {
             hints.Add(gates.AllOpen ? "No barriers left - use knockback immunity!" : $"Barrier gaps: {gates.OpenSlots()} - get knocked into an intact barrier!");
+        }
     }
 }
 
@@ -425,10 +504,16 @@ abstract class AOEBarrierKnockback(BossModule module, uint aid, float distance, 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         ref readonly var kb = ref CollectionsMarshal.AsSpan(Casters)[0];
         if ((kb.Activation - WorldState.CurrentTime).TotalSeconds >= 1.5d)
+        {
             return;
+        }
+
         var movements = CalculateMovements(slot, actor);
         if (movements.Count != 0 && DestinationUnsafe(slot, actor, movements[0].to))
         {
@@ -460,16 +545,22 @@ sealed class LiberationPuddles(BossModule module) : Components.GenericAOEs(modul
         {
             var p = puddles[i];
             if (p.EventState != 7)
+            {
                 _aoes.Add(new(_shape, p.Position));
+            }
         }
         if (_aoes.Count != 0)
+        {
             _predicted.Clear();
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PreludeToLiberationLine)
+        {
             _predicted.Add(new(_shape, (spell.LocXZ + 20f * spell.Rotation.ToDirection()).Quantized(), default, Module.CastFinishAt(spell, 1.2d)));
+        }
     }
 }
 
@@ -481,10 +572,16 @@ abstract class LocationSpread(BossModule module, uint icon, uint[] aids, float r
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (Array.IndexOf(_aids, spell.Action.ID) < 0)
+        {
             return;
+        }
+
         var count = Spreads.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var bestIdx = 0;
         var bestDistSq = (Spreads[0].Target.Position - spell.TargetXZ).LengthSq();
         for (var i = 1; i < count; ++i)
@@ -499,7 +596,9 @@ abstract class LocationSpread(BossModule module, uint icon, uint[] aids, float r
         Spreads.RemoveAt(bestIdx);
         ++NumFinishedSpreads;
         if (Spreads.Count == 0)
+        {
             ++NumResolvedSets;
+        }
     }
 
     public override void Update()
@@ -509,7 +608,9 @@ abstract class LocationSpread(BossModule module, uint icon, uint[] aids, float r
         for (var i = Spreads.Count - 1; i >= 0; --i)
         {
             if (Spreads[i].Activation < cutoff)
+            {
                 Spreads.RemoveAt(i);
+            }
         }
     }
 }
@@ -525,21 +626,29 @@ sealed class LiberationClones(BossModule module) : Components.GenericAOEs(module
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Liberation)
+        {
             _activation = WorldState.FutureTime(4.2d);
+        }
         else if (spell.Action.ID == WatchedAction && ++NumCasts >= 4)
+        {
             _activation = default;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_activation != default)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center, 5f), _activation);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_activation != default)
+        {
             hints.Add("Stay in the center for the clone landings!", (actor.Position - Arena.Center).LengthSq() > 25f);
+        }
     }
 }
 
@@ -554,17 +663,26 @@ sealed class LiberationCharges(BossModule module) : Components.GenericAOEs(modul
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < count; ++i)
+        {
             aoes[i].Color = i == 0 ? Colors.Danger : default;
+        }
+
         return aoes;
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
+
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
         {
@@ -585,7 +703,10 @@ sealed class LiberationCharges(BossModule module) : Components.GenericAOEs(modul
         {
             case (uint)AID.LiberationClone:
                 if (_numLanded++ == 0)
+                {
                     _first = WorldState.CurrentTime;
+                }
+
                 _aoes.Add(new(_shape, caster.Position.Quantized(), caster.Rotation, _first.AddSeconds(7.1d + 1.5d * (_numLanded - 1)), actorID: caster.InstanceID));
                 break;
             case (uint)AID.LiberationCharge:
@@ -600,7 +721,10 @@ sealed class LiberationCharges(BossModule module) : Components.GenericAOEs(modul
                     }
                 }
                 if (count != 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 break;
         }
     }
@@ -627,13 +751,18 @@ sealed class SwiftLiberationRect(BossModule module) : Components.GenericAOEs(mod
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _aoes.Add(new(_shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
+
         ++NumCasts;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < aoes.Length; ++i)
@@ -669,7 +798,9 @@ sealed class SwiftLiberationCharges(BossModule module) : Components.GenericAOEs(
         for (var i = 0; i < 4; ++i)
         {
             if (_targets[i] == actor)
+            {
                 return i;
+            }
         }
         return -1;
     }
@@ -678,18 +809,27 @@ sealed class SwiftLiberationCharges(BossModule module) : Components.GenericAOEs(
     {
         _aoes.Clear();
         if (_first == default)
+        {
             return [];
+        }
+
         var center = Arena.Center;
         var from = _start;
         for (var i = NumCasts; i < 4; ++i)
         {
             if (_targets[i] is not Actor t)
+            {
                 break;
+            }
+
             var to = center + EdgeDistance * (t.Position - center).Normalized();
             var dir = to - from;
             var len = dir.Length();
             if (t != actor && len > 0.5f)
+            {
                 _aoes.Add(new(new AOEShapeRect(len, HalfWidth, 3.5f), from, Angle.FromDirection(dir), _first.AddSeconds(3d * i), i == NumCasts ? Colors.Danger : default));
+            }
+
             from = to;
         }
         return CollectionsMarshal.AsSpan(_aoes);
@@ -700,7 +840,9 @@ sealed class SwiftLiberationCharges(BossModule module) : Components.GenericAOEs(
         base.AddHints(slot, actor, hints);
         var order = OrderOf(actor);
         if (order >= NumCasts && _first != default)
+        {
             hints.Add($"Charge #{order + 1}: go to the edge, away from the raid!", false);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -725,7 +867,9 @@ sealed class SwiftLiberationCharges(BossModule module) : Components.GenericAOEs(
             ++NumCasts;
             _start = spell.TargetXZ;
             if (NumCasts >= 4)
+            {
                 _first = default;
+            }
         }
     }
 }
@@ -743,27 +887,38 @@ sealed class FinalLiberationCharges(BossModule module) : Components.GenericAOEs(
     {
         _aoes.Clear();
         if (_activation == default)
+        {
             return [];
+        }
+
         var center = Arena.Center;
         var party = Raid.WithoutSlot();
         for (var p = 0; p < party.Length; ++p)
         {
             var target = party[p];
             if (target == actor || target.FindStatus((uint)SID.Prey) == null)
+            {
                 continue;
+            }
+
             for (var s = 0; s < _starts.Count; ++s)
             {
                 var from = _starts[s];
                 var dir = target.Position - from;
                 if (dir.LengthSq() < 0.25f)
+                {
                     continue;
+                }
+
                 dir = dir.Normalized();
                 var rel = from - center;
                 var b = rel.Dot(dir);
                 var c = rel.LengthSq() - EdgeDistance * EdgeDistance;
                 var len = -b + MathF.Sqrt(MathF.Max(0f, b * b - c));
                 if (len > 0.5f)
+                {
                     _aoes.Add(new(new AOEShapeRect(len, HalfWidth, 3.5f), from, Angle.FromDirection(dir), _activation));
+                }
             }
         }
         return CollectionsMarshal.AsSpan(_aoes);
@@ -783,11 +938,17 @@ sealed class FinalLiberationCharges(BossModule module) : Components.GenericAOEs(
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != WatchedAction || _activation == default)
+        {
             return;
+        }
+
         ++NumCasts;
         _ends.Add(spell.TargetXZ);
         if (NumCasts % 2 != 0)
+        {
             return;
+        }
+
         _starts.Clear();
         for (var i = 0; i < _ends.Count; ++i)
         {
@@ -802,7 +963,9 @@ sealed class FinalLiberationCharges(BossModule module) : Components.GenericAOEs(
                 }
             }
             if (!dup)
+            {
                 _starts.Add(e);
+            }
         }
         _ends.Clear();
         _activation = NumCasts >= 4 ? default : WorldState.FutureTime(8.1d);
@@ -827,7 +990,9 @@ sealed class PillarsOfHeavenKnockback(BossModule module) : Components.SimpleKnoc
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Casters.Count != 0 && Module.FindComponent<IronGates>() is IronGates gates && gates.AnyOpen)
+        {
             hints.Add(gates.AllOpen ? "No barriers left - use knockback immunity!" : $"Barrier gaps: {gates.OpenSlots()} - get knocked into an intact barrier!");
+        }
     }
 }
 
@@ -837,7 +1002,9 @@ sealed class LaughingRose(BossModule module) : Components.StackWithIcon(module, 
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (Stacks.Count != 0 && IsStackTarget(actor))
+        {
             Module.FindComponent<IronGates>()?.AddProtectHints(hints, 6f, Stacks[0].Activation);
+        }
     }
 }
 
@@ -849,28 +1016,36 @@ sealed class TheRoseOfHate(BossModule module) : Components.SimpleAOEs(module, (u
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.TheRoseOfConviction)
+        {
             _expected = WorldState.FutureTime(4.1d);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == WatchedAction)
+        {
             _expected = default;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (_expected != default && Module.PrimaryActor.TargetID == actor.InstanceID)
+        {
             Module.FindComponent<IronGates>()?.AddLineProtectHints(hints, Module.PrimaryActor.Position, 4f, _expected);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         base.AddHints(slot, actor, hints);
         if (_expected != default && Module.PrimaryActor.TargetID == actor.InstanceID && Module.FindComponent<IronGates>() is IronGates gates && gates.AnyOpen)
+        {
             hints.Add($"Rose of Hate: aim it through a gap ({gates.OpenSlots()})", false);
+        }
     }
 }
 
@@ -897,13 +1072,18 @@ sealed class Surpanakha(BossModule module) : Components.GenericBaitAway(module, 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Prey && _next != default)
+        {
             SetTarget(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
+
         ++NumCasts;
         var inSet = NumCasts % 12;
         if (inSet == 0)
@@ -915,7 +1095,9 @@ sealed class Surpanakha(BossModule module) : Components.GenericBaitAway(module, 
         _next = WorldState.FutureTime(inSet == 4 ? 13.7d : 2.2d);
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
         for (var i = 0; i < baits.Length; ++i)
+        {
             baits[i].Activation = _next;
+        }
     }
 }
 
@@ -929,7 +1111,9 @@ sealed class TheRoseOfConquest(BossModule module) : Components.BaitAwayTethers(m
             for (var i = CurrentBaits.Count - 1; i >= 0; --i)
             {
                 if (CurrentBaits[i].Source == caster)
+                {
                     CurrentBaits.RemoveAt(i);
+                }
             }
         }
     }
@@ -939,7 +1123,9 @@ sealed class TheRoseOfConquest(BossModule module) : Components.BaitAwayTethers(m
         for (var i = CurrentBaits.Count - 1; i >= 0; --i)
         {
             if (CurrentBaits[i].Source.IsDead)
+            {
                 CurrentBaits.RemoveAt(i);
+            }
         }
         base.Update();
     }
@@ -948,7 +1134,9 @@ sealed class TheRoseOfConquest(BossModule module) : Components.BaitAwayTethers(m
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (IsBaitTarget(actor))
+        {
             Module.FindComponent<IronGates>()?.AddProtectHints(hints, 6f, default);
+        }
     }
 }
 
@@ -964,7 +1152,9 @@ sealed class TheRoseOfConquestOrbs(BossModule module) : Components.GenericAOEs(m
         foreach (var o in _orbs.Keys)
         {
             if (!o.IsDead)
+            {
                 _aoes.Add(new(_shape, o.Position));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -974,7 +1164,10 @@ sealed class TheRoseOfConquestOrbs(BossModule module) : Components.GenericAOEs(m
         foreach (var (o, targetID) in _orbs)
         {
             if (o.IsDead)
+            {
                 continue;
+            }
+
             var dir = WorldState.Actors.Find(targetID) is Actor t && t.Position != o.Position ? (t.Position - o.Position).Normalized() : default;
             hints.AddForbiddenZone(new SDCapsule(o.Position, dir, 6f, 7f));
         }
@@ -983,13 +1176,17 @@ sealed class TheRoseOfConquestOrbs(BossModule module) : Components.GenericAOEs(m
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.RavanasWill)
+        {
             _orbs[source] = tether.Target;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _orbs.Remove(caster);
+        }
     }
 }
 

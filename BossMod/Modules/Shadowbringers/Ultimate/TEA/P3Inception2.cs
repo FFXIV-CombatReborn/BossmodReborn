@@ -24,7 +24,9 @@ sealed class P3Inception2 : Components.GenericBaitAway
             var source = bruteJustice;
             var target = source != null ? Raid.WithoutSlot(false, true, true).ClosestTo(source.Position) : null;
             if (source != null && target != null)
+            {
                 CurrentBaits.Add(new(source, target, _shape));
+            }
         }
         if (_numTetrashattersDone == 4)
         {

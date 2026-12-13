@@ -86,7 +86,10 @@ sealed class Styx(BossModule module) : Components.UniformStackSpread(module, 5f,
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.StyxAOE || Stacks.Count == 0)
+        {
             return;
+        }
+
         if (--_hitsLeft <= 0)
         {
             Stacks.Clear();
@@ -95,7 +98,9 @@ sealed class Styx(BossModule module) : Components.UniformStackSpread(module, 5f,
         var next = WorldState.FutureTime(1.1d);
         var stacks = CollectionsMarshal.AsSpan(Stacks);
         for (var i = 0; i < stacks.Length; ++i)
+        {
             stacks[i].Activation = next;
+        }
     }
 }
 
@@ -111,12 +116,17 @@ sealed class Exoterikos(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _sigils.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var earliest = DateTime.MaxValue;
         for (var i = 0; i < count; ++i)
         {
             if (_sigils[i].Activation < earliest)
+            {
                 earliest = _sigils[i].Activation;
+            }
         }
         var deadline = earliest.AddSeconds(1d);
         _aoes.Clear();
@@ -124,7 +134,9 @@ sealed class Exoterikos(BossModule module) : Components.GenericAOEs(module)
         {
             var (source, activation) = _sigils[i];
             if (activation < deadline && Shape(source) is AOEShape shape)
+            {
                 _aoes.Add(new(shape, source.Position, source.Rotation, activation));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -147,13 +159,17 @@ sealed class Exoterikos(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.EsotericSect or (uint)AID.EsotericDyad or (uint)AID.EsotericRay)
+        {
             Add(caster, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.EsotericSect or (uint)AID.EsotericDyad or (uint)AID.EsotericRay)
+        {
             Remove(caster);
+        }
     }
 
     private void Remove(Actor source)
@@ -161,7 +177,9 @@ sealed class Exoterikos(BossModule module) : Components.GenericAOEs(module)
         for (var i = _sigils.Count - 1; i >= 0; --i)
         {
             if (_sigils[i].Source == source)
+            {
                 _sigils.RemoveAt(i);
+            }
         }
     }
 
@@ -192,7 +210,10 @@ sealed class Paradeigma(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_awaitingFlow)
+        {
             return [];
+        }
+
         _aoes.Clear();
         for (var i = 0; i < _entries.Count; ++i)
         {
@@ -232,7 +253,9 @@ sealed class Paradeigma(BossModule module) : Components.GenericAOEs(module)
                 {
                     ref var a = ref entries2[i].AOE;
                     if (a.Shape == _behemoth && RotatedPosition(a.Origin).AlmostEqual(caster.Position, 1f))
+                    {
                         a.Activation = Module.CastFinishAt(spell);
+                    }
                 }
                 break;
         }
@@ -243,11 +266,17 @@ sealed class Paradeigma(BossModule module) : Components.GenericAOEs(module)
         if (index == 2)
         {
             if (state is 0x00020001u or 0x00200010u)
+            {
                 _rotation = (state == 0x00020001u ? -90f : 90f).Degrees();
+            }
+
             return;
         }
         if (index is < 9 or > 20)
+        {
             return;
+        }
+
         if (state == 0x00200010u)
         {
             RemoveIndex(index);
@@ -289,7 +318,9 @@ sealed class Paradeigma(BossModule module) : Components.GenericAOEs(module)
             for (var i = 0; i < entries.Length; ++i)
             {
                 if (entries[i].Index == index)
+                {
                     entries[i].AOE.Activation = activation;
+                }
             }
         }
     }
@@ -301,7 +332,9 @@ sealed class Paradeigma(BossModule module) : Components.GenericAOEs(module)
             for (var i = _entries.Count - 1; i >= 0; --i)
             {
                 if (RotatedPosition(_entries[i].AOE.Origin).AlmostEqual(caster.Position, 1f))
+                {
                     _entries.RemoveAt(i);
+                }
             }
         }
     }
@@ -311,7 +344,9 @@ sealed class Paradeigma(BossModule module) : Components.GenericAOEs(module)
         for (var i = _entries.Count - 1; i >= 0; --i)
         {
             if (_entries[i].Index == index)
+            {
                 _entries.RemoveAt(i);
+            }
         }
     }
 
@@ -333,19 +368,26 @@ sealed class AstralEclipse(BossModule module) : Components.GenericAOEs(module, (
     {
         var count = _all.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var earliest = DateTime.MaxValue;
         for (var i = 0; i < count; ++i)
         {
             if (_all[i].Activation < earliest)
+            {
                 earliest = _all[i].Activation;
+            }
         }
         var deadline = earliest.AddSeconds(1d);
         _aoes.Clear();
         for (var i = 0; i < count; ++i)
         {
             if (_all[i].Activation < deadline)
+            {
                 _aoes.Add(_all[i]);
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -353,10 +395,14 @@ sealed class AstralEclipse(BossModule module) : Components.GenericAOEs(module, (
     public override void OnMapEffect(byte index, uint state)
     {
         if ((index, state) is not ((6, 0x10000800u) or (7, 0x00200010u) or (8, 0x00800040u)))
+        {
             return;
+        }
+
         var center = Arena.Center;
         var activation = WorldState.FutureTime(14.1d + index - 6);
         for (var y = -1; y <= 1; ++y)
+        {
             for (var x = -1; x <= 1; ++x)
             {
                 var dangerous = state switch
@@ -367,7 +413,10 @@ sealed class AstralEclipse(BossModule module) : Components.GenericAOEs(module, (
                     _ => false
                 };
                 if (!dangerous)
+                {
                     continue;
+                }
+
                 var offset = index switch
                 {
                     6 => new WDir(-y, -x),
@@ -376,6 +425,7 @@ sealed class AstralEclipse(BossModule module) : Components.GenericAOEs(module, (
                 };
                 _all.Add(new(_shape, center + 14f * offset, activation: activation));
             }
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -392,7 +442,9 @@ sealed class AstralEclipse(BossModule module) : Components.GenericAOEs(module, (
             {
                 var a = _all[i];
                 if (a.Origin.AlmostEqual(loc, 1f) && Math.Abs((a.Activation - activation).TotalSeconds) < 2d)
+                {
                     _all.RemoveAt(i);
+                }
             }
             _all.Add(new(_shape, loc, activation: activation));
         }
@@ -408,7 +460,9 @@ sealed class AstralEclipse(BossModule module) : Components.GenericAOEs(module, (
             {
                 var a = _all[i];
                 if (a.Origin.AlmostEqual(caster.Position, 1f) && a.Activation < soon)
+                {
                     _all.RemoveAt(i);
+                }
             }
         }
     }
@@ -431,5 +485,5 @@ sealed class T01ZodiarkStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and improved by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 802, NameID = 10456)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 802, NameID = 10456)]
 public sealed class T01Zodiark(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f));

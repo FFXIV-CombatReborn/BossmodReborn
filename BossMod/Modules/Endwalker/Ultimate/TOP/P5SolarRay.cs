@@ -30,7 +30,9 @@ sealed class P5SolarRay(BossModule module) : Components.GenericBaitAway(module, 
         {
             var target = WorldState.Actors.Find(spell.TargetID);
             if (target != null)
+            {
                 CurrentBaits.Add(new(caster, target, _shape));
+            }
         }
     }
 
@@ -40,7 +42,9 @@ sealed class P5SolarRay(BossModule module) : Components.GenericBaitAway(module, 
         {
             CurrentBaits.Clear();
             if (++NumCasts < 2 && WorldState.Actors.Find(caster.TargetID) is var target && target != null)
+            {
                 CurrentBaits.Add(new(caster, target, _shape));
+            }
         }
     }
 }

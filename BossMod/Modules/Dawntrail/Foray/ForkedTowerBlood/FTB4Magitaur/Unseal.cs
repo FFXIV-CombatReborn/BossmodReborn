@@ -22,7 +22,9 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
         targets.Clear();
         var squareActors = _squareActors;
         for (var j = 0; j < 3; ++j)
+        {
             squareActors[j].Clear();
+        }
 
         var primaryPos = Module.PrimaryActor.Position;
 
@@ -77,7 +79,9 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
                     var distSelIdx = distances[selIdx].distSq;
                     var isBetter = close ? distJSq < distSelIdx : distJSq > distSelIdx;
                     if (isBetter)
+                    {
                         selIdx = k;
+                    }
                 }
 
                 if (selIdx != j)
@@ -190,7 +194,9 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
 
             var countS = squareActors.Count;
             if (countS < 2)
+            {
                 return;
+            }
 
             var targetsOnSquare = _targetsOnSquareBuffer;
             targetsOnSquare.Clear();
@@ -214,7 +220,9 @@ sealed class Unseal(BossModule module) : Components.GenericAOEs(module)
                     var distSelIdx = distances[selIdx].distSq;
                     var isBetter = close ? distJSq < distSelIdx : distJSq > distSelIdx;
                     if (isBetter)
+                    {
                         selIdx = j;
+                    }
                 }
 
                 if (selIdx != i)

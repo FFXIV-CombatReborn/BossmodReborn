@@ -17,13 +17,17 @@ abstract class Chess(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (NumCasts >= 4)
+        {
             return [];
+        }
 
         var start = NumCasts < 2 ? 0 : 2;
         var count = Math.Min(2, GuardStates.Length - start);
 
         if (count <= 0)
+        {
             return [];
+        }
 
         var aoes = _guardAOEsFor(count);
         var index = 0;
@@ -32,7 +36,9 @@ abstract class Chess(BossModule module) : Components.GenericAOEs(module)
         {
             ref var gs = ref GuardStates[i];
             if (gs.Actor != null)
+            {
                 aoes[index++] = new(Shape, gs.FinalPosition, gs.Actor.Rotation);
+            }
         }
 
         return aoes.AsSpan()[..index];
@@ -60,7 +66,9 @@ abstract class Chess(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.EndsKnight or (uint)AID.MeansWarrior or (uint)AID.EndsSoldier or (uint)AID.MeansGunner)
+        {
             ++NumCasts;
+        }
     }
 
     protected static int GuardIndex(Actor actor) => actor.OID switch
@@ -92,13 +100,17 @@ sealed class QueensEdict(BossModule module) : Chess(module)
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         foreach (var m in GetSafeSpotMoves(actor))
+        {
             movementHints.Add(m);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var m in GetSafeSpotMoves(pc))
+        {
             Arena.AddLine(m.from, m.to, m.color);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -133,13 +145,17 @@ sealed class QueensEdict(BossModule module) : Chess(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Stun)
+        {
             --NumStuns;
+        }
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is 0x1C or 0x1D && state == 0x00020001u)
+        {
             _safespotZOffset = index == 0x1D ? 2 : -2;
+        }
     }
 
     private readonly List<(WPos, WPos, uint)> _movesBuffer = [];
@@ -147,14 +163,18 @@ sealed class QueensEdict(BossModule module) : Chess(module)
     {
         var state = _playerStates.GetValueOrDefault(actor.InstanceID);
         if (state == null)
+        {
             return [];
+        }
 
         if (state.Safespots.Count == 0)
         {
             // try initializing safespots on demand
             if (_safespotZOffset == 0 || state.FirstEdict == 0 || state.SecondEdict == 0 ||
                 GuardStates[0].Actor == null || GuardStates[1].Actor == null || GuardStates[2].Actor == null || GuardStates[3].Actor == null)
+            {
                 return [];
+            }
             // initialize second safespot: select cells that are SecondEdict distance from safespot and not in columns clipped by second set of guards
             var centerX = Arena.Center.X;
             var centerZ = Arena.Center.Z;
@@ -169,7 +189,9 @@ sealed class QueensEdict(BossModule module) : Chess(module)
             {
                 var s2 = secondSafeSpots[i];
                 if (s2.x == forbiddenCol1 || s2.x == forbiddenCol2)
+                {
                     continue;
+                }
 
                 var firstSafeSpots = CellsAtManhattanDistance(s2, state.FirstEdict);
                 var countFS = firstSafeSpots.Count;
@@ -177,7 +199,9 @@ sealed class QueensEdict(BossModule module) : Chess(module)
                 {
                     var s1 = firstSafeSpots[j];
                     if (s1.z == forbiddenRow1 || s1.z == forbiddenRow2)
+                    {
                         continue;
+                    }
 
                     state.Safespots.Add(CellCenter(s1));
                     state.Safespots.Add(CellCenter(s2));
@@ -185,7 +209,9 @@ sealed class QueensEdict(BossModule module) : Chess(module)
                     break;
                 }
                 if (state.Safespots.Count > 0)
+                {
                     break;
+                }
             }
         }
 
@@ -235,9 +261,14 @@ sealed class QueensEdict(BossModule module) : Chess(module)
                 var z1 = origin.z - dz;
                 var z2 = origin.z + dz;
                 if (z1 >= -2)
+                {
                     cells.Add((x, z1));
+                }
+
                 if (z2 <= +2)
+                {
                     cells.Add((x, z2));
+                }
             }
         }
         return cells;

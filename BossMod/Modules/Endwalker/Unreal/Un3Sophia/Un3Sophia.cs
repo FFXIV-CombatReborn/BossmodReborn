@@ -14,5 +14,5 @@ sealed class Cintamani(BossModule module) : Components.CastCounter(module, (uint
 sealed class QuasarProximity1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.QuasarProximity1, 15f);
 sealed class QuasarProximity2(BossModule module) : Components.SimpleAOEs(module, (uint)AID.QuasarProximity2, 15f); // TODO: reconsider distance
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 926u, NameID = 5199u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.RemovedUnreal, GroupID = 926u, NameID = 5199u, PlanLevel = 90)]
 public class Un3Sophia(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsRect(20f, 15f));

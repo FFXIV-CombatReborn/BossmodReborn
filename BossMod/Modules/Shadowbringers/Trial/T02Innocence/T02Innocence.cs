@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    Helper = 0x233C,
+    Helper = 0x233C, // R0.500
     BossP2 = 0x28FE, // R4.400, x? : Phase 2 boss.
     Innocence = 0x28FB, // R2.600, x?  : Phase 1 boss.
     Actor1ea1a1 = 0x1EA1A1, // R2.000, x?, EventObj type
@@ -139,7 +139,9 @@ sealed class SoulAndBody(BossModule module) : Components.SimpleAOEs(module, (uin
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.SoulAndBody or (uint)AID.SoulAndBody1)
+        {
             BespokeAOE(caster, spell);
+        }
     }
 
     public void BespokeAOE(Actor caster, ActorCastInfo spell)
@@ -173,7 +175,9 @@ sealed class SoulAndBody(BossModule module) : Components.SimpleAOEs(module, (uin
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.SoulAndBody or (uint)AID.SoulAndBody1 && Casters.Count != 0)
+        {
             RemoveResolved();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -191,7 +195,9 @@ sealed class SoulAndBody(BossModule module) : Components.SimpleAOEs(module, (uin
         {
             var c = Casters[i];
             if (c.Activation <= now && c.Shape is AOEShapeDonutSector)
+            {
                 Casters.RemoveAt(i);
+            }
         }
     }
 
@@ -262,12 +268,17 @@ sealed class InnocenceStates : StateMachineBuilder
             .Raw.Update = () =>
             {
                 if (!module.PrimaryActor.IsDeadOrDestroyed)
+                {
                     return false;
+                }
+
                 var p2 = module.Enemies((uint)OID.BossP2);
                 for (var i = 0; i < p2.Count; ++i)
                 {
                     if (!p2[i].IsDeadOrDestroyed)
+                    {
                         return false;
+                    }
                 }
                 return true;
             };
@@ -312,7 +323,9 @@ public sealed class T02Innocence(WorldState ws, Actor primary) : BossModule(ws, 
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 
@@ -326,7 +339,9 @@ public sealed class T02Innocence(WorldState ws, Actor primary) : BossModule(ws, 
     {
         var count = hints.PotentialTargets.Count;
         for (var i = 0; i < count; ++i)
+        {
             hints.PotentialTargets[i].Priority = 0;
+        }
     }
 
     public static readonly uint[] CrownMobs =

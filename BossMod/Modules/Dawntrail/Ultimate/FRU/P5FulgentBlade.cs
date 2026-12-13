@@ -16,7 +16,9 @@ sealed class P5FulgentBlade : Components.Exaflare
         base.AddAIHints(slot, actor, assignment, hints);
         // add an extra hint to move to safe spot (TODO: reconsider? this can fuck up positionals for melee etc)
         if (Lines.Count != 0 && NumCasts <= 6 && SafeSpot() is var safespot && safespot != default)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(safespot, 1f), DateTime.MaxValue);
+        }
         //if (Lines.Count > 0 && NumCasts <= 6 && _lines.Count == 6)
         //{
         //    var shape = NumCasts switch
@@ -34,7 +36,9 @@ sealed class P5FulgentBlade : Components.Exaflare
     {
         var safespot = SafeSpot();
         if (safespot != default)
+        {
             Arena.ZoneCircleOutline(safespot, 1f, Colors.Safe);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -57,11 +61,13 @@ sealed class P5FulgentBlade : Components.Exaflare
         if (spell.Action.ID is (uint)AID.PathOfLightFirst or (uint)AID.PathOfDarknessFirst)
         {
             if (Lines.Count == 0)
+            {
                 UpdateOrder(caster.Position); // first line - we should have all 6 line actors already created, and it should match position of first or last two
+            }
 
             var dir = spell.Rotation.ToDirection();
             var distanceToBorder = Intersect.RayCircle(caster.Position - Arena.Center, dir, 22f);
-            Lines.Add(new(caster.Position, 5f * dir, Module.CastFinishAt(spell), 2d, (int)(distanceToBorder / 5) + 1, 1, spell.Rotation));
+            Lines.Add(new(caster.Position, 5f * dir, Module.CastFinishAt(spell), 2d, (int)(distanceToBorder / 5f + 0.05f) + 1, 1, spell.Rotation));
         }
     }
 
@@ -85,7 +91,10 @@ sealed class P5FulgentBlade : Components.Exaflare
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -113,7 +122,9 @@ sealed class P5FulgentBlade : Components.Exaflare
     private WPos SafeSpot()
     {
         if (Lines.Count == 0 || _lines.Count != 6)
+        {
             return default; // not enough data
+        }
 
         return NumCasts switch
         {

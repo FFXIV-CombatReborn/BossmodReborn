@@ -1,5 +1,4 @@
-﻿using BossMod.Autorotation.xan;
-
+﻿
 namespace BossMod.Dawntrail.VariantCriterion.V1MerchantsTale.V12PariOfPlenty;
 
 sealed class HeatBurst(BossModule module) : Components.RaidwideCast(module, (uint)AID.HeatBurst);
@@ -24,7 +23,9 @@ sealed class CarpetRide(BossModule module) : Components.GenericAOEs(module)
         {
             var target = WorldState.Actors.Find(tether.Target);
             if (target == null)
+            {
                 return;
+            }
 
             var aoes = CollectionsMarshal.AsSpan(_aoes);
             var len = aoes.Length;
@@ -178,10 +179,14 @@ sealed class GaleForce(BossModule module) : Components.GenericAOEs(module)
         // bird isn't finished rotating at start of cast
         // check until rotation doesn't change, then remove sprites that will die
         if (!_tracking)
+        {
             return;
+        }
 
         if (_bird == null)
+        {
             return;
+        }
 
         if (_bird.LastFrameMovementVec4 == default)
         {
@@ -248,7 +253,7 @@ sealed class StrongWind(BossModule module) : Components.GenericAOEs(module)
 
             for (var i = 0; i < 4; ++i)
             {
-                _aoes.Add(new(_shape, _startPos + ((i * dist) * _rotation.ToDirection()), _rotation));
+                _aoes.Add(new(_shape, _startPos + i * dist * _rotation.ToDirection(), _rotation));
             }
         }
     }
@@ -278,10 +283,14 @@ sealed class ThievesWeaves(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_active)
+        {
             return [];
+        }
 
         if (_safeCarpet == null)
+        {
             return [];
+        }
 
         var aoes = _aoesBuffer;
         aoes.Clear();
@@ -302,7 +311,9 @@ sealed class ThievesWeaves(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (!_start)
+        {
             return;
+        }
 
         if (actor.OID == (uint)OID._Gen_FieryBauble && id == 0x11D3)
         {

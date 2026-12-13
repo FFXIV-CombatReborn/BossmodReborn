@@ -114,7 +114,9 @@ class CrossbonesKB(BossModule module) : Components.GenericKnockback(module, stop
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Crossbones)
+        {
             _caster = null;
+        }
     }
 }
 
@@ -138,7 +140,10 @@ class CeruleumTanks(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count == 9 ? 8 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes)[..max];
         if (count > 2)
@@ -181,7 +186,9 @@ class CeruleumTanks(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.Roundhouse or (uint)AID.Burst)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -194,11 +201,16 @@ class Crosshatch(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
@@ -222,7 +234,9 @@ class Crosshatch(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.Crosshatch)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 

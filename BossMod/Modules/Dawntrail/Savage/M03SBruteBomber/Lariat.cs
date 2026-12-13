@@ -31,11 +31,18 @@ sealed class BlazingLariat(BossModule module) : Components.CastCounter(module, d
             {
                 var p = party[i];
                 if (p == actor || !ActiveShape.Check(p.Position, _source.Position, pcDir))
+                {
                     continue;
+                }
+
                 if (p.Class.IsSupport() == isSupport)
+                {
                     ++match;
+                }
                 else
+                {
                     ++mismatch;
+                }
             }
             if (_stack)
             {

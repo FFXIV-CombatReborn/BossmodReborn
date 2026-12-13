@@ -76,7 +76,7 @@ class D0150ScholaMarkIIColossusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 611, NameID = 7888, SortOrder = 4)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 611, NameID = 7888, SortOrder = 4)]
 public class D0150ScholaMarkIIColossus(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos[] vertices = [new(373.47f, -161.67f), new(373.99f, -161.47f), new(374.49f, -161.26f), new(375, -161.01f), new(375.48f, -160.74f),

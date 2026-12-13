@@ -63,7 +63,9 @@ class EpicStormsplitter(BossModule module) : Components.GenericAOEs(module)
     public override void Update()
     {
         if (_caster == null)
+        {
             return;
+        }
 
         if (WorldState.CurrentTime >= _stormsplitterCastStart.AddSeconds(5d))
         {
@@ -83,7 +85,9 @@ class EpicStormsplitter(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].Shape == shape)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 

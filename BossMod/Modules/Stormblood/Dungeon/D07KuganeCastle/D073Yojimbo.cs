@@ -2,34 +2,34 @@ namespace BossMod.Stormblood.Dungeon.D07KuganeCastle.D073Yojimbo;
 
 public enum OID : uint
 {
-    Boss = 0x1A78,
-    Daigoro = 0x1A79,
-    Kageyama = 0x1A8F,
-    DragonsHead = 0x1A90,
-    Inoshikacho = 0x1A91,
-    Helper = 0x18D6,
-    GoldPile = 0x1EA306,
-    Payday = 0x1EA307
+    Boss = 0x1A78, // R=1.800
+    Daigoro = 0x1A79, // R=2.500
+    Kageyama = 0x1A8F, // R=0.600
+    DragonsHead = 0x1A90, // R=1.500
+    Inoshikacho = 0x1A91, // R=0.600
+    Helper = 0x18D6, // R=0.500
+    GoldPile = 0x1EA306, // R=0.500
+    Payday = 0x1EA307 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss->player, no cast, single-target
 
-    Wakizashi = 7841,
-    IaiGiri = 7842,
-    MettaGiri = 7843,
-    Zanmato = 7844,
-    ZanmatoVisual = 8306,
-    InoshikachoVisual = 7845,
-    DragonsLair = 7846,
-    ZeniMasshigura1 = 7847,
-    ZeniMasshigura2 = 7848,
-    ZeniMasshiguraTelegraph = 7849,
-    Fragility = 7850,
-    Dragonfire = 7851,
-    Dragonstrike = 7853,
-    Gratuity = 7854
+    Wakizashi = 7841, // Boss->player, no cast, single-target
+    IaiGiri = 7842, // Boss->self, 3.0s cast, range 6+R circle
+    MettaGiri = 7843, // Boss->self, 3.0s cast, range 80 circle
+    Zanmato = 7844, // Helper->self, no cast, range 80 circle
+    ZanmatoVisual = 8306, // Boss->location, no cast, single-target
+    InoshikachoVisual = 7845, // Boss->self, 3.0s cast, single-target
+    DragonsLair = 7846, // Boss->self, 3.0s cast, single-target
+    ZeniMasshigura1 = 7847, // Daigoro->location, 3.0s cast, width 4 rect charge
+    ZeniMasshigura2 = 7848, // Daigoro->location, no cast, width 4 rect charge
+    ZeniMasshiguraTelegraph = 7849, // Helper->location, 3.5s cast, width 4 rect charge
+    Fragility = 7850, // Inoshikacho->self, 3.0s cast, range 8 circle
+    Dragonfire = 7851, // DragonsHead->self, 3.0s cast, range 40+R width 4 rect
+    Dragonstrike = 7853, // Helper->self, no cast, range 80+R circle
+    Gratuity = 7854 // Kageyama->self, no cast, single-target
 }
 
 sealed class IaiGiri(BossModule module) : Components.SimpleAOEs(module, (uint)AID.IaiGiri, 7.8f);

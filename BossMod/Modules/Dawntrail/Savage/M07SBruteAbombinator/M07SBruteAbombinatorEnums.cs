@@ -6,7 +6,7 @@ public enum OID : uint
     Wall = 0x4785, // R7.0
     BruteAbombinator = 0x481C, // R0.0
     BloomingAbomination = 0x4784, // R3.4
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x32, Helper type
 }
 
 public enum AID : uint

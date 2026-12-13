@@ -68,11 +68,15 @@ sealed class EurekanAero(BossModule module) : Components.Cleave(module, (uint)AI
         {
             var enemy = enemies[i];
             if (enemy.IsDead || enemy.FindStatus((uint)SID.Petrification) != null)
+            {
                 continue;
+            }
 
             var target = WorldState.Actors.Find(enemy.TargetID);
             if (target != null)
+            {
                 origins.Add(new(OriginAtTarget ? target : enemy, target, Angle.FromDirection(target.Position - enemy.Position)));
+            }
         }
         return origins;
     }

@@ -63,10 +63,15 @@ class EngravementOfSouls1Spread(BossModule module) : Components.UniformStackSpre
                     {
                         var s = states[i];
                         if (s.Source != null)
+                        {
                             expectedPositions.Add((s.Source.Position + 40f * s.Source.Rotation.ToDirection(), s.Tether == relevantTether));
+                        }
                     }
                     if (!(Raid[slot]?.Class.IsSupport() ?? false))
+                    {
                         Array.Reverse(offsets);
+                    }
+
                     WPos? firstMatch = null;
                     for (var i = 0; i < offsets.Length && firstMatch == null; ++i)
                     {
@@ -83,10 +88,15 @@ class EngravementOfSouls1Spread(BossModule module) : Components.UniformStackSpre
                             }
                         }
                         if (bestRelevant)
+                        {
                             firstMatch = p;
+                        }
                     }
                     if (firstMatch != null)
+                    {
                         _states[slot].CachedSafespot = firstMatch.Value;
+                    }
+
                     break;
             }
         }

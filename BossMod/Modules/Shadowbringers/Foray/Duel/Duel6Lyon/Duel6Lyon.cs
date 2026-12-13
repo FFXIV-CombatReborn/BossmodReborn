@@ -29,7 +29,7 @@ sealed class FlamesMeet : Components.SimpleAOEs
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "SourP", GroupType = BossModuleInfo.GroupType.BozjaDuel, GroupID = 778u, NameID = 31u)]
+[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "SourP (ported from upstream)", GroupType = BossModuleInfo.GroupType.BozjaDuel, GroupID = 778u, NameID = 31u)]
 public sealed class Duel6Lyon(WorldState ws, Actor primary) : BossModule(ws, primary, new(50f, -410f), new ArenaBoundsCircle(20f))
 {
     protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && player.Position.InCircle(Arena.Center, 20f);

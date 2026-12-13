@@ -17,7 +17,7 @@ public enum OID : uint
     SludgeVoidzone = 0x1E958C, // R0.500, x0 (spawn during fight), EventObj type
     Swindler = 0x15DB, // R2.250, x0 (spawn during fight)
     Onslaughter = 0x15D4, // R6.400, x0 (spawn during fight)
-    BlasterMirage = 0x15D9,
+    BlasterMirage = 0x15D9, // R2.250, x0 (spawn during fight)
 }
 
 public enum AID : uint
@@ -44,10 +44,10 @@ public enum AID : uint
     Height = 5952, // Swindler->self, 5.0s cast, single-target
     HeightError = 5953, // Helper->player, no cast, single-target
     MegaBeamOnslaughter = 5938, // Onslaughter->self, 4.0s cast, range 70+R width 6 rect
-    BallisticMissile = 5712,
-    Mirage = 5960,
-    Supercharge = 5961,
-    Transform = 5976,
+    BallisticMissile = 5712, // Vortexer->self, no cast, single-target
+    Mirage = 5960, // spread marker
+    Supercharge = 5961, // 72.3y line, 5y wide
+    Transform = 5976, // Transform, 80y circle
 }
 
 public enum SID : uint
@@ -67,7 +67,7 @@ public enum IconID : uint
     LongNeedle = 62, // player->self
     IceMissile = 67, // player->self
     Height = 37, // player->self
-    Mirage = 8,
+    Mirage = 8, // spread marker
 }
 
 sealed class Flarethrower(BossModule module) : Components.Cleave(module, (uint)AID.Flarethrower, new AOEShapeCone(36.4f, 45f.Degrees()));
@@ -89,8 +89,13 @@ sealed class SteamBomb(BossModule module) : Components.Voidzone(module, 5f, GetB
         var count = bombs.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (!bombs[i].IsDeadOrDestroyed)
+            {
                 res.Add(bombs[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -100,7 +105,9 @@ sealed class Mirage(BossModule module) : Components.SpreadFromIcon(module, (uint
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Mirage)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -114,7 +121,9 @@ sealed class DoubleBuster(BossModule module) : Components.GenericBaitAway(module
         if (spell.Action.ID == (uint)AID.Attachment)
         {
             if (WorldState.Actors.Find(caster.TargetID) is { } target)
+            {
                 CurrentBaits.Add(new(caster, target, _shape, WorldState.FutureTime(6.2d)));
+            }
         }
         else if (spell.Action.ID == (uint)AID.DoubleBuster)
         {
@@ -142,7 +151,9 @@ sealed class ApocalypticRay(BossModule module) : Components.GenericAOEs(module, 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ApocalypticRay && ++NumCasts == 5)
+        {
             _aoe = [];
+        }
     }
 }
 
@@ -151,9 +162,13 @@ sealed class Height(BossModule module) : Components.CastCounter(module, (uint)AI
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.FindStatus((uint)SID.HighArithmeticks) != null)
+        {
             hints.Add("Go to low ground!", false);
+        }
         else if (actor.FindStatus((uint)SID.LowArithmeticks) != null)
+        {
             hints.Add("Go to high ground!", false);
+        }
     }
 }
 
@@ -165,8 +180,13 @@ sealed class Sludge(BossModule module) : Components.Voidzone(module, 5f, GetVoid
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -179,8 +199,13 @@ sealed class IcePatch(BossModule module) : Components.Voidzone(module, 6f, GetVo
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }

@@ -11,7 +11,10 @@ sealed class LegendMythSpinnerCarver(BossModule module) : Components.GenericAOEs
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         if (count == 5)
         {
@@ -27,7 +30,10 @@ sealed class LegendMythSpinnerCarver(BossModule module) : Components.GenericAOEs
         {
             var orlasrach = Module.Enemies((uint)OID.Orlasrach);
             for (var i = 0; i < orlasrach.Count; ++i)
+            {
                 AOEs.Add(new(shape, orlasrach[i].Position.Quantized(), default, Module.CastFinishAt(spell, 2.6f)));
+            }
+
             mythcall = false;
         }
         switch (spell.Action.ID)
@@ -35,12 +41,18 @@ sealed class LegendMythSpinnerCarver(BossModule module) : Components.GenericAOEs
             case (uint)AID.Legendcarver:
                 AddAOE(circle);
                 if (mythcall)
+                {
                     AddAOEs(circle);
+                }
+
                 break;
             case (uint)AID.Legendspinner:
                 AddAOE(donut);
                 if (mythcall)
+                {
                     AddAOEs(donut);
+                }
+
                 break;
             case (uint)AID.Mythcall:
                 mythcall = true;
@@ -51,6 +63,8 @@ sealed class LegendMythSpinnerCarver(BossModule module) : Components.GenericAOEs
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (AOEs.Count != 0 && spell.Action.ID is (uint)AID.Legendcarver or (uint)AID.Legendspinner or (uint)AID.Mythcarver or (uint)AID.Mythspinner)
+        {
             AOEs.RemoveAt(0);
+        }
     }
 }

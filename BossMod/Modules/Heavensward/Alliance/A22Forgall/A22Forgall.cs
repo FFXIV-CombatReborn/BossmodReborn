@@ -9,7 +9,9 @@ class DarkEruptionBait(BossModule module) : Components.SpreadFromIcon(module, (u
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DarkEruption2)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -36,7 +38,9 @@ class ShriveledTalonTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Tether37)
+        {
             _tethers.Add((source, tether.Target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
@@ -46,7 +50,9 @@ class ShriveledTalonTether(BossModule module) : BossComponent(module)
             for (var i = _tethers.Count - 1; i >= 0; --i)
             {
                 if (_tethers[i].source == source)
+                {
                     _tethers.RemoveAt(i);
+                }
             }
         }
     }
@@ -56,14 +62,18 @@ class ShriveledTalonTether(BossModule module) : BossComponent(module)
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             if (_tethers[i].source.IsDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_tethers.Count > 0)
+        {
             hints.Add("Kill tethered Shriveled Talons!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -73,7 +83,9 @@ class ShriveledTalonTether(BossModule module) : BossComponent(module)
         {
             var (src, targetId) = _tethers[i];
             if (WorldState.Actors.Find(targetId) is Actor target)
+            {
                 Arena.AddLine(src.Position, target.Position);
+            }
         }
     }
 }
@@ -94,7 +106,9 @@ class MegaDeathPuddles(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < count; ++i)
         {
             if (_puddles[i].casterID == id)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -119,7 +133,9 @@ class MegaDeathPuddles(BossModule module) : Components.GenericAOEs(module)
             {
                 var m = mists[i];
                 if (!m.IsDead && !m.IsDestroyed && !HasPuddle(m.InstanceID))
+                {
                     _aoes.Add(new(_shapeNecro3, m.Position.Quantized(), default, mistAct, safe ? Colors.SafeFromAOE : default, !safe));
+                }
             }
         }
         return CollectionsMarshal.AsSpan(_aoes);
@@ -181,7 +197,9 @@ class MegaDeathPuddles(BossModule module) : Components.GenericAOEs(module)
             {
                 var m = mists[i];
                 if (!m.IsDead && !m.IsDestroyed && !HasPuddle(m.InstanceID))
+                {
                     ++extraMists;
+                }
             }
             var total = count + extraMists;
             if (total > 0)
@@ -195,18 +213,25 @@ class MegaDeathPuddles(BossModule module) : Components.GenericAOEs(module)
                     ref readonly var p = ref span[i];
                     shapes[idx++] = new SDCircle(p.pos, p.shape.Radius);
                     if (p.activation < minAct)
+                    {
                         minAct = p.activation;
+                    }
                 }
                 if (extraMists > 0)
                 {
                     var mistAct = WorldState.FutureTime(5d);
                     if (mistAct < minAct)
+                    {
                         minAct = mistAct;
+                    }
+
                     for (var i = 0; i < mistCount; ++i)
                     {
                         var m = mists[i];
                         if (!m.IsDead && !m.IsDestroyed && !HasPuddle(m.InstanceID))
+                        {
                             shapes[idx++] = new SDCircle(m.Position.Quantized(), _shapeNecro3.Radius);
+                        }
                     }
                 }
                 hints.AddForbiddenZone(new SDInvertedUnion(shapes), minAct);
@@ -241,7 +266,9 @@ class MegaDeathPuddles(BossModule module) : Components.GenericAOEs(module)
                 for (var i = _puddles.Count - 1; i >= 0; --i)
                 {
                     if (_puddles[i].casterID == caster.InstanceID)
+                    {
                         _puddles.RemoveAt(i);
+                    }
                 }
                 break;
             case (uint)AID.MegaDeath:
@@ -260,24 +287,35 @@ class PunishingRay(BossModule module) : Components.GenericTowers(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.BloodPuddle)
+        {
             Towers.Add(new(actor.Position, 2.8f, 1, 24, activation: WorldState.FutureTime(14.5d), actorID: actor.InstanceID));
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.BloodPuddle)
+        {
             return;
+        }
+
         if (state == 0x00100020)
+        {
             _soaked.Add(actor.InstanceID);
+        }
         else if (state == 0x00400080)
+        {
             _soaked.Remove(actor.InstanceID);
+        }
         else if (state == 0x01000200)
         {
             _soaked.Remove(actor.InstanceID);
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].ActorID == actor.InstanceID)
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -308,7 +346,10 @@ class PunishingRay(BossModule module) : Components.GenericTowers(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -343,7 +384,7 @@ class PunishingRay(BossModule module) : Components.GenericTowers(module)
         for (var i = 0; i < towers.Length; ++i)
         {
             ref readonly var t = ref towers[i];
-            var safe = t.IsInside(pc) || (!inTower && !IsSoaked(t));
+            var safe = t.IsInside(pc) || !inTower && !IsSoaked(t);
             t.Shape.Outline(Arena, t.Position, t.Rotation, safe ? Colors.Safe : Colors.Object, 2f);
         }
     }
@@ -353,7 +394,10 @@ class PunishingRay(BossModule module) : Components.GenericTowers(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!EnableHints || Towers.Count == 0)
+        {
             return;
+        }
+
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
@@ -373,7 +417,9 @@ class PunishingRay(BossModule module) : Components.GenericTowers(module)
             {
                 ++emptyCount;
                 if (t.Activation < firstActivation)
+                {
                     firstActivation = t.Activation;
+                }
             }
         }
         if (emptyCount > 0)
@@ -384,7 +430,9 @@ class PunishingRay(BossModule module) : Components.GenericTowers(module)
             {
                 ref readonly var t = ref towers[i];
                 if (!IsSoaked(t))
+                {
                     shapes[idx++] = new SDCircle(t.Position, 2.8f);
+                }
             }
             hints.AddForbiddenZone(new SDInvertedUnion(shapes), firstActivation);
         }

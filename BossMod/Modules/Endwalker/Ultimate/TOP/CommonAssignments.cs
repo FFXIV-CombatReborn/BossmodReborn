@@ -16,7 +16,9 @@ abstract class CommonAssignments(BossModule module) : BossComponent(module)
     {
         var ps = PlayerStates[slot];
         if (ps.Order != 0)
+        {
             hints.Add($"Order: {ps.Order}, group: {ps.Group}", false);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
@@ -33,9 +35,14 @@ abstract class CommonAssignments(BossModule module) : BossComponent(module)
         {
             var slot = Raid.FindSlot(player.InstanceID);
             if (slot >= 0)
+            {
                 PlayerStates[slot].Order = order;
+            }
+
             if (++_numOrdersAssigned == PartyState.MaxPartySize)
+            {
                 InitAssignments();
+            }
         }
     }
 
@@ -44,9 +51,14 @@ abstract class CommonAssignments(BossModule module) : BossComponent(module)
         var (ca, global) = Assignments();
         List<(int slot, int group, int priority, int order)> assignments = [];
         foreach (var a in ca.Resolve(Raid))
+        {
             assignments.Add((a.slot, global ? 0 : a.group >> 2, global ? a.group : a.group & 3, PlayerStates[a.slot].Order));
+        }
+
         if (assignments.Count == 0)
+        {
             return; // invalid assignments
+        }
 
         assignments.Sort(static (a, b) => a.order.CompareTo(b.order));
         for (var i = 0; i < assignments.Count; i += 2)
@@ -56,9 +68,13 @@ abstract class CommonAssignments(BossModule module) : BossComponent(module)
             if (a1.group == a2.group)
             {
                 if (a1.priority < a2.priority)
+                {
                     a1.group = a1.group == 0 ? 1 : 0;
+                }
                 else
+                {
                     a2.group = a2.group == 0 ? 1 : 0;
+                }
             }
             PlayerStates[a1.slot].Group = a1.group + 1;
             PlayerStates[a2.slot].Group = a2.group + 1;

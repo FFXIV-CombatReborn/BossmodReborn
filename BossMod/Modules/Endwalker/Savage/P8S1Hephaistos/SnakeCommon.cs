@@ -51,7 +51,10 @@ abstract class PetrifactionCommon(BossModule module) : Components.GenericGaze(mo
 
         var eyesLen = count;
         if (_eyesBuffer.Length < eyesLen)
+        {
             _eyesBuffer = new Eye[eyesLen];
+        }
+
         var eyes = _eyesBuffer;
         var index = 0;
 
@@ -73,7 +76,9 @@ abstract class PetrifactionCommon(BossModule module) : Components.GenericGaze(mo
         {
             var gorgon = gorgons[i];
             if (!gorgon.IsDead)
+            {
                 filtered.Add(gorgon);
+            }
         }
         return filtered;
     }
@@ -83,7 +88,10 @@ abstract class PetrifactionCommon(BossModule module) : Components.GenericGaze(mo
         var gorgons = GetGorgons(Module);
         var count = gorgons.Count;
         for (var i = 0; i < count; ++i)
+        {
             Arena.Actor(gorgons[i], allowDeadAndUntargetable: true);
+        }
+
         base.DrawArenaForeground(pcSlot, pc);
     }
 

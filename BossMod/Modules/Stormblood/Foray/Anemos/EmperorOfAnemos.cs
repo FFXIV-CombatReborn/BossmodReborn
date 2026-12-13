@@ -9,9 +9,9 @@ public enum AID : uint
 {
     AutoAttack = 10875,
 
-    CursedSphere = 10774,
-    Venom = 10841,
-    Incubus = 10842
+    CursedSphere = 10774, // Cursed Sphere, 3y circle
+    Venom = 10841, // 11.8y 120° cone
+    Incubus = 10842 // 6y circle
 }
 
 sealed class Venom(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Venom, new AOEShapeCone(11.8f, 60f.Degrees()));

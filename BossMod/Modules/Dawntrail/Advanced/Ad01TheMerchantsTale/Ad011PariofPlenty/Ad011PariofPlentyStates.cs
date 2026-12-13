@@ -5,6 +5,7 @@ sealed class PariOfPlentyStates : StateMachineBuilder
     public PariOfPlentyStates(BossModule module) : base(module)
     {
         TrivialPhase()
+            .ActivateOnEnter<ParisCurse>()
             .ActivateOnEnter<HeatBurst>()
             .ActivateOnEnter<FireFlight>()
             .ActivateOnEnter<BurningGleam>()

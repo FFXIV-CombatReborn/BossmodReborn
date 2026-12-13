@@ -34,7 +34,9 @@ class Friction(BossModule module) : BossComponent(module)
             var monoliths = Module.Enemies((uint)OID.Monolith);
             var count = monoliths.Count;
             for (var i = 0; i < count; ++i)
+            {
                 hints.AddForbiddenZone(new SDCircle(monoliths[i].Position, 5));
+            }
         }
     }
 }
@@ -52,16 +54,26 @@ class EyeOfTheStorm(BossModule module) : Components.GenericAOEs(module, (uint)AI
 {
     private readonly AOEShapeDonut _shape = new(12f, 25f);
 
+    private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (NumCasts > 0)
         {
             var eyes = Module.Enemies((uint)OID.EyeOfTheStormHelper);
             var count = eyes.Count;
-            var aoes = new AOEInstance[count];
+            var aoesLen = count;
+            if (_aoesBuffer.Length < aoesLen)
+            {
+                _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
+            var aoes = _aoesBuffer;
             for (var i = 0; i < count; ++i)
+            {
                 aoes[i] = new(_shape, eyes[i].Position);
-            return aoes;
+            }
+
+            return aoes.AsSpan(0, aoesLen);
         }
         return [];
     }
@@ -85,7 +97,7 @@ class T03GarudaNStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 58, NameID = 1644)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 58, NameID = 1644)]
 public class T03GarudaN(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsCircle(21f))
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)

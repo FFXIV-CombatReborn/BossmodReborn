@@ -65,7 +65,9 @@ sealed class EnforcementRay(BossModule module) : Components.GenericAOEs(module)
         {
             _aoes.Add(new(cross, actor.Position.Quantized()));
             if (center != default)
+            {
                 UpdateAOEs();
+            }
         }
         else if (id == 0x11D5)
         {
@@ -96,7 +98,9 @@ sealed class EnforcementRay(BossModule module) : Components.GenericAOEs(module)
                 aoes[0].Activation = WorldState.FutureTime(activationTime);
 
                 if (NumCasts == 0)
+                {
                     aoes[1].Activation = WorldState.FutureTime(11.4d);
+                }
             }
         }
     }
@@ -105,18 +109,27 @@ sealed class EnforcementRay(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count < 2)
+        {
             return;
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if ((aoes[0].Origin - center).LengthSq() > (aoes[1].Origin - center).LengthSq())
+        {
             (aoes[0], aoes[1]) = (aoes[1], aoes[0]);
+        }
+
         if (count == 3)
         {
             if ((aoes[0].Origin - center).LengthSq() > (aoes[2].Origin - center).LengthSq())
+            {
                 (aoes[0], aoes[2]) = (aoes[2], aoes[0]);
+            }
 
             if ((aoes[1].Origin - center).LengthSq() > (aoes[2].Origin - center).LengthSq())
+            {
                 (aoes[1], aoes[2]) = (aoes[2], aoes[1]);
+            }
         }
     }
 
@@ -129,7 +142,10 @@ sealed class EnforcementRay(BossModule module) : Components.GenericAOEs(module)
             var len = aoes.Length;
             var position = WorldState.Actors.Find(tether.Target)?.Position;
             if (position is not WPos pos)
+            {
                 return;
+            }
+
             for (var i = 0; i < len; ++i)
             {
                 ref var aoe = ref aoes[i];

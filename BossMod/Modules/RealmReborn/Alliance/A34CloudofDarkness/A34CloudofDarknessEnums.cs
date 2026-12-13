@@ -12,6 +12,7 @@ public enum OID : uint
     Actor1e9752 = 0x1E9752, // R2.000, x?, EventObj type
     Actor1e9751 = 0x1E9751, // R2.000, x?, EventObj type
     Actor1e974e = 0x1E974E, // R0.500, x?, EventObj type
+    Shadowlurker = 0xCFB, // R1.000
 }
 
 public enum AID : uint

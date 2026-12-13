@@ -28,8 +28,8 @@ sealed class SBracingDusterPuff(BossModule module) : BracingDusterPuff(module, (
 
 public abstract class C011Silkie(WorldState ws, Actor primary) : BossModule(ws, primary, new(-335f, -155f), new ArenaBoundsSquare(29.5f));
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 878u, NameID = 11369u, SortOrder = 2, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 878u, NameID = 11369u, SortOrder = 2, PlanLevel = 90)]
 public sealed class C011NSilkie(WorldState ws, Actor primary) : C011Silkie(ws, primary);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 879u, NameID = 11369u, SortOrder = 2, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 879u, NameID = 11369u, SortOrder = 2, PlanLevel = 90)]
 public sealed class C011SSilkie(WorldState ws, Actor primary) : C011Silkie(ws, primary);

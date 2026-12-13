@@ -7,13 +7,17 @@ sealed class DualspellFire(BossModule module) : Components.GenericStackSpread(mo
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_active)
+        {
             hints.Add("Pairs");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.DualspellIceFire or (uint)AID.TwoMindsIceFire)
+        {
             _active = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -28,8 +32,12 @@ sealed class DualspellFire(BossModule module) : Components.GenericStackSpread(mo
         {
             // assume always targets supports
             foreach (var p in Raid.WithoutSlot(true, true, true))
+            {
                 if (p.Class.IsSupport())
+                {
                     Stacks.Add(new(p, radius, 2, 2, WorldState.FutureTime(4.5f)));
+                }
+            }
         }
     }
 }
@@ -41,13 +49,17 @@ sealed class DualspellLightning(BossModule module) : Components.GenericBaitAway(
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_active)
+        {
             hints.Add("Spread");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.DualspellIceLightning or (uint)AID.TwoMindsIceLightning)
+        {
             _active = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -62,7 +74,9 @@ sealed class DualspellLightning(BossModule module) : Components.GenericBaitAway(
         {
             var shape = new AOEShapeRect(40f, halfWidth);
             foreach (var p in Raid.WithoutSlot(true, true, true))
+            {
                 CurrentBaits.Add(new(Module.PrimaryActor, p, shape));
+            }
         }
     }
 }

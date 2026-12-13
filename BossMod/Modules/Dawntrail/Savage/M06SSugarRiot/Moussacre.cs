@@ -17,7 +17,10 @@ sealed class Moussacre(BossModule module) : Components.GenericBaitAway(module, d
             var len = party.Length;
 
             if (_distances.Length < len)
+            {
                 _distances = new (Actor, float)[len];
+            }
+
             var distances = _distances;
             var source = Module.PrimaryActor;
             var sourcePos = source.Position;
@@ -36,7 +39,9 @@ sealed class Moussacre(BossModule module) : Components.GenericBaitAway(module, d
                 for (var j = i + 1; j < len; ++j)
                 {
                     if (distances[j].distSq < distances[selIdx].distSq)
+                    {
                         selIdx = j;
+                    }
                 }
 
                 if (selIdx != i)

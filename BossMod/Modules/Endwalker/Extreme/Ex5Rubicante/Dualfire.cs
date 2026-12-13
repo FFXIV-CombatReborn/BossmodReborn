@@ -7,6 +7,8 @@ sealed class Dualfire(BossModule module) : Components.GenericBaitAway(module, (u
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Dualfire)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape));
+        }
     }
 }

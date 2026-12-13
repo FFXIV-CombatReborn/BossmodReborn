@@ -1,6 +1,7 @@
 ﻿namespace BossMod.Shadowbringers.Foray.DelubrumReginae.DRN6Queen;
 
 sealed class NorthswainsGlowPawnOff(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.NorthswainsGlowAOE, (uint)AID.PawnOffReal], 20f);
+sealed class EmpyreanIniquity(BossModule module) : Components.RaidwideCast(module, (uint)AID.EmpyreanIniquity);
 sealed class GodsSaveTheQueen(BossModule module) : Components.RaidwideCast(module, (uint)AID.GodsSaveTheQueen);
 sealed class CleansingSlash(BossModule module) : Components.SingleTargetCast(module, (uint)AID.CleansingSlash, "Tankbuster with doom");
 sealed class JudgmentBlade(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.JudgmentBladeL, (uint)AID.JudgmentBladeR], new AOEShapeRect(70f, 15f));

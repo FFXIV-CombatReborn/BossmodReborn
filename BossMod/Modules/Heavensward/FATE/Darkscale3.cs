@@ -39,7 +39,9 @@ sealed class EvilEye(BossModule module) : Components.GenericGaze(module, (uint)A
         foreach (var c in _casters)
         {
             if (c.CastInfo is ActorCastInfo ci && actor.Position.InCircleCone(ci.LocXZ, 20.5f, ci.Rotation.ToDirection(), 45f.Degrees()))
+            {
                 _eyes.Add(new(ci.LocXZ, Module.CastFinishAt(ci)));
+            }
         }
         return CollectionsMarshal.AsSpan(_eyes);
     }
@@ -47,13 +49,17 @@ sealed class EvilEye(BossModule module) : Components.GenericGaze(module, (uint)A
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _casters.Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _casters.Remove(caster);
+        }
     }
 }
 
@@ -79,7 +85,7 @@ sealed class Darkscale3States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "Xan, ported from upstream and modified by LTS", GroupType = BossModuleInfo.GroupType.Fate, GroupID = 870, NameID = 3983)]
+[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Fate, GroupID = 870, NameID = 3983)]
 public sealed class Darkscale3(WorldState ws, Actor primary) : BossModule(ws, primary, new(-218.0157f, -684.3176f), new ArenaBoundsCircle(40f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

@@ -493,7 +493,9 @@ sealed class DoubleTroubleTrapStacksGravitas(BossModule module) : DoubleTroubleT
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!resolving || !Active)
+        {
             return;
+        }
 
         base.DrawArenaForeground(pcSlot, pc);
 

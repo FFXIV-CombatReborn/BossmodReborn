@@ -48,9 +48,14 @@ sealed class Magnetism(BossModule module) : Components.GenericKnockback(module)
         if (activation != default)
         {
             if (positiveCharge[slot])
+            {
                 return new Knockback[1] { new(Module.PrimaryActor.Position, 10f, activation, kind: bossCharge ? Kind.AwayFromOrigin : Kind.TowardsOrigin) };
+            }
+
             if (negativeCharge[slot])
+            {
                 return new Knockback[1] { new(Module.PrimaryActor.Position, 10f, activation, kind: bossCharge ? Kind.TowardsOrigin : Kind.AwayFromOrigin) };
+            }
         }
         return [];
     }
@@ -89,7 +94,9 @@ sealed class Magnetism(BossModule module) : Components.GenericKnockback(module)
         {
             ref var aoe = ref _aoe.AOE[0];
             if (aoe.Check(pos))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -123,11 +130,15 @@ sealed class Magnetism(BossModule module) : Components.GenericKnockback(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (activation == default)
+        {
             return;
+        }
 
         var active = ActiveKnockbacks(slot, actor);
         if (active.Length == 0 || IsImmune(slot, active[0].Activation))
+        {
             return;
+        }
 
         var isPositive = positiveCharge[slot];
         var isNegative = negativeCharge[slot];

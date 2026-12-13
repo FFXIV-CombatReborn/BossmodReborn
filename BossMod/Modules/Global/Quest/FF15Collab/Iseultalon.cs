@@ -3,12 +3,12 @@ namespace BossMod.Global.Quest.FF15Collab.Iseultalon;
 public enum OID : uint
 {
     Boss = 0x252C, //R=5.0
-    Helper = 0x25B4,
-    Helper2 = 0x2523,
-    Helper3 = 0x260C,
-    Helper4 = 0x25B3,
-    Helper5 = 0x273D,
-    Noctis = 0x2650
+    Helper = 0x25B4, // R=0.500
+    Helper2 = 0x2523, // R=0.500
+    Helper3 = 0x260C, // R=0.500
+    Helper4 = 0x25B3, // R=0.500
+    Helper5 = 0x273D, // R=0.500
+    Noctis = 0x2650 // R=0.500
 }
 
 public enum AID : uint
@@ -39,13 +39,17 @@ class Thunderbolt(BossModule module) : Components.UniformStackSpread(module, def
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Spreadmarker)
+        {
             AddSpread(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Thunderbolt2)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -56,9 +60,13 @@ class Electrocution(BossModule module) : Components.GenericTowers(module)
         if (spell.Action.ID == (uint)AID.Electrocution)
         {
             if (NumCasts > 0)
+            {
                 Towers.Add(new(DeterminePosition(caster, spell), 3, forbiddenSoakers: Raid.WithSlot(true, true, false).WhereActor(p => p.InstanceID == Raid.Player()!.InstanceID).Mask()));
+            }
             else
+            {
                 Towers.Add(new(DeterminePosition(caster, spell), 3));
+            }
         }
     }
 
@@ -79,7 +87,9 @@ class Electrocution2(BossModule module) : Components.CastTowers(module, (uint)AI
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Towers.Count > 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Towers[0].Position, 3f));
+        }
     }
 }
 
@@ -103,20 +113,27 @@ class DeathRay2(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_activation != default)
+        {
             return new AOEInstance[1] { new(rect, Module.PrimaryActor.Position, Module.PrimaryActor.Rotation, _activation) };
+        }
+
         return [];
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.DeathRay)
+        {
             _activation = WorldState.FutureTime(6.1d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DeathRay3)
+        {
             _activation = default;
+        }
     }
 }
 

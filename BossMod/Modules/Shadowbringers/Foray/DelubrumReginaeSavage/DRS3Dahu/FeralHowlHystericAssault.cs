@@ -21,10 +21,16 @@ abstract class FeralHowlHystericAssault(BossModule module, uint aidCast, uint ai
     {
         _aoe ??= Module.FindComponent<HuntersClaw>();
         if (_aoe == null)
+        {
             return;
+        }
+
         var count = _aoe.Casters.Count;
         if (count == 0)
+        {
             return;
+        }
+
         if (_kb.Length != 0)
         {
             var aoes = CollectionsMarshal.AsSpan(_aoe.Casters);

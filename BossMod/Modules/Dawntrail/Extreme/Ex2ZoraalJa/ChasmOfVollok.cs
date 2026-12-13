@@ -60,7 +60,10 @@ sealed class ChasmOfVollokPlayer(BossModule module) : Components.GenericAOEs(mod
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!Active)
+        {
             return [];
+        }
+
         var aoes = _aoesBuffer;
         aoes.Clear();
         var mid = new WPos(100f, 100f);
@@ -101,11 +104,16 @@ sealed class ChasmOfVollokPlayer(BossModule module) : Components.GenericAOEs(mod
         // assume that if player dies, he won't participate in the mechanic
         var count = _targets.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = count - 1; i >= 0; --i)
         {
             if (_targets[i].IsDead)
+            {
                 _targets.RemoveAt(i);
+            }
         }
     }
 

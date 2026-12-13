@@ -46,7 +46,10 @@ sealed class MagicalConfluence(BossModule module) : Components.GenericAOEs(modul
         }
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var center = Arena.Center;
         for (var i = 0; i < count; ++i)

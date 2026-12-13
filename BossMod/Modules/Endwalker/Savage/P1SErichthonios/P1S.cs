@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Endwalker.Savage.P1SErichthonios;
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 809u, NameID = 10576u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 809u, NameID = 10576u, PlanLevel = 90)]
 public sealed class P1S(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f))
 {
     public const float InnerCircleRadius = 12; // this determines in/out flails and cells boundary

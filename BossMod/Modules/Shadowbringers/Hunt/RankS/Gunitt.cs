@@ -53,25 +53,33 @@ class SwivelGun(BossModule module) : Components.GenericStackSpread(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Stackmarker)
+        {
             Stacks.Add(new(actor, 10f, 8, activation: WorldState.FutureTime(5d), forbiddenPlayers: _forbidden));
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.MagicVulnerabilityUp)
+        {
             _forbidden[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.MagicVulnerabilityUp)
+        {
             _forbidden.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.SwivelGun)
+        {
             Stacks.RemoveAt(0);
+        }
     }
 }
 

@@ -20,7 +20,10 @@ sealed class RokujoRevel(BossModule module) : Components.GenericAOEs(module)
         var countCircles = _pendingCircles.Count;
         var total = countCircles + countLines;
         if (total == 0)
+        {
             return [];
+        }
+
         List<AOEInstance> aoes = [with(total)];
         var color = Colors.Danger;
 
@@ -51,7 +54,10 @@ sealed class RokujoRevel(BossModule module) : Components.GenericAOEs(module)
                 {
                     var p = _pendingCircles[i];
                     if (p.activation > lastFutureActivation)
+                    {
                         break;
+                    }
+
                     aoes.Add(new(shapeCircle, p.origin, default, p.activation, risky: false));
                 }
             }
@@ -121,7 +127,10 @@ sealed class RokujoRevel(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.NRokujoRevelAOE:
             case (uint)AID.SRokujoRevelAOE:
                 if (_pendingLines.Count != 0)
+                {
                     _pendingLines.RemoveAt(0);
+                }
+
                 ++NumCasts;
                 break;
             case (uint)AID.NLeapingLevin1:
@@ -143,12 +152,19 @@ sealed class RokujoRevel(BossModule module) : Components.GenericAOEs(module)
         {
             var existing = _pendingCircles.FindIndex(p => p.origin.AlmostEqual(c.Position, 1f));
             if (existing >= 0 && _pendingCircles[existing].activation <= explodeTime)
+            {
                 continue; // this cloud is already going to be hit by some other earlier aoe
+            }
 
             if (existing < 0)
+            {
                 _pendingCircles.Add((c.Position, explodeTime));
+            }
             else
+            {
                 _pendingCircles[existing] = (c.Position, explodeTime);
+            }
+
             AddHitClouds(_clouds.InRadiusExcluding(c, radius), explodeTime, radius);
         }
     }

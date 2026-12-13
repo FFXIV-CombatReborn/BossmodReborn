@@ -30,6 +30,12 @@ public enum SID : uint
     XMarksTheShock = 3978 // Boss->Boss, extra=0x0
 }
 
+public enum IconID : uint
+{
+    RotateCW = 167, // Boss
+    RotateCCW = 168, // Boss
+}
+
 sealed class SpinShock(BossModule module) : Components.GenericRotatingAOE(module)
 {
     private static readonly AOEShapeCone cone = new(50f, 45f.Degrees());

@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x34CF, // R=12.5
-    Helper = 0x233C,
+    Helper = 0x233C, // R=0.500
     RelativelySmallFace = 0x34D0, // R3.060, x8
 }
 

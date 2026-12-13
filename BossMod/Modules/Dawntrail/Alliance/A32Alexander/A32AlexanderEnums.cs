@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    AlexanderResurrected = 0x4D5C,
+    AlexanderResurrected = 0x4D5C, // R8.250, x1
     Helper = 0x233C, // R0.500, x44, Helper type
 
     Alxaal = 0x4D66, // R0.500, x1

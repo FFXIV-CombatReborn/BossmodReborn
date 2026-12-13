@@ -2,7 +2,7 @@
 using Dalamud.Bindings.ImGui;
 using System.Globalization;
 
-namespace BossMod.ReplayAnalysis;
+namespace BossMod.Replays.Analysis;
 
 sealed class AbilityInfo : CommonEnumInfo
 {
@@ -703,6 +703,8 @@ sealed class AbilityInfo : CommonEnumInfo
         }
     }
 
+    public List<string> MissingEnumMembers() => EnumMembers(true);
+
     private List<string> EnumMembers(bool missingOnly)
     {
         var entries = new List<(ActionID Aid, ActionData Data, string? Known, string Generated, bool Generic)>(_data.Count);
@@ -773,7 +775,7 @@ sealed class AbilityInfo : CommonEnumInfo
 
     private void AddActionData(Replay replay, Replay.Encounter? enc, Replay.Action action)
     {
-        if (action.Source.Type is ActorType.Player or ActorType.Pet or ActorType.Chocobo or ActorType.Buddy || ReplayVisualization.OpList.BoringOIDs.Contains(action.Source.OID))
+        if (action.Source.Type is ActorType.Player or ActorType.Pet or ActorType.Chocobo or ActorType.Buddy || Replays.Visualization.OpList.BoringOIDs.Contains(action.Source.OID))
         {
             return;
         }
@@ -799,7 +801,7 @@ sealed class AbilityInfo : CommonEnumInfo
 
     private void AddCastData(Replay replay, Replay.Participant caster, Replay.Cast cast)
     {
-        if (caster.Type is ActorType.Player or ActorType.Pet or ActorType.Chocobo or ActorType.Buddy || ReplayVisualization.OpList.BoringOIDs.Contains(caster.OID))
+        if (caster.Type is ActorType.Player or ActorType.Pet or ActorType.Chocobo or ActorType.Buddy || Replays.Visualization.OpList.BoringOIDs.Contains(caster.OID))
         {
             return;
         }
@@ -871,7 +873,7 @@ sealed class AbilityInfo : CommonEnumInfo
         return $"{aid.ID}, // {OIDListString(data.CasterOIDs)}->{JoinStrings(ActionTargetStrings(data))}, {CastTimeString(data, ldata)}, {(ldata != null ? DescribeShape(ldata.Value) : "????")}";
     }
 
-    private static string DescribeShape(Lumina.Excel.Sheets.Action data) => data.CastType switch
+    internal static string DescribeShape(Lumina.Excel.Sheets.Action data) => data.CastType switch
     {
         1 => "single-target",
         2 => $"range {data.EffectRange} circle",

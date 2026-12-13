@@ -51,7 +51,9 @@ sealed class BloodyBondage(BossModule module) : Components.CastTowers(module, (u
         }
 
         if (Towers.Count != 4)
+        {
             return;
+        }
 
         var index = GetTowerIndex(pcSlot);
         var towers = CollectionsMarshal.AsSpan(Towers);
@@ -110,7 +112,9 @@ sealed class BloodyBondage(BossModule module) : Components.CastTowers(module, (u
         }
 
         if (Towers.Count != 4)
+        {
             return;
+        }
 
         var index = GetTowerIndex(slot);
 
@@ -126,7 +130,9 @@ sealed class BloodyBondage(BossModule module) : Components.CastTowers(module, (u
 
             // not in light party that's doing towers
             if (!actorParty)
+            {
                 return;
+            }
 
             base.AddHints(slot, actor, hints);
         }
@@ -141,7 +147,9 @@ sealed class BloodyBondage(BossModule module) : Components.CastTowers(module, (u
         }
 
         if (Towers.Count != 4)
+        {
             return;
+        }
 
         var index = GetTowerIndex(slot);
         var towers = CollectionsMarshal.AsSpan(Towers);
@@ -178,7 +186,9 @@ sealed class BloodyBondage(BossModule module) : Components.CastTowers(module, (u
     private int GetTowerIndex(int pcSlot)
     {
         if (_partyConfig.SlotsPerAssignment(Raid).Length == 0)
+        {
             return -1;
+        }
 
         var assignment = _partyConfig[Raid.Members[pcSlot].ContentId];
         var index = assignment switch
@@ -196,7 +206,9 @@ sealed class BloodyBondage(BossModule module) : Components.CastTowers(module, (u
     private int GetLightParty(int pcSlot)
     {
         if (_partyConfig.SlotsPerAssignment(Raid).Length == 0)
+        {
             return 0;
+        }
 
         var assignment = _partyConfig[Raid.Members[pcSlot].ContentId];
         var lp = assignment switch
@@ -226,13 +238,17 @@ sealed class BloodyBondageUndeadDeathmatch(BossModule module) : Components.CastT
         }
 
         if (Towers.Count != 2)
+        {
             return;
+        }
 
         var lightparty = GetLightParty(slot);
         if (lightparty == 0)
+        {
             return;
+        }
 
-        Tower[] lpTowers = new Tower[2];
+        var lpTowers = new Tower[2];
         var towers = CollectionsMarshal.AsSpan(Towers);
         var len = towers.Length;
 
@@ -255,7 +271,9 @@ sealed class BloodyBondageUndeadDeathmatch(BossModule module) : Components.CastT
     private int GetLightParty(int pcSlot)
     {
         if (_partyConfig.SlotsPerAssignment(Raid).Length == 0)
+        {
             return 0;
+        }
 
         var assignment = _partyConfig[Raid.Members[pcSlot].ContentId];
         var lp = assignment switch
@@ -327,14 +345,18 @@ sealed class UltrasonicSpreadRest(BossModule module) : Components.GenericBaitAwa
                         CurrentBaits.Add(new(caster, party[i], _cone));
                         _healer = true;
                         if (_healer && _dps)
+                        {
                             return;
+                        }
                     }
                     else if (party[i].Role is Role.Melee or Role.Ranged && !_dps)
                     {
                         CurrentBaits.Add(new(caster, party[i], _cone));
                         _dps = true;
                         if (_healer && _dps)
+                        {
                             return;
+                        }
                     }
                 }
             }

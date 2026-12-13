@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     GiantTunnelWorm = 0x48FF, // R4.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x1
 }
 
 public enum AID : uint
@@ -96,7 +96,7 @@ sealed class D092GiantTunnelWormStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", PrimaryActorOID = (uint)OID.GiantTunnelWorm, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 12u, NameID = 1589u)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.GiantTunnelWorm, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 12u, NameID = 1589u)]
 public sealed class D092GiantTunnelWorm : BossModule
 {
     public D092GiantTunnelWorm(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

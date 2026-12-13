@@ -2,25 +2,25 @@ namespace BossMod.Heavensward.Dungeon.D01DuskVigil.D011ToweringOliphant;
 
 public enum OID : uint
 {
-    Boss = 0xE89
+    Boss = 0xE89 // R=8.000
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
-    TrunkTawse = 3670,
-    RockOfAges = 3671,
-    WoolyInspiration = 3672,
-    TuskButt = 3673,
-    Rout = 3674,
-    Rear = 3675,
-    PrehistoricTrumpet = 3676
+    AutoAttack = 872, // Boss->player, no cast, single-target
+    TrunkTawse = 3670, // Boss->player, 5.0s cast, single-target
+    RockOfAges = 3671, // spread marker
+    WoolyInspiration = 3672, // Boss->self, 2.5s cast, range 60+R 60.000-degree cone
+    TuskButt = 3673, // Boss->self, no cast, range 6+R ?-degree cone
+    Rout = 3674, // Boss->player, 5.0s cast, width 10 rect charge
+    Rear = 3675, // Boss->self, 4.0s cast, range 6+R circle
+    PrehistoricTrumpet = 3676 // Boss->self, 5.0s cast, range 60+R circle
 }
 
 public enum IconID : uint
 {
-    RockOfAges = 1,
-    TrunkTawse = 218
+    RockOfAges = 1, // player->self
+    TrunkTawse = 218 // player->self
 }
 
 sealed class TrunkTawse(BossModule module) : Components.SingleTargetCast(module, (uint)AID.TrunkTawse);

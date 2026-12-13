@@ -6,7 +6,7 @@ public enum OID : uint
     Cahciua = 0x418F, // R0.96
     OrigenicsSentryG91 = 0x4172, // R0.9
     OrigenicsSentryG92 = 0x4171, // R0.9
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x10, Helper type
 }
 
 public enum AID : uint
@@ -37,6 +37,11 @@ public enum AID : uint
     Surge = 36367, // Boss->location, 8.0s cast, range 40 width 40 rect, knockback 30 dir left/right
 
     Electray = 38320 // Helper->player, 8.0s cast, range 5 circle
+}
+
+public enum IconID : uint
+{
+    Electray = 345, // player
 }
 
 sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
@@ -212,7 +217,9 @@ sealed class SurgeHint(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Surge)
+        {
             _hints.Clear();
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)

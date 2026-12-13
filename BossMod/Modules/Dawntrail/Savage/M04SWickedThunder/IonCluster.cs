@@ -59,9 +59,15 @@ sealed class ElectronStream(BossModule module) : Components.GenericAOEs(module)
         var aoes = _aoesBuffer;
         aoes.Clear();
         if (_posCaster?.CastInfo != null)
+        {
             aoes.Add(new(_shape, _posCaster.Position, _posCaster.CastInfo.Rotation, Module.CastFinishAt(_posCaster.CastInfo), _positron[slot] ? default : Colors.SafeFromAOE, _positron[slot]));
+        }
+
         if (_negCaster?.CastInfo != null)
+        {
             aoes.Add(new(_shape, _negCaster.Position, _negCaster.CastInfo.Rotation, Module.CastFinishAt(_negCaster.CastInfo), _negatron[slot] ? default : Colors.SafeFromAOE, _negatron[slot]));
+        }
+
         return CollectionsMarshal.AsSpan(aoes);
     }
 
@@ -83,18 +89,24 @@ sealed class ElectronStream(BossModule module) : Components.GenericAOEs(module)
             {
                 anyCloser = true;
                 if (p.Role == Role.Tank)
+                {
                     tankCloser = true;
+                }
             }
         }
         if (actor.Role == Role.Tank)
         {
             if (anyCloser)
+            {
                 hints.Add("Move closer!");
+            }
         }
         else
         {
             if (!tankCloser)
+            {
                 hints.Add("Hide behind tank!");
+            }
         }
     }
 
@@ -162,15 +174,27 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
             {
                 case (uint)SID.RemoteCurrent:
                     if (_status[slot] == (uint)SID.ColliderConductor && (p.PosRot.Z - Module.PrimaryActor.PosRot.Z) * actorOffset < 0f)
+                    {
                         break; // we're gonna bait this
+                    }
+
                     if (FindBaitTarget(i, p) is var tf && tf != null)
+                    {
                         aoes.Add(new(_shapeBait, p.Position, Angle.FromDirection(tf.Position - p.Position), _activation, risky: _status[slot] != (uint)SID.RemoteCurrent)); // common strat has two remotes hitting each other, which is fine
+                    }
+
                     break;
                 case (uint)SID.ProximateCurrent:
                     if (_status[slot] == (uint)SID.ColliderConductor && (p.PosRot.Z - Module.PrimaryActor.PosRot.Z) * actorOffset > 0f)
+                    {
                         break; // we're gonna bait this
+                    }
+
                     if (FindBaitTarget(i, p) is var tc && tc != null)
+                    {
                         aoes.Add(new(_shapeBait, p.Position, Angle.FromDirection(tc.Position - p.Position), _activation));
+                    }
+
                     break;
                 case (uint)SID.SpinningConductor:
                     aoes.Add(new(_shapeCircle, p.Position, default, _activation));
@@ -194,7 +218,9 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
             {
                 var target = FindBaitTarget(source.slot, source.actor);
                 if (target != null && !_shapeBait.Check(actor.Position, source.actor.Position, Angle.FromDirection(target.Position - source.actor.Position)))
+                {
                     hints.Add("Get hit by the cone!");
+                }
             }
         }
     }
@@ -205,11 +231,17 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
         {
             case (uint)SID.RemoteCurrent:
                 if (FindBaitTarget(pcSlot, pc) is var tf && tf != null)
+                {
                     _shapeBait.Outline(Arena, pc.Position, Angle.FromDirection(tf.Position - pc.Position));
+                }
+
                 break;
             case (uint)SID.ProximateCurrent:
                 if (FindBaitTarget(pcSlot, pc) is var tc && tc != null)
+                {
                     _shapeBait.Outline(Arena, pc.Position, Angle.FromDirection(tc.Position - pc.Position));
+                }
+
                 break;
             case (uint)SID.SpinningConductor:
                 _shapeCircle.Outline(Arena, pc);
@@ -220,18 +252,25 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
             case (uint)SID.ColliderConductor:
                 var source = FindDesignatedBaitSource(pc);
                 if (source.actor != null && FindBaitTarget(source.slot, source.actor) is var target && target != null)
+                {
                     _shapeBait.Outline(Arena, source.actor.Position, Angle.FromDirection(target.Position - source.actor.Position), Colors.Safe);
+                }
+
                 break;
         }
 
         foreach (var p in SafeSpots(pcSlot, pc))
+        {
             Arena.ZoneCircleOutline(p, 1, Colors.Safe);
+        }
     }
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         foreach (var p in SafeSpots(slot, actor))
+        {
             movementHints.Add(actor.Position, p, Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -240,7 +279,10 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
         {
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 _status[slot] = status.ID;
+            }
+
             _activation = status.ExpireAt;
         }
     }
@@ -259,7 +301,9 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
         {
             var ip = party[i];
             if (isBaiter(ip.Item1, ip.Item2))
+            {
                 return ip;
+            }
         }
         return default;
     }
@@ -268,7 +312,10 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
     {
         var farthest = _status[slot] == (uint)SID.RemoteCurrent;
         if (!farthest && _status[slot] != (uint)SID.ProximateCurrent)
+        {
             return null;
+        }
+
         Actor? best = null;
         var bestDistSq = farthest ? float.MinValue : float.MaxValue;
         var party = Raid.WithoutSlot(false, true, true);
@@ -276,7 +323,10 @@ sealed class ElectronStreamCurrent(BossModule module) : Components.GenericAOEs(m
         {
             var p = party[i];
             if (p == source)
+            {
                 continue;
+            }
+
             var distSq = (p.Position - source.Position).LengthSq();
             if (farthest ? distSq > bestDistSq : distSq < bestDistSq)
             {

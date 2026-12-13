@@ -16,7 +16,9 @@ sealed class PureOfHeartBrightwing(BossModule module) : Components.GenericBaitAw
                 List<Actor> sorted = [];
                 Raid.WithoutSlot(false, true, true).SortedByRange(charibert.Position, sorted);
                 for (var i = 0; i < sorted.Count && i < 2; ++i)
+                {
                     CurrentBaits.Add(new(charibert, sorted[i], _shape));
+                }
             }
         }
     }
@@ -27,7 +29,9 @@ sealed class PureOfHeartBrightwing(BossModule module) : Components.GenericBaitAw
         {
             ++NumCasts;
             foreach (var t in spell.Targets)
+            {
                 ForbiddenPlayers.Set(Raid.FindSlot(t.ID));
+            }
         }
     }
 }
@@ -61,20 +65,28 @@ sealed class PureOfHeartSkyblindBait(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var (s_, player) in Raid.WithSlot(false, true, true))
+        {
             if (_baiters[s_])
+            {
                 Arena.ZoneCircleOutline(player.Position, _radius, Colors.Danger);
+            }
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Skyblind)
+        {
             _baiters.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Skyblind)
+        {
             _baiters.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }
 

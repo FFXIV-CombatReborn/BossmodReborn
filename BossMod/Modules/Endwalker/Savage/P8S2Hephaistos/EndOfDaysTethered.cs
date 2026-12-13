@@ -16,29 +16,44 @@ sealed class EndOfDaysTethered(BossModule module) : BossComponent(module)
         {
             var t = _tethers[i];
             if (t.target == actor)
+            {
                 tetheredCaster ??= t.source;
+            }
             else
+            {
                 inOtherBait |= _shape.Check(actor.Position, t.source);
+            }
         }
         if (tetheredCaster == null)
+        {
             return; // non-tethered players shouldn't need to worry about this mechanic
+        }
 
         if (Raid.WithoutSlot(false, true, true).AnyInShape(_shape, tetheredCaster.Position, tetheredCaster.Rotation, actor))
+        {
             hints.Add("Bait away from raid!");
+        }
+
         if (inOtherBait)
+        {
             hints.Add("Move away from other baits!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var t in _tethers)
+        {
             _shape.Draw(Arena, t.source);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var t in _tethers)
+        {
             Arena.AddLine(t.source.Position, t.target.Position, Colors.Danger);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -47,13 +62,17 @@ sealed class EndOfDaysTethered(BossModule module) : BossComponent(module)
         {
             var target = WorldState.Actors.Find(tether.Target);
             if (target != null)
+            {
                 _tethers.Add((source, target));
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.EndOfDaysMovable)
+        {
             _tethers.RemoveAll(e => e.source == caster);
+        }
     }
 }

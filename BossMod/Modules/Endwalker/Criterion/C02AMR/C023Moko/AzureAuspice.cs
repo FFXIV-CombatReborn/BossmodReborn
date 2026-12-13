@@ -39,8 +39,9 @@ sealed class Upwell(BossModule module) : Components.GenericAOEs(module)
         {
             var l = _lines[i];
             if (l.NextShape != null && l.NextActivation <= imminentDeadline)
+            {
                 aoes.Add(new(l.NextShape, l.NextOrigin, l.Rotation, l.NextActivation));
-
+            }
         }
         return CollectionsMarshal.AsSpan(aoes);
     }

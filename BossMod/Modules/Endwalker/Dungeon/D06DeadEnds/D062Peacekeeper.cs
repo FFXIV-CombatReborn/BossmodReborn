@@ -63,7 +63,10 @@ class ElectromagneticRepellant(BossModule module) : Components.VoidzoneAtCastTar
     {
         var enemies = module.Enemies((uint)OID.ElectricVoidzone);
         if (enemies.Count != 0 && enemies[0].EventState != 7)
+        {
             return [.. enemies];
+        }
+
         return [];
     }
 }

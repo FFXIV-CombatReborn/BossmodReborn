@@ -5,7 +5,9 @@ class StormUnbound(BossModule module) : Components.Exaflare(module, 5)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TheStormUnboundCast)
+        {
             Lines.Add(new(caster.Position, 5f * caster.Rotation.ToDirection(), Module.CastFinishAt(spell), 1d, 4, 2));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -21,7 +23,10 @@ class StormUnbound(BossModule module) : Components.Exaflare(module, 5)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -43,7 +48,9 @@ class Swell(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.A
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center, 8f));
+        }
     }
 }
 
@@ -59,7 +66,9 @@ class DarkAether(BossModule module) : Components.Voidzone(module, 1.5f, GetVoidz
         var enemies = module.Enemies((uint)OID.DarkAether);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -67,7 +76,9 @@ class DarkAether(BossModule module) : Components.Voidzone(module, 1.5f, GetVoidz
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -97,5 +108,5 @@ public class ZenosP2States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68721, NameID = 6039, PrimaryActorOID = (uint)OID.BossP2)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68721, NameID = 6039, PrimaryActorOID = (uint)OID.BossP2)]
 public class ZenosP2(WorldState ws, Actor primary) : BossModule(ws, primary, new(233, -93.25f), new ArenaBoundsCircle(20f));

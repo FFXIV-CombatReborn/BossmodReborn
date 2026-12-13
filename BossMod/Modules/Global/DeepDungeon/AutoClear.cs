@@ -18,17 +18,17 @@ enum OID : uint
 
 enum SID : uint
 {
-    Silence = 7,
-    Pacification = 620,
-    ItemPenalty = 1094,
+    Silence = 7, // A stifling magic is preventing casts.
+    Pacification = 620, // from trap
+    ItemPenalty = 1094, // Unable to use normal items or certain dungeon-specific items.
 
-    PhysicalDamageUp = 53,
-    DamageUp = 61,
+    PhysicalDamageUp = 53, // Physical damage dealt is increased.
+    DamageUp = 61, // from Grip of Fury
     DreadBeastAura = 2056, // unnamed status, displays red fog vfx on actor
     EvasionUp = 2402, // applied by Peculiar Light from orthos diplocaulus
 
     StoneCurse = 437, // petrification (on enemies)
-    AutoHealPenalty = 1097,
+    AutoHealPenalty = 1097, // HP regeneration has stopped.
 }
 
 public abstract partial class AutoClear : ZoneModule
@@ -114,7 +114,9 @@ public abstract partial class AutoClear : ZoneModule
             ws.Actors.IsDeadChanged.Subscribe(op =>
             {
                 if (!op.IsAlly && op.IsDead)
+                {
                     ++Kills;
+                }
             }),
             ws.Actors.EventObjectAnimation.Subscribe(OnEObjAnim),
             ws.DeepDungeon.MapDataChanged.Subscribe(_ =>
@@ -162,19 +164,28 @@ public abstract partial class AutoClear : ZoneModule
             case (uint)WAR.SID.ArmsLength:
                 var slot1 = World.Party.FindSlot(actor.InstanceID);
                 if (slot1 >= 0)
+                {
                     _playerImmunes[slot1].RoleBuffExpire = status.ExpireAt;
+                }
+
                 break;
             case (uint)WAR.SID.InnerStrength:
                 var slot2 = World.Party.FindSlot(actor.InstanceID);
                 if (slot2 >= 0)
+                {
                     _playerImmunes[slot2].JobBuffExpire = status.ExpireAt;
+                }
+
                 break;
             // Knockback Penalty floor effect
             case 1096u:
             case 1512u:
                 var slot3 = World.Party.FindSlot(actor.InstanceID);
                 if (slot3 >= 0)
+                {
                     _playerImmunes[slot3].KnockbackPenalty = true;
+                }
+
                 break;
         }
 
@@ -213,7 +224,10 @@ public abstract partial class AutoClear : ZoneModule
                 break;
             case 11251:
                 if (op.Args[1] == 4) // mazeroot balm used, reveals map and traps
+                {
                     _trapsHidden = false;
+                }
+
                 break;
         }
     }
@@ -222,7 +236,9 @@ public abstract partial class AutoClear : ZoneModule
     {
         // fake beacon deactivation; accompanied by system log #9217 but it does not indicate a specific actor
         if (actor.OID == (uint)OID.BeaconHoH && p1 == 0x0400 && p2 == 0x0800)
+        {
             _fakeExits.Add(actor.InstanceID);
+        }
     }
 
     protected virtual void OnChangeFloors() { }
@@ -263,9 +279,13 @@ public abstract partial class AutoClear : ZoneModule
     protected void AddLOS(Actor Source, float Range)
     {
         if (Config.AutoLOS)
+        {
             AddLOSFromTerrain(Source, Range);
+        }
         else
+        {
             Circles.Add((Source, Range));
+        }
     }
 
     private bool OpenGold => Config.GoldCoffer;
@@ -275,19 +295,27 @@ public abstract partial class AutoClear : ZoneModule
         {
             // disabled
             if (!Config.SilverCoffer)
+            {
                 return false;
+            }
 
             // sanity check
             if (World.Party.Player() is not { } player)
+            {
                 return false;
+            }
 
             // explosive silver chests deal 70% max hp damage
             if (player.HPMP.CurHP <= player.HPMP.MaxHP * 0.7f)
+            {
                 return false;
+            }
 
             // upgrade weapon if desired
             if (Palace.Progress.WeaponLevel + Palace.Progress.ArmorLevel < 198)
+            {
                 return true;
+            }
 
             return Palace.DungeonId switch
             {
@@ -310,14 +338,20 @@ public abstract partial class AutoClear : ZoneModule
         foreach (var member in Palace.Party)
         {
             if (member.EntityId > 0ul && ++partyCount > 1)
+            {
                 return false;
+            }
         }
 
         if (!Config.AutoPoms[(int)p])
+        {
             return false;
+        }
 
         if (p is PomanderID.Purity or PomanderID.ProtoPurity)
+        {
             return player.FindStatus(1087u) != null;
+        }
 
         return true;
     }
@@ -333,14 +367,18 @@ public abstract partial class AutoClear : ZoneModule
                 onRemove?.Invoke(item);
             }
             else
+            {
                 action(item);
+            }
         }
     }
 
     protected virtual void OnActorCreated(Actor c)
     {
         if (c.OID is (uint)OID.BeaconHoH or (uint)OID.BandedCofferIndicator)
+        {
             IgnoreTraps.Add(c.Position);
+        }
     }
 
     private DateTime CastFinishAt(Actor c) => World.FutureTime(c.CastInfo!.NPCRemainingTime);
@@ -350,7 +388,9 @@ public abstract partial class AutoClear : ZoneModule
     public override void CalculateAIHints(int playerSlot, Actor player, AIHints hints)
     {
         if (!Config.Enable || Palace.IsBossFloor || BetweenFloors)
+        {
             return;
+        }
 
         bool canNavigate;
 
@@ -369,7 +409,9 @@ public abstract partial class AutoClear : ZoneModule
                 {
                     ++count;
                     if (count >= Config.MaxPull)
+                    {
                         break;
+                    }
                 }
             }
             canNavigate = count < Config.MaxPull;
@@ -384,11 +426,9 @@ public abstract partial class AutoClear : ZoneModule
         }
 
         if (canNavigate)
+        {
             HandleFloorPathfind(player, hints);
-
-        if (Config.ForbidDOTs)
-            foreach (var hpt in hints.PotentialTargets)
-                hpt.ForbidDOTs = true;
+        }
 
         CalculateExtraHints(playerSlot, player, hints);
 
@@ -407,16 +447,23 @@ public abstract partial class AutoClear : ZoneModule
             if (_chestContentsGold.TryGetValue(a.InstanceID, out var pid) && Palace.GetPomanderState(pid).Count == 3 && a.IsTargetable)
             {
                 if (CanAutoUse(pid, player))
+                {
                     pomanderToUseHere ??= pid;
+                }
+
                 continue;
             }
 
             if (_chestContentsSilver.ContainsKey(a.InstanceID) && Array.TrueForAll(Palace.Magicite, m => m > 0))
+            {
                 // TODO use magicite/demiclone to prevent overcap
                 continue;
+            }
 
             if (a.IsOpenTreasure || _fakeExits.Contains(a.InstanceID))
+            {
                 continue;
+            }
 
             var oid = a.OID;
             if (a.IsTargetable && (
@@ -427,17 +474,25 @@ public abstract partial class AutoClear : ZoneModule
             ))
             {
                 if ((coffer?.DistanceToHitbox(player) ?? float.MaxValue) > a.DistanceToHitbox(player))
+                {
                     coffer = a;
+                }
             }
 
             if (a.OID == (uint)OID.BandedCofferIndicator)
+            {
                 hoardLight = a;
+            }
 
             if (a.OID is (uint)OID.CairnPalace or (uint)OID.BeaconHoH or (uint)OID.PylonEO or (uint)OID.PylonPT && (passage?.DistanceToHitbox(player) ?? float.MaxValue) > a.DistanceToHitbox(player))
+            {
                 passage = a;
+            }
 
             if (RevealedTrapOIDs.Contains(a.OID))
+            {
                 revealedTraps.Add(new SDCircle(a.Position, 2f));
+            }
         }
 
         var fullClear = false;
@@ -511,11 +566,15 @@ public abstract partial class AutoClear : ZoneModule
         }
 
         if (!isStunned && pomanderToUseHere is PomanderID p2 && player.FindStatus((uint)SID.ItemPenalty) == null && !playerInAOE)
+        {
             hints.ActionsToExecute.Push(new ActionID(ActionType.Pomander, (uint)p2), null, ActionQueue.Priority.VeryHigh);
+        }
 
         Actor? wantCoffer = null;
         if (coffer is Actor t && !IsPlayerTransformed(player) && (Config.AutoMoveTreasure && canNavigate || player.DistanceToHitbox(t) < 3.5f))
+        {
             wantCoffer = t;
+        }
 
         if (!player.InCombat && Config.AutoPassage && Palace.PassageActive)
         {
@@ -547,10 +606,14 @@ public abstract partial class AutoClear : ZoneModule
         }
 
         if (revealedTraps.Count > 0)
+        {
             hints.AddForbiddenZone(new SDUnion([.. revealedTraps]));
+        }
 
         if (!IsPlayerTransformed(player) && canNavigate && Config.AutoMoveTreasure && hoardLight is Actor h && Palace.GetPomanderState(PomanderID.Intuition).Active)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(h.Position, 2f, 10f));
+        }
 
         var shouldTargetMobs = Config.AutoClear switch
         {
@@ -566,11 +629,15 @@ public abstract partial class AutoClear : ZoneModule
             var pp = hints.PotentialTargets[i];
             // enemy is petrified, any damage will kill
             if (pp.Actor.FindStatus((uint)SID.StoneCurse)?.ExpireAt > World.FutureTime(1.5d))
+            {
                 pp.Priority = 0;
+            }
 
             // pomander of storms was used, enemy can't autoheal; any damage will kill
             else if (pp.Actor.FindStatus((uint)SID.AutoHealPenalty) != null && pp.Actor.HPMP.CurHP < 10u)
+            {
                 pp.Priority = 0;
+            }
 
             // if player does not have a target, prioritize everything so that AI picks one - skip dangerous enemies
             else if (shouldTargetMobs)
@@ -614,7 +681,9 @@ public abstract partial class AutoClear : ZoneModule
         IterAndExpire(Gazes, g => g.Source.CastInfo == null, d =>
         {
             if (d.Shape.Check(player.Position, d.Source))
+            {
                 hints.ForbiddenDirections.Add((player.AngleTo(d.Source), 45f.Degrees(), CastFinishAt(d.Source)));
+            }
         });
 
         IterAndExpire(Donuts, d => d.Source.CastInfo == null, d =>
@@ -647,19 +716,25 @@ public abstract partial class AutoClear : ZoneModule
         IterAndExpire(Interrupts, d => d.CastInfo == null, d =>
         {
             if (hints.FindEnemy(d) is { } e)
+            {
                 e.ShouldBeInterrupted = true;
+            }
         });
 
         IterAndExpire(Stuns, d => d.CastInfo == null, d =>
         {
             if (hints.FindEnemy(d) is { } e)
+            {
                 e.ShouldBeStunned = true;
+            }
         });
 
         IterAndExpire(LOS, d => d.CastInfo == null, caster =>
         {
             if (!_losCache.TryGetValue(caster.InstanceID, out var dangermap))
+            {
                 return;
+            }
 
             var origin = dangermap.Item1;
             var map = dangermap.Item2;
@@ -676,7 +751,9 @@ public abstract partial class AutoClear : ZoneModule
         {
             var castFinish = CastFinishAt(kb.Source);
             if (_playerImmunes[playerSlot].ImmuneAt(castFinish))
+            {
                 return;
+            }
 
             hints.AddForbiddenZone(new SDCircle(kb.Source.Position, kb.Radius), castFinish);
         });
@@ -684,18 +761,23 @@ public abstract partial class AutoClear : ZoneModule
         IterAndExpire(Spikes, t => t.Timeout <= World.CurrentTime, t =>
         {
             if (hints.FindEnemy(t.Actor) is { } enemy)
+            {
                 enemy.Spikes = true;
+            }
         });
     }
 
-    private static bool IsPlayerTransformed(Actor player) => Autorotation.RotationModuleManager.HasTransformationStatus(player);
+    private static bool IsPlayerTransformed(Actor player) => Transformation.HasTransformationStatus(player);
     private static bool IsDangerousOutOfCombatStatus(uint statusRaw) => statusRaw is (uint)SID.DamageUp or (uint)SID.DreadBeastAura or (uint)SID.PhysicalDamageUp;
 
     private void HandleFloorPathfind(Actor player, AIHints hints)
     {
         var slot = Array.FindIndex(Palace.Party, p => p.EntityId == player.InstanceID);
         if (slot < 0)
+        {
             return;
+        }
+
         var playerRoom = Palace.Party[slot].Room;
 
         if (DesiredRoom == playerRoom || DesiredRoom == 0)
@@ -713,13 +795,21 @@ public abstract partial class AutoClear : ZoneModule
         var next = path[0];
         Direction d;
         if (next == playerRoom + 1)
+        {
             d = Direction.East;
+        }
         else if (next == playerRoom - 1)
+        {
             d = Direction.West;
+        }
         else if (next == playerRoom + 5)
+        {
             d = Direction.South;
+        }
         else if (next == playerRoom - 5)
+        {
             d = Direction.North;
+        }
         else
         {
             Service.Log($"pathfinding instructions are nonsense: {string.Join(", ", path)}");

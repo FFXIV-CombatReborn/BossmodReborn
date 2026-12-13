@@ -30,6 +30,8 @@ sealed class RapidSequenceParticleBeam(BossModule module) : Components.GenericWi
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.RapidSequenceParticleBeamAOE && ++NumCasts >= 12)
+        {
             Source = null;
+        }
     }
 }

@@ -23,7 +23,10 @@ sealed class LashingLariat(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.Stoneringer)
+        {
             return;
+        }
+
         angle = status.Extra switch
         {
             0x388 or 0x38A => -90f.Degrees(),

@@ -9,7 +9,9 @@ sealed class ShiningSaber(BossModule module) : Components.UniformStackSpread(mod
         {
             Stacks.Clear();
             if (WorldState.Actors.Find(Module.PrimaryActor.TargetID) is var target && target != null)
+            {
                 AddStack(target);
+            }
         }
         base.Update();
     }

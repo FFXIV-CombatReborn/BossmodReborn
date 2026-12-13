@@ -326,7 +326,9 @@ sealed class ImitationBlizzardTowers(BossModule module) : Components.GenericTowe
 
         var index = 0;
         while (index < count && towers[index].Activation < deadline)
+        {
             ++index;
+        }
 
         return towers[..index];
     }

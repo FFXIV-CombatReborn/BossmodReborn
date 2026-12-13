@@ -1,4 +1,4 @@
-﻿namespace BossMod.Dawntrail.Criterion.C01AMT.C012LoneSwordmaster;
+namespace BossMod.Dawntrail.Criterion.C01AMT.C012LoneSwordmaster;
 
 [Flags]
 enum Side
@@ -500,10 +500,8 @@ sealed class WillOfTheUnderworldSmallFast(BossModule module) : Components.Generi
             {
                 sides |= predicted;
             }
-            if (sides.Matches(SideHelpers.FromAngle(caster.Rotation + 180f.Degrees())))
-            {
-                _aoes.Add(new(_rect, caster.Position, caster.Rotation, activation, risky: Risky));
-            }
+            var color = sides.Matches(SideHelpers.FromAngle(caster.Rotation + 180f.Degrees())) ? Colors.Danger : default;
+            _aoes.Add(new(_rect, caster.Position, caster.Rotation, activation, color, Risky));
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -616,10 +614,7 @@ sealed class WillOfTheUnderworldLarge(BossModule module) : Components.GenericAOE
         {
             var (c, activation) = _casters[i];
             var rot = c.Rotation;
-            if (!sides.Matches(SideHelpers.FromAngle(rot + 180f.Degrees())))
-            {
-                continue;
-            }
+            var color = sides.Matches(SideHelpers.FromAngle(rot + 180f.Degrees())) ? Colors.Danger : default;
 
             var dir = rot.ToDirection();
             var origin = c.Position;
@@ -636,7 +631,7 @@ sealed class WillOfTheUnderworldLarge(BossModule module) : Components.GenericAOE
 
             if (hitRock == null)
             {
-                _aoes.Add(new(_full, origin, rot, activation, risky: Risky));
+                _aoes.Add(new(_full, origin, rot, activation, color, Risky));
                 continue;
             }
 
@@ -647,14 +642,14 @@ sealed class WillOfTheUnderworldLarge(BossModule module) : Components.GenericAOE
             var widthR = 10f - lateral - rockR;
             if (widthR > 0f)
             {
-                _aoes.Add(new(new AOEShapeRect(lenBehind, widthR * 0.5f), hitRock.Position + dir.OrthoR() * (widthR * 0.5f + rockR), rot, activation, risky: Risky));
+                _aoes.Add(new(new AOEShapeRect(lenBehind, widthR * 0.5f), hitRock.Position + dir.OrthoR() * (widthR * 0.5f + rockR), rot, activation, color, Risky));
             }
             var widthL = 10f + lateral - rockR;
             if (widthL > 0f)
             {
-                _aoes.Add(new(new AOEShapeRect(lenBehind, widthL * 0.5f), hitRock.Position + dir.OrthoL() * (widthL * 0.5f + rockR), rot, activation, risky: Risky));
+                _aoes.Add(new(new AOEShapeRect(lenBehind, widthL * 0.5f), hitRock.Position + dir.OrthoL() * (widthL * 0.5f + rockR), rot, activation, color, Risky));
             }
-            _aoes.Add(new(new AOEShapeRect(lenFront, 10f), origin, rot, activation, risky: Risky));
+            _aoes.Add(new(new AOEShapeRect(lenFront, 10f), origin, rot, activation, color, Risky));
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }

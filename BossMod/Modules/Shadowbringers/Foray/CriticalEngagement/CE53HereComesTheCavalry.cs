@@ -6,7 +6,7 @@ public enum OID : uint
     ImperialAssaultCraft = 0x2EE8, // R0.500, x22, also helper?
     Cavalry = 0x31C6, // R4.000, x9, and more spawn during fight
     FireShot = 0x1EB1D3, // R0.500, EventObj type, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x4
 }
 
 public enum AID : uint
@@ -58,7 +58,9 @@ sealed class FireShot(BossModule module) : Components.VoidzoneAtCastTarget(modul
         var enemies = module.Enemies((uint)OID.FireShot);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -66,7 +68,9 @@ sealed class FireShot(BossModule module) : Components.VoidzoneAtCastTarget(modul
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -99,7 +103,9 @@ sealed class RideDownKnockback(BossModule module) : Components.GenericKnockback(
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _sources.Clear();
+        }
     }
 }
 
@@ -137,7 +143,7 @@ sealed class CE53HereComesTheCavalryStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 22)] // bnpcname=9929
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 22)] // bnpcname=9929
 public sealed class CE53HereComesTheCavalry(WorldState ws, Actor primary) : BossModule(ws, primary, new(-750f, 790f), new ArenaBoundsCircle(25f))
 {
     protected override bool CheckPull() => PrimaryActor.InCombat && Raid.Player() is Actor player && player.Position.InCircle(Arena.Center, 25f); // not targetable at start

@@ -14,8 +14,8 @@ public enum OID : uint
     BlackPylon = 0x32E8, // R1.5
     WhitePylon = 0x32E7, // R1.5
     BlackPylonP2 = 0x32E5, // R1.0
-    RedSphereHelper = 0x32EA,
-    Helper = 0x233C
+    RedSphereHelper = 0x32EA, // R=0.500
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

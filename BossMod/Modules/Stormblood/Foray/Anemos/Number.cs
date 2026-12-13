@@ -11,11 +11,11 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10963,
+    AutoAttack = 10963, // attack, single-target
 
-    BigHug = 10960,
-    VoidCallBoss = 10958,
-    VoidCallAdds = 10959
+    BigHug = 10960, // Big Hug, single-target
+    VoidCallBoss = 10958, // Void Call, 5.0s base cast, single-target
+    VoidCallAdds = 10959 // Void Call, 20.0s base cast, single-target
 }
 
 sealed class VoidCall(BossModule module) : Components.CastHint(module, (uint)AID.VoidCallAdds, "Kill the Void Cracks!", true);

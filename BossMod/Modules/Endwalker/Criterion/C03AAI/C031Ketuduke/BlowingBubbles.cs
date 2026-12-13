@@ -9,12 +9,16 @@ sealed class BlowingBubbles(BossModule module) : BossComponent(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID is (uint)OID.NAiryBubbleExaflare or (uint)OID.SAiryBubbleExaflare)
+        {
             _actors.Add(actor);
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var a in _actors)
+        {
             _shape.Draw(Arena, a);
+        }
     }
 }

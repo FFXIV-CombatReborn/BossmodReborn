@@ -22,10 +22,10 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    RightFace = 2164,
-    LeftFace = 2163,
-    ForwardMarch = 2161,
-    AboutFace = 2162
+    RightFace = 2164, // Boss->player, extra=0x0
+    LeftFace = 2163, // Boss->player, extra=0x0
+    ForwardMarch = 2161, // Boss->player, extra=0x0
+    AboutFace = 2162 // Boss->player, extra=0x0
 }
 
 sealed class BodyPress(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.BodyPress1, (uint)AID.BodyPress2], 15f);
@@ -41,10 +41,16 @@ sealed class SlipperyScatterscourge(BossModule module) : Components.GenericAOEs(
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count > 1)
+        {
             aoes[0].Color = Colors.Danger;
+        }
+
         return aoes;
     }
 
@@ -60,7 +66,9 @@ sealed class SlipperyScatterscourge(BossModule module) : Components.GenericAOEs(
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.WildCharge or (uint)AID.Scatterscourge2)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -90,10 +98,15 @@ sealed class PoisonGasMarch(BossModule module) : Components.StatusDrivenForcedMa
         var movements = ForcedMovements(actor);
         var count = movements.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var last = movements[count - 1];
         if (last.from != last.to && DestinationUnsafe(slot, actor, last.to))
+        {
             hints.Add("Aim for green safe spot!");
+        }
     }
 }
 

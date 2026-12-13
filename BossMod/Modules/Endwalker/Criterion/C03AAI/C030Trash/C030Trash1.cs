@@ -65,7 +65,9 @@ sealed class Twister(BossModule module) : Components.Adds(module, (uint)OID.Twis
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         foreach (var twister in Actors)
+        {
             Arena.ZoneCircle(twister.Position, 6f, Colors.AOE);
+        }
     }
 }
 

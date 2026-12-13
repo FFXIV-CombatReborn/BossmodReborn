@@ -28,7 +28,7 @@ public enum SID : uint
 
 public enum IconID : uint
 {
-    ChasingAOE = 1 // player
+    ChasingAOE = 197 // player
 }
 
 class SeduceOld(BossModule module) : Components.GenericAOEs(module)
@@ -87,7 +87,10 @@ class SeduceOld(BossModule module) : Components.GenericAOEs(module)
         var count = openChests.Count;
         var aoesLen = count + 1;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -208,7 +211,7 @@ sealed class SeduceCoriolisKick(BossModule module) : Components.GenericAOEs(modu
 
 sealed class AbyssalVolcano(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AbyssalVolcano, 7f);
 
-sealed class GeothermalFlatulence(BossModule module) : Components.StandardChasingAOEs(module, 4f, (uint)AID.GeothermalFlatulenceFirst, (uint)AID.GeothermalFlatulenceRest, 3, 0.8d, 10, true, (uint)IconID.ChasingAOE)
+sealed class GeothermalFlatulence(BossModule module) : Components.StandardChasingAOEs(module, 4f, (uint)AID.GeothermalFlatulenceFirst, (uint)AID.GeothermalFlatulenceRest, 3f, 0.85d, 7, true, (uint)IconID.ChasingAOE)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {

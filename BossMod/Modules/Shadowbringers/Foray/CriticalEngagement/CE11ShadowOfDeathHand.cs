@@ -8,7 +8,7 @@ public enum OID : uint
     Whirlwind = 0x2DAA, // R1.0
     DeathwallHelper = 0x2EE8, // R0.5
     Deathwall = 0x1EB02E, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -150,7 +150,7 @@ sealed class CE11ShadowOfDeathHandStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 5)] // bnpcname=9400
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 735, NameID = 5)] // bnpcname=9400
 public sealed class CE11ShadowOfDeathHand(WorldState ws, Actor primary) : BossModule(ws, primary, startingArena.Center, startingArena)
 {
     private static readonly ArenaBoundsCustom startingArena = new([new Polygon(new(825f, 640f), 29.5f, 32)]);

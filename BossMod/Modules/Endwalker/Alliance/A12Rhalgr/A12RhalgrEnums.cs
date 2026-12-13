@@ -6,7 +6,7 @@ public enum OID : uint
     FistOfWrath = 0x38D7, // R3.6
     FistOfJudgment = 0x38D8, // R3.6
     LightningOrb = 0x38D9, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x19
 }
 
 public enum AID : uint

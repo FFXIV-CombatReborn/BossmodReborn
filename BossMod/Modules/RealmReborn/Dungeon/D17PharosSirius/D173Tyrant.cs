@@ -2,7 +2,7 @@ namespace BossMod.RealmReborn.Dungeon.D17PharosSirius.D173Tyrant;
 
 public enum OID : uint
 {
-    Tyrant = 0x918,
+    Tyrant = 0x918, // R=4.000
     Helper = 0x233C,
     ZombieSailor = 0x91A, // R0.750, x?
 }

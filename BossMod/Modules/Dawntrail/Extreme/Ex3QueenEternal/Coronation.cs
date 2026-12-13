@@ -20,7 +20,10 @@ sealed class Coronation(BossModule module) : Components.GenericAOEs(module, (uin
     {
         var count = Groups.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {
@@ -54,9 +57,14 @@ sealed class Coronation(BossModule module) : Components.GenericAOEs(module, (uin
             if (g.Contains(pc))
             {
                 if (g.LeftPartner != null)
+                {
                     Arena.AddLine(g.LeftPartner.Position, g.Source.Position);
+                }
+
                 if (g.RightPartner != null)
+                {
                     Arena.AddLine(g.RightPartner.Position, g.Source.Position);
+                }
             }
         }
     }
@@ -87,7 +95,10 @@ sealed class Coronation(BossModule module) : Components.GenericAOEs(module, (uin
                 ref var group = ref Groups.Ref(index);
                 ref var partner = ref tether.ID == (uint)TetherID.CoronationL ? ref group.LeftPartner : ref group.RightPartner;
                 if (partner != null)
+                {
                     ReportError($"Both {source} and {partner} have identical tether");
+                }
+
                 partner = source;
             }
         }

@@ -32,6 +32,8 @@ sealed class AshingBlaze(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.AshingBlazeL or (uint)AID.AshingBlazeR)
+        {
             _origin = null;
+        }
     }
 }

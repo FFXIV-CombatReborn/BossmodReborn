@@ -29,7 +29,9 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
             for (var i = 0; i < 4; ++i)
             {
                 if ((mask & (1 << i)) != 0)
+                {
                     holes.Add(new Circle(_towers[i].position, TowerRadius));
+                }
             }
             shapes[mask] = new(center, [new Square(center, 30f)], holes);
         }
@@ -45,7 +47,9 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
             for (var i = 0; i < 4; ++i)
             {
                 if ((mask & (1 << i)) != 0)
+                {
                     circles.Add(new SDCircle(_towers[i].position, SafeTowerRadius));
+                }
             }
             zones[mask] = new([.. circles]);
         }
@@ -58,7 +62,9 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < 4; ++i)
         {
             if (Ok(slot, actor, _towers[i].value))
+            {
                 mask |= 1 << i;
+            }
         }
         return mask;
     }
@@ -66,12 +72,17 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_pred is not var (_, deadline) || !Applies(slot, actor))
+        {
             return [];
+        }
+
         _aoes.Clear();
         if (Ok(slot, actor, 0))
         {
             for (var i = 0; i < 4; ++i)
+            {
                 _aoes.Add(new(_tower, _towers[i].position, default, deadline));
+            }
         }
         else if (SafeTowers(slot, actor) is var mask && mask != 0)
         {
@@ -85,13 +96,19 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
     {
         base.DrawArenaBackground(pcSlot, pc);
         if (!_active && _pred == null)
+        {
             return;
+        }
+
         var safe = Applies(pcSlot, pc) && !Ok(pcSlot, pc, 0) ? SafeTowers(pcSlot, pc) : 0;
         for (var i = 0; i < 4; ++i)
         {
             var position = _towers[i].position;
             if ((safe & (1 << i)) != 0)
+            {
                 Arena.ZoneCircle(position, TowerRadius, Colors.SafeFromAOE);
+            }
+
             Arena.ZoneCircleOutline(position, TowerRadius, Colors.Border);
         }
     }
@@ -99,7 +116,10 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != 0x1EA1A1u || !actor.Position.InCircle(new(800f, -137f), 2f))
+        {
             return;
+        }
+
         if (state == 0x00010002u)
         {
             _active = true;
@@ -122,13 +142,17 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
             _ => 0
         };
         if (id > 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _hpBoost.Length)
+        {
             _hpBoost[slot] = id;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.HPBoost1 or (uint)SID.HPBoost2 or (uint)SID.HPBoost3 or (uint)SID.HPBoost4 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _hpBoost.Length)
+        {
             _hpBoost[slot] = 0;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -142,13 +166,17 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
             _ => 0
         };
         if (mod != 0)
+        {
             _pred = (mod, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.DivideByFour or (uint)AID.DivideByThree or (uint)AID.DivideByFive or (uint)AID.Indivisible)
+        {
             _pred = null;
+        }
     }
 
     private bool Applies(int slot, Actor actor) => _pred != null && slot >= 0 && slot < _hpBoost.Length && actor.HPMP.MaxHP - (uint)_hpBoost[slot] < 10u;
@@ -156,7 +184,10 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
     private bool Ok(int slot, Actor actor, int towerValue)
     {
         if (_pred is not var (mod, _) || slot < 0 || slot >= _hpBoost.Length)
+        {
             return false;
+        }
+
         var hp = actor.HPMP.MaxHP - (uint)_hpBoost[slot] + (uint)towerValue;
         return mod switch
         {
@@ -168,8 +199,13 @@ sealed class ComputationMode(BossModule module) : Components.GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!Applies(slot, actor))
+        {
             return;
+        }
+
         if (!Ok(slot, actor, _hpBoost[slot]))
+        {
             hints.Add(Ok(slot, actor, 0) ? "Move out of math circles!" : "Move into safe math circle!");
+        }
     }
 }

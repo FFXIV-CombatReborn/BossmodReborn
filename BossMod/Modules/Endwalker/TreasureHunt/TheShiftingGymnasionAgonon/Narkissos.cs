@@ -79,7 +79,9 @@ class SapShowerTendrilsHint(BossModule module) : BossComponent(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.SapShower)
+        {
             active = false;
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
@@ -87,9 +89,13 @@ class SapShowerTendrilsHint(BossModule module) : BossComponent(module)
         if (active)
         {
             if (NumCasts is <= 4 and > 0)
+            {
                 hints.Add("Circles resolve before cross");
+            }
             else if (NumCasts > 4)
+            {
                 hints.Add("Circles resolve before cross, aim forced march into cross");
+            }
         }
     }
 }

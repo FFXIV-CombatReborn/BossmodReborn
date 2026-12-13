@@ -80,7 +80,10 @@ sealed class DuplicitousBattery(BossModule module) : Components.GenericAOEs(modu
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var max = count > 16 ? 16 : count;
         var color = Colors.Danger;
@@ -88,7 +91,10 @@ sealed class DuplicitousBattery(BossModule module) : Components.GenericAOEs(modu
         {
             ref var aoe = ref aoes[i];
             if (count > 16 && i < 16)
+            {
                 aoe.Color = color;
+            }
+
             aoe.Risky = true;
         }
         return aoes;
@@ -97,14 +103,17 @@ sealed class DuplicitousBattery(BossModule module) : Components.GenericAOEs(modu
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DuplicitousBatteryTelegraph)
+        {
             _aoes.Add(new(circle, spell.LocXZ, default, WorldState.FutureTime(6.5d), risky: false));
-
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.DuplicitousBattery)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 

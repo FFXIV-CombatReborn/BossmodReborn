@@ -6,7 +6,7 @@ public enum OID : uint
     Electrolance = 0x4180, // R1.38
     Superfluity = 0x417F, // R1.8
     OrigenicsEyeborg = 0x417E, // R4.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x53, Helper type
 }
 
 public enum AID : uint
@@ -40,6 +40,17 @@ public enum AID : uint
     ElectrolanceAssimilation = 36431, // Helper->self, 1.0s cast, range 33 width 10 rect
 
     WhorlOfTheMind = 36438 // Helper->player, 5.0s cast, range 5 circle
+}
+
+public enum TetherID : uint
+{
+    Psychokinesis = 266, // Boss->Electrolance
+}
+
+public enum IconID : uint
+{
+    VoltaicSlash = 218, // player
+    WhorlOfTheMind = 376, // player
 }
 
 sealed class PsychicWaveArenaChange(BossModule module) : Components.GenericAOEs(module)

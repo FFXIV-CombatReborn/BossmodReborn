@@ -44,13 +44,17 @@ sealed class SickSwellKB(BossModule module) : Components.SimpleKnockbacks(
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
 
         ref readonly var c = ref Casters.Ref(0);
         var act = c.Activation;
 
         if (IsImmune(slot, act))
+        {
             return;
+        }
 
         var square = (ArenaBoundsSquare)Arena.Bounds;
 
@@ -88,7 +92,9 @@ sealed class SickSwellKB(BossModule module) : Components.SimpleKnockbacks(
     private static void AddCircleOriginsFrom(Components.GenericAOEs? comp, int slot, Actor actor, DateTime act, List<WPos> dst)
     {
         if (comp == null)
+        {
             return;
+        }
 
         var aoes = comp.ActiveAOEs(slot, actor);
         for (var i = 0; i < aoes.Length; ++i)
@@ -97,10 +103,14 @@ sealed class SickSwellKB(BossModule module) : Components.SimpleKnockbacks(
 
             // Only include circles that will be active by knockback resolution time.
             if (aoe.Activation > act)
+            {
                 continue;
+            }
 
             if (aoe.Shape is AOEShapeCircle)
+            {
                 dst.Add(aoe.Origin);
+            }
         }
     }
 }
@@ -122,7 +132,9 @@ sealed class PyrotationPuddles(BossModule module) : Components.GenericAOEs(modul
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.FireStack) // 659
+        {
             _stackTarget = actor;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -133,7 +145,9 @@ sealed class PyrotationPuddles(BossModule module) : Components.GenericAOEs(modul
                 {
                     var t = _stackTarget;
                     if (t != null)
+                    {
                         _puddles.Add(new(Shape, t.Position, default, WorldState.CurrentTime, Colors.AOE, true));
+                    }
 
                     _stackTarget = null; // consume
                     break;
@@ -171,7 +185,10 @@ public sealed class M10NDaringDevils(WorldState ws, Actor primary) : BossModule(
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (DeepBlue != null)
+        {
             Arena.Actor(DeepBlue);
+        }
+
         Arena.Actor(PrimaryActor);
     }
 }

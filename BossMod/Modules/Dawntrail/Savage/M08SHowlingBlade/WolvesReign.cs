@@ -70,7 +70,9 @@ sealed class WolvesReignConeCircle(BossModule module) : Components.GenericAOEs(m
     private List<WPos> SafeSpots(int slot, Actor actor)
     {
         if (jumpLoc == default && _config.ReignHints == M08SHowlingBladeConfig.ReignStrategy.Disabled)
+        {
             return [];
+        }
 
         var assignment = _party[WorldState.Party.Members[slot].ContentId];
         var lp = GetLightparty(assignment, _config.ReignHints);
@@ -85,16 +87,26 @@ sealed class WolvesReignConeCircle(BossModule module) : Components.GenericAOEs(m
         if (isCone)
         {
             if (lp != 2)
+            {
                 AddSafeSpot(isTank ? -145f : -75f, isTank ? 4f : 7f);
+            }
+
             if (lp != 1)
+            {
                 AddSafeSpot(isTank ? 145f : 75f, isTank ? 4f : 7f);
+            }
         }
         else
         {
             if (lp != 2)
+            {
                 AddSafeSpot(isTank ? -53f : -12f, isTank ? 14.4f : 18f);
+            }
+
             if (lp != 1)
+            {
                 AddSafeSpot(isTank ? 53f : 12f, isTank ? 14.4f : 18f);
+            }
         }
 
         return safespots;
@@ -102,7 +114,9 @@ sealed class WolvesReignConeCircle(BossModule module) : Components.GenericAOEs(m
         static int GetLightparty(PartyRolesConfig.Assignment assignment, M08SHowlingBladeConfig.ReignStrategy strategy)
         {
             if (strategy == M08SHowlingBladeConfig.ReignStrategy.Any)
+            {
                 return 0;
+            }
 
             var lp = assignment switch
             {
@@ -112,7 +126,9 @@ sealed class WolvesReignConeCircle(BossModule module) : Components.GenericAOEs(m
             };
 
             if (strategy == M08SHowlingBladeConfig.ReignStrategy.Inverse)
+            {
                 lp = lp == 1 ? 2 : 1;
+            }
 
             return lp;
         }

@@ -34,7 +34,9 @@ sealed class DirectorsBelone(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_debuffForbidden.None())
+        {
             return;
+        }
 
         if (!_debuffForbidden[slot])
         {
@@ -97,7 +99,9 @@ sealed class DirectorsBelone(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_debuffTargets.None())
+        {
             return;
+        }
 
         var failingPlayers = _debuffForbidden & _debuffTargets;
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))
@@ -136,6 +140,8 @@ sealed class DirectorsBelone(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.CursedCasting1 or (uint)AID.CursedCasting2)
+        {
             _debuffForbidden.Reset();
+        }
     }
 }

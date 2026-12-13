@@ -9,7 +9,10 @@ sealed class WitchHunt(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var max = count > 12 ? 12 : count;
         var color = Colors.Danger;
@@ -17,7 +20,10 @@ sealed class WitchHunt(BossModule module) : Components.GenericAOEs(module)
         {
             ref var aoe = ref aoes[i];
             if (count > 12 && i < 12)
+            {
                 aoe.Color = color;
+            }
+
             aoe.Risky = true;
         }
         return aoes;
@@ -26,12 +32,16 @@ sealed class WitchHunt(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.WitchHuntTelegraph)
+        {
             _aoes.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell, 6.3d), risky: false));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.WitchHunt)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

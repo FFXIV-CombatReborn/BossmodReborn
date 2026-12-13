@@ -24,7 +24,9 @@ sealed class WhiteFlame(BossModule module) : Components.GenericBaitAway(module)
                 var s = _sources[k];
                 party.SortedByRange(s.Position, _sorted);
                 for (var i = 0; i < _sorted.Count && i < 2; ++i)
+                {
                     CurrentBaits.Add(new(s, _sorted[i], _shape));
+                }
             }
         }
     }
@@ -40,7 +42,10 @@ sealed class WhiteFlame(BossModule module) : Components.GenericBaitAway(module)
         if (spell.Action.ID == (uint)AID.WhiteFlameAOE)
         {
             foreach (var t in spell.Targets)
+            {
                 ForbiddenPlayers.Set(Raid.FindSlot(t.ID));
+            }
+
             _sources.RemoveAll(p => p.Position.AlmostEqual(caster.Position, 1f));
             ++NumCasts;
         }
@@ -52,6 +57,8 @@ sealed class WhiteFlame(BossModule module) : Components.GenericBaitAway(module)
         // however, BaitAway component requires source actor, and teleporting actors don't move to target immediately
         // TODO: consider using 3F2E actor PATE 24E3 instead (it gets destroyed before resolve, guaranteeing that source doesn't move)
         if (id == 0x1E46 && actor.OID == (uint)OID.Anthropos)
+        {
             _sources.Add(actor);
+        }
     }
 }

@@ -17,5 +17,5 @@ class CrateringChill(BossModule module) : Components.ProximityAOEs(module, (uint
 sealed class ThinIce(BossModule module) : Components.ThinIce(module, 10f, true);
 class MoonsetRays(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.MoonsetRaysAOE, 6, 4);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 911, NameID = 12063, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 911, NameID = 12063, PlanLevel = 90)]
 public class A24Menphina(WorldState ws, Actor primary) : BossModule(ws, primary, new(800, 750), new ArenaBoundsCircle(25));

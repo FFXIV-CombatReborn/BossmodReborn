@@ -15,13 +15,17 @@ sealed class ScarletPlumeTailFeather(BossModule module) : Components.GenericAOEs
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.WingAndAPrayerTailFeather)
+        {
             AOEs.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.WingAndAPrayerTailFeather)
+        {
             AOEs.Clear();
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -89,13 +93,19 @@ sealed class ScarletPlumeTailFeather(BossModule module) : Components.GenericAOEs
         {
             var b = birds[i];
             if (b.IsDead)
+            {
                 continue;
+            }
+
             var notInAOE = true;
             for (var j = 0; j < countF; ++j)
             {
                 var f = feathers[j];
                 if (f.IsDead)
+                {
                     continue;
+                }
+
                 if (b.Position.InCircle(f.Position, 9f))
                 {
                     notInAOE = false;
@@ -104,7 +114,9 @@ sealed class ScarletPlumeTailFeather(BossModule module) : Components.GenericAOEs
                 }
             }
             if (notInAOE)
+            {
                 hints.SetPriority(b, 1);
+            }
         }
         if (_spread.IsSpreadTarget(actor))
         {
@@ -114,7 +126,10 @@ sealed class ScarletPlumeTailFeather(BossModule module) : Components.GenericAOEs
                 {
                     var b = birds[i];
                     if (!b.IsDead)
+                    {
                         continue;
+                    }
+
                     hints.GoalZones.Add(AIHints.GoalProximity(b.Position, 7.12f, 100f));
                 }
             }

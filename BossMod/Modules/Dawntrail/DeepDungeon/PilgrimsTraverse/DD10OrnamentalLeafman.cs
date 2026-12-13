@@ -4,7 +4,7 @@ public enum OID : uint
 {
     OrnamentalLeafman = 0x460D, // R4.8
     StrikingShrublet = 0x460E, // R1.8
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x8 (spawn during fight), Helper type
 }
 
 public enum AID : uint
@@ -161,10 +161,6 @@ public sealed class DD10OrnamentalLeafman : BossModule
                 (uint)OID.StrikingShrublet => 1,
                 _ => 0
             };
-            if (e.Priority == 1)
-            {
-                e.ForbidDOTs = true;
-            }
         }
     }
 }

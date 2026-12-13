@@ -6,8 +6,8 @@ sealed class SLateralSlice(BossModule module) : LateralSlice(module, (uint)AID.S
 
 public abstract class C023Moko(WorldState ws, Actor primary) : BossModule(ws, primary, new(-200f, 0f), new ArenaBoundsSquare(24.5f));
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 946u, NameID = 12357u, SortOrder = 5, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 946u, NameID = 12357u, SortOrder = 5, PlanLevel = 90)]
 public sealed class C023NMoko(WorldState ws, Actor primary) : C023Moko(ws, primary);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 947u, NameID = 12357u, SortOrder = 5, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 947u, NameID = 12357u, SortOrder = 5, PlanLevel = 90)]
 public sealed class C023SMoko(WorldState ws, Actor primary) : C023Moko(ws, primary);

@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x2679, // R=4.0
     MorningStar = 0x267E, // R=1.68
     PackArmadillo = 0x2683, // R=2.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

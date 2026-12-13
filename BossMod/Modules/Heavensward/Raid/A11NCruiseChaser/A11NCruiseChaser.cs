@@ -43,10 +43,10 @@ public enum AID : uint
     Ability2 = 6746, // Boss->self, no cast, single-target
     Ability3 = 6747, // Claster->location, no cast, ???
     AssaultCannon = 6748, // Claster->self, 2.5s cast, range 45+R width 2 rect
-    OpticalSightLine = 6736,
-    HawkBlaster = 6739,
-    PropellerWind = 6744,
-    RightLaserSword = 6749,
+    OpticalSightLine = 6736, // Boss->self, 2.0s cast, single-target
+    HawkBlaster = 6739, // Helper->location, 3.0s cast, range 10 circle
+    PropellerWind = 6744, // Boss->self, 7.0s cast, range 50 circle
+    RightLaserSword = 6749, // Boss->self, 2.5s cast, range 5+R 210.000-degree cone
 }
 public enum SID : uint
 {

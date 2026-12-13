@@ -13,7 +13,7 @@ public enum AID : uint
     Caterwaul = 27619, // Boss->self, 5.0s cast, range 40 circle
 
     Brace1 = 27620, // Boss->self, 3.0s cast, single-target (??? forward->backward, lickwhip 624->626->715->627->715)
-    Brace2 = 27621, // ???
+    Brace2 = 27621, // Brace, 3.0s base cast, single-target
     Brace3 = 27622, // Boss->self, 3.0s cast, single-target (??? backward->rightward, whiplick 625->631->714->633->714)
     Brace4 = 27623, // Boss->self, 3.0s cast, single-target (??? left->right, whiplick 625->632->714->633->714)
     LickwhipStance = 27624, // Boss->self, 5.0s cast, single-target, visual (lick -> whip using first bearing buff)
@@ -55,13 +55,18 @@ class Stance(BossModule module) : Components.GenericAOEs(module)
             return _oneAOEInstance;
         }
         else
+        {
             return [];
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (!(Module.PrimaryActor.CastInfo?.IsSpell() ?? false))
+        {
             return;
+        }
+
         var hint = Module.PrimaryActor.CastInfo!.Action.ID switch
         {
             (uint)AID.Brace1 or (uint)AID.Brace2 or (uint)AID.Brace3 or (uint)AID.Brace4 => "Select directions",
@@ -70,13 +75,17 @@ class Stance(BossModule module) : Components.GenericAOEs(module)
             _ => ""
         };
         if (hint.Length > 0)
+        {
             hints.Add(hint);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (caster != Module.PrimaryActor)
+        {
             return;
+        }
 
         switch (spell.Action.ID)
         {
@@ -92,6 +101,7 @@ class Stance(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_pendingCleaves.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.LongLickForward:
@@ -107,6 +117,7 @@ class Stance(BossModule module) : Components.GenericAOEs(module)
                     _pendingCleaves.RemoveAt(0);
                     break;
             }
+        }
     }
 
     private void InitCleaves(Angle reference, bool inverted)
@@ -138,7 +149,10 @@ class Stance(BossModule module) : Components.GenericAOEs(module)
         {
             var dir = reference + b.offset;
             if (inverted)
+            {
                 dir += 180f.Degrees();
+            }
+
             _pendingCleaves.Add(dir);
             _pendingCleaves.Add(dir + 180f.Degrees());
         }
@@ -156,5 +170,5 @@ class SphatikaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10618)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.S, NameID = 10618)]
 public class Sphatika(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

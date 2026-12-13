@@ -34,7 +34,7 @@ sealed class Ex4IfritStates : StateMachineBuilder
         where AINails : Ex4IfritAINails
         where AIHellfire : Ex4IfritAIHellfire
     {
-        Condition(id, 1000u, () => _module.SmallNails.Any(a => a.IsTargetable && !a.IsDead), name)
+        Condition(id, 1000u, () => Ex4Ifrit.AnyTargetableAlive(_module.SmallNails), name)
             .ActivateOnEnter<Incinerate>()
             .ActivateOnEnter<Eruption>()
             .ActivateOnEnter<InfernalFetters>(withFetters)
@@ -69,7 +69,7 @@ sealed class Ex4IfritStates : StateMachineBuilder
             .DeactivateOnExit<RadiantPlume>();
 
         // note: cyclones could be skipped with high enough dps
-        Condition(id + 0x40u, 13.5f, () => !Module.PrimaryActor.IsTargetable || _module.SmallNails.Any(a => a.IsTargetable && !a.IsDead), "Disappear", 10)
+        Condition(id + 0x40u, 13.5f, () => !Module.PrimaryActor.IsTargetable || Ex4Ifrit.AnyTargetableAlive(_module.SmallNails), "Disappear", 10)
             .ActivateOnEnter<Incinerate>()
             .ActivateOnEnter<Ex4IfritAINormal>()
             .DeactivateOnExit<Incinerate>()

@@ -12,7 +12,10 @@ sealed class TwilightSabbath(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         return CollectionsMarshal.AsSpan(AOEs)[..max];
     }
@@ -20,7 +23,10 @@ sealed class TwilightSabbath(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID != (uint)OID.WickedReplica)
+        {
             return;
+        }
+
         var (offset, delay) = id switch
         {
             0x11D6 => (-1, 7.1d),
@@ -42,7 +48,9 @@ sealed class TwilightSabbath(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (AOEs.Count != 0)
+            {
                 AOEs.RemoveAt(0);
+            }
         }
     }
 }

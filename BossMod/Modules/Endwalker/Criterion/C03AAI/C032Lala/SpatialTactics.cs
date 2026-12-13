@@ -12,7 +12,9 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_array == null)
+        {
             return [];
+        }
 
         var wantMore = _remainingStacks[slot] > (NumCasts == 0 ? 1 : 0);
         var nextFonts = NextFonts();
@@ -28,16 +30,23 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
             for (var j = 0; j < countarray; ++j)
             {
                 if (_shape.Check(_array.SafeZoneCenters[j], f.actor))
+                {
                     ++count;
+                }
             }
         }
 
         if (count == 0)
+        {
             return [];
+        }
 
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
@@ -59,26 +68,35 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_remainingStacks[slot] > 0)
+        {
             hints.Add($"Remaining stacks: {_remainingStacks[slot]}", false);
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID is (uint)OID.NArcaneFont or (uint)OID.SArcaneFont)
+        {
             _fonts.Add(actor);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.SubtractiveSuppressorBeta && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _remainingStacks.Length)
+        {
             _remainingStacks[slot] = status.Extra;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.SubtractiveSuppressorBeta && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _remainingStacks.Length)
+        {
             _remainingStacks[slot] = 0;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -100,12 +118,17 @@ sealed class SpatialTactics(BossModule module) : Components.GenericAOEs(module)
     private DateTime FontActivation(Actor font)
     {
         if (_array == null)
+        {
             return default;
+        }
+
         var aoes = _array.AOEs;
         for (var i = 0; i < aoes.Count; ++i)
         {
             if (aoes[i].Check(font.Position))
+            {
                 return aoes[i].Activation.AddSeconds(0.2d);
+            }
         }
         return default;
     }

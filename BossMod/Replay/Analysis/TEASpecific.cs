@@ -1,6 +1,6 @@
 ﻿using BossMod.Shadowbringers.Ultimate.TEA;
 
-namespace BossMod.ReplayAnalysis;
+namespace BossMod.Replays.Analysis;
 
 sealed class TEASpecific
 {

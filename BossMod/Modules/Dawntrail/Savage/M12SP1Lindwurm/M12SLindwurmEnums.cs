@@ -157,29 +157,29 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Bind = 2518,
-    FireResistanceDownII = 2937,
-    MagicVulnerabilityUp = 2941,
-    FirstInLine = 3004,
-    SecondInLine = 3005,
-    ThirdInLine = 3006,
-    DarkResistanceDownII = 3323,
-    FourthInLine = 3451,
+    Bind = 2518, // Unable to move.
+    FireResistanceDownII = 2937, // Lindschrat->player, extra=0x0
+    MagicVulnerabilityUp = 2941, // Magic damage taken is increased.
+    FirstInLine = 3004, // none->player, extra=0x0
+    SecondInLine = 3005, // none->player, extra=0x0
+    ThirdInLine = 3006, // none->player, extra=0x0
+    DarkResistanceDownII = 3323, // Helper->player, extra=0x0
+    FourthInLine = 3451, // none->player, extra=0x0
     _Gen_Direction = 3558,
     unk_3792 = 3792,
     unk_3913 = 3913,
-    PoisonResistanceDownII = 3935,
-    SustainedDamage = 4149,
-    BondsOfFleshAlpha = 4752,
-    UnbreakableFlesh0 = 4753,
-    BondsOfFleshBeta = 4754,
-    UnbreakableFlesh1 = 4755,
-    BurstingGrotesquerie = 4761,
-    SharedGrotesquerie = 4762,
-    RottingFlesh = 4763,
-    MitoticPhase = 4764,
-    FateOfTheWurm = 4772,
-    DirectedGrotesquerie = 4976,
+    PoisonResistanceDownII = 3935, // GreenOrb/RedOrb/BloodVessel->player, extra=0x0
+    SustainedDamage = 4149, // VoidGazeSmall->player, extra=0x1/0x2, from soak failure
+    BondsOfFleshAlpha = 4752, // Ensnared by a chain of cells, which will transform into Unbreakable Flesh α when this effect expires.
+    UnbreakableFlesh0 = 4753, // Chained by alpha-variant cells to a partner. Partners moving too far from one another will result in a burst of damage centered around them.
+    BondsOfFleshBeta = 4754, // Ensnared by a chain of cells, which will transform into Unbreakable Flesh β when this effect expires.
+    UnbreakableFlesh1 = 4755, // Chained by beta-variant cells to a partner. Partners moving too far from one another will result in a burst of damage centered around them.
+    BurstingGrotesquerie = 4761, // Helper->player, extra=0x0
+    SharedGrotesquerie = 4762, // none->player, extra=0x0
+    RottingFlesh = 4763, // none->player, extra=0x0
+    MitoticPhase = 4764, // none->player, extra=0x0
+    FateOfTheWurm = 4772, // none->player, extra=0x0 (no jump)
+    DirectedGrotesquerie = 4976, // none->player, extra=0x0
 }
 
 public enum IconID : uint

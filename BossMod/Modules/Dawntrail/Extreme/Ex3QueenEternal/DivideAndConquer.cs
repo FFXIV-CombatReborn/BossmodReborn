@@ -7,7 +7,9 @@ sealed class DivideAndConquerBait(BossModule module) : Components.GenericBaitAwa
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.DivideAndConquer && WorldState.Actors.Find(targetID) is var target && target != null)
+        {
             CurrentBaits.Add(new(actor, target, _shape, WorldState.FutureTime(3.1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -16,7 +18,9 @@ sealed class DivideAndConquerBait(BossModule module) : Components.GenericBaitAwa
         {
             ++NumCasts;
             if (CurrentBaits.Count != 0)
+            {
                 CurrentBaits.RemoveAt(0);
+            }
         }
     }
 }
@@ -31,7 +35,9 @@ sealed class DivideAndConquerAOE(BossModule module) : Components.GenericAOEs(mod
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             AOEs.Add(new(rect, caster.Position, caster.Rotation, WorldState.FutureTime(11d - AOEs.Count)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

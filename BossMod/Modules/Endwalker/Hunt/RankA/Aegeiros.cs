@@ -28,24 +28,36 @@ class LeafstormRimestorm(BossModule module) : Components.GenericAOEs(module)
         var aoes = _aoesBuffer;
         aoes.Clear();
         if (Module.PrimaryActor.CastInfo?.IsSpell(AID.Leafstorm) ?? false)
+        {
             aoes.Add(new(_leafstorm, Module.PrimaryActor.Position, Module.PrimaryActor.CastInfo!.Rotation, Module.CastFinishAt(Module.PrimaryActor.CastInfo)));
+        }
+
         if (Module.PrimaryActor.CastInfo?.IsSpell(AID.Rimestorm) ?? false)
+        {
             aoes.Add(new(_rimestorm, Module.PrimaryActor.Position, Module.PrimaryActor.CastInfo!.Rotation, Module.CastFinishAt(Module.PrimaryActor.CastInfo)));
+        }
         else if (_rimestormExpected != default)
+        {
             aoes.Add(new(_rimestorm, Module.PrimaryActor.Position, Module.PrimaryActor.CastInfo?.Rotation ?? Module.PrimaryActor.Rotation, _rimestormExpected));
+        }
+
         return CollectionsMarshal.AsSpan(aoes);
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Leafstorm)
+        {
             _rimestormExpected = WorldState.FutureTime(9.6d);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Rimestorm)
+        {
             _rimestormExpected = default;
+        }
     }
 }
 
@@ -65,5 +77,5 @@ class AegeirosStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10628)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10628)]
 public class Aegeiros(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

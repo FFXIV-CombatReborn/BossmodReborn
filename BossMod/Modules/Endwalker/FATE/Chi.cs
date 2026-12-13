@@ -75,7 +75,10 @@ sealed class Bunkerbuster(BossModule module) : Components.GenericAOEs(module)
         {
             ref var aoe = ref aoes[i];
             if (aoe.Activation > deadline2)
+            {
                 break;
+            }
+
             if (aoe.Activation < deadline1)
             {
                 if (isNotLastSet)
@@ -143,7 +146,10 @@ sealed class BouncingBomb(BossModule module) : Components.GenericAOEs(module)
         {
             ref var aoe = ref aoes[i];
             if (aoe.Activation > deadline2)
+            {
                 break;
+            }
+
             if (aoe.Activation < deadline1)
             {
                 if (isNotLastSet)
@@ -195,7 +201,10 @@ sealed class Combos(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         ref var aoe0 = ref aoes[0];
         if (count > 1)

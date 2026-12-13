@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x1BEE,
     Musosai = 0x1BF0, // R1.0
     ViolentWind = 0x1BF1, // R1.0
-    Helper2 = 0x1BEF,
+    Helper2 = 0x1BEF, // R0.500, x12, Helper type
     Helper = 0x233C
 }
 
@@ -39,12 +39,18 @@ class Arashi(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Activation == null)
+        {
             return [];
+        }
+
         var musosais = Module.Enemies((uint)OID.Musosai);
         var count = musosais.Count;
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -56,13 +62,17 @@ class Arashi(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ArashiVisual or (uint)AID.ArashiNoKiku or (uint)AID.ArashiNoMaiogi) // the arashi damage itself has no cast; its visual does
+        {
             Activation = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Arashi)
+        {
             Activation = null;
+        }
     }
 }
 class ViolentWind(BossModule module) : Components.Adds(module, (uint)OID.ViolentWind);
@@ -82,5 +92,5 @@ class MusosaiStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68101, NameID = 6111)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68101, NameID = 6111)]
 public class Musosai(WorldState ws, Actor primary) : BossModule(ws, primary, new(-217.27f, -158.31f), new ArenaBoundsSquare(15f));

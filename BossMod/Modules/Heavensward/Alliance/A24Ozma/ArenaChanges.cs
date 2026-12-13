@@ -7,7 +7,10 @@ sealed class ArenaChanges(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (Module.Raid.Player() is not Actor pc)
+        {
             return;
+        }
+
         var pos = pc.Position;
         if (_arenaStatus != 1u && pos.InRect(new(300f, 260f), 34f, 19f))
         {

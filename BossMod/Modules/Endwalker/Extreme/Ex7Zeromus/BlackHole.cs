@@ -30,7 +30,9 @@ sealed class BlackHole(BossModule module) : BossComponent(module)
         else if (Baiter != null)
         {
             if (actor.Position.InCircle(Baiter.Position, _startingRadius))
+            {
                 hints.Add("GTFO from black hole baiter!");
+            }
         }
     }
 
@@ -42,13 +44,17 @@ sealed class BlackHole(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Voidzone != null)
+        {
             Arena.ZoneCircle(Voidzone.Position, _growthStart == default ? _startingRadius : Math.Min(_maxRadius, _startingRadius + _growthPerSecond * (float)(WorldState.CurrentTime - _growthStart).TotalSeconds), Colors.AOE);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Baiter != null)
+        {
             Arena.ZoneCircleOutline(Baiter.Position, _startingRadius, Colors.Danger);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -80,7 +86,9 @@ sealed class BlackHole(BossModule module) : BossComponent(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.BlackHole)
+        {
             Baiter = actor;
+        }
     }
 }
 
@@ -98,23 +106,35 @@ sealed class FracturedEventide(BossModule module) : Components.GenericAOEs(modul
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_source == null)
+        {
             return [];
+        }
 
         var count = _maxCasts - (NumCasts + 1) + (NumCasts < _maxCasts ? 1 : 0);
         if (count <= 0)
+        {
             return [];
+        }
 
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
         for (var i = NumCasts + 1; i < _maxCasts; ++i)
+        {
             aoes[index++] = new(_shape, _source.Position, _startingRotation + i * _increment, _startingActivation.AddSeconds(0.5d * i));
+        }
 
         if (NumCasts < _maxCasts)
+        {
             aoes[index++] = new(_shape, _source.Position, _startingRotation + NumCasts * _increment, _startingActivation.AddSeconds(0.5d * NumCasts), Colors.Danger);
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
@@ -132,6 +152,8 @@ sealed class FracturedEventide(BossModule module) : Components.GenericAOEs(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FracturedEventideAOEFirst or (uint)AID.FracturedEventideAOERest)
+        {
             ++NumCasts;
+        }
     }
 }

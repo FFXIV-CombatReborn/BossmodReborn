@@ -426,7 +426,7 @@ sealed class SilentEightRock(BossModule module) : BossComponent(module)
     private readonly List<Actor> _rocks = module.Enemies((uint)OID.Rock);
     private DateTime _activation;
 
-    public int NumRocks => _rocks.Count;
+    public bool RocksTargetable => _rocks.Exists(static rock => rock.IsTargetable);
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {

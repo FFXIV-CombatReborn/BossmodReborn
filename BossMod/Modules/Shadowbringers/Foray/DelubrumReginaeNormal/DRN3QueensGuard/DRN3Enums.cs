@@ -12,7 +12,7 @@ public enum OID : uint
     AetherialWard = 0x30BB, // R3.0
     AutomaticTurret = 0x30C2, // R4.0
     ArenaFeatures = 0x1EA1A1, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -104,7 +104,10 @@ sealed class Ch01CloudOfDarknessStates : StateMachineBuilder
         var cond = Cast(id, AID.DelugeOfDarkness1, delay, 8f, "Raidwide + arena transition")
             .SetHint(StateMachine.StateHint.Raidwide);
         if (!first)
+        {
             cond.DeactivateOnEnter<Phase2InnerCells>();
+        }
+
         CastMulti(id + 0x100u, [AID.GrimEmbraceForward, AID.GrimEmbraceBackward], 9.2f, 5f, "Debuffs 1")
             .ActivateOnEnter<GrimEmbraceBait>()
             .ActivateOnEnter<GrimEmbraceAOE>();

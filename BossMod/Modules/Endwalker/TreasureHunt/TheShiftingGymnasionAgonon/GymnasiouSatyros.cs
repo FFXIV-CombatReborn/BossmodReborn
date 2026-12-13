@@ -7,7 +7,7 @@ public enum OID : uint
     StormsGrip = 0x3D2F, //R=1.0
     GymnasiouLyssa = 0x3D4E, //R=3.75
     GymnasiouLampas = 0x3D4D, //R=2.001
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

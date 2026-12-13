@@ -64,7 +64,10 @@ sealed class SwoopingFrenzy2(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 3 ? 3 : count;
         return CollectionsMarshal.AsSpan(_aoes)[..max];
     }
@@ -83,7 +86,9 @@ sealed class SwoopingFrenzy2(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < count; ++i)
         {
             if (_aoes[i].Origin.AlmostEqual(location, 1f))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -111,7 +116,9 @@ sealed class FirestormCycle(BossModule module) : Components.ConcentricAOEs(modul
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.FirestormCycleOut)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -136,7 +143,9 @@ sealed class StormkissedFlames(BossModule module) : Components.ConcentricAOEs(mo
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.StormkissedFlamesIn)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -176,7 +185,9 @@ sealed class FervidPulse(BossModule module) : Components.GenericRotatingAOE(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FervidPulseFirstCCW or (uint)AID.FervidPulseFirstCW1 or (uint)AID.FervidPulseFirstCW2 or (uint)AID.FervidPulseRest)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 }
 

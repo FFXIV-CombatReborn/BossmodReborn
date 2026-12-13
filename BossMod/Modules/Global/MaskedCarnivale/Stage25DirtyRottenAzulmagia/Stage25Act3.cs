@@ -83,7 +83,9 @@ sealed class MeteorVoidzone(BossModule module) : Components.VoidzoneAtCastTarget
         var enemies = module.Enemies((uint)OID.LavaVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

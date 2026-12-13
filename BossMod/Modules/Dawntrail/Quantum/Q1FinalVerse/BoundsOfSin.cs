@@ -49,14 +49,22 @@ sealed class BoundsOfSinEnd(BossModule module) : Components.GenericAOEs(module)
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
 
-    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (_aoe.Length == 0 && spell.Action.ID == (uint)AID.BoundsOfSin)
+        if (spell.Action.ID == (uint)AID.BoundsOfSin)
         {
-            var loc = Arena.Center.Quantized();
-            var isCircle = (loc - caster.Position).Dot(caster.Rotation.ToDirection()) > 0f;
-            AOEShape shape = isCircle ? circle : donut;
-            _aoe = [new(shape, loc, default, WorldState.FutureTime(6d), shapeDistance: shape.Distance(loc, default))]; // true activation is 10.8, but slightly lower values seem to improve the pathfinding here
+            var activation = Module.CastFinishAt(spell, 1.3d);
+            if (_aoe.Length == 0)
+            {
+                var loc = Arena.Center.Quantized();
+                var isCircle = (loc - caster.Position).Dot(spell.Rotation.ToDirection()) > 0f;
+                AOEShape shape = isCircle ? circle : donut;
+                _aoe = [new(shape, loc, default, activation, shapeDistance: shape.Distance(loc, default))];
+            }
+            else if (activation > _aoe[0].Activation)
+            {
+                _aoe[0].Activation = activation;
+            }
         }
     }
 

@@ -2,43 +2,43 @@ namespace BossMod.Stormblood.Dungeon.D08TempleOfTheFist.D083IvonCoeurlfist;
 
 public enum OID : uint
 {
-    Boss = 0x1B56,
-    Twister = 0x1B57,
-    HeadOfTheCoeurl = 0x1B58,
-    SpiritOrb = 0x1B59,
-    Helper = 0x18D6
+    Boss = 0x1B56, // R=2.500
+    Twister = 0x1B57, // R=1.000
+    HeadOfTheCoeurl = 0x1B58, // R=3.000
+    SpiritOrb = 0x1B59, // R=0.500
+    Helper = 0x18D6 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // Boss->player, no cast, single-target
 
-    HurricaneKick = 8165,
-    TouchOfSlaughter = 8166,
-    SpiritWave = 8167,
-    Windburn = 8168,
-    CoeurlWhisper = 8169,
-    MightyBlow = 8170,
-    SilentRoar = 8171,
-    Jump = 8172,
-    RhalgrsPiece = 8173,
-    TheRoseOfDestruction = 8174,
-    FuriousFists = 8175,
-    RhalgrsFist = 8176,
-    Impact = 8177,
-    ChakraDrain1 = 8178,
-    ChakraDrain2 = 8179
+    HurricaneKick = 8165, // Boss->self, 2.5s cast, range 6+R 270.000-degree cone
+    TouchOfSlaughter = 8166, // Boss->player, 4.0s cast, single-target
+    SpiritWave = 8167, // Boss->self, 4.0s cast, range 60+R circle
+    Windburn = 8168, // Twister->self, no cast, range 6 circle
+    CoeurlWhisper = 8169, // Boss->self, no cast, single-target
+    MightyBlow = 8170, // Helper->player, no cast, single-target
+    SilentRoar = 8171, // Boss->self, 3.0s cast, range 60+R width 12 rect
+    Jump = 8172, // Boss->location, no cast, single-target
+    RhalgrsPiece = 8173, // Boss->self, 4.5s cast, range 80+R circle
+    TheRoseOfDestruction = 8174, // stack on cast target
+    FuriousFists = 8175, // Boss->self, 15.0s cast, single-target
+    RhalgrsFist = 8176, // Helper->self, no cast, range 80 circle
+    Impact = 8177, // Helper->self, no cast, range 80 circle
+    ChakraDrain1 = 8178, // Chakra Drain, single-target
+    ChakraDrain2 = 8179 // SpiritOrb->player, no cast, single-target
 }
 
 public enum SID : uint
 {
-    VulnerabilityUp = 202,
-    DamageUp = 566
+    VulnerabilityUp = 202, // Helper->player, extra=0x1
+    DamageUp = 566 // none->Boss, extra=stacks, one per orb that reaches him
 }
 
 public enum IconID : uint
 {
-    TouchOfSlaughter = 16
+    TouchOfSlaughter = 16 // player->self
 }
 
 sealed class SpiritWave(BossModule module) : Components.RaidwideCast(module, (uint)AID.SpiritWave);

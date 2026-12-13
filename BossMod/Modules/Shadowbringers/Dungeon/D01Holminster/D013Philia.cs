@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x278C, // R9.8
     IronChain = 0x2895, // R1.0
     SludgeVoidzone = 0x1EABFA,
-    Helper = 0x233C
+    Helper = 0x233C // x3
 }
 
 public enum AID : uint
@@ -56,7 +56,9 @@ sealed class SludgeVoidzone(BossModule module) : Components.Voidzone(module, 9f,
         var enemies = module.Enemies((uint)OID.SludgeVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -64,7 +66,9 @@ sealed class SludgeVoidzone(BossModule module) : Components.Voidzone(module, 9f,
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -84,9 +88,15 @@ sealed class Fetters(BossModule module) : BossComponent(module)
     {
         var fetters = chaintarget?.FindStatus((uint)SID.Fetters) != null;
         if (fetters)
+        {
             chainsactive = true;
+        }
+
         if (fetters && !chained)
+        {
             chained = true;
+        }
+
         if (chaintarget != null && !fetters && !casting)
         {
             chained = false;
@@ -98,14 +108,19 @@ sealed class Fetters(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (chaintarget != null && !chainsactive)
+        {
             hints.Add($"{chaintarget.Name} is about to be fettered!");
+        }
         else if (chaintarget != null && chainsactive)
+        {
             hints.Add($"Destroy fetters on {chaintarget.Name}!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (chained && actor != chaintarget)
+        {
             for (var i = 0; i < hints.PotentialTargets.Count; ++i)
             {
                 var e = hints.PotentialTargets[i];
@@ -116,10 +131,14 @@ sealed class Fetters(BossModule module) : BossComponent(module)
                     _ => 0
                 };
             }
+        }
+
         var chain = Module.Enemies((uint)OID.IronChain);
         var ironchain = chain.Count != 0 ? chain[0] : null;
         if (ironchain != null && !ironchain.IsDead)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(ironchain.Position, 3.6f));
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -316,7 +335,10 @@ sealed class FierceBeating(BossModule module) : Components.Exaflare(module, 4f)
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }

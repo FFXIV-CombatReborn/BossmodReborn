@@ -5,7 +5,7 @@ class EarthenFurySmash(BossModule module) : Components.SimpleAOEs(module, (uint)
 class Hellfire(BossModule module) : Components.RaidwideCast(module, (uint)AID.Hellfire, "Raidwide, stand in water");
 class JudgmentBolt(BossModule module) : Components.RaidwideCast(module, (uint)AID.JudgmentBolt, "Raidwide, get out of water");
 class DiamondDust(BossModule module) : Components.RaidwideCast(module, (uint)AID.DiamondDust, "Raidwide, thin ice after");
-class IceStorm(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.IceStormVisual, (uint)AID.IceStormVisualP3]);
+class IceStorm(BossModule module) : Components.RaidwideCastsDelay(module, [(uint)AID.IceStormVisual, (uint)AID.IceStormVisualP3], [(uint)AID.IceStorm], 0.7d);
 class DarkMatter(BossModule module) : Components.RaidwideCast(module, (uint)AID.DarkMatter, "Raidwide, floor breaks");
 class Protostar(BossModule module) : Components.RaidwideCast(module, (uint)AID.Protostar);
 class TailSpit(BossModule module) : Components.RaidwideCast(module, (uint)AID.TailSpit);
@@ -22,6 +22,27 @@ abstract class ArmsLengthKnockback(BossModule module, uint aid, float distance, 
             hints.Add(left > 2d ? $"Arm's length at 2s ({left:f1}s)" : "ARM'S LENGTH NOW", left <= 2d);
         }
     }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count == 0)
+        {
+            return;
+        }
+        ref readonly var c = ref Casters.Ref(0);
+        if (IsImmune(slot, c.Activation))
+        {
+            return;
+        }
+        if (c.Kind == Kind.DirForward)
+        {
+            hints.AddForbiddenZone(new SDKnockbackInAABBSquareFixedDirection(Arena.Center, c.Distance * c.Direction.ToDirection(), 28f), c.Activation);
+        }
+        else
+        {
+            hints.AddForbiddenZone(new SDKnockbackInAABBSquareAwayFromOrigin(Arena.Center, c.Origin, c.Distance, 28f), c.Activation);
+        }
+    }
 }
 class TidalWave(BossModule module) : ArmsLengthKnockback(module, (uint)AID.TidalWave, 35f, Kind.DirForward);
 class AerialBlast(BossModule module) : ArmsLengthKnockback(module, (uint)AID.AerialBlast, 15f);
@@ -32,13 +53,17 @@ class Levinbolt(BossModule module) : Components.UniformStackSpread(module, 0f, 5
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.LevinboltVisual)
+        {
             AddSpreads(Raid.WithoutSlot(), Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Levinbolt)
+        {
             Spreads.Clear();
+        }
     }
 }
 class LevinboltAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LevinboltAOE, 5f);
@@ -56,13 +81,17 @@ class IcicleImpact(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.IcicleImpact)
+        {
             _aoes.Add(new(new AOEShapeCircle(6f), caster.Position.Quantized(), default, WorldState.CurrentTime));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Spikesicle)
+        {
             _aoes.RemoveAll(a => a.Origin == caster.Position.Quantized());
+        }
     }
 }
 
@@ -77,7 +106,9 @@ class ThinIce(BossModule module) : Components.ThinIce(module, 30f, stopAtWall: f
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Mask[slot])
+        {
             hints.Add("DO NOT MOVE UNLESS H2 TETHER");
+        }
     }
 }
 
@@ -86,8 +117,12 @@ class Dragonflight(BossModule module) : Components.CastHint(module, (uint)AID.Dr
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         foreach (var r in Module.Enemies((uint)OID.Reiryu))
+        {
             if (hints.FindEnemy(r) is { } e)
+            {
                 e.Priority = AIHints.Enemy.PriorityForbidden;
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc) => Arena.Actors(Module.Enemies((uint)OID.Reiryu), Colors.Vulnerable);
@@ -109,7 +144,10 @@ class TailMarker(BossModule module) : BossComponent(module)
     {
         var toBoss = Module.PrimaryActor.Position - Arena.Center;
         if (_target == null || toBoss.LengthSq() < 100f)
+        {
             return null;
+        }
+
         var fwd = toBoss.Normalized();
         var (_, f, r) = Drop(_target);
         return Arena.Center + fwd * f + fwd.OrthoR() * r;
@@ -127,31 +165,44 @@ class TailMarker(BossModule module) : BossComponent(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Tail)
+        {
             _target = null;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_target == null)
+        {
             return;
+        }
+
         var left = Math.Max(0d, (_snapshot - WorldState.CurrentTime).TotalSeconds);
         var (name, _, _) = Drop(_target);
         if (actor == _target)
+        {
             hints.Add($"TAIL MARKER: drop at {name} ({left:f0}s)");
+        }
         else
+        {
             hints.Add($"Tail on {_target.Name}: stay off {name} tile", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor == _target && DropTile() is { } tile)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(tile, 6f, 2f));
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_target != null && DropTile() is { } tile)
+        {
             Arena.ZoneRect(tile, new WDir(0f, 1f), 10f, 10f, 10f, pc == _target ? Colors.SafeFromAOE : Colors.AOE);
+        }
     }
 }
 
@@ -170,13 +221,17 @@ class CocoonSpread(BossModule module) : Components.UniformStackSpread(module, 0f
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.CocoonSpread)
+        {
             AddSpread(actor, WorldState.FutureTime(8d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MeteorImpact2)
+        {
             Spreads.Clear();
+        }
     }
 
     public override void Update()
@@ -207,20 +262,27 @@ class ArenaChanges(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DarkMatter)
+        {
             _p3 = false;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Shatter)
+        {
             _p3 = true;
+        }
     }
 
     public override void Update()
     {
         var arena = Module.PrimaryActor.PosRot.Y < 0f ? 0 : _p3 ? 2 : 1;
         if (arena == _arena)
+        {
             return;
+        }
+
         _arena = arena;
         switch (arena)
         {
@@ -240,5 +302,5 @@ class ArenaChanges(BossModule module) : BossComponent(module)
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 278, NameID = 5640, PlanLevel = 70)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 278, NameID = 5640, PlanLevel = 70)]
 public class Ex3Shinryu(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsSquare(30f, mapResolution: 0.3f));

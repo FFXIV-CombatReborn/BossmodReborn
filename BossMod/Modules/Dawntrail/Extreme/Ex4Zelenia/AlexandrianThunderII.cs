@@ -56,7 +56,10 @@ sealed class AlexandrianThunderII(BossModule module) : Components.GenericRotatin
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (NumCasts != 0)
+        {
             return;
+        }
+
         if (clockwise != null)
         {
             sector.Outline(Arena, Arena.Center, clockwise == true ? FloorTiles.TileAngles[2] + a75 : FloorTiles.TileAngles[7] - a75, Colors.Safe, 2f);
@@ -66,16 +69,24 @@ sealed class AlexandrianThunderII(BossModule module) : Components.GenericRotatin
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (NumCasts != 0)
+        {
             return;
+        }
+
         if (clockwise != null)
+        {
             hints.Add("Go to marked area for rotation start!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (NumCasts != 0)
+        {
             return;
+        }
+
         if (clockwise != null)
         {
             var act = Sequences.Count != 0 ? Sequences[0].NextActivation : DateTime.MaxValue;

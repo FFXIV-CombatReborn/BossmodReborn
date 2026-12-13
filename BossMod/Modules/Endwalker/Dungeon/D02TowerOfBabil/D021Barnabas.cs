@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x33F7, // R=5.52
     Thunderball = 0x33F8, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -96,9 +96,15 @@ sealed class Magnetism(BossModule module) : Components.GenericKnockback(module)
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
     {
         if (_aoe1.Casters.Count != 0 && _aoe1.Casters.Ref(0).Check(pos))
+        {
             return true;
+        }
+
         if (_aoe2.Casters.Count != 0 && _aoe2.Casters.Ref(0).Check(pos))
+        {
             return true;
+        }
+
         return !Arena.InBounds(pos);
     }
 
@@ -151,11 +157,15 @@ sealed class Magnetism(BossModule module) : Components.GenericKnockback(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (activation == default)
+        {
             return;
+        }
 
         var active = ActiveKnockbacks(slot, actor);
         if (active.Length == 0 || IsImmune(slot, active[0].Activation))
+        {
             return;
+        }
 
         var isPositive = positiveCharge[slot];
         var isNegative = negativeCharge[slot];
@@ -172,7 +182,9 @@ sealed class Magnetism(BossModule module) : Components.GenericKnockback(module)
             : null;
 
         if (forbidden != null)
+        {
             hints.AddForbiddenZone(forbidden, activation);
+        }
     }
 }
 

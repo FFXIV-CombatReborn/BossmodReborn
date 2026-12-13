@@ -12,7 +12,7 @@ public enum OID : uint
     Puppet2P = 0x2EC7, // R6.0
     Towers1 = 0x1EB06D, // R0.5
     Towers2 = 0x1EB06E, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

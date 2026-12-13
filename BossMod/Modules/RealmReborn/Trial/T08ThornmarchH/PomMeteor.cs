@@ -15,19 +15,26 @@ class PomMeteor(BossModule module) : BossComponent(module)
     {
         var towerOffsets = new WDir[8];
         for (var i = 0; i < 8; ++i)
+        {
             towerOffsets[i] = 10f * (45f * i).Degrees().ToDirection();
+        }
+
         return towerOffsets;
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_activeTowers.None())
+        {
             return;
+        }
 
         if (_cometsLeft > 0)
         {
             foreach (var i in _activeTowers.SetBits())
+            {
                 hints.AddForbiddenZone(new SDCircle(Arena.Center + _towerOffsets[i], _cometAvoidRadius));
+            }
         }
         else
         {
@@ -43,13 +50,18 @@ class PomMeteor(BossModule module) : BossComponent(module)
             if (soakedTower >= 0)
             {
                 if (!_activeTowers[soakedTower])
+                {
                     soakedTower += 4;
+                }
+
                 hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center + _towerOffsets[soakedTower], _towerRadius), _towerActivation);
             }
             else
             {
                 foreach (var i in _activeTowers.SetBits())
+                {
                     hints.AddForbiddenZone(new SDCircle(Arena.Center + _towerOffsets[i], _towerRadius), _towerActivation);
+                }
             }
         }
     }
@@ -57,7 +69,9 @@ class PomMeteor(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var i in _activeTowers.SetBits())
+        {
             Arena.ZoneCircleOutline(Arena.Center + _towerOffsets[i], _towerRadius, _soakedTowers[i] ? Colors.Safe : 0);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

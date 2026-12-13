@@ -21,7 +21,7 @@ public enum AID : uint
     Minefield = 5901, // Helper->location, 3.0s cast, range 5 circle
     Mirage = 5906, // BlasterMirage->location, no cast, range 5 circle
     Supercharge = 5907, // BlasterMirage->self, 5.0s cast, range 70+R width 5 rect
-    Mine = 5902,
+    Mine = 5902, // SteamBomb->self, no cast, range 12 circle
 }
 
 public enum IconID : uint
@@ -40,8 +40,13 @@ sealed class SteamBomb(BossModule module) : Components.Voidzone(module, 5f, GetB
         var count = bombs.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (!bombs[i].IsDeadOrDestroyed)
+            {
                 res.Add(bombs[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -51,7 +56,9 @@ sealed class Mirage(BossModule module) : Components.SpreadFromIcon(module, (uint
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Mirage)
+        {
             Spreads.Clear();
+        }
     }
 }
 

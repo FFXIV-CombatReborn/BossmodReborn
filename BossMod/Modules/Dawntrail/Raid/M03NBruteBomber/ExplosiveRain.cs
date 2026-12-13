@@ -7,7 +7,9 @@ sealed class ExplosiveRainConcentric(BossModule module) : Components.ConcentricA
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ExplosiveRain1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

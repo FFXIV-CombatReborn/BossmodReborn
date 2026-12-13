@@ -2,8 +2,8 @@ namespace BossMod.Dawntrail.Savage.M11STheTyrant;
 
 public enum OID : uint
 {
-    Boss = 0x4AEC,
-    Helper = 0x233C,
+    Boss = 0x4AEC, // R5.000, x1
+    Helper = 0x233C, // R0.500, x25-36, Helper type
     _Gen_TheTyrant = 0x4AEA, // R3.000-30.000, x?
     _Gen_TheTyrant1 = 0x233C, // R0.500, x?, Helper type
     TrophyWeapon_Sword = 0x4AF2, // R1.000, x?
@@ -143,4 +143,13 @@ public enum TetherID : uint
     CometTether = 356, // _Gen_TheTyrant->_Gen_Comet/player ; This is the tether that tanks take off comets
     ShortTether = 57, // _Gen_TheTyrant->player ; Tether is too short
     LongTether = 249, // _Gen_TheTyrant->player ; Tether is stretched enough
+}
+
+public enum SID : uint
+{
+    FireResistanceDownII = 2937, // none->player, extra=0x0
+    PhysicalVulnerabilityUp = 2940, // Boss/Helper/Comet->player, extra=0x0
+    MagicVulnerabilityUp = 2941, // Helper/Boss/TheTyrant->player/Comet, extra=0x0
+    Unk1 = 3913, // none->_Gen_1/_Gen_/Boss/_Gen_2, extra=0x3EB/0x3EC/0x0/0x432
+    Unk2 = 4435, // none->TheTyrant/Boss, extra=0xA
 }

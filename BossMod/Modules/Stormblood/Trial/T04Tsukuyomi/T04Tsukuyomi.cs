@@ -153,9 +153,13 @@ sealed class MoonStatus(BossModule module) : BossComponent(module)
             // west.x < center.x < east.x  : where x is the east/west axis
             // figure if actor is on east or west side when building stacks
             if (Arena.Center.X > actor.Position.X)
+            {
                 _westSideDanger = true;
+            }
             else if (Arena.Center.X < actor.Position.X)
+            {
                 _eastSideDanger = true;
+            }
         }
     }
 
@@ -178,9 +182,13 @@ sealed class MoonStatus(BossModule module) : BossComponent(module)
             if (s.ID is (uint)SID.Moonlit or (uint)SID.Moonshadowed)
             {
                 if (_eastSideDanger)
+                {
                     hints.AddForbiddenZone(new SDRect(new WPos(Arena.Center.X + 20.5f, Arena.Center.Z), Arena.Center, 20f));
+                }
                 else if (_westSideDanger)
+                {
                     hints.AddForbiddenZone(new SDRect(Arena.Center, new WPos(Arena.Center.X - 20.5f, Arena.Center.Z), 20f));
+                }
             }
         }
     }
@@ -236,7 +244,9 @@ sealed class DanceOfTheDead(BossModule module) : Components.RaidwideInstant(modu
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.DanceOfTheDead)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 

@@ -7,12 +7,12 @@ public enum OID : uint
     WardensFlame = 0x38D3, // x2
     Sunstorm = 0x38D4, // spawn during fight after solar wings cast
     ProdigalSun = 0x38D5, // spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // x33
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // attack, single-target
     Teleport = 28834, // Boss->location, no cast
     FanFlames = 28800, // Boss->self, no cast, visual?
 

@@ -5,7 +5,9 @@ sealed class LancingBlowSpread(BossModule module) : Components.SpreadFromIcon(mo
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.StreakLightning)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -19,7 +21,9 @@ sealed class LancingBlowAOE(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.StreakLightning)
+        {
             AOEs.Add(new(circle, actor.Position.Quantized(), default, WorldState.FutureTime(1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

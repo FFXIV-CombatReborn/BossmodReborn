@@ -31,7 +31,11 @@ public sealed class RolesRenderer : PropertyRenderer
     {
         var cfg = (UCOBConfig)node;
 
-        ConfigUI.DrawHelp(attrs.Tooltip, nested);
+        if (attrs.Tooltip.Length > 0)
+        {
+            UIMisc.HelpMarker(attrs.Tooltip);
+            ImGui.SameLine();
+        }
 
         var modified = false;
 
@@ -43,7 +47,7 @@ public sealed class RolesRenderer : PropertyRenderer
                 {
                     var assignment = (PartyRolesConfig.Assignment)i;
                     var isChecked = cfg.P1PlummetTargets[i];
-                    if (ImGui.Checkbox($"{assignment}###plummet{i}", ref isChecked))
+                    if (UIMisc.Checkbox($"{assignment}###plummet{i}", ref isChecked))
                     {
                         if (isChecked)
                         {

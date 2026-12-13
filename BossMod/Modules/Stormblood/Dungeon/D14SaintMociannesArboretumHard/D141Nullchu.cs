@@ -2,37 +2,37 @@ namespace BossMod.Stormblood.Dungeon.D14SaintMociannesArboretumHard.D141Nullchu;
 
 public enum OID : uint
 {
-    Boss = 0x242F,
-    Raskovnik = 0x2430,
-    Helper = 0x233C,
-    SludgeVoidzone = 0x1EA9F9
+    Boss = 0x242F, // R=6.000
+    Raskovnik = 0x2430, // R=1.600
+    Helper = 0x233C, // R=0.500
+    SludgeVoidzone = 0x1EA9F9 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 6499,
-    VineWhip = 11848,
-    OdiousAir = 11849,
-    FaultWarren = 11850,
-    TaprootVisual = 11851,
-    Taproot = 11852,
-    SludgeBombVisual = 11853,
-    SludgeBomb = 11854,
-    Devour = 11855,
-    OdiousAtmosphereVisual = 11856,
-    OdiousAtmosphere = 11857
+    AutoAttack = 6499, // Boss->player, no cast, single-target
+    VineWhip = 11848, // Boss->player, 3.0s cast, single-target
+    OdiousAir = 11849, // Boss->self, 3.3s cast, range 8+R 120.000-degree cone
+    FaultWarren = 11850, // stack on cast target
+    TaprootVisual = 11851, // Boss->self, 4.0s cast, single-target
+    Taproot = 11852, // Helper->self, no cast, range 7 circle
+    SludgeBombVisual = 11853, // Boss->self, no cast, single-target
+    SludgeBomb = 11854, // Helper->self, 3.0s cast, range 6 circle
+    Devour = 11855, // Boss->location, 4.0s cast, single-target
+    OdiousAtmosphereVisual = 11856, // Boss->self, 1.5s cast, range 40+R 180.000-degree cone
+    OdiousAtmosphere = 11857 // Helper->self, no cast, range 40+R ?-degree cone
 }
 
 public enum IconID : uint
 {
-    SludgeBomb = 1,
-    FaultWarren = 62,
-    Taproot = 141
+    SludgeBomb = 1, // player->self
+    FaultWarren = 62, // player->self
+    Taproot = 141 // player->self
 }
 
 public enum SID : uint
 {
-    Poison = 559
+    Poison = 559 // Helper->player, extra=0x0
 }
 
 sealed class VineWhip(BossModule module) : Components.SingleTargetCast(module, (uint)AID.VineWhip);
@@ -48,8 +48,13 @@ sealed class SludgeBomb(BossModule module) : Components.VoidzoneAtCastTarget(mod
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -59,7 +64,9 @@ sealed class Taproot(BossModule module) : Components.SpreadFromIcon(module, (uin
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Taproot)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -87,7 +94,9 @@ sealed class OdiousAtmosphere(BossModule module) : Components.GenericAOEs(module
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.OdiousAtmosphere && ++NumCasts == 5)
+        {
             _aoe = [];
+        }
     }
 }
 

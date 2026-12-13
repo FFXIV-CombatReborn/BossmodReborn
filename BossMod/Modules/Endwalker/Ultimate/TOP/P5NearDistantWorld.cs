@@ -27,7 +27,9 @@ abstract class NearDistantWorld(BossModule module) : Components.GenericStackSpre
         base.AddHints(slot, actor, hints);
 
         if (_risky[slot])
+        {
             hints.Add("Avoid baiting jump!");
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -80,19 +82,25 @@ abstract class NearDistantWorld(BossModule module) : Components.GenericStackSpre
         if (numDone == 0)
         {
             if (start != null)
+            {
                 AddSpread(start, 8f, 0);
+            }
         }
         if (numDone <= 1 && start != null)
         {
             start = close ? Raid.WithoutSlot(false, true, true).ClosestTo(start.Position, start) : Raid.WithoutSlot(false, true, true).FarthestFrom(start.Position, start);
             if (start != null)
+            {
                 AddSpread(start, 4f, 1);
+            }
         }
         if (numDone <= 2 && start != null)
         {
             start = close ? Raid.WithoutSlot(false, true, true).ClosestTo(start.Position, start) : Raid.WithoutSlot(false, true, true).FarthestFrom(start.Position, start);
             if (start != null)
+            {
                 AddSpread(start, 4f, 2);
+            }
         }
     }
 
@@ -101,9 +109,13 @@ abstract class NearDistantWorld(BossModule module) : Components.GenericStackSpre
         Spreads.Add(new(target, radius, _firstActivation.AddSeconds(order)));
         var slot = Raid.FindSlot(target.InstanceID);
         if (_targets[slot])
+        {
             _risky.Set(slot);
+        }
         else
+        {
             _targets.Set(slot);
+        }
     }
 }
 

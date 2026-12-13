@@ -18,7 +18,10 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
                 var (slot, player) = party[i];
                 var order = _playerOrder[slot];
                 if (order == 0)
+                {
                     continue;
+                }
+
                 var j = ordered.Count;
                 ordered.Add((order, player));
                 while (j > 0 && ordered[j - 1].order > order)
@@ -30,7 +33,9 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
             }
             _playersInBreakOrder = new(ordered.Count);
             for (var i = 0; i < ordered.Count; ++i)
+            {
                 _playersInBreakOrder.Add(ordered[i].actor);
+            }
         }
     }
 
@@ -51,7 +56,10 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
             for (var i = _numCasts; i < _playersInBreakOrder.Count; ++i)
             {
                 if (i > _numCasts)
+                {
                     sb.Append(" -> ");
+                }
+
                 sb.Append(OrderTextForPlayer(_playersInBreakOrder[i]));
             }
             hints.Add($"Order: {sb}");
@@ -74,7 +82,9 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
         // tether
         var tetherTarget = WorldState.Actors.Find(pc.Tether.Target);
         if (tetherTarget != null)
+        {
             Arena.AddLine(pc.Position, tetherTarget.Position, pc.Tether.ID == (uint)TetherID.WreathOfThorns ? Colors.Danger : Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -87,7 +97,10 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
                 _playerOrder[slot] = 2 * (int)((status.ExpireAt - WorldState.CurrentTime).TotalSeconds / 10); // 2/4/6/8
                 var ddFirst = Service.Config.Get<P4S2Config>().CurtainCallDDFirst;
                 if (ddFirst != actor.Role is Role.Tank or Role.Healer)
+                {
                     --_playerOrder[slot];
+                }
+
                 _playersInBreakOrder = null;
             }
         }
@@ -96,7 +109,9 @@ sealed class CurtainCall(BossModule module) : BossComponent(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if ((SID)status.ID == SID.Thornpricked)
+        {
             ++_numCasts;
+        }
     }
 
     private string OrderTextForPlayer(Actor player)

@@ -40,7 +40,10 @@ sealed class FangedCharge(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         ref readonly var aoe0 = ref aoes[0];
         var deadline = aoe0.Activation.AddSeconds(1d);

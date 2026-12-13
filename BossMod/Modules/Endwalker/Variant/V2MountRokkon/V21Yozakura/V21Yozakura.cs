@@ -63,7 +63,9 @@ sealed class Mudrain(BossModule module) : Components.VoidzoneAtCastTarget(module
         var enemies = module.Enemies((uint)OID.MudVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -71,7 +73,9 @@ sealed class Mudrain(BossModule module) : Components.VoidzoneAtCastTarget(module
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

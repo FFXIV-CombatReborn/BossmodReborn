@@ -37,7 +37,9 @@ class ChestThump(BossModule module) : BossComponent(module)
         {
             ++NumCasts;
             if (NumCasts == 1)
+            {
                 casting = false;
+            }
         }
     }
 
@@ -59,9 +61,13 @@ class ChestThump(BossModule module) : BossComponent(module)
         if (casting)
         {
             if (NumCasts == 0)
+            {
                 hints.Add($"Raidwide");
+            }
             else if (NumCasts > 0)
+            {
                 hints.Add($"Raidwide x5");
+            }
         }
     }
 

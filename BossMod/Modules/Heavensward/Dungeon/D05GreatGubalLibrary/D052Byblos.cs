@@ -25,7 +25,7 @@ public enum AID : uint
 
 public enum TetherID : uint
 {
-    WhaleOil = 3
+    WhaleOil = 3 // WhaleOil->player
 }
 
 public enum SID : uint
@@ -40,19 +40,25 @@ class PageTear(BossModule module) : Components.Cleave(module, (uint)AID.PageTear
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!IsInvincible(Module.PrimaryActor))
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!IsInvincible(Module.PrimaryActor))
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!IsInvincible(Module.PrimaryActor))
+        {
             base.DrawArenaForeground(pcSlot, pc);
+        }
     }
 }
 
@@ -65,7 +71,9 @@ class Tomewind(BossModule module) : Components.Voidzone(module, 3f, GetVoidzones
         var enemies = module.Enemies((uint)OID.Tomewind);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -73,7 +81,9 @@ class Tomewind(BossModule module) : Components.Voidzone(module, 3f, GetVoidzones
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -96,7 +106,9 @@ class Bibliocide(BossModule module) : Components.BaitAwayTethers(module, 0f, (ui
             }
         }
         if (!targetFound)
+        {
             return;
+        }
 
         hints.Add("Pull the orb to the boss!");
     }
@@ -115,7 +127,9 @@ class Bibliocide(BossModule module) : Components.BaitAwayTethers(module, 0f, (ui
             }
         }
         if (target == null)
+        {
             return;
+        }
 
         hints.AddForbiddenZone(new SDInvertedCircle(Module.PrimaryActor.Position, Module.PrimaryActor.HitboxRadius), target.Value.Activation);
     }
@@ -135,7 +149,7 @@ class D052ByblosStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 31, NameID = 3925)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 31, NameID = 3925)]
 public class D052Byblos(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos[] vertices = [new(182.36f, 3.29f), new(182.89f, 3.68f), new(183.4f, 3.98f), new(185.25f, 3.93f), new(185.87f, 4.23f),
@@ -173,7 +187,10 @@ public class D052Byblos(WorldState ws, Actor primary) : BossModule(ws, primary, 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (PrimaryActor.FindStatus((uint)SID.Invincibility) == null)
+        {
             Arena.Actor(PrimaryActor);
+        }
+
         Arena.Actors(Enemies((uint)OID.Page64));
     }
 

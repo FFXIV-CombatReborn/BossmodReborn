@@ -45,7 +45,10 @@ sealed class WhispersOfTheWood(BossModule module) : Components.GenericAOEs(modul
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < max; ++i)
@@ -54,13 +57,18 @@ sealed class WhispersOfTheWood(BossModule module) : Components.GenericAOEs(modul
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
             {
                 if (aoes[0].Rotation.AlmostEqual(aoe.Rotation + a180, Angle.DegToRad))
+                {
                     aoe.Risky = false;
+                }
             }
         }
         return aoes[..max];
@@ -93,6 +101,7 @@ sealed class WhispersOfTheWood(BossModule module) : Components.GenericAOEs(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.WordOfTheWood1:
@@ -110,6 +119,7 @@ sealed class WhispersOfTheWood(BossModule module) : Components.GenericAOEs(modul
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 

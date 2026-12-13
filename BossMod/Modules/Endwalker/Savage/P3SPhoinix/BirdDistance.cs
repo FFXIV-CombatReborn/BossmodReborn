@@ -19,7 +19,10 @@ abstract class BirdDistance(BossModule module, uint watchedBirdsID) : BossCompon
         {
             var bird = watchedBirds[i];
             if (bird.IsDead)
+            {
                 continue;
+            }
+
             for (var j = 0; j < watchedBirds.Count; ++j)
             {
                 var other = watchedBirds[j];

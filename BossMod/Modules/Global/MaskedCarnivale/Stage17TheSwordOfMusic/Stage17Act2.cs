@@ -29,7 +29,9 @@ sealed class MagitekRay(BossModule module) : Components.VoidzoneAtCastTarget(mod
         var enemies = module.Enemies((uint)OID.MagitekRayVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

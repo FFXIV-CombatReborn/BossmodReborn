@@ -11,7 +11,9 @@ sealed class Eruption(BossModule module) : Components.SimpleAOEs(module, (uint)A
     public override void Update()
     {
         if (Casters.Count == 0)
+        {
             Baiters.Reset();
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -25,9 +27,11 @@ sealed class Eruption(BossModule module) : Components.SimpleAOEs(module, (uint)A
             case (uint)AID.EruptionAOE:
                 if (WorldState.CurrentTime < _baitDetectDeadline)
                 {
-                    var baiter = Raid.WithoutSlot(false, true, true).Closest(spell.LocXZ);
+                    var baiter = Raid.WithoutSlot(false, true, true).ClosestTo(spell.LocXZ);
                     if (baiter != null)
+                    {
                         Baiters.Set(Raid.FindSlot(baiter.InstanceID));
+                    }
                 }
                 break;
         }

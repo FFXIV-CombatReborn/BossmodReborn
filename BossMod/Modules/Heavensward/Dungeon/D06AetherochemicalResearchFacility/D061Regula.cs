@@ -6,7 +6,7 @@ public enum OID : uint
     ClockworkHunter = 0xF5C, // R1.25
     MagitekTurretI = 0xE98, // R0.6
     MagitekTurretII = 0xE99, // R0.6
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint

@@ -8,7 +8,9 @@ sealed class StiffBreeze(BossModule module) : Components.Voidzone(module, 1f, Ge
         var enemies = module.Enemies((uint)OID.StiffBreeze);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -16,7 +18,9 @@ sealed class StiffBreeze(BossModule module) : Components.Voidzone(module, 1f, Ge
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

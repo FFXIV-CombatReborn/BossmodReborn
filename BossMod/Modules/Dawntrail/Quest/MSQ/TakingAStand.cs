@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x4211, // R=3.5
     BakoolJaJaShade = 0x4215, // R3.5
-    Deathwall = 0x1EBA1F,
+    Deathwall = 0x1EBA1F, // R=0.500
     MagickedStandardOrange = 0x4212, // R1.0
     MagickedStandardGreen = 0x4213, // R1.0
     GrowingAOE = 0x421D, // R1.0-3.58
@@ -15,7 +15,7 @@ public enum OID : uint
     HoobigoGuardian = 0x4216, // R1.0
     HoobigoLancer = 0x4217, // R1.0
     DopproIllusionist = 0x4218, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -310,7 +310,7 @@ sealed class AutoWukLamat(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 3f)
     }
 }
 
-sealed class WukLamatAI(BossModule module) : QuestBattle.RotationModule<AutoWukLamat>(module)
+sealed class WukLamatAI(BossModule module) : QuestBattle.UnmanagedRotationComponent<AutoWukLamat>(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {

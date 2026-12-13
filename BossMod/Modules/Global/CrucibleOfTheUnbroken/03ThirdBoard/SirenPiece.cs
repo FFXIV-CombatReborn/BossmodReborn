@@ -2,11 +2,11 @@
 
 public enum OID : uint
 {
-    SirenPiece = 0x4CA1,
+    SirenPiece = 0x4CA1, // R=4.000
     CrawlingPiece = 0x4CA4, // R0.750, x0 (spawn during fight)
     ShamblingPiece = 0x4CA3, // R0.750, x0 (spawn during fight)
     SweetSong = 0x4CA2, // R1.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -33,7 +33,9 @@ sealed class DarkVoidzone(BossModule module) : Components.VoidzoneAtCastTarget(m
         var enemies = module.Enemies((uint)OID.DarkVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

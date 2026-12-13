@@ -2,30 +2,30 @@ namespace BossMod.Stormblood.Dungeon.D07KuganeCastle.D072DojunMaru;
 
 public enum OID : uint
 {
-    Boss = 0x1A76,
-    EliteOnmitsuClone = 0x1A77,
-    EliteOnmitsuTatami = 0x1BC8,
-    Helper = 0x18D6
+    Boss = 0x1A76, // R=2.800
+    EliteOnmitsuClone = 0x1A77, // R=2.000
+    EliteOnmitsuTatami = 0x1BC8, // R=2.000
+    Helper = 0x18D6 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss/EliteOnmitsuClone->player, no cast, single-target
 
-    Issen = 7831,
-    JujiShuriken = 7832,
-    JujiShurikenClone = 7840,
-    ClockworkMedium = 7833,
-    ClockworkRaitonVisual = 7835,
-    ClockworkRaiton = 7836,
-    TatamiGaeshiVisual = 7837,
-    TatamiGaeshi = 7838,
-    Harakiri = 7839
+    Issen = 7831, // Boss->player, no cast, single-target
+    JujiShuriken = 7832, // Boss->self, 3.0s cast, range 60+R width 3 rect
+    JujiShurikenClone = 7840, // 62y line, 3y wide
+    ClockworkMedium = 7833, // Boss->self, 3.0s cast, single-target
+    ClockworkRaitonVisual = 7835, // Boss->self, 5.0s cast, single-target
+    ClockworkRaiton = 7836, // Helper->player, no cast, range 8 circle
+    TatamiGaeshiVisual = 7837, // EliteOnmitsuTatami->self, 3.0s cast, single-target
+    TatamiGaeshi = 7838, // Helper->self, 3.0s cast, range 42+R width 10 rect
+    Harakiri = 7839 // EliteOnmitsuClone->self, 8.0s cast, range 50+R circle
 }
 
 public enum IconID : uint
 {
-    ClockworkRaiton = 95
+    ClockworkRaiton = 95 // player->self
 }
 
 sealed class JujiShuriken(BossModule module) : Components.SimpleAOEs(module, (uint)AID.JujiShuriken, new AOEShapeRect(62.8f, 1.5f));
@@ -42,10 +42,16 @@ sealed class TatamiGaeshi(BossModule module) : Components.GenericAOEs(module, (u
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var res = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
+        {
             res[i] = _aoes[i].AOE;
+        }
+
         return res;
     }
 

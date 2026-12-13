@@ -65,10 +65,10 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    OrbRole = 2056,
-    ThriceComeRuin = 2530,
+    OrbRole = 2056, // none->ExplosiveAether, extra=0x13A tank, 0x13B dps, 0x13C healer
+    ThriceComeRuin = 2530, // ExplosiveAether->player, extra=stacks
     RoleCall = 2802,
-    Miscast = 2803,
+    Miscast = 2803, // No longer subject to the effects of Role Call.
     ActingDPS = 2925,
     ActingHealer = 2926,
     ActingTank = 2927,

@@ -24,11 +24,16 @@ abstract class CrimsonCyclone(BossModule module, float predictionDelay, bool pre
         var totalCount = predictedCount + casterCount;
 
         if (totalCount == 0)
+        {
             return [];
+        }
 
         var aoesLen = totalCount;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
@@ -49,7 +54,9 @@ abstract class CrimsonCyclone(BossModule module, float predictionDelay, bool pre
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (NumCasts == 0 && actor.OID == (uint)OID.Ifrit && id == 0x1E43)
+        {
             _predicted.Add((_shapeMain, actor.Position, actor.Rotation, WorldState.FutureTime(_predictionDelay)));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -57,7 +64,10 @@ abstract class CrimsonCyclone(BossModule module, float predictionDelay, bool pre
         if (spell.Action.ID == WatchedAction)
         {
             if (NumCasts == 0)
+            {
                 _predicted.Clear();
+            }
+
             _casters.Add(caster);
         }
     }

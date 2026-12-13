@@ -2,34 +2,34 @@ namespace BossMod.Heavensward.Dungeon.D01DuskVigil.D012SerYuhelmeric;
 
 public enum OID : uint
 {
-    Boss = 0xE8A,
-    FrozenKnight = 0xE8B,
-    FrozenChirurgeon = 0xE8C,
-    Helper = 0xD25
+    Boss = 0xE8A, // R=0.900
+    FrozenKnight = 0xE8B, // R=0.700
+    FrozenChirurgeon = 0xE8C, // R=0.700
+    Helper = 0xD25 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
-    Skullsplinter = 3677,
-    Tumulus = 3678,
-    LifelessWail = 3679,
-    DeathSpiral = 3680,
-    Widowmaker = 3681,
-    Overturn = 3682,
-    DeadAlive = 3683,
-    Rictus = 3684,
-    IronTempest = 3685,
-    Blizzard = 3686,
-    BlackEruption = 3688,
-    LifelessWind = 3689,
-    BrainDrain = 3691,
-    DarkBlizzardIII = 4833
+    AutoAttack = 870, // attack, single-target
+    Skullsplinter = 3677, // single-target cast
+    Tumulus = 3678, // 6y circle
+    LifelessWail = 3679, // 10y circle
+    DeathSpiral = 3680, // 10–30y donut
+    Widowmaker = 3681, // 6.7y 120° cone
+    Overturn = 3682, // 20.9y 90° cone
+    DeadAlive = 3683, // Dead Alive, 3.0s base cast, single-target
+    Rictus = 3684, // FrozenKnight->self, 5.0s cast, range 10 circle
+    IronTempest = 3685, // 10y circle
+    Blizzard = 3686, // Blizzard, 3.0s base cast, single-target
+    BlackEruption = 3688, // 5y circle
+    LifelessWind = 3689, // FrozenChirurgeon->self, 5.0s cast, range 10 circle
+    BrainDrain = 3691, // raidwide cast
+    DarkBlizzardIII = 4833 // 5y circle
 }
 
 public enum IconID : uint
 {
-    Skullsplinter = 218
+    Skullsplinter = 218 // player->self
 }
 
 sealed class Skullsplinter(BossModule module) : Components.SingleTargetCast(module, (uint)AID.Skullsplinter);
@@ -51,13 +51,17 @@ sealed class BuffCircles(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.Rictus or (uint)AID.LifelessWind)
+        {
             _casters.Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.Rictus or (uint)AID.LifelessWind)
+        {
             _casters.Remove(caster);
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
@@ -77,7 +81,9 @@ sealed class BuffCircles(BossModule module) : BossComponent(module)
     {
         var count = _casters.Count;
         for (var i = 0; i < count; ++i)
+        {
             Arena.AddCircleUnfilled(_casters[i].Position, 10f, Colors.Danger);
+        }
     }
 }
 

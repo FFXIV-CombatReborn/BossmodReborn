@@ -80,15 +80,22 @@ sealed class ElevateAndEviscerate(BossModule module) : Components.GenericKnockba
     public override void Update()
     {
         if (CurrentTarget != null && ActiveKnockbacks(0, CurrentTarget).Length != 0)
+        {
             Cache = CalculateMovements(0, CurrentTarget)[0].to;
+        }
         else if (CurrentTarget != null)
+        {
             Cache = CurrentTarget.Position;
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID != (uint)IconID.ElevateAndEviscerate)
+        {
             return;
+        }
+
         _nextTarget = actor;
         InitIfReady();
     }
@@ -97,7 +104,9 @@ sealed class ElevateAndEviscerate(BossModule module) : Components.GenericKnockba
     {
         base.AddHints(slot, actor, hints);
         if (CurrentTarget == actor)
+        {
             hints.Add($"{(CurrentKnockbackDistance > 0 ? "Knockback" : "Hit")} in {Math.Max(default, (CurrentDeadline - WorldState.CurrentTime).TotalSeconds):f1}s", false);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -122,7 +131,9 @@ sealed class ElevateAndEviscerate(BossModule module) : Components.GenericKnockba
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.ElevateAndEviscerateHitAOE or (uint)AID.ElevateAndEviscerateKnockbackAOE)
+        {
             LastTarget = CurrentTarget;
+        }
         else if (spell.Action.ID == (uint)AID.ElevateAndEviscerateShockwave)
         {
             ++NumCasts;

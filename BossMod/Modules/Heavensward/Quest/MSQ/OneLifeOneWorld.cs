@@ -39,7 +39,9 @@ class BladeOfLight(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Blade != null)
+        {
             Arena.Actor(Blade, Colors.Vulnerable);
+        }
     }
 }
 
@@ -53,7 +55,9 @@ class TargetPriorityHandler(BossModule module) : BossComponent(module)
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Knight != null && Covered != null)
+        {
             Arena.AddLine(Knight.Position, Covered.Position, Colors.Danger, 1);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -79,9 +83,13 @@ class TargetPriorityHandler(BossModule module) : BossComponent(module)
             if (!playerIsAttacked)
             {
                 if (actor.DistanceToHitbox(BladeOfLight) > 5.5f)
+                {
                     hints.ForcedMovement = (BladeOfLight!.Position - actor.Position).ToVec3();
+                }
                 else
+                {
                     hints.InteractWithTarget = BladeOfLight;
+                }
             }
         }
         else
@@ -90,11 +98,17 @@ class TargetPriorityHandler(BossModule module) : BossComponent(module)
             {
                 var e = hints.PotentialTargets[i];
                 if (e.Actor == Knight)
+                {
                     e.Priority = 2;
+                }
                 else if (e.Actor == Covered)
+                {
                     e.Priority = 0;
+                }
                 else
+                {
                     e.Priority = 1;
+                }
             }
         }
     }
@@ -121,7 +135,7 @@ class WarriorOfDarknessStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67885, NameID = 5240)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 67885, NameID = 5240)]
 public class WarriorOfDarkness(WorldState ws, Actor primary) : BossModule(ws, primary, default, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(default, 19.5f, 36)]);

@@ -1,13 +1,60 @@
 ﻿namespace BossMod.RealmReborn.Extreme.Ex3Titan;
 
 sealed class WeightOfTheLand(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WeightOfTheLandAOE, 6f);
-sealed class GaolerVoidzone(BossModule module) : Components.Voidzone(module, 5, m => m.Enemies((uint)OID.GaolerVoidzone).Where(e => e.EventState != 7));
+sealed class GaolerVoidzone(BossModule module) : Components.Voidzone(module, 5f, GetVoidzones)
+{
+    private static Actor[] GetVoidzones(BossModule module)
+    {
+        var enemies = module.Enemies((uint)OID.GaolerVoidzone);
+        var count = enemies.Count;
+        if (count == 0)
+        {
+            return [];
+        }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 64u, NameID = 1801u, PlanLevel = 50)]
+        var voidzones = new Actor[count];
+        var index = 0;
+        for (var i = 0; i < count; ++i)
+        {
+            var z = enemies[i];
+            if (z.EventState != 7)
+            {
+                voidzones[index++] = z;
+            }
+        }
+        return voidzones[..index];
+    }
+}
+
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 64u, NameID = 1801u, PlanLevel = 50)]
 public sealed class Ex3Titan : BossModule
 {
     private readonly List<Actor> _heart;
     public Actor? Heart() => _heart.Count != 0 ? _heart[0] : null;
+
+    public static bool AnyTargetable(List<Actor> actors)
+    {
+        for (var i = 0; i < actors.Count; ++i)
+        {
+            if (actors[i].IsTargetable)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static bool AnyTargetableAlive(List<Actor> actors)
+    {
+        for (var i = 0; i < actors.Count; ++i)
+        {
+            if (actors[i].IsTargetable && !actors[i].IsDead)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 
     public readonly List<Actor> Gaolers;
     public readonly List<Actor> Gaols;

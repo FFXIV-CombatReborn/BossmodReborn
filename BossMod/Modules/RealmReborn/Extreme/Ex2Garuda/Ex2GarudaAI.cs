@@ -62,8 +62,15 @@ sealed class Ex2GarudaAI(BossModule module) : BossComponent(module)
 
         // don't stand near monoliths to avoid clipping them with friction
         var haveMonoliths = false;
-        foreach (var monolith in Module.Enemies((uint)OID.Monolith).Where(a => !a.IsDead))
+        var monoliths = Module.Enemies((uint)OID.Monolith);
+        for (var i = 0; i < monoliths.Count; ++i)
         {
+            var monolith = monoliths[i];
+            if (monolith.IsDead)
+            {
+                continue;
+            }
+
             hints.AddForbiddenZone(new SDCircle(monolith.Position, 5f));
             haveMonoliths = true;
         }

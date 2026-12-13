@@ -147,7 +147,10 @@ sealed class ElementalImpactTemperature(BossModule module) : Components.GenericA
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         if (len == 0)
+        {
             return;
+        }
+
         var isInsideDanger = false;
         var isinsideCorrect = false;
         for (var i = 0; i < len; ++i)
@@ -167,7 +170,10 @@ sealed class ElementalImpactTemperature(BossModule module) : Components.GenericA
         }
 
         if (isInsideDanger)
+        {
             hints.Add(WarningText);
+        }
+
         hints.Add("Get hit by correct AOE!", !isinsideCorrect);
     }
 }

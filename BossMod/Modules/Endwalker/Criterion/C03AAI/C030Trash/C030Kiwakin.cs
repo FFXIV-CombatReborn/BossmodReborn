@@ -60,8 +60,8 @@ abstract class C030KiwakinStates : StateMachineBuilder
 sealed class C030NKiwakinStates(BossModule module) : C030KiwakinStates(module, false);
 sealed class C030SKiwakinStates(BossModule module) : C030KiwakinStates(module, true);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.NKiwakin, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12632u, SortOrder = 1)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NKiwakin, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12632u, SortOrder = 1)]
 public sealed class C030NKiwakin(WorldState ws, Actor primary) : C030Trash1(ws, primary);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SKiwakin, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12632u, SortOrder = 1)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SKiwakin, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12632u, SortOrder = 1)]
 public sealed class C030SKiwakin(WorldState ws, Actor primary) : C030Trash1(ws, primary);

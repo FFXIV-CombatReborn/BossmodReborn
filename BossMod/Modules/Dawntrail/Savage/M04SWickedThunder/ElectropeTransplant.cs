@@ -15,7 +15,10 @@ sealed class FulminousField(BossModule module) : Components.GenericAOEs(module)
         if (Active)
         {
             for (var i = 0; i < 8; ++i)
+            {
                 _aoes[i] = new(_shape, _pos, _dir + i * 45f.Degrees(), _activation);
+            }
+
             return _aoes;
         }
         return [];
@@ -65,7 +68,10 @@ sealed class ForkedFissures : Components.GenericWildCharge
                 Source = caster;
                 var slot = Raid.FindSlot(spell.MainTargetID);
                 if (slot >= 0)
+                {
                     PlayerRoles[slot] = PlayerRole.TargetNotFirst;
+                }
+
                 break;
             case (uint)AID.ForkedFissures:
                 ++NumCasts;

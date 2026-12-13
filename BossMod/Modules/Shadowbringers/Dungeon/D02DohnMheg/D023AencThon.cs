@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0xF14, // R=2.5-6.875
     LiarsLyre = 0xF63, // R=2.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -33,6 +33,19 @@ public enum AID : uint
 
     Finale = 15723, // LiarsLyre->self, 60.0s cast, single-target
     FinaleEnrage = 13520 // Boss->self, 60.0s cast, range 80+R circle
+}
+
+public enum SID : uint
+{
+    Bleeding = 273, // Boss->player, extra=0x0
+    Imp = 1134, // Boss->player, extra=0x30
+    Toad = 439, // Boss->player, extra=0x1
+    Stun = 149, // Helper->player, extra=0x0
+    Staggered = 715, // Helper->player, extra=0xECA
+    FoolsTightrope = 385, // Boss->Boss/LiarsLyre, extra=0x0
+    FoolsTumble = 387, // none->player, extra=0x1823
+    Unfooled = 386, // none->player, extra=0x0
+    FoolsFigure = 388, // none->Boss, extra=0x123
 }
 
 sealed class VirtuosicCapriccio(BossModule module) : Components.RaidwideCast(module, (uint)AID.VirtuosicCapriccio, "Raidwide + Bleed");

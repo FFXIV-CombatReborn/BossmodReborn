@@ -30,7 +30,9 @@ abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Component
         else
         {
             if (_tooClose[slot])
+            {
                 hints.Add("Stretch the tether!");
+            }
 
             var partner = IgnoredPartner(slot, actor);
             var baitsOn = CollectionsMarshal.AsSpan(ActiveBaitsOn(actor));
@@ -48,7 +50,10 @@ abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Component
                 }
             }
             if (clipsRaid)
+            {
                 hints.Add("Bait away from raid!");
+            }
+
             var baitsNotOn = CollectionsMarshal.AsSpan(ActiveBaitsNotOn(actor));
             for (var i = 0; i < baitsNotOn.Length; ++i)
             {
@@ -65,7 +70,9 @@ abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Component
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Glows.Any())
+        {
             hints.Add(Glows.Raw == 3ul ? "Tankbuster: shared" : "Tankbuster: solo");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
@@ -125,7 +132,10 @@ abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Component
             if (slot >= 0 && boss != null)
             {
                 if (_tetheredTo[slot] == null)
+                {
                     CurrentBaits.Add(new(boss, source, _shape));
+                }
+
                 _tooClose[slot] = tether.ID == (uint)TetherID.FlameIceBreathNear;
                 _tetheredTo[slot] = boss;
             }
@@ -168,7 +178,9 @@ sealed class P6WyrmsbreathTankbusterSolo(BossModule module) : Components.Generic
             var source = _main.Dragons[_main.Glows.Raw == 1 ? 1 : 0];
             var target = WorldState.Actors.Find(source?.TargetID ?? default);
             if (source != null && target != null)
+            {
                 CurrentBaits.Add(new(source, target, _shape));
+            }
         }
     }
 }

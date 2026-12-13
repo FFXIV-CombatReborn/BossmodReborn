@@ -36,19 +36,25 @@ class AmorphicFlail(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor == _kiter)
+        {
             hints.AddForbiddenZone(new SDCircle(Module.PrimaryActor.Position, 8));
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.AmorphicFlail)
+        {
             _kiter = actor;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (caster == Module.PrimaryActor && (AID)spell.Action.ID == AID.AmorphicFlail)
+        {
             _kiter = null;
+        }
     }
 }
 
@@ -62,5 +68,5 @@ class D152GiantBavaroisStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 10, NameID = 1549)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 10, NameID = 1549)]
 public class D152GiantBavarois(WorldState ws, Actor primary) : BossModule(ws, primary, new(43, -232), new ArenaBoundsSquare(20));

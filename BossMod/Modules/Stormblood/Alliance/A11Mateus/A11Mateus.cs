@@ -15,31 +15,41 @@ class FlashFreeze(BossModule module) : Components.Cleave(module, (uint)AID.Flash
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (active)
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (active)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (active)
+        {
             base.DrawArenaForeground(pcSlot, pc);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Totema)
+        {
             active = true;
+        }
     }
 
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.Totema)
+        {
             active = false;
+        }
     }
 }
 

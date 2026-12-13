@@ -16,7 +16,10 @@ sealed class SunshadowTether(BossModule module) : BossComponent(module)
         foreach (var bird in Module.Enemies((uint)OID.Sunshadow))
         {
             if (_chargedSunshadows.Contains(bird.InstanceID))
+            {
                 continue;
+            }
+
             var targetID = BirdTarget(bird);
             var target = targetID != 0 ? WorldState.Actors.Find(targetID) : null;
             if (target != null && target.Position != bird.Position)
@@ -38,7 +41,10 @@ sealed class SunshadowTether(BossModule module) : BossComponent(module)
         foreach (var bird in Module.Enemies((uint)OID.Sunshadow))
         {
             if (_chargedSunshadows.Contains(bird.InstanceID))
+            {
                 continue;
+            }
+
             var birdTarget = BirdTarget(bird);
             if (birdTarget == actor.InstanceID && bird.Tether.ID != (uint)TetherID.LargeBirdFar)
             {
@@ -57,7 +63,10 @@ sealed class SunshadowTether(BossModule module) : BossComponent(module)
         foreach (var bird in Module.Enemies((uint)OID.Sunshadow))
         {
             if (_chargedSunshadows.Contains(bird.InstanceID))
+            {
                 continue;
+            }
+
             var targetID = BirdTarget(bird);
             var target = (targetID != 0 && targetID != pc.InstanceID) ? WorldState.Actors.Find(targetID) : null;
             if (target != null && target.Position != bird.Position)
@@ -78,10 +87,14 @@ sealed class SunshadowTether(BossModule module) : BossComponent(module)
             var bird = birds[b];
             anyActive |= !_chargedSunshadows.Contains(bird.InstanceID);
             if (myBird == null && BirdTarget(bird) == pc.InstanceID)
+            {
                 myBird = bird;
+            }
         }
         if (!anyActive)
+        {
             return;
+        }
 
         // draw all players
         foreach ((var i, var player) in Raid.WithSlot(false, true, true))
@@ -101,7 +114,9 @@ sealed class SunshadowTether(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Fireglide)
+        {
             _chargedSunshadows.Add(caster.InstanceID);
+        }
     }
 
     private ulong BirdTarget(Actor bird)

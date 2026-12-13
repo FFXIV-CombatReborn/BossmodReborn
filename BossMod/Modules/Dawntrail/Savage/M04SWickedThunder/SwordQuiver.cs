@@ -5,7 +5,9 @@ sealed class SwordQuiverRaidwide(BossModule module) : Components.CastCounter(mod
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.SwordQuiverRaidwide1 or (uint)AID.SwordQuiverRaidwide2 or (uint)AID.SwordQuiverRaidwide3 or (uint)AID.SwordQuiverRaidwide4)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -52,14 +54,23 @@ sealed class SwordQuiverLaceration(BossModule module) : Components.CastCounter(m
         {
             var p = party[i];
             if (p == actor || !_shape.Check(p.Position, Arena.Center, dir))
+            {
                 continue;
+            }
+
             if (p.Class.IsSupport() == isSupport)
+            {
                 ++match;
+            }
             else
+            {
                 ++mismatch;
+            }
         }
         if (match != 0 || mismatch != 1)
+        {
             hints.Add("Spread by roles!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)

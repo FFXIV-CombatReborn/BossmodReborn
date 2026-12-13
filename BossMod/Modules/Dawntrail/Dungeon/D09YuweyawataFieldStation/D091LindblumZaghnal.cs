@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x4641, // R9.0
     RawElectrope = 0x4642, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x32, Helper type
 }
 
 public enum AID : uint
@@ -33,6 +33,11 @@ public enum AID : uint
 
     LightningBolt = 40638, // Helper->location, 5.0s cast, range 6 circle
     Electrify = 40634, // RawElectrope->self, 16.0s cast, range 40 circle
+}
+
+public enum IconID : uint
+{
+    LightningStorm = 315, // player->self
 }
 
 sealed class LineVoltage(BossModule module) : Components.GenericAOEs(module)
@@ -125,6 +130,7 @@ sealed class CellShock(BossModule module) : Components.GenericAOEs(module)
         if (index is >= 0x0D and <= 0x10 && state is 0x00020001u or 0x00200010u)
         {
             if (state == 0x00200010u)
+            {
                 index = index switch
                 {
                     0x0D => 0x10,
@@ -133,6 +139,7 @@ sealed class CellShock(BossModule module) : Components.GenericAOEs(module)
                     0x10 => 0x0D,
                     _ => index
                 };
+            }
 
             WPos position = index switch
             {

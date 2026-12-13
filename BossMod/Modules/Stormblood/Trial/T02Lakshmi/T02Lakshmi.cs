@@ -111,7 +111,9 @@ sealed class VrilOrbs(BossModule module) : BossComponent(module)
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
             if (status.ID == (uint)SID.Vril)
+            {
                 _vrilStatus[slot] = false;
+            }
         }
     }
     public static List<Actor> GetOrbs(BossModule module)
@@ -119,14 +121,18 @@ sealed class VrilOrbs(BossModule module) : BossComponent(module)
         var orbs = module.Enemies((uint)OID.Vril);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var filteredorbs = new List<Actor>(count);
         for (var i = 0; i < count; ++i)
         {
             var z = orbs[i];
             if (!z.IsDead)
+            {
                 filteredorbs.Add(z);
+            }
         }
         return filteredorbs;
     }
@@ -136,7 +142,9 @@ sealed class VrilOrbs(BossModule module) : BossComponent(module)
         var orbs = GetOrbs(Module);
         var count = orbs.Count;
         if (count != 0)
+        {
             hints.Add("One Vril orb if Vril action not charged.");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -166,7 +174,9 @@ sealed class VrilOrbs(BossModule module) : BossComponent(module)
         var orbs = GetOrbs(Module);
         var count = orbs.Count;
         for (var i = 0; i < count; ++i)
+        {
             Arena.ZoneCircle(orbs[i].Position, 0.75f, Colors.Safe);
+        }
     }
 }
 
@@ -181,14 +191,18 @@ sealed class DivineDenial(BossModule module) : Components.SimpleKnockbacks(modul
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID == (uint)AID.DivineDenial)
+        {
             _casting = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         base.OnCastFinished(caster, spell);
         if (spell.Action.ID == (uint)AID.DivineDenial)
+        {
             _casting = false;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -215,7 +229,9 @@ sealed class StotramShielding(BossModule module) : Components.RaidwideCasts(modu
     {
         base.OnCastStarted(caster, spell);
         if (spell.Action.ID is (uint)AID.Stotram2)
+        {
             _casting = true;
+        }
     }
 
     // Jagadishwari won't pop shield if we use _casting.
@@ -231,7 +247,9 @@ sealed class StotramShielding(BossModule module) : Components.RaidwideCasts(modu
     {
         base.OnCastFinished(caster, spell);
         if (spell.Action.ID is (uint)AID.Stotram2)
+        {
             _casting = false;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -357,9 +375,13 @@ public sealed class T02Lakshmi(WorldState ws, Actor primary) : BossModule(ws, pr
         if (PrimaryActor.IsTargetable)
         {
             if (PrimaryActor.Position.InCircle(Arena.Center, 20f))
+            {
                 Arena.ActorInsideBounds(Arena.Center - new WDir(0, 20), PrimaryActor.Rotation, Colors.Enemy);
+            }
             else
+            {
                 Arena.ActorOutsideBounds(Arena.Center - new WDir(0, 20f), PrimaryActor.Rotation, Colors.Enemy);
+            }
         }
 
         Arena.Actors(Enemies((uint)OID.Boss));              // R3.500, x1
@@ -371,6 +393,8 @@ public sealed class T02Lakshmi(WorldState ws, Actor primary) : BossModule(ws, pr
     {
         var count = hints.PotentialTargets.Count;
         for (var i = 0; i < count; ++i)
+        {
             hints.PotentialTargets[i].Priority = 0;
+        }
     }
 }

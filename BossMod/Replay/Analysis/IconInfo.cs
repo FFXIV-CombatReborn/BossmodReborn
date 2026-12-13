@@ -1,7 +1,7 @@
 ﻿using Dalamud.Bindings.ImGui;
 using Lumina.Excel.Sheets;
 
-namespace BossMod.ReplayAnalysis;
+namespace BossMod.Replays.Analysis;
 
 sealed class IconInfo : CommonEnumInfo
 {
@@ -75,6 +75,8 @@ sealed class IconInfo : CommonEnumInfo
             ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
     }
+
+    public List<string> MissingEnumMembers() => EnumMembers(true);
 
     private List<string> EnumMembers(bool missingOnly)
     {

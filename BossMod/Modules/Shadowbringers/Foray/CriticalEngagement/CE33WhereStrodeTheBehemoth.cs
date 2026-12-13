@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x2DCB, // R8.7
     BestialCorpse = 0x2DCC, // R4.35
     Voidzone = 0x1E972C, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x15, Helper type
 }
 
 public enum AID : uint
@@ -35,7 +35,9 @@ sealed class ZombieJuice(BossModule module) : Components.VoidzoneAtCastTarget(mo
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -43,7 +45,9 @@ sealed class ZombieJuice(BossModule module) : Components.VoidzoneAtCastTarget(mo
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

@@ -25,7 +25,10 @@ sealed class ArenaChange(BossModule module) : BossComponent(module)
     private void Shrink()
     {
         if (_shrunk)
+        {
             return;
+        }
+
         _shrunk = true;
         Arena.Bounds = Ex6WarriorOfLight.SmallBounds;
     }
@@ -33,13 +36,17 @@ sealed class ArenaChange(BossModule module) : BossComponent(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.SolemnConfiteorVisual)
+        {
             Shrink();
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Bleeding && actor.Type == ActorType.Player)
+        {
             Shrink();
+        }
     }
 }
 
@@ -53,7 +60,9 @@ sealed class AbsoluteStone(BossModule module) : Components.GenericBaitAway(modul
         CurrentBaits.Clear();
         var party = Raid.WithoutSlot();
         for (var i = 0; i < party.Length; ++i)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, party[i], _shape, activation));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -103,7 +112,9 @@ sealed class AbsoluteFireBlizzard(BossModule module) : Components.StayMove(modul
         for (var i = 0; i < PlayerStates.Length; ++i)
         {
             if (PlayerStates[i].Finish != default && PlayerStates[i].Finish < now)
+            {
                 PlayerStates[i] = default;
+            }
         }
     }
 
@@ -140,7 +151,9 @@ sealed class AbsoluteFireBlizzard(BossModule module) : Components.StayMove(modul
         {
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 PlayerStates[slot] = new(Requirement.Stay, WorldState.CurrentTime, 0, status.ExpireAt);
+            }
         }
     }
 
@@ -150,7 +163,9 @@ sealed class AbsoluteFireBlizzard(BossModule module) : Components.StayMove(modul
         {
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 PlayerStates[slot] = default;
+            }
         }
     }
 }
@@ -162,7 +177,9 @@ sealed class ImbuedSaber(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_elements.Count != 0)
+        {
             hints.Add($"Imbued: {string.Join(" + ", _elements)}");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -176,13 +193,17 @@ sealed class ImbuedSaber(BossModule module) : BossComponent(module)
             _ => null
         };
         if (element != null)
+        {
             _elements.Add(element);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ImbuedCoruscanceCircle or (uint)AID.ImbuedCoruscanceDonut)
+        {
             _elements.Clear();
+        }
     }
 }
 
@@ -196,7 +217,10 @@ sealed class SwordOfLight(BossModule module) : Components.GenericAOEs(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (state is not (0x00020001u or 0x00200010u or 0x00800040u))
+        {
             return;
+        }
+
         (var pos, var rot) = index switch
         {
             0x14 => (new WPos(100f, 80f), default),
@@ -206,7 +230,9 @@ sealed class SwordOfLight(BossModule module) : Components.GenericAOEs(module)
             _ => (default, default)
         };
         if (pos != default)
+        {
             _aoes.Add(new(_shape, pos, rot, WorldState.FutureTime(15.1d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -226,19 +252,29 @@ sealed class RadiantDesperado(BossModule module) : Components.GenericBaitStack(m
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.LimitBreak2)
+        {
             return;
+        }
+
         var activation = Module.CastFinishAt(spell, 0.55d);
         var party = Raid.WithoutSlot();
         List<Actor> healers = [];
         for (var i = 0; i < party.Length; ++i)
         {
             if (party[i].Role == Role.Healer)
+            {
                 healers.Add(party[i]);
+            }
         }
         if (healers.Count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < 2; ++i)
+        {
             CurrentBaits.Add(new(caster, healers[i % healers.Count], _shape, activation.AddSeconds(4d * i)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -247,7 +283,9 @@ sealed class RadiantDesperado(BossModule module) : Components.GenericBaitStack(m
         {
             ++NumCasts;
             if (CurrentBaits.Count != 0)
+            {
                 CurrentBaits.RemoveAt(0);
+            }
         }
     }
 }
@@ -276,7 +314,10 @@ sealed class LimitBreak(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_meteor == default)
+        {
             return;
+        }
+
         var corner = assignment switch
         {
             PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.M1 => new WPos(83f, 83f),
@@ -286,7 +327,9 @@ sealed class LimitBreak(BossModule module) : BossComponent(module)
             _ => default
         };
         if (corner != default)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(corner, 3f), _meteor);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

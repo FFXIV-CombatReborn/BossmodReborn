@@ -34,7 +34,9 @@ class LightlessFlame(BossModule module) : Components.GenericAOEs(module, (uint)A
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.LightlessFlame)
+        {
             _aoes.Add(new(circle, actor.Position.Quantized(), default, WorldState.CurrentTime.AddSeconds(7d)));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -102,7 +104,7 @@ class ZenosYaeGalvusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68034, NameID = 5954)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68034, NameID = 5954)]
 public class ZenosYaeGalvus(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new PolygonCustom([new(-226.91f, 523.65f), new(-254.46f, 524.46f), new(-254.66f, 541.06f), new(-269.99f, 544.12f),

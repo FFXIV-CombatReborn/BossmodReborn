@@ -42,7 +42,9 @@ class SanctifiedFireII(BossModule module) : Components.BaitAwayIcon(module, 5f, 
     {
         // for some reason, the magus can just forget to cast the two followups, leaving lue-reeq to run around like a moron
         if (WorldState.CurrentTime > Timeout && CurrentBaits.Count > 0)
+        {
             Reset();
+        }
     }
 
     private void Reset()
@@ -56,13 +58,17 @@ class SanctifiedFireII(BossModule module) : Components.BaitAwayIcon(module, 5f, 
     {
         base.OnEventIcon(actor, iconID, targetID);
         if (iconID == IID)
+        {
             Timeout = WorldState.FutureTime(10d);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == 0x29E5u && ++NumCasts >= 3)
+        {
             Reset();
+        }
     }
 }
 
@@ -89,7 +95,7 @@ class ImmaculateWarriorStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68814, NameID = 8782)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68814, NameID = 8782)]
 public class ImmaculateWarrior(WorldState ws, Actor primary) : BossModule(ws, primary, new(-247, 688.5f), new ArenaBoundsCircle(19.5f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -97,7 +103,9 @@ public class ImmaculateWarrior(WorldState ws, Actor primary) : BossModule(ws, pr
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 

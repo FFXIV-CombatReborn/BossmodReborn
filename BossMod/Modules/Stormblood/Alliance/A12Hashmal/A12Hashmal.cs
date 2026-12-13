@@ -14,7 +14,9 @@ class Sanction(BossModule module) : Components.RaidwideInstant(module, (uint)AID
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.ControlTower1)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -39,7 +41,10 @@ class Towerfall(BossModule module) : Components.GenericAOEs(module)
         _active.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
+        {
             _active.Add(_aoes[i].aoe);
+        }
+
         return CollectionsMarshal.AsSpan(_active);
     }
 
@@ -49,14 +54,18 @@ class Towerfall(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (now > _aoes[i].aoe.Activation.AddSeconds(2d))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.ControlTowerObject)
+        {
             return;
+        }
 
         if (state == 0x00100020u)
         {
@@ -80,13 +89,17 @@ class Towerfall(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.Towerfall1)
+        {
             return;
+        }
 
         ++NumCasts;
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].aoe.Origin.AlmostEqual(caster.Position, 2f))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -104,7 +117,10 @@ class Hammerfall(BossModule module) : Components.GenericAOEs(module)
         _active.Clear();
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
+        {
             _active.Add(_aoes[i].aoe);
+        }
+
         return CollectionsMarshal.AsSpan(_active);
     }
 
@@ -114,14 +130,18 @@ class Hammerfall(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (now > _aoes[i].aoe.Activation.AddSeconds(2d))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.EarthHammerObject)
+        {
             return;
+        }
 
         if (state == 0x00100020u)
         {
@@ -158,7 +178,9 @@ class Hammerfall(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Hammerfall)
+        {
             return;
+        }
 
         var count = _aoes.Count;
         for (var i = 0; i < count; ++i)
@@ -175,26 +197,34 @@ class Hammerfall(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.Hammerfall)
+        {
             return;
+        }
 
         ++NumCasts;
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             var (id, aoe) = _aoes[i];
             if (id == caster.InstanceID || aoe.Origin.AlmostEqual(spell.LocXZ, 2f))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.Hammerfall)
+        {
             return;
+        }
 
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].aoe.Origin.AlmostEqual(caster.Position, 2f))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -208,7 +238,9 @@ class TowerObstacles(BossModule module) : BossComponent(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.TowerCollision)
+        {
             return;
+        }
 
         var distSq = (actor.Position - A12Hashmal.ArenaCenter).LengthSq();
         if (distSq < 1f)
@@ -232,7 +264,9 @@ class TowerObstacles(BossModule module) : BossComponent(module)
                 for (var i = 0; i < count; ++i)
                 {
                     if (_controlTowers[i].id == actor.InstanceID)
+                    {
                         return;
+                    }
                 }
                 _controlTowers.Add((actor.InstanceID, actor.Position));
                 RebuildBounds();
@@ -265,9 +299,14 @@ class TowerObstacles(BossModule module) : BossComponent(module)
         var differences = new Shape[(_commandTower ? 1 : 0) + count];
         var idx = 0;
         if (_commandTower)
+        {
             differences[idx++] = new Polygon(A12Hashmal.ArenaCenter, 6f, 32);
+        }
+
         for (var i = 0; i < count; ++i)
+        {
             differences[idx++] = new Polygon(_controlTowers[i].pos, 5f, 24);
+        }
 
         Arena.Bounds = new ArenaBoundsCustom(_baseArena, differences, AdjustForHitboxInwards: true);
         Arena.Center = A12Hashmal.ArenaCenter;

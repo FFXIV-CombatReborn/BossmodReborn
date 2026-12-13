@@ -74,9 +74,9 @@ public enum TetherID : uint
 
 public enum IconID : uint
 {
-    HyperdimensionalSlash = 234,
-    HeavensflameCircle = 281,
-    HeavensflameTriangle = 282,
-    HeavensflameSquare = 283,
-    HeavensflameCross = 284
+    HyperdimensionalSlash = 234, // player->self
+    HeavensflameCircle = 281, // player->self
+    HeavensflameTriangle = 282, // player->self
+    HeavensflameSquare = 283, // player->self
+    HeavensflameCross = 284 // player->self
 }

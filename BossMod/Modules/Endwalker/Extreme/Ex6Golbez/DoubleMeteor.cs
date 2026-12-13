@@ -31,7 +31,9 @@ sealed class DoubleMeteor(BossModule module) : Components.UniformStackSpread(mod
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.DoubleMeteor)
+        {
             AddSpread(actor, WorldState.FutureTime(11.1d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -41,7 +43,9 @@ sealed class DoubleMeteor(BossModule module) : Components.UniformStackSpread(mod
             for (var i = Spreads.Count - 1; i >= 0; --i)
             {
                 if (Spreads[i].Target.InstanceID == spell.MainTargetID)
+                {
                     Spreads.RemoveAt(i);
+                }
             }
         }
     }
@@ -58,7 +62,9 @@ sealed class Explosion(BossModule module) : BossComponent(module)
     {
         var tower = _forbidden[slot] ? null : actor.Class.IsSupport() ? _towerTH : _towerDD;
         if (tower != null)
+        {
             hints.Add("Soak the tower!", !actor.Position.InCircle(tower.Position, 4f));
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -98,13 +104,17 @@ sealed class Explosion(BossModule module) : BossComponent(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID is (uint)IconID.DoubleMeteor or (uint)IconID.DragonsDescent)
+        {
             _forbidden[Raid.FindSlot(actor.InstanceID)] = true;
+        }
     }
 
     private void DrawTower(Actor? tower, bool safe)
     {
         if (tower != null)
+        {
             Arena.ZoneCircleOutline(tower.Position, 4f, safe ? Colors.Safe : 0, 2f);
+        }
     }
 }
 

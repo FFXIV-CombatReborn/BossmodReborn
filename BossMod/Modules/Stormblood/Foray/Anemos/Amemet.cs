@@ -7,12 +7,12 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10844,
+    AutoAttack = 10844, // attack, single-target
 
-    Expulse = 10845,
-    RazorScales = 10846,
-    Overbite = 10847,
-    PrimordialRoar = 10848
+    Expulse = 10845, // Expulse, single-target
+    RazorScales = 10846, // 44.9y 60° cone
+    Overbite = 10847, // Overbite, single-target
+    PrimordialRoar = 10848 // raidwide cast
 }
 
 sealed class RazorScales(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RazorScales, new AOEShapeCone(44.9f, 30f.Degrees()));

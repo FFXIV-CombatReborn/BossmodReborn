@@ -9,7 +9,9 @@ sealed class ChaosCondensedParticleBeam(BossModule module) : Components.GenericW
             Source = caster;
             Activation = Module.CastFinishAt(spell, 0.7d);
             foreach (var (i, p) in Raid.WithSlot(true, false, true))
+            {
                 PlayerRoles[i] = p.Role == Role.Tank ? PlayerRole.Target : PlayerRole.ShareNotFirst;
+            }
         }
     }
 

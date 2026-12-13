@@ -15,7 +15,10 @@ sealed class HydrofallHydrobullet(BossModule module) : Components.UniformStackSp
     public void Activate(int index)
     {
         if (ActiveMechanic == index)
+        {
             return;
+        }
+
         ActiveMechanic = index;
         Stacks.Clear();
         Spreads.Clear();
@@ -23,9 +26,13 @@ sealed class HydrofallHydrobullet(BossModule module) : Components.UniformStackSp
         {
             ref var m = ref Mechanics.AsSpan()[index];
             if (m.Spread)
+            {
                 AddSpreads(Raid.WithSlot(true, true, true).IncludedInMask(m.Targets).Actors(), m.Activation);
+            }
             else
+            {
                 AddStacks(Raid.WithSlot(true, true, true).IncludedInMask(m.Targets).Actors(), m.Activation);
+            }
         }
     }
 
@@ -38,7 +45,10 @@ sealed class HydrofallHydrobullet(BossModule module) : Components.UniformStackSp
             for (var i = firstMech; i < Mechanics.Count; ++i)
             {
                 if (i > firstMech)
+                {
                     sb.Append(" -> ");
+                }
+
                 sb.Append(Mechanics[i].Spread ? "Spread" : "Stack");
             }
             hints.Add(sb.ToString());
@@ -60,9 +70,13 @@ sealed class HydrofallHydrobullet(BossModule module) : Components.UniformStackSp
             if (ActiveMechanic == Mechanics.Count - 1)
             {
                 if (m.Spread)
+                {
                     AddSpread(actor, status.ExpireAt);
+                }
                 else
+                {
                     AddStack(actor, status.ExpireAt);
+                }
             }
         }
     }
@@ -93,12 +107,18 @@ sealed class HydrofallHydrobullet(BossModule module) : Components.UniformStackSp
             case (uint)AID.NHydrofallAOE:
             case (uint)AID.SHydrofallAOE:
                 if (ActiveMechanic >= 0 && ActiveMechanic < Mechanics.Count && !Mechanics[ActiveMechanic].Spread)
+                {
                     Activate(ActiveMechanic + 1);
+                }
+
                 break;
             case (uint)AID.NHydrobulletAOE:
             case (uint)AID.SHydrobulletAOE:
                 if (ActiveMechanic >= 0 && ActiveMechanic < Mechanics.Count && Mechanics[ActiveMechanic].Spread)
+                {
                     Activate(ActiveMechanic + 1);
+                }
+
                 break;
         }
     }

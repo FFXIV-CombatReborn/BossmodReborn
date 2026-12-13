@@ -78,9 +78,13 @@ sealed class ShockAOE(BossModule module) : Components.GenericAOEs(module)
         {
             _aoes.Add(new(shape, caster.Position.Quantized()));
             if (shape == ShockSpread.Donut)
+            {
                 ++donuts;
+            }
             else
+            {
                 ++circles;
+            }
         }
         else if (spell.Action.ID is (uint)AID.ShockDonut2 or (uint)AID.Shock6)
         {

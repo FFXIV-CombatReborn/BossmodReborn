@@ -80,8 +80,13 @@ sealed class SteamGasket(BossModule module) : Components.Voidzone(module, 4f, Ge
         var count = gaskets.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (!gaskets[i].IsDeadOrDestroyed)
+            {
                 res.Add(gaskets[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -94,8 +99,13 @@ sealed class Exhaust(BossModule module) : Components.Voidzone(module, 8.8f, GetD
         var count = dolls.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (!dolls[i].IsDeadOrDestroyed)
+            {
                 res.Add(dolls[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -113,7 +123,10 @@ sealed class JudgmentNisi(BossModule module) : BossComponent(module)
         {
             var p = party[i];
             if (p == actor)
+            {
                 continue;
+            }
+
             var other = Nisi(p);
             if (other != own && (own | other) != default && p.Position.InCircle(actor.Position, 4f))
             {

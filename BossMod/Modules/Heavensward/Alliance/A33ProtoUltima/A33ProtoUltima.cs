@@ -26,7 +26,10 @@ class AetherBend(BossModule module) : Components.GenericAOEs(module, (uint)AID.A
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (NumCasts != 0)
+        {
             return [];
+        }
+
         _aoe[0] = new(circle, Module.PrimaryActor.Position, default, _activation);
         return _aoe;
     }
@@ -34,7 +37,9 @@ class AetherBend(BossModule module) : Components.GenericAOEs(module, (uint)AID.A
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             ++NumCasts;
+        }
     }
 }
 class Touchdown(BossModule module) : Components.GenericAOEs(module)
@@ -79,7 +84,9 @@ class AetherCollectorTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Tether12)
+        {
             _tethers.Add((source, tether.Target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
@@ -89,7 +96,9 @@ class AetherCollectorTether(BossModule module) : BossComponent(module)
             for (var i = _tethers.Count - 1; i >= 0; --i)
             {
                 if (_tethers[i].source == source)
+                {
                     _tethers.RemoveAt(i);
+                }
             }
         }
     }
@@ -100,14 +109,18 @@ class AetherCollectorTether(BossModule module) : BossComponent(module)
         {
             var src = _tethers[i].source;
             if (src.IsDead || src.IsDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_tethers.Count > 0)
+        {
             hints.Add("Kill tethered Aether Collectors!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -116,7 +129,9 @@ class AetherCollectorTether(BossModule module) : BossComponent(module)
         {
             var (src, targetId) = _tethers[i];
             if (WorldState.Actors.Find(targetId) is Actor target)
+            {
                 Arena.AddLine(src.Position, target.Position);
+            }
         }
     }
 }

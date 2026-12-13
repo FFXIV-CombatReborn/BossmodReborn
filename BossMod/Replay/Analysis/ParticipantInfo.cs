@@ -2,7 +2,7 @@
 using Lumina.Excel.Sheets;
 using System.Globalization;
 
-namespace BossMod.ReplayAnalysis;
+namespace BossMod.Replays.Analysis;
 
 sealed class ParticipantInfo : CommonEnumInfo
 {
@@ -220,6 +220,8 @@ sealed class ParticipantInfo : CommonEnumInfo
         return (enumName, $"0x{oid:X}, // R{RadiusString(data)}, x{spawnStr}{typeStr}");
     }
 
+    public List<string> MissingEnumMembers() => EnumMembers(true);
+
     private List<string> EnumMembers(bool missingOnly)
     {
         var ordered = new List<KeyValuePair<uint, ParticipantData>>(_data.Count);
@@ -265,7 +267,7 @@ sealed class ParticipantInfo : CommonEnumInfo
 
     private bool IsBoss(uint oid) => _bossOID != 0 && oid == _bossOID;
 
-    private bool IsHelper(uint oid, ParticipantData data) => _oidType?.GeneratedEnumName(oid) == "Helper" || (data.Types.Count != 0 && data.Types.TrueForAll(static t => t == ActorType.Helper));
+    private bool IsHelper(uint oid, ParticipantData data) => _oidType?.GeneratedEnumName(oid) == "Helper" || data.Types.Count != 0 && data.Types.TrueForAll(static t => t == ActorType.Helper);
 
     private StringBuilder AddBossModuleStub(StringBuilder sb, uint oid, ParticipantData data, bool withStates)
     {

@@ -13,7 +13,7 @@ public enum OID : uint
     Crystal5 = 0x1EBE84, // R0.5
     Crystal6 = 0x1EBE89, // R0.5
     Helper2 = 0x49C7, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x30, Helper type
 }
 
 public enum AID : uint

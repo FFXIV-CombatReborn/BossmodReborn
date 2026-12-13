@@ -6,7 +6,7 @@ public enum OID : uint
     DimCrystal = 0x31CD, // R1.600, spawn during fight
     CorruptedCrystal = 0x31CE, // R1.600, spawn during fight
     SandSphere = 0x31CF, // R4.000, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x6
 }
 
 public enum AID : uint
@@ -57,14 +57,19 @@ class CrystallineStingers(BossModule module) : Components.CastLineOfSightAOE(mod
         var crystals = Module.Enemies((uint)OID.DimCrystal);
         var count = crystals.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var actors = _actorsBuffer;
         actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var c = crystals[i];
             if (!c.IsDead)
+            {
                 actors.Add(c);
+            }
         }
         return CollectionsMarshal.AsSpan(actors);
     }
@@ -78,14 +83,19 @@ class AetherialStingers(BossModule module) : Components.CastLineOfSightAOE(modul
         var crystals = Module.Enemies((uint)OID.CorruptedCrystal);
         var count = crystals.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var actors = _actorsBuffer;
         actors.Clear();
         for (var i = 0; i < count; ++i)
         {
             var c = crystals[i];
             if (!c.IsDead)
+            {
                 actors.Add(c);
+            }
         }
         return CollectionsMarshal.AsSpan(actors);
     }
@@ -100,7 +110,9 @@ class Earthbreaker(BossModule module) : Components.ConcentricAOEs(module, _shape
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.EarthbreakerAOE1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -130,12 +142,20 @@ class Shardstrike(BossModule module) : Components.SpreadFromCastTargets(module, 
             var crystals = Module.Enemies(CE41WithDiremiteAndMain.Crystals);
             var count = crystals.Count;
             if (count == 0)
+            {
                 return;
+            }
+
             var forbidden = new ShapeDistance[count];
             for (var i = 0; i < count; ++i)
+            {
                 forbidden[i] = new SDCircle(crystals[i].Position, 6.6f);
+            }
+
             if (forbidden.Length != 0)
+            {
                 hints.AddForbiddenZone(new SDUnion(forbidden), Spreads[0].Activation);
+            }
         }
     }
 
@@ -143,7 +163,10 @@ class Shardstrike(BossModule module) : Components.SpreadFromCastTargets(module, 
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (!IsSpreadTarget(pc))
+        {
             return;
+        }
+
         var crystals = Module.Enemies(CE41WithDiremiteAndMain.Crystals);
         var count = crystals.Count;
         for (var i = 0; i < count; ++i)
@@ -156,7 +179,9 @@ class Shardstrike(BossModule module) : Components.SpreadFromCastTargets(module, 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (IsSpreadTarget(actor))
+        {
             hints.Add("Spread, avoid intersecting cage hitboxes!");
+        }
     }
 }
 
@@ -167,7 +192,9 @@ class Hailfire(BossModule module) : Components.GenericBaitAway(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (CurrentBaits.Count != 0 && spell.Action.ID == (uint)AID.HailfireAOE)
+        {
             CurrentBaits.RemoveAt(0);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -198,7 +225,7 @@ class CE41WithDiremiteAndMainStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 21)] // bnpcname=9969
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 21)] // bnpcname=9969
 public class CE41WithDiremiteAndMain(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     public static readonly uint[] Crystals = [(uint)OID.DimCrystal, (uint)OID.CorruptedCrystal];
@@ -218,7 +245,9 @@ public class CE41WithDiremiteAndMain(WorldState ws, Actor primary) : BossModule(
         {
             var c = crystals[i];
             if (!c.IsDead)
+            {
                 filteredcrystals.Add(c);
+            }
         }
         Arena.Actors(filteredcrystals, Colors.Object, true);
     }

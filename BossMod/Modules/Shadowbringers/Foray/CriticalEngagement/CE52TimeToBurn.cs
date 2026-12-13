@@ -6,7 +6,7 @@ public enum OID : uint
     Clock = 0x1EB17A, // R0.5
     TimeBomb1 = 0x1EB17B, // R0.5
     TimeBomb2 = 0x1EB1D4, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x23
 }
 
 public enum AID : uint
@@ -58,7 +58,10 @@ sealed class TimeEruptionBombReproduce(BossModule module) : Components.GenericAO
             var countB = _bombs.Count;
             var aoesBLen = countB;
             if (_aoesBBuffer.Length < aoesBLen)
+            {
                 _aoesBBuffer = new AOEInstance[aoesBLen];
+            }
+
             var aoesB = _aoesBBuffer;
             for (var i = 0; i < countB; ++i)
             {
@@ -90,7 +93,10 @@ sealed class TimeEruptionBombReproduce(BossModule module) : Components.GenericAO
     {
         var count = _eruptionSafeSpots.Count;
         for (var i = 0; i < count; ++i)
+        {
             _shapeEruption.Draw(Arena, _eruptionSafeSpots[i], default, Colors.SafeFromAOE);
+        }
+
         base.DrawArenaBackground(pcSlot, pc);
     }
 
@@ -100,7 +106,10 @@ sealed class TimeEruptionBombReproduce(BossModule module) : Components.GenericAO
         {
             case (uint)AID.TimeBomb:
                 if (caster == Module.PrimaryActor)
+                {
                     _bombsActivation = WorldState.FutureTime(23.2d);
+                }
+
                 break;
             case (uint)AID.CrimsonCyclone:
                 _cycloneAOEs.Add(new(_shapeCyclone, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
@@ -133,7 +142,10 @@ sealed class TimeEruptionBombReproduce(BossModule module) : Components.GenericAO
                     }
                 }
                 if (_clocks.Count == 0)
+                {
                     _eruptionStart = default;
+                }
+
                 break;
         }
     }
@@ -141,7 +153,9 @@ sealed class TimeEruptionBombReproduce(BossModule module) : Components.GenericAO
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.Clock)
+        {
             return;
+        }
 
         var delay = state switch
         {
@@ -150,7 +164,9 @@ sealed class TimeEruptionBombReproduce(BossModule module) : Components.GenericAO
             _ => default
         };
         if (delay == default)
+        {
             return;
+        }
 
         _clocks.Add((actor.Position, delay));
         if (_clocks.Count == 9)
@@ -182,7 +198,7 @@ sealed class CE52TimeToBurnStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 26)] // bnpcname=9930
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CriticalEngagement, GroupID = 778, NameID = 26)] // bnpcname=9930
 public sealed class CE52TimeToBurn(WorldState ws, Actor primary) : BossModule(ws, primary, new(-550f, default), new ArenaBoundsSquare(29.5f), onlyLoadIfTargetable: true)
 {
     protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && player.Position.InSquare(Arena.Center, 30f);

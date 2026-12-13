@@ -29,7 +29,9 @@ sealed class EvilEye(BossModule module) : Components.GenericGaze(module, (uint)A
         foreach (var c in _casters)
         {
             if (c.CastInfo is ActorCastInfo ci && actor.Position.InCircleCone(ci.LocXZ, 20.5f, ci.Rotation.ToDirection(), 45f.Degrees()))
+            {
                 _eyes.Add(new(ci.LocXZ, Module.CastFinishAt(ci)));
+            }
         }
         return CollectionsMarshal.AsSpan(_eyes);
     }
@@ -37,13 +39,17 @@ sealed class EvilEye(BossModule module) : Components.GenericGaze(module, (uint)A
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _casters.Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _casters.Remove(caster);
+        }
     }
 }
 
@@ -62,13 +68,17 @@ sealed class DragonBabysitter(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Vedrfolnir() is Actor ved)
+        {
             hints.Add($"Vedrfolnir HP: {ved.PendingHPRatio * 100f:f1}% (minimum 20)", ved.PendingHPRatio < 0.3f);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Vedrfolnir() is Actor ved && ved.PendingHPRatio < 0.25f)
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(WHM.AID.Benediction), ved, ActionQueue.Priority.Medium);
+        }
     }
 }
 
@@ -85,7 +95,7 @@ sealed class Darkscale1States : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "Xan, ported from upstream and modified by LTS", GroupType = BossModuleInfo.GroupType.Fate, GroupID = 868, NameID = 3983)]
+[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Fate, GroupID = 868, NameID = 3983)]
 public sealed class Darkscale1(WorldState ws, Actor primary) : BossModule(ws, primary, new(-202.19f, -504.73f), new ArenaBoundsCircle(25f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

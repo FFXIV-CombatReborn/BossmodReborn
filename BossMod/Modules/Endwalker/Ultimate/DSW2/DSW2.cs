@@ -18,7 +18,7 @@ sealed class P6SwirlingBlizzard(BossModule module) : Components.SimpleAOEs(modul
 sealed class P7Shockwave(BossModule module) : Components.CastCounter(module, (uint)AID.ShockwaveP7);
 sealed class P7AlternativeEnd(BossModule module) : Components.CastCounter(module, (uint)AID.AlternativeEnd);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.BossP2, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 788u, NameID = 11319u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.BossP2, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 788u, NameID = 11319u, PlanLevel = 90)]
 public sealed class DSW2(WorldState ws, Actor primary) : BossModule(ws, primary, BoundsCircle.Center, BoundsCircle)
 {
     public static readonly ArenaBoundsCustom BoundsCircle = new([new Polygon(new(100f, 100f), 21f, 48)]);

@@ -13,7 +13,9 @@ sealed class Spiritcull(BossModule module) : Components.GenericStackSpread(modul
         {
             targets.Add(actor);
             if (Stacks.Count == 0)
+            {
                 Stacks.Add(new(actor, 1.5f, 24, 24, activation: WorldState.FutureTime(5.1d)));
+            }
         }
     }
 
@@ -29,13 +31,17 @@ sealed class Spiritcull(BossModule module) : Components.GenericStackSpread(modul
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (targets.Contains(actor))
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (targets.Contains(actor))
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -49,7 +55,10 @@ sealed class Spiritcull(BossModule module) : Components.GenericStackSpread(modul
             {
                 var target = targets[i];
                 if (target == pc)
+                {
                     continue;
+                }
+
                 var distanceSq = (pc.Position - target.Position).LengthSq();
                 if (distanceSq < minDistanceSq)
                 {

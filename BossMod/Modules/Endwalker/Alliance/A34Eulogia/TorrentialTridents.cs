@@ -9,7 +9,10 @@ sealed class TorrentialTrident(BossModule module) : Components.GenericAOEs(modul
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 5 ? 5 : count;
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         if (count > 1)

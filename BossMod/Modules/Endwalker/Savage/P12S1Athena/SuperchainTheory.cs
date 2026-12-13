@@ -26,7 +26,9 @@ abstract class SuperchainTheory(BossModule module) : BossComponent(module)
         var result = new List<Chain>();
 
         if (Chains == null || Chains.Count == 0)
+        {
             return result;
+        }
 
         var threshold = Chains[0].Activation.AddSeconds(1d);
 
@@ -89,11 +91,17 @@ abstract class SuperchainTheory(BossModule module) : BossComponent(module)
             {
                 case Shape.Circle:
                     if (_shapeCircle.Check(actor.Position, c.Origin))
+                    {
                         hints.Add("GTFO from aoe!");
+                    }
+
                     break;
                 case Shape.Donut:
                     if (_shapeDonut.Check(actor.Position, c.Origin))
+                    {
                         hints.Add("GTFO from aoe!");
+                    }
+
                     break;
                 case Shape.Spread:
                     var posOrigin = c.Origin.Position;

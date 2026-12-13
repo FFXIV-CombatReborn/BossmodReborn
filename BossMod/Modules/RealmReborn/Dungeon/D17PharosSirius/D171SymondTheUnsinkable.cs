@@ -2,7 +2,7 @@ namespace BossMod.RealmReborn.Dungeon.D17PharosSirius.D171SymondTheUnsinkable;
 
 public enum OID : uint
 {
-    SymondTheUnsinkable = 0x8FB,
+    SymondTheUnsinkable = 0x8FB, // R=0.750
     Helper = 0x233C,
     ZombieWarHound = 0x8FC, // R1.650, x?
     CorruptedCrystal = 0x1B2, //1B2/Corrupted Crystal/
@@ -62,7 +62,9 @@ sealed class CorruptingBurst(BossModule module) : Components.GenericBaitAway(mod
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.CorruptingBurst)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)

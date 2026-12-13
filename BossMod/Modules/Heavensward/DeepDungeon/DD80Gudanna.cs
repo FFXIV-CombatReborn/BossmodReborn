@@ -54,7 +54,9 @@ class EncounterHints(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_disabled)
+        {
             return;
+        }
 
         var center = Arena.Center;
         switch (NextAction)
@@ -81,13 +83,18 @@ class EncounterHints(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_disabled)
+        {
             return;
+        }
 
         if (spell.Action.ID is (uint)AID.EclipticMeteor)
+        {
             _disabled = true;
-
+        }
         else if (spell.Action.ID is (uint)AID.Charybdis or (uint)AID.Trounce or (uint)AID.Thunderbolt)
+        {
             ++NumCast;
+        }
 
         if (NumCast == 8)
         {
@@ -99,7 +106,9 @@ class EncounterHints(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_disabled)
+        {
             return;
+        }
 
         switch (NumCast)
         {

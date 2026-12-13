@@ -7,7 +7,7 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // attack, single-target
 
     AntiPersonnelBuild = 27297, // Boss->self, 5.0s cast, single-target, visual
     RingBuild = 27298, // Boss->self, 5.0s cast, single-target, visual
@@ -43,7 +43,9 @@ class BallisticMissile(BossModule module) : Components.GenericAOEs(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (!(Module.PrimaryActor.CastInfo?.IsSpell() ?? false))
+        {
             return;
+        }
 
         var hint = Module.PrimaryActor.CastInfo.Action.ID switch
         {
@@ -52,7 +54,9 @@ class BallisticMissile(BossModule module) : Components.GenericAOEs(module)
             _ => "",
         };
         if (hint.Length > 0)
+        {
             hints.Add(hint);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -107,5 +111,5 @@ class MinervaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10627)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10627)]
 public class Minerva(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

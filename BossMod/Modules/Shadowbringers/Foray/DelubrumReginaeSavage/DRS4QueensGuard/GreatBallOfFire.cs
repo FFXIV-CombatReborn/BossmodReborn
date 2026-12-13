@@ -16,7 +16,10 @@ sealed class GreatBallOfFire(BossModule module) : Components.GenericAOEs(module)
         var countB = _bigFlames.Count;
         var aoesLen = countS + countB;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         for (var i = 0; i < countS; ++i)
@@ -35,6 +38,8 @@ sealed class GreatBallOfFire(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.BurnSmall or (uint)AID.BurnBig)
+        {
             ++NumCasts;
+        }
     }
 }

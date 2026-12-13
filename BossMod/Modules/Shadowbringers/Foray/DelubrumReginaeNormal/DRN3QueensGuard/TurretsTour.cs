@@ -18,7 +18,10 @@ sealed class TurretsTour(BossModule module) : Components.GenericAOEs(module)
             var turrets = Module.Enemies((uint)OID.AutomaticTurret);
             var count = turrets.Count;
             if (_aoes.Count != count / 2)
+            {
                 return;
+            }
+
             for (var i = 0; i < count; ++i)
             {
                 var t = turrets[i];
@@ -28,7 +31,10 @@ sealed class TurretsTour(BossModule module) : Components.GenericAOEs(module)
                 for (var j = 0; j < count; ++j)
                 {
                     if (i == j)
+                    {
                         continue; // Exclude the current turret itself
+                    }
+
                     var potentialTarget = turrets[j];
 
                     if (potentialTarget.Position.InRect(t.Position, t.Rotation, 50f, default, 0.1f)) // full half width of 3 gives false positives

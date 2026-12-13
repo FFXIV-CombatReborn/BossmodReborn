@@ -82,7 +82,9 @@ sealed class Explosion(BossModule module) : Components.GenericAOEs(module, (uint
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (actor.OID == (uint)OID.Bomb && animState1 == 1)
+        {
             _bombs.Add((actor, WorldState.FutureTime(4d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -99,8 +101,12 @@ sealed class Explosion(BossModule module) : Components.GenericAOEs(module, (uint
     private void Remove(Actor actor)
     {
         for (var i = _bombs.Count - 1; i >= 0; --i)
+        {
             if (_bombs[i].Bomb == actor)
+            {
                 _bombs.RemoveAt(i);
+            }
+        }
     }
 }
 

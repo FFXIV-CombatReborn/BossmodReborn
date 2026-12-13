@@ -4,7 +4,7 @@ public enum OID : uint
 {
     ForgivenTreachery = 0x4609, // R14.0
     BoundsOfIndulgence = 0x460A, // R4.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x31, Helper type
 }
 
 public enum AID : uint

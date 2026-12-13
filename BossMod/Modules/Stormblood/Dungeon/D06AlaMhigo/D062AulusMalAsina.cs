@@ -7,7 +7,7 @@ public enum OID : uint
     PrototypeBit2 = 0x1BA8, // R0.6
     EmptyVessel = 0x1BAF, // R0.5
     OutOfBodyPhase = 0x1DD8, // R3.0
-    Helper = 0x18D6
+    Helper = 0x18D6 // R=0.500
 }
 
 public enum AID : uint
@@ -38,6 +38,11 @@ public enum TetherID : uint
     MindJack = 45 // EmptyVessel->player
 }
 
+public enum IconID : uint
+{
+    Icon96 = 96, // player
+}
+
 class AetherochemicalGrenado(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AetherochemicalGrenado, 8f);
 class IntegratedAetheromodulator(BossModule module) : Components.SimpleAOEs(module, (uint)AID.IntegratedAetheromodulator, new AOEShapeDonut(11.4f, 15.6f));
 class MagitekRay(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MagitekRay, new AOEShapeRect(45.6f, 1f));
@@ -50,7 +55,9 @@ class MindJack(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.MindJack)
+        {
             _tethers.Add(new(source.Position, tether.Target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
@@ -75,7 +82,10 @@ class MindJack(BossModule module) : BossComponent(module)
     {
         var count = _tethers.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var id = actor.InstanceID;
         for (var i = 0; i < count; ++i)
         {

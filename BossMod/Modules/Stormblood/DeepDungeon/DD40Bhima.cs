@@ -28,7 +28,9 @@ class Windage(BossModule module) : Components.Voidzone(module, 6f, GetVoidzones)
         var enemies = module.Enemies((uint)OID.Whirlwind);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -36,7 +38,9 @@ class Windage(BossModule module) : Components.Voidzone(module, 6f, GetVoidzones)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -55,5 +59,5 @@ class DD40BhimaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 543, NameID = 7483)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 543, NameID = 7483)]
 public class DD40Bhima(WorldState ws, Actor primary) : HoHArena1(ws, primary);

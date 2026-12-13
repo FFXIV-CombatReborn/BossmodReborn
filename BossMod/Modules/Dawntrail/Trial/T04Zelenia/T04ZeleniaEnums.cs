@@ -6,7 +6,7 @@ public enum OID : uint
     BriarThorn1 = 0x47C4, // R1.0
     BriarThorn2 = 0x47C5, // R0.5
     RosebloodDrop = 0x485B, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -81,4 +81,9 @@ public enum IconID : uint
 {
     Shock = 581, // player->self
     StockBreak = 590 // player->self
+}
+
+public enum TetherID : uint
+{
+    RosebloodDrop = 197, // Boss->RosebloodDrop
 }

@@ -15,7 +15,10 @@ sealed class NorthernCross(BossModule module) : Components.GenericAOEs(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (index != 0x03)
+        {
             return;
+        }
+
         var pos = state switch
         {
             0x00200010u => new(131.487f, 107.988f),

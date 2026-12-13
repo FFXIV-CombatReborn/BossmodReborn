@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x469E, // R5.0
     Chatterbird = 0x469F, // R0.9
     Deathwall = 0x4864, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x20, Helper type
 }
 
 public enum AID : uint
@@ -42,6 +42,11 @@ public enum IconID : uint
 public enum SID : uint
 {
     LightningCrossing = 2193 // none->Boss, extra=0x350/0x351 => 350 is card, 351 is intercard
+}
+
+public enum TetherID : uint
+{
+    Purple = 17, // Boss->Chatterbird
 }
 
 sealed class LightningCrossingMammothBoltEpicenterShock(BossModule module) : Components.GenericAOEs(module)

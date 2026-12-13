@@ -20,10 +20,10 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    RightwardWhimsy = 2840,
-    LeftwardWhimsy = 2841,
-    BackwardWhimsy = 2842,
-    ForwardWhimsy = 2958
+    RightwardWhimsy = 2840, // Seized with the urge to face right.
+    LeftwardWhimsy = 2841, // Seized with the urge to face left.
+    BackwardWhimsy = 2842, // Seized with the urge to face backward.
+    ForwardWhimsy = 2958 // Seized with the urge to face forward.
 }
 
 class PrincessThrenody(BossModule module) : Components.GenericAOEs(module)
@@ -56,7 +56,9 @@ class PrincessThrenody(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PrincessThrenodyResolve)
+        {
             _activation = default;
+        }
     }
 
     private Angle ThrenodyDirection()
@@ -94,5 +96,5 @@ class MoussePrincessStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10630)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Hunt, GroupID = (uint)BossModuleInfo.HuntRank.A, NameID = 10630)]
 public class MoussePrincess(WorldState ws, Actor primary) : SimpleBossModule(ws, primary);

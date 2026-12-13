@@ -7,7 +7,7 @@ public enum OID : uint
     Shadow = 0x25E9, // R13.5
     Ozmasphere = 0x25EA, // R1.0
     ArsenalUrolith = 0x25EB, // R3.0
-    Helper = 0x2629
+    Helper = 0x2629 // R0.500, x12, mixed types
 }
 
 public enum AID : uint

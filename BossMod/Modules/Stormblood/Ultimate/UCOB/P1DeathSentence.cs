@@ -9,7 +9,9 @@ sealed class P1DeathSentence(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_caster == null || _caster.TargetID != _targetId)
+        {
             return;
+        }
 
         if (actor.InstanceID == _targetId)
         {

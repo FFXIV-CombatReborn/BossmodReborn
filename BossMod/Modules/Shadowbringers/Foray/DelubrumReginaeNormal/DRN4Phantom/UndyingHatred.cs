@@ -7,7 +7,10 @@ sealed class UndyingHatred(BossModule module) : Components.SimpleKnockbacks(modu
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         var count = _aoe.Lines.Count;
         var center = Arena.Center;
         ref readonly var c = ref Casters.Ref(0);
@@ -39,7 +42,9 @@ sealed class UndyingHatred(BossModule module) : Components.SimpleKnockbacks(modu
         {
             ref readonly var aoe = ref aoes[i];
             if (aoe.Color == Colors.Danger && aoe.Check(pos))
+            {
                 return true;
+            }
         }
         return !Arena.InBounds(pos);
     }

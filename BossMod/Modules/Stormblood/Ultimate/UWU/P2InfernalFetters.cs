@@ -17,7 +17,9 @@ sealed class P2InfernalFetters(BossModule module) : BossComponent(module)
             var from = Raid[Fetters.LowestSetBit()];
             var to = Raid[Fetters.HighestSetBit()];
             if (from != null && to != null)
+            {
                 Arena.AddLine(from.Position, to.Position, _fettersStrength > 1 ? 0 : Colors.Safe);
+            }
         }
     }
 

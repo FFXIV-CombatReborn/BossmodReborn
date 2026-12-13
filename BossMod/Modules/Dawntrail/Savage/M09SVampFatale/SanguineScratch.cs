@@ -22,7 +22,9 @@ sealed class BreakdownWing(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_aoes.Count == 0)
+        {
             return [];
+        }
 
         // make it only show closer to activation? no need to show too early
         return CollectionsMarshal.AsSpan(_aoes);
@@ -31,7 +33,9 @@ sealed class BreakdownWing(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (actor.OID != (uint)OID.VampetteFatale)
+        {
             return;
+        }
 
         if (status.ID == (uint)SID._Gen_2056)
         {
@@ -91,14 +95,20 @@ sealed class BreakdownWing(BossModule module) : Components.GenericAOEs(module)
             var slot = Raid.FindSlot(source.InstanceID);
 
             if (slot == -1)
+            {
                 return;
+            }
 
             var actor = WorldState.Actors.Find(tether.Target);
             if (actor == null)
+            {
                 return;
+            }
 
             if (actor.OID != (uint)OID.VampetteFatale)
+            {
                 return;
+            }
 
             _vampTethered[slot] = actor;
         }
@@ -108,18 +118,24 @@ sealed class BreakdownWing(BossModule module) : Components.GenericAOEs(module)
     {
         base.DrawArenaBackground(pcSlot, pc);
         if (_vamps.Count == 0)
+        {
             return;
+        }
 
         var tethered = _vampTethered[pcSlot];
         if (tethered == null)
+        {
             return;
+        }
 
         var danger = pc.DistanceToPoint(tethered.Position) > _vampRadius;
 
         for (var i = 0; i < _vamps.Count; ++i)
         {
             if (tethered.InstanceID == _vamps[i].Actor.InstanceID)
+            {
                 Arena.ZoneCircleOutline(_vamps[i].Actor.Position, _vampRadius, danger ? Colors.Danger : Colors.Safe, 2f);
+            }
         }
 
         Arena.AddLine(pc.Position, tethered.Position, danger ? Colors.Danger : Colors.Safe, 1f);
@@ -128,11 +144,15 @@ sealed class BreakdownWing(BossModule module) : Components.GenericAOEs(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_vamps.Count == 0)
+        {
             return;
+        }
 
         var tethered = _vampTethered[slot];
         if (tethered == null)
+        {
             return;
+        }
 
         if (actor.DistanceToPoint(tethered.Position) > _vampRadius)
         {
@@ -143,16 +163,22 @@ sealed class BreakdownWing(BossModule module) : Components.GenericAOEs(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_vamps.Count == 0)
+        {
             return;
+        }
 
         if (_vampTethered[slot] == null)
+        {
             return;
+        }
 
         hints.GoalZones.Add(AIHints.GoalSingleTarget(_vampTethered[slot]!.Position, 7f, 10f));
 
         // ignore blasts until scratches are done
         if (_scratch.ActiveAOEs(slot, actor).Length != 0)
+        {
             return;
+        }
 
         base.AddAIHints(slot, actor, assignment, hints);
     }

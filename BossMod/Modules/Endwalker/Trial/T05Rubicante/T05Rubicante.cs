@@ -87,10 +87,16 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_activation == default)
+        {
             return [];
+        }
+
         _aoes[0] = AOEFromDirection(_dirInner);
         if (_dirInnerExtra == _dirInner)
+        {
             return _aoes.AsSpan(0, 1);
+        }
+
         _aoes[1] = AOEFromDirection(_dirInnerExtra);
         return _aoes;
     }
@@ -98,7 +104,10 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.Pattern)
+        {
             return;
+        }
+
         switch (actor.OID)
         {
             case (uint)OID.CircleOfPurgatoryInner:
@@ -129,9 +138,15 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
                 var aoes = ActiveAOEs(default, caster);
                 var matched = false;
                 for (var i = 0; i < aoes.Length; ++i)
+                {
                     matched |= aoes[i].Origin.AlmostEqual(spell.LocXZ, 1f);
+                }
+
                 if (!matched)
+                {
                     ReportError($"Predicted fireball exit does not match the cast at {spell.LocXZ}");
+                }
+
                 break;
         }
     }
@@ -154,7 +169,10 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
             _ => 0
         };
         if (dir == 0)
+        {
             return;
+        }
+
         switch (index)
         {
             case 1:
@@ -175,9 +193,15 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
     private int TransformByMiddle(int index)
     {
         if (index == _midIncrement)
+        {
             return NormalizeDirectionIndex(index + 1);
+        }
+
         if (index == _midDecrement)
+        {
             return NormalizeDirectionIndex(index - 1);
+        }
+
         return index;
     }
 
@@ -200,13 +224,17 @@ sealed class ArchInferno(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ArchInferno)
+        {
             _aoe = [new(_shape, caster.Position, default, Module.CastFinishAt(spell))];
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.RadialFlagrationAOE)
+        {
             _aoe = [];
+        }
     }
 }
 
@@ -276,5 +304,5 @@ sealed class T05RubicanteStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and improved by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 886, NameID = 12054)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 886, NameID = 12054)]
 public sealed class T05Rubicante(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f));

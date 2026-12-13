@@ -5,7 +5,7 @@ public enum OID : uint
     GuardianArkveld = 0x48E2, // R7.800
     SmallCrystal = 0x48E3, // R0.700, cracked crystal
     BigCrystal = 0x48E4, // R1.200, cracked crystal
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -35,7 +35,7 @@ sealed class AquaBall(BossModule module) : Components.SimpleAOEs(module, (uint)A
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.DaryaTheSeaMaid, Contributors = "Equilius, xan, LTS", Category = BossModuleInfo.Category.VariantCriterion, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1079u, NameID = 14291u, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.DaryaTheSeaMaid, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Equilius, LTS, gynorhino)", Category = BossModuleInfo.Category.VariantCriterion, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1079u, NameID = 14291u, PlanLevel = 100)]
 public sealed class C011DaryaTheSeaMaid(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaCenter, new ArenaBoundsSquare(20f))
 {
     public static readonly WPos ArenaCenter = new(375f, 530f);

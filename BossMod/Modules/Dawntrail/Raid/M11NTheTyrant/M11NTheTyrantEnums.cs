@@ -5,12 +5,12 @@ public enum OID : uint
 {
     TheTyrant = 0x4AEE, // not targetable r3
     Boss = 0x4AE8,   // targetable r5
-    Helper = 0x233C,
-    Comet = 0x4AE9,
+    Helper = 0x233C, // R0.500, x?, Helper type
+    Comet = 0x4AE9, // R2.160, x?
     Axe = 0x4AF0,   // aoe
     Scythe = 0x4AF1,  // inverted aoe
     Sword = 0x4AF2,  // Cross centered on the tyrant
-    Maelstrom = 0x4AEB,
+    Maelstrom = 0x4AEB, // R1.000, x?
 }
 
 /* Abilities */

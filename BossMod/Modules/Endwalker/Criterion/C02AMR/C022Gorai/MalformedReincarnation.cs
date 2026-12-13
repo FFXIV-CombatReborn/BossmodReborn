@@ -28,7 +28,9 @@ sealed class MalformedPrayer2(BossModule module) : Components.GenericTowers(modu
                 }
             }
             if (nearTower || Raid.WithoutSlot(false, true, true).AnyInRadiusExcluding(actor, TowerRadius * 2f))
+            {
                 hints.Add("Bait away from other towers!");
+            }
         }
         base.AddHints(slot, actor, hints);
     }
@@ -37,8 +39,12 @@ sealed class MalformedPrayer2(BossModule module) : Components.GenericTowers(modu
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (!_baitsDone)
+        {
             foreach (var p in Raid.WithoutSlot(false, true, true))
+            {
                 Arena.ZoneCircleOutline(p.Position, TowerRadius, Colors.Danger);
+            }
+        }
     }
 
     public override void OnActorCreated(Actor actor)
@@ -97,7 +103,9 @@ sealed class MalformedPrayer2(BossModule module) : Components.GenericTowers(modu
             _ => -1
         };
         if (blueSlot >= 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             _playerBlue[slot, blueSlot] = true;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
@@ -116,18 +124,28 @@ sealed class MalformedPrayer2(BossModule module) : Components.GenericTowers(modu
             ++NumCasts;
             var index = Towers.FindIndex(t => t.Position.AlmostEqual(caster.Position, 1f));
             if (index >= 0)
+            {
                 Towers.RemoveAt(index);
+            }
             else
+            {
                 ReportError($"Failed to find at {caster.Position}");
+            }
+
             if ((NumCasts & 3) == 0)
+            {
                 EnableNextTowers();
+            }
         }
     }
 
     private void AddTower(WPos position, bool blue)
     {
         if (blue)
+        {
             _blueTowers.Set(Towers.Count);
+        }
+
         Towers.Add(new(position, TowerRadius, 0, 0, new(0xF)));
     }
 
@@ -136,8 +154,13 @@ sealed class MalformedPrayer2(BossModule module) : Components.GenericTowers(modu
         var blueSlot = NumCasts / 4 + 1;
         BitMask forbiddenOrange = default;
         foreach (var (slot, _) in Raid.WithSlot(true, true, true))
+        {
             if (_playerBlue[slot, blueSlot])
+            {
                 forbiddenOrange.Set(slot);
+            }
+        }
+
         var forbiddenBlue = forbiddenOrange ^ new BitMask(0xF);
         for (int i = 0, limit = Math.Min(4, Towers.Count); i < limit; ++i)
         {

@@ -11,7 +11,10 @@ sealed class TorrentialTridentAOE(BossModule module) : Components.GenericAOEs(mo
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 5 ? 5 : count;
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         if (count > 1)
@@ -32,7 +35,10 @@ sealed class TorrentialTridentAOE(BossModule module) : Components.GenericAOEs(mo
             case (uint)AID.TorrentialTridentAOE:
                 ++NumCasts;
                 if (AOEs.Count != 0)
+                {
                     AOEs.RemoveAt(0);
+                }
+
                 break;
         }
     }

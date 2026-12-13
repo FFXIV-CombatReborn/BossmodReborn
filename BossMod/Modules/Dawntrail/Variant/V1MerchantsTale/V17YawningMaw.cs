@@ -4,7 +4,7 @@ public enum OID : uint
 {
     YawningMaw = 0x4AB2,
     Gems = 0x4ACD,
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, Helper type
 }
 
 public enum AID : uint

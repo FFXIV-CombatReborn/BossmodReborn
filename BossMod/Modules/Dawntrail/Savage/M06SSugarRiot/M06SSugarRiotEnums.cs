@@ -18,7 +18,7 @@ public enum OID : uint
     SweetShot = 0x47A2, // R1.5
     TempestPiece = 0x47A3, // R0.8
     MousseDripVoidzone = 0x1EBD92, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x17-35, Helper type
 }
 
 public enum AID : uint

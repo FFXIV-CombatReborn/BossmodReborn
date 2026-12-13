@@ -12,7 +12,9 @@ sealed class IdyllicDreamArena(BossModule module) : Components.GenericAOEs(modul
     public override void OnMapEffect(byte index, uint state)
     {
         if (index != 0x21)
+        {
             return;
+        }
 
         switch (state)
         {
@@ -88,7 +90,9 @@ sealed class ArcadianArcanum(BossModule module) : Components.UniformStackSpread(
         if (spell.Action.ID == (uint)AID.ArcadianArcanumCast)
         {
             foreach (var p in Raid.WithoutSlot())
+            {
                 AddSpread(p, Module.CastFinishAt(spell, 1.4d));
+            }
         }
     }
 
@@ -131,7 +135,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (state != 0x00010002u)
+        {
             return;
+        }
 
         var element = actor.OID switch
         {
@@ -143,7 +149,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         };
 
         if (element != default)
+        {
             Meteors.Add(new(actor, element));
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -152,7 +160,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         {
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 _lightVuln.Set(slot);
+            }
         }
     }
 
@@ -183,7 +193,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.CosmicKiss)
+        {
             return;
+        }
 
         ++NumCasts;
         Towers.Clear();
@@ -247,17 +259,25 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
             {
                 var slot = slots[i];
                 if (slot < 0)
+                {
                     continue;
+                }
 
                 var player = Raid[slot];
                 if (player == null)
+                {
                     continue;
+                }
 
                 var pos = player.Position;
                 if (pos.InCircle(new WPos(86f, 100f), 10f))
+                {
                     actualWestSlots.Add(slot);
+                }
                 else if (pos.InCircle(new WPos(114f, 100f), 10f))
+                {
                     actualEastSlots.Add(slot);
+                }
             }
 
             // Only adjust if we have exactly 4 players on each platform
@@ -286,9 +306,13 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
             var isNorth = pos.Z < 100f;
 
             if (isWest)
+            {
                 westTowers.Add((i, m, isNorth));
+            }
             else
+            {
                 eastTowers.Add((i, m, isNorth));
+            }
         }
 
         // Sort towers: closer to boss (closer to center X) first, then by element type
@@ -356,9 +380,13 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
             var isNorth = pos.Z < 100f;
 
             if (isWest)
+            {
                 westTowers.Add((i, m, isNorth));
+            }
             else
+            {
                 eastTowers.Add((i, m, isNorth));
+            }
         }
 
         // Sort towers by distance to center
@@ -406,28 +434,42 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
                 // Support role
                 roles.SupportCount++;
                 if (roles.SupportSlots[0] < 0)
+                {
                     roles.SupportSlots[0] = slot;
+                }
                 else if (roles.SupportSlots[1] < 0)
+                {
                     roles.SupportSlots[1] = slot;
+                }
                 else
+                {
                     roles.Valid = false; // More than 2 supports
+                }
             }
             else if (slot == m1Slot || slot == m2Slot || slot == r1Slot || slot == r2Slot)
             {
                 // DPS role
                 roles.DPSCount++;
                 if (roles.DPSSlots[0] < 0)
+                {
                     roles.DPSSlots[0] = slot;
+                }
                 else if (roles.DPSSlots[1] < 0)
+                {
                     roles.DPSSlots[1] = slot;
+                }
                 else
+                {
                     roles.Valid = false; // More than 2 DPS
+                }
             }
         }
 
         // Validate we have exactly 2 supports and 2 DPS
         if (roles.SupportCount != 2 || roles.DPSCount != 2)
+        {
             roles.Valid = false;
+        }
 
         return roles;
     }
@@ -491,9 +533,13 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         {
             var tower = towers[i];
             if (Math.Abs(tower.meteor.Actor.PosRot.X - 100f) < 10f)
+            {
                 closeTowers.Add(tower);
+            }
             else
+            {
                 farTowers.Add(tower);
+            }
         }
 
         if (closeTowers.Count != 2 || farTowers.Count != 2)
@@ -501,9 +547,14 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
             closeTowers.Clear();
             farTowers.Clear();
             for (var i = 0; i < 2 && i < towers.Count; ++i)
+            {
                 closeTowers.Add(towers[i]);
+            }
+
             for (var i = 2; i < towers.Count; ++i)
+            {
                 farTowers.Add(towers[i]);
+            }
         }
 
         // Find north/south in each group
@@ -516,18 +567,26 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         {
             var tower = closeTowers[i];
             if (tower.isNorth)
+            {
                 closeNorthList.Add(tower);
+            }
             else
+            {
                 closeSouthList.Add(tower);
+            }
         }
 
         for (var i = 0; i < farTowers.Count; ++i)
         {
             var tower = farTowers[i];
             if (tower.isNorth)
+            {
                 farNorthList.Add(tower);
+            }
             else
+            {
                 farSouthList.Add(tower);
+            }
         }
 
         if (closeNorthList.Count == 0 || closeSouthList.Count == 0 ||
@@ -627,9 +686,13 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         {
             var tower = towers[i];
             if (Math.Abs(tower.meteor.Actor.PosRot.X - 100f) < 10f)
+            {
                 closeTowers.Add(tower);
+            }
             else
+            {
                 farTowers.Add(tower);
+            }
         }
 
         if (closeTowers.Count != 2 || farTowers.Count != 2)
@@ -638,9 +701,14 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
             closeTowers.Clear();
             farTowers.Clear();
             for (var i = 0; i < 2 && i < towers.Count; ++i)
+            {
                 closeTowers.Add(towers[i]);
+            }
+
             for (var i = 2; i < towers.Count; ++i)
+            {
                 farTowers.Add(towers[i]);
+            }
         }
 
         // Find north and south towers in each group
@@ -653,18 +721,26 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         {
             var tower = closeTowers[i];
             if (tower.isNorth)
+            {
                 closeNorthList.Add(tower);
+            }
             else
+            {
                 closeSouthList.Add(tower);
+            }
         }
 
         for (var i = 0; i < farTowers.Count; ++i)
         {
             var tower = farTowers[i];
             if (tower.isNorth)
+            {
                 farNorthList.Add(tower);
+            }
             else
+            {
                 farSouthList.Add(tower);
+            }
         }
 
         if (closeNorthList.Count == 0 || closeSouthList.Count == 0 ||
@@ -707,7 +783,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
     private bool ShouldSwap(int slot, int initialTower, int partnerTower)
     {
         if (initialTower < 0 || initialTower >= Towers.Count)
+        {
             return false;
+        }
 
         var tower = Towers[initialTower];
 
@@ -749,7 +827,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         base.DrawArenaBackground(pcSlot, pc);
 
         if (!DrawIcons)
+        {
             return;
+        }
 
         var meteors = CollectionsMarshal.AsSpan(Meteors);
         for (var i = 0; i < meteors.Length; ++i)
@@ -769,7 +849,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         {
             var tower = Towers[assignedTower];
             if (tower.Shape is AOEShapeCircle circle)
+            {
                 Arena.ZoneCircleOutline(tower.Position, circle.Radius, Colors.Safe, 2f);
+            }
         }
     }
 
@@ -780,7 +862,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
     public override ReadOnlySpan<Tower> ActiveTowers(int slot, Actor actor)
     {
         if (!DrawIcons || Towers.Count == 0 || _assignedTowers[slot] < 0)
+        {
             return base.ActiveTowers(slot, actor);
+        }
 
         var assignedTower = _assignedTowers[slot];
 
@@ -853,7 +937,9 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         var playerTower = _assignedTowers[playerSlot];
 
         if (pcTower < 0 || playerTower < 0)
+        {
             return PlayerPriority.Normal;
+        }
 
         if (pcTower == playerTower)
         {
@@ -868,7 +954,10 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
     public int GetAssignedTower(int slot)
     {
         if (slot < 0 || slot >= _assignedTowers.Length)
+        {
             return -1;
+        }
+
         return _assignedTowers[slot];
     }
 }
@@ -882,14 +971,20 @@ sealed class IdyllicDreamWindTower(BossModule module) : Components.GenericKnockb
     public override void Update()
     {
         if (_initialized)
+        {
             return;
+        }
 
         _meteor ??= Module.FindComponent<IdyllicDreamElementalMeteor>();
         if (_meteor == null)
+        {
             return;
+        }
 
         if (_meteor.Towers.Count == 0 || _meteor.Meteors.Count == 0)
+        {
             return;
+        }
 
         var activation = _meteor.Towers[0].Activation;
         var meteors = CollectionsMarshal.AsSpan(_meteor.Meteors);
@@ -898,7 +993,9 @@ sealed class IdyllicDreamWindTower(BossModule module) : Components.GenericKnockb
         {
             ref var m = ref meteors[i];
             if (m.Element != Element.Wind)
+            {
                 continue;
+            }
 
             _knockbacks.Add(new Knockback(
                 origin: m.Actor.Position,
@@ -919,7 +1016,9 @@ sealed class IdyllicDreamWindTower(BossModule module) : Components.GenericKnockb
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.LindwurmsDarkII)
+        {
             return;
+        }
 
         _knockbacks.Clear();
         _initialized = false;
@@ -956,10 +1055,14 @@ sealed class IdyllicDreamLindwurmsDarkII(BossModule module) : Components.Generic
         {
             _meteor ??= Module.FindComponent<IdyllicDreamElementalMeteor>();
             if (_meteor == null)
+            {
                 return;
+            }
 
             if (_meteor.Towers.Count == 0 || _meteor.Meteors.Count == 0)
+            {
                 return;
+            }
 
             var activation = _meteor.Towers[0].Activation;
             var meteors = CollectionsMarshal.AsSpan(_meteor.Meteors);
@@ -968,7 +1071,9 @@ sealed class IdyllicDreamLindwurmsDarkII(BossModule module) : Components.Generic
             {
                 ref var m = ref meteors[i];
                 if (m.Element != Element.Dark)
+                {
                     continue;
+                }
 
                 _sources.Add((m.Actor, activation));
             }
@@ -980,7 +1085,9 @@ sealed class IdyllicDreamLindwurmsDarkII(BossModule module) : Components.Generic
 
         // Stop showing baits after activation time has passed
         if (_sources.Count > 0 && WorldState.CurrentTime >= _sources[0].Activation)
+        {
             return;
+        }
 
         var count = _sources.Count;
         var party = Raid.WithoutSlot(true, true, true);
@@ -991,10 +1098,14 @@ sealed class IdyllicDreamLindwurmsDarkII(BossModule module) : Components.Generic
             // closest player in 3y circle
             var target = ClosestTo(party, src.Position);
             if (target == null)
+            {
                 continue;
+            }
 
             if (!target.Position.InCircle(src.Position, 3))
+            {
                 continue;
+            }
 
             CurrentBaits.Add(new(src, target, DarkRect, activation));
         }
@@ -1026,21 +1137,29 @@ sealed class IdyllicDreamDoom(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.Doom)
+        {
             return;
+        }
 
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             _doomSlots.Set(slot);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.Doom)
+        {
             return;
+        }
 
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             _doomSlots.Clear(slot);
+        }
     }
 
     // --------------------------------------------------------
@@ -1050,20 +1169,28 @@ sealed class IdyllicDreamDoom(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!actor.Class.CanEsuna())
+        {
             return;
+        }
 
         var mask = _doomSlots;
         if (mask.None())
+        {
             return;
+        }
 
         for (var i = 0; i < PartyState.MaxAllies; ++i)
         {
             if (!mask[i])
+            {
                 continue;
+            }
 
             var target = Raid[i];
             if (target == null || target.PendingDispels.Count != 0)
+            {
                 continue;
+            }
 
             hints.Add($"Cleanse {target.Name}!");
             break; // only need one warning
@@ -1078,16 +1205,22 @@ sealed class IdyllicDreamDoom(BossModule module) : BossComponent(module)
     {
         var mask = _doomSlots;
         if (mask.None())
+        {
             return;
+        }
 
         for (var i = 0; i < PartyState.MaxAllies; ++i)
         {
             if (!mask[i])
+            {
                 continue;
+            }
 
             var target = Raid[i];
             if (target == null || target.PendingDispels.Count != 0)
+            {
                 continue;
+            }
 
             hints.ShouldCleanse.Set(i);
         }
@@ -1105,13 +1238,19 @@ sealed class IdyllicDreamDoom(BossModule module) : BossComponent(module)
         ref uint customColor)
     {
         if (!pc.Class.CanEsuna())
+        {
             return PlayerPriority.Normal;
+        }
 
         if (!_doomSlots[playerSlot])
+        {
             return PlayerPriority.Normal;
+        }
 
         if (player.PendingDispels.Count != 0)
+        {
             return PlayerPriority.Normal;
+        }
 
         return PlayerPriority.Critical;
     }
@@ -1129,23 +1268,31 @@ sealed class IdyllicDreamHotBlooded : Components.StayMove
     {
         var meteorComp = module.FindComponent<IdyllicDreamElementalMeteor>();
         if (meteorComp == null)
+        {
             return;
+        }
 
         if (meteorComp.Towers.Count > 0)
+        {
             _activation = meteorComp.Towers[0].Activation;
+        }
 
         var meteors = CollectionsMarshal.AsSpan(meteorComp.Meteors);
         for (var i = 0; i < meteors.Length; ++i)
         {
             if (meteors[i].Element == Element.Fire)
+            {
                 _sources.Add(meteors[i].Actor);
+            }
         }
     }
 
     public override void Update()
     {
         if (_resolved || _activation == default)
+        {
             return;
+        }
 
         var sources = CollectionsMarshal.AsSpan(_sources);
         var sourceCount = sources.Length;
@@ -1185,23 +1332,31 @@ sealed class IdyllicDreamHotBlooded : Components.StayMove
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.HotBlooded)
+        {
             return;
+        }
 
         _resolved = true;
 
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             ClearState(slot, PriorityHotBlooded);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID != (uint)SID.HotBlooded)
+        {
             return;
+        }
 
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
+        {
             ClearState(slot, PriorityHotBlooded);
+        }
     }
 }
 
@@ -1243,7 +1398,9 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot < 0)
+        {
             return;
+        }
 
         switch (status.ID)
         {
@@ -1309,7 +1466,9 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
                 foreach (var player in Raid.WithoutSlot(true, true, true))
                 {
                     if (player == s.Source)
+                    {
                         continue;
+                    }
 
                     var dist = (player.Position - sourcePos).LengthSq();
                     if (dist < minDist)
@@ -1337,13 +1496,17 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
         // Get shared state to retrieve tower assignments
         var sharedState = Module.FindComponent<IdyllicDreamSharedState>();
         if (sharedState == null)
+        {
             return;
+        }
 
         foreach (var (slot, actor) in Raid.WithSlot(true, true, true))
         {
             var (towerIndex, element, position) = sharedState.GetTowerSoak(slot);
             if (towerIndex < 0)
+            {
                 continue; // No tower assignment found
+            }
 
             // Determine platform based on player's CURRENT position (after knockback)
             var isWest = actor.Position.X < 100;
@@ -1387,7 +1550,9 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
         {
             var dist = (actor.Position - assignedPos).Length();
             if (dist > 1.5f)
+            {
                 hints.Add($"Go to assigned position!");
+            }
         }
     }
 
@@ -1407,7 +1572,9 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.LindwurmsThunderII)
+        {
             return;
+        }
 
         NumCasts++;
         _sources.Clear();

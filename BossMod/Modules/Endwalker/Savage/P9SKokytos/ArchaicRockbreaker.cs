@@ -61,14 +61,20 @@ sealed class ArchaicRockbreakerPairs : Components.UniformStackSpread
     public ArchaicRockbreakerPairs(BossModule module) : base(module, 6f, default, 2)
     {
         foreach (var p in Raid.WithoutSlot(true, true, true))
+        {
             if (p.Class.IsSupport())
+            {
                 AddStack(p, WorldState.FutureTime(7.8f));
+            }
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ArchaicRockbreakerPairs)
+        {
             Stacks.Clear();
+        }
     }
 }
 
@@ -89,9 +95,14 @@ sealed class ArchaicRockbreakerCombination(BossModule module) : Components.Gener
         var safespots = SafeSpots();
         var count = safespots.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < count; ++i)
+        {
             movementHints.Add(actor.Position, safespots[i], Colors.Safe);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -134,7 +145,9 @@ sealed class ArchaicRockbreakerCombination(BossModule module) : Components.Gener
     {
         ++NumCasts;
         if (_aoes.Count != 0)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     private List<WPos> SafeSpots()
@@ -144,7 +157,10 @@ sealed class ArchaicRockbreakerCombination(BossModule module) : Components.Gener
             var safespots = new ArcList(_aoes[0].Origin, _shapeOut.Radius + 0.25f);
             var spots = new List<WPos>();
             foreach (var f in forbidden.ActiveCasters)
+            {
                 safespots.ForbidCircle(f.Origin, 8);
+            }
+
             if (safespots.Forbidden.Segments.Count > 0)
             {
                 foreach (var a in safespots.Allowed(default))
@@ -164,12 +180,16 @@ sealed class ArchaicDemolish(BossModule module) : Components.UniformStackSpread(
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ArchaicDemolish)
+        {
             AddStacks(Array.FindAll(Raid.WithoutSlot(true, true, true), a => a.Role == Role.Healer), Module.CastFinishAt(spell, 1.2d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ArchaicDemolishAOE)
+        {
             Stacks.Clear();
+        }
     }
 }

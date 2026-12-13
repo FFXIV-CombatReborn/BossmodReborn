@@ -4,8 +4,8 @@ public enum OID : uint
 {
     // Common
     // Path 1
-    PariOfPlenty = 0x4A68,
-    Helper = 0x233C,
+    PariOfPlenty = 0x4A68, // R5.016, x?
+    Helper = 0x233C, // R0.500, x?, Helper type
     _Gen_Actor1e8fb8 = 0x1E8FB8, // R2.000, x1, EventObj type
     _Gen_Actor1e8f2f = 0x1E8F2F, // R0.500, x1, EventObj type\
     _Gen_FieryBauble = 0x4A69, // R6.000, x8

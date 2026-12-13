@@ -14,7 +14,7 @@ public enum OID : uint
     VisitantTaurus = 0x3EE4, // R1.68
     Zero = 0x3D80, // R0.54
     AlphinaudShield = 0x1EB87A, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x13, Helper type
 }
 
 public enum AID : uint
@@ -53,7 +53,9 @@ sealed class VoidEvocation(BossModule module) : Components.RaidwideInstant(modul
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.AlphinaudShield)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -71,11 +73,17 @@ sealed class StraightSpindle(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 3 ? 3 : count;
         var aoesLen = max;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < max; ++i)
         {
@@ -89,13 +97,16 @@ sealed class StraightSpindle(BossModule module) : Components.GenericAOEs(module)
         {
             _aoes.Add(new(rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
             if (_aoes.Count == 6)
+            {
                 _aoes.Sort((x, y) => x.Activation.CompareTo(y.Activation));
+            }
         }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.StraightSpindleFast or (uint)AID.StraightSpindleSlow or (uint)AID.StraightSpindleAdds)
+        {
             for (var i = 0; i < _aoes.Count; ++i)
             {
                 if (_aoes[i].ActorID == caster.InstanceID)
@@ -104,6 +115,7 @@ sealed class StraightSpindle(BossModule module) : Components.GenericAOEs(module)
                     break;
                 }
             }
+        }
     }
 }
 
@@ -116,7 +128,9 @@ sealed class Decay(BossModule module) : Components.CastHint(module, (uint)AID.De
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.CastInfo?.Action.ID == WatchedAction)
+            {
                 e.Priority = 5;
+            }
         }
     }
 }
@@ -177,7 +191,9 @@ sealed class ProtectZero(BossModule module) : BossComponent(module)
             {
                 var e = hints.PotentialTargets[i];
                 if (e.Actor.TargetID == zero.InstanceID)
+                {
                     e.Priority = 5;
+                }
             }
         }
     }
@@ -202,7 +218,7 @@ sealed class AndromaliusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70209u, NameID = 12071u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70209u, NameID = 12071u)]
 public sealed class Andromalius(WorldState ws, Actor primary) : BossModule(ws, primary, P1Furcas.Furcas.ArenaBounds.Center, P1Furcas.Furcas.ArenaBounds)
 {
     private static readonly uint[] trash = [(uint)OID.VisitantTaurus, (uint)OID.VisitantVoidskipper1, (uint)OID.VisitantVoidskipper2,

@@ -2,11 +2,11 @@
 
 public enum OID : uint
 {
-    Boss = 0x39D1,
+    Boss = 0x39D1, // R=6.000
     BarbaricciaShadow = 0x39D2, // source of Brutal Gust and Winding Gale charges
     StiffBreeze = 0x39D3, // moves outward from the centre at ~1.45y/s, stops once it has hit someone
     Tangle = 0x3973, // x4, 12y out on the cardinals
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -127,31 +127,41 @@ sealed class TangleLeash(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (TangleFor(slot) is Actor tangle)
+        {
             hints.Add("Stay near tangle!", !actor.Position.InCircle(tangle.Position, Radius));
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (TangleFor(slot) is Actor tangle)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(tangle.Position, Radius - 0.5f));
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (TangleFor(pcSlot) is Actor tangle)
+        {
             Arena.ZoneCircleOutline(tangle.Position, Radius, Colors.Safe);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Tangle && Raid.FindSlot(source.InstanceID) is var slot && slot >= 0 && slot < _tangles.Length)
+        {
             _tangles[slot] = WorldState.Actors.Find(tether.Target);
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Tangle && Raid.FindSlot(source.InstanceID) is var slot && slot >= 0 && slot < _tangles.Length)
+        {
             _tangles[slot] = null;
+        }
     }
 }
 
@@ -177,7 +187,9 @@ sealed class Voidstrom(BossModule module) : Components.GenericAOEs(module, (uint
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == WatchedAction && ++NumCasts >= 3)
+        {
             _activation = default;
+        }
     }
 }
 
@@ -192,7 +204,9 @@ sealed class CurlingIronKnockback(BossModule module) : Components.GenericKnockba
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.CurlingIron)
+        {
             _activation = Module.CastFinishAt(spell, 8.5d);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -212,7 +226,9 @@ sealed class Catabasis(BossModule module) : Components.RaidwideCast(module, (uin
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Arena.Bounds = _smallBounds;
+        }
     }
 }
 
@@ -230,22 +246,30 @@ sealed class KnuckleDrum(BossModule module) : Components.CastCounter(module, (ui
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_firstHit != default)
+        {
             hints.Add("Raidwide x11");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_firstHit != default)
+        {
             hints.AddPredictedDamage(Raid.WithSlot().Mask(), _firstHit);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.KnuckleDrumVisual)
+        {
             _firstHit = WorldState.FutureTime(2.2d);
+        }
         else if (spell.Action.ID == WatchedAction)
+        {
             _firstHit = default;
+        }
     }
 }
 
@@ -254,7 +278,9 @@ sealed class BoldBoulderTrample(BossModule module) : Components.UniformStackSpre
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BoldBoulder && WorldState.Actors.Find(spell.TargetID) is Actor target)
+        {
             AddSpread(target, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -264,7 +290,9 @@ sealed class BoldBoulderTrample(BossModule module) : Components.UniformStackSpre
             for (var i = Spreads.Count - 1; i >= 0; --i)
             {
                 if (Spreads[i].Target.InstanceID == spell.TargetID)
+                {
                     Spreads.RemoveAt(i);
+                }
             }
         }
     }
@@ -272,7 +300,9 @@ sealed class BoldBoulderTrample(BossModule module) : Components.UniformStackSpre
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Trample)
+        {
             AddStack(actor, WorldState.FutureTime(7d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -282,7 +312,9 @@ sealed class BoldBoulderTrample(BossModule module) : Components.UniformStackSpre
             for (var i = Stacks.Count - 1; i >= 0; --i)
             {
                 if (Stacks[i].Target.InstanceID == spell.MainTargetID)
+                {
                     Stacks.RemoveAt(i);
+                }
             }
         }
     }
@@ -304,7 +336,9 @@ sealed class StiffBreeze(BossModule module) : Components.GenericAOEs(module)
         {
             var b = breezes[i];
             if (!b.IsDead && !_spent.Contains(b.InstanceID))
+            {
                 _aoes.Add(new(_shape, b.Position));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -312,7 +346,9 @@ sealed class StiffBreeze(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Tousle)
+        {
             _spent.Add(caster.InstanceID);
+        }
     }
 }
 
@@ -321,7 +357,9 @@ sealed class TornadoChain(BossModule module) : Components.ConcentricAOEs(module,
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TornadoChainInner)
+        {
             AddSequence(caster.Position, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -333,7 +371,9 @@ sealed class TornadoChain(BossModule module) : Components.ConcentricAOEs(module,
             _ => -1
         };
         if (order >= 0)
+        {
             AdvanceSequence(order, caster.Position, WorldState.FutureTime(2.5d));
+        }
     }
 }
 
@@ -347,7 +387,10 @@ sealed class Touchdown(BossModule module) : Components.SimpleKnockbacks(module, 
     {
         _leash ??= Module.FindComponent<TangleLeash>();
         if (_leash?.TangleFor(slot) is Actor tangle && !pos.InCircle(tangle.Position, TangleLeash.Radius))
+        {
             return true;
+        }
+
         return base.DestinationUnsafe(slot, actor, pos);
     }
 }
@@ -396,5 +439,5 @@ sealed class T04BarbaricciaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and improved by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 870, NameID = 10298)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 870, NameID = 10298)]
 public sealed class T04Barbariccia(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f));

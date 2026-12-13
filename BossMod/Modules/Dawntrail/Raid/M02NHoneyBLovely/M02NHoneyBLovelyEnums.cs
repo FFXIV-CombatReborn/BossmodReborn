@@ -8,7 +8,7 @@ public enum OID : uint
     Groupbee = 0x422B, // R1.5
     PoisonCloud = 0x4230, // R1.0
     Sweetheart = 0x422C, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x28, Helper type
 }
 
 public enum AID : uint

@@ -1,7 +1,7 @@
 ﻿using Dalamud.Bindings.ImGui;
 using Lumina.Excel.Sheets;
 
-namespace BossMod.ReplayAnalysis;
+namespace BossMod.Replays.Analysis;
 
 sealed class TetherInfo : CommonEnumInfo
 {
@@ -127,6 +127,8 @@ sealed class TetherInfo : CommonEnumInfo
             ImGui.SetClipboardText(MemberLinesText(EnumMembers(true)));
         }
     }
+
+    public List<string> MissingEnumMembers() => EnumMembers(true);
 
     private List<string> EnumMembers(bool missingOnly)
     {

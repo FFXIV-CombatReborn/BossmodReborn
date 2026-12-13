@@ -112,7 +112,9 @@ sealed class Ex7SuzakuStates : StateMachineBuilder
             {
                 var h = helpers[i];
                 if (h.CastInfo?.IsSpell(AID.ScarletFever) ?? false)
+                {
                     return h;
+                }
             }
             return null;
         }

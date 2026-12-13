@@ -7,11 +7,11 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10855,
+    AutoAttack = 10855, // attack, single-target
 
-    GrandToss = 10856,
-    GrandSpike = 10857,
-    Pandemic = 10860
+    GrandToss = 10856, // Grand Toss, 15y cone
+    GrandSpike = 10857, // Grand Spike, single-target
+    Pandemic = 10860 // 6y circle
 }
 
 sealed class Pandemic(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Pandemic, 6f);

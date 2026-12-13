@@ -128,3 +128,10 @@ public enum SID : uint
 {
     StandingFirm = 4618 // none->player, extra=0x0
 }
+
+public enum IconID : uint
+{
+    TurnLeft = 502, // DawnboundSeiryu->self
+    TurnRight = 501, // DawnboundSeiryu->self
+    Spread = 101, // player->self
+}

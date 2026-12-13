@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x3193, // R0.512
     TwoPOperatedFlightUnit = 0x3194, // R2.8 (2P operated flight unit)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -22,6 +22,11 @@ public enum AID : uint
 
     Defeated1 = 22826, // Boss->self, no cast, single-target
     Defeated2 = 23567 // Helper->self, no cast, range 36 circle, doesn't seem to do anything
+}
+
+public enum IconID : uint
+{
+    Lockon = 164, // player->self
 }
 
 sealed class LightfastBlade : Components.SimpleAOEs

@@ -17,6 +17,6 @@ class A25CalofisteriStates : StateMachineBuilder
             .ActivateOnEnter<BloodiedNail>()
             .ActivateOnEnter<LivingLocks>()
             .ActivateOnEnter<Adds>()
-            .Raw.Update = () => module.PrimaryActor.IsDeadOrDestroyed || (!module.PrimaryActor.IsTargetable && !module.PrimaryActor.InCombat && module.PrimaryActor.HPMP.CurHP <= 1);
+            .Raw.Update = () => module.PrimaryActor.IsDeadOrDestroyed || !module.PrimaryActor.IsTargetable && !module.PrimaryActor.InCombat && module.PrimaryActor.HPMP.CurHP <= 1;
     }
 }

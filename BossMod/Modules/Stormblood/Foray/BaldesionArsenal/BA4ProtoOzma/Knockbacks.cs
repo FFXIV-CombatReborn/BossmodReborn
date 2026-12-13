@@ -9,7 +9,9 @@ sealed class Holy(BossModule module) : Components.SimpleKnockbacks(module, (uint
             ref readonly var c = ref Casters.Ref(0);
             var act = c.Activation;
             if (!IsImmune(slot, act))
+            {
                 hints.AddForbiddenZone(new SDInvertedCircle(Module.PrimaryActor.Position, 21.5f), act);
+            }
         }
     }
 }
@@ -23,11 +25,16 @@ sealed class ShootingStar(BossModule module) : Components.SimpleKnockbacks(modul
     {
         var count = Casters.Count;
         if (count == 0)
+        {
             return;
+        }
+
         ref readonly var c = ref Casters.Ref(0);
         var act = c.Activation;
         if (IsImmune(slot, act))
+        {
             return;
+        }
 
         var transitionAOE = _aoe.AOEs.Count != 0 ? _aoe.AOEs.Ref(0).Shape : null;
         var forbidden = new ShapeDistance[transitionAOE != null ? count : 2 * count];
@@ -43,21 +50,39 @@ sealed class ShootingStar(BossModule module) : Components.SimpleKnockbacks(modul
             {
                 case -38:
                     if (transitionAOE != TransitionAttacks.Donut)
+                    {
                         AddForbiddenCone(a60);
+                    }
+
                     if (transitionAOE != TransitionAttacks.Circle)
+                    {
                         AddForbiddenCone(am120);
+                    }
+
                     break;
                 case -17:
                     if (transitionAOE != TransitionAttacks.Donut)
+                    {
                         AddForbiddenCone(a180);
+                    }
+
                     if (transitionAOE != TransitionAttacks.Circle)
+                    {
                         AddForbiddenCone(default);
+                    }
+
                     break;
                 case 4:
                     if (transitionAOE != TransitionAttacks.Donut)
+                    {
                         AddForbiddenCone(am60);
+                    }
+
                     if (transitionAOE != TransitionAttacks.Circle)
+                    {
                         AddForbiddenCone(a120);
+                    }
+
                     break;
             }
         }

@@ -45,7 +45,9 @@ class SpiderThreadTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Tether49)
+        {
             _tethers.Add((source, tether.Target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
@@ -55,7 +57,9 @@ class SpiderThreadTether(BossModule module) : BossComponent(module)
             for (var i = _tethers.Count - 1; i >= 0; --i)
             {
                 if (_tethers[i].source == source)
+                {
                     _tethers.RemoveAt(i);
+                }
             }
         }
     }
@@ -67,7 +71,9 @@ class SpiderThreadTether(BossModule module) : BossComponent(module)
             for (var i = _tethers.Count - 1; i >= 0; --i)
             {
                 if (_tethers[i].source == caster)
+                {
                     _tethers.RemoveAt(i);
+                }
             }
         }
     }
@@ -78,7 +84,9 @@ class SpiderThreadTether(BossModule module) : BossComponent(module)
         {
             var src = _tethers[i].source;
             if (src.IsDead || src.IsDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -102,7 +110,9 @@ class SpiderThreadTether(BossModule module) : BossComponent(module)
         {
             var (src, targetId) = _tethers[i];
             if (WorldState.Actors.Find(targetId) is Actor target)
+            {
                 Arena.AddLine(src.Position, target.Position);
+            }
         }
     }
 }
@@ -117,14 +127,19 @@ class EarthAetherOrbs(BossModule module) : BossComponent(module)
         {
             var e = orbs[i];
             if (!e.IsDead && !e.IsDestroyed)
+            {
                 Arena.AddCircleUnfilled(e.Position, 2.5f, Colors.Object);
+            }
         }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (actor.PosRot.Y <= 10f)
+        {
             return;
+        }
+
         var orbs = Module.Enemies((uint)OID.EarthAether);
         var count = orbs.Count;
         for (var i = 0; i < count; ++i)
@@ -177,7 +192,9 @@ class BilePuddle(BossModule module) : Components.Voidzone(module, 6f, GetVoidzon
         {
             var e = enemies[i];
             if (e.EventState != 7)
+            {
                 active.Add(e);
+            }
         }
         return active;
     }
@@ -194,7 +211,9 @@ class WebPuddle(BossModule module) : Components.PersistentInvertibleVoidzone(mod
         {
             var e = enemies[i];
             if (e.EventState != 7)
+            {
                 active.Add(e);
+            }
         }
         return active;
     }
@@ -203,9 +222,13 @@ class WebPuddle(BossModule module) : Components.PersistentInvertibleVoidzone(mod
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.TheWidowsKiss && InvertResolveAt == default)
+        {
             InvertResolveAt = WorldState.FutureTime(10.5d);
+        }
         else if (spell.Action.ID is (uint)AID.Pitfall2 or (uint)AID.TheWidowsEmbrace)
+        {
             InvertResolveAt = default;
+        }
     }
 }
 

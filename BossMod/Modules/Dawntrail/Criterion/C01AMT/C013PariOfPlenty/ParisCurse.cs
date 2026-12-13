@@ -58,8 +58,10 @@ sealed class FableflightLong(BossModule module) : Components.GenericAOEs(module)
     }
 }
 
-class BurningGleam(BossModule module, double delay = 9d, int maxShown = int.MaxValue) : Components.GenericAOEs(module, (uint)AID.BurningGleam)
+class BurningGleam(BossModule module, double delay, int maxShown) : Components.GenericAOEs(module, (uint)AID.BurningGleam)
 {
+    public BurningGleam(BossModule module) : this(module, 9d, int.MaxValue) { }
+
     public const ushort GemActivated = 0x11D3;
     public static readonly AOEShapeCross Cross = new(40f, 5f);
     public readonly List<AOEInstance> Casters = [];

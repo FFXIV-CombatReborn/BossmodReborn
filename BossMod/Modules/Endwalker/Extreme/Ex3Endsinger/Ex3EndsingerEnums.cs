@@ -93,7 +93,7 @@ public enum SID : uint
     EchoesOfBefoulment = 2990, // spread marker
     EchoesOfFuture = 2991, // flare marker
     EchoesOfBenevolence = 2992, // stack marker
-    GripOfDespair = 2993,
+    GripOfDespair = 2993, // Held by bonds of despair and taking damage over time.
 }
 
 public enum TetherID : uint

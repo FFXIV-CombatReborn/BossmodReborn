@@ -7,7 +7,9 @@ sealed class TorchingTorment(BossModule module) : Components.GenericBaitAway(mod
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TorchingTorment && WorldState.Actors.Find(spell.TargetID) is var target && target != null)
+        {
             CurrentBaits.Add(new(caster, target, _shape));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

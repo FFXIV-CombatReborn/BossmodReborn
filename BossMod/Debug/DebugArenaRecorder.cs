@@ -78,7 +78,10 @@ sealed class DebugArenaRecorder
             {
                 var down = Service.KeyState[Hotkeys[_hotkeyIndex]];
                 if (down && !_prevHotkeyDown)
+                {
                     AddVertex(player.Position);
+                }
+
                 _prevHotkeyDown = down;
             }
             else
@@ -90,7 +93,9 @@ sealed class DebugArenaRecorder
             {
                 var verts = ActivePolygon.Vertices;
                 if (verts.Count == 0 || DistanceXZ(verts[^1], player.Position) >= _autoMinDist)
+                {
                     AddVertex(player.Position);
+                }
             }
         }
         else
@@ -101,7 +106,9 @@ sealed class DebugArenaRecorder
         EnsureJoinedBounds();
 
         if (!_showWorldOverlay || Camera.Instance == null)
+        {
             return;
+        }
 
         var cam = Camera.Instance;
         var defaultY = player?.Position.Y ?? 0f;
@@ -131,34 +138,49 @@ sealed class DebugArenaRecorder
                     cam.DrawWorldTextBillboard(p + new Vector3(0, 0.35f, 0), label, color);
                 }
                 if (vi + 1 < verts.Count)
+                {
                     cam.DrawWorldLine(p, verts[vi + 1], color, thickness);
+                }
             }
 
             if (_closeLoop && verts.Count >= 3)
+            {
                 cam.DrawWorldLine(verts[^1], verts[0], color, thickness);
+            }
 
             if (pi == _activeIndex && _showPreviewLine && player != null && verts.Count > 0)
             {
                 cam.DrawWorldLine(verts[^1], player.Position, Colors.PC, 1.5f);
                 if (_closeLoop && verts.Count >= 2)
+                {
                     cam.DrawWorldLine(player.Position, verts[0], Colors.Shadows, 1.5f);
+                }
             }
         }
 
         if (_showJoinedPreview && _joinedBounds != null)
+        {
             cam.DrawWorldPoly(new(_joinedBounds.Center.X, defaultY, _joinedBounds.Center.Z), _joinedBounds.Shape, Colors.Border, 2f);
+        }
     }
 
     public void Draw()
     {
         var player = Service.ObjectTable.LocalPlayer;
         if (player != null)
+        {
             ImGui.TextUnformatted($"Player Pos: ({player.Position.X.ToString("F3", CultureInfo.InvariantCulture)}, {player.Position.Z.ToString("F3", CultureInfo.InvariantCulture)}) Y={player.Position.Y.ToString("F2", CultureInfo.InvariantCulture)}");
+        }
         else
+        {
             ImGui.TextUnformatted("Player Pos: <unavailable>");
+        }
 
         if (ImGui.Button("Add Vertex") && player != null)
+        {
             AddVertex(player.Position);
+        }
+
         ImGui.SameLine();
         if (ImGui.Button("Undo") && ActivePolygon.Vertices.Count > 0)
         {
@@ -182,7 +204,9 @@ sealed class DebugArenaRecorder
         ImGui.DragFloat("##simplify_tol", ref _simplifyTolerance, 0.05f, 0.05f, 5f, "%.2f");
         ImGui.SameLine();
         if (ImGui.Button("Simplify") && ActivePolygon.Vertices.Count > 3)
+        {
             SimplifyActive();
+        }
 
         ImGui.Checkbox("Auto-record", ref _autoRecord);
         ImGui.SameLine();
@@ -200,7 +224,9 @@ sealed class DebugArenaRecorder
             for (var i = 0; i < HotkeyNames.Length; ++i)
             {
                 if (ImGui.Selectable(HotkeyNames[i], i == _hotkeyIndex))
+                {
                     _hotkeyIndex = i;
+                }
             }
             ImGui.EndCombo();
         }
@@ -218,15 +244,23 @@ sealed class DebugArenaRecorder
         DrawPolygonControls();
 
         if (!string.IsNullOrEmpty(_statusMessage))
+        {
             ImGui.TextUnformatted(_statusMessage);
+        }
 
         EnsureJoinedBounds();
         if (_joinedBounds != null)
+        {
             ImGui.TextUnformatted($"Joined ArenaBoundsCustom: Center=({_joinedBounds.Center.X.ToString("F2", CultureInfo.InvariantCulture)}, {_joinedBounds.Center.Z.ToString("F2", CultureInfo.InvariantCulture)}), Radius={_joinedBounds.Radius.ToString("F2", CultureInfo.InvariantCulture)}, Parts={_joinedBounds.Shape.Parts.Count}");
+        }
         else if (!string.IsNullOrEmpty(_joinedError))
+        {
             ImGui.TextUnformatted($"Join error: {_joinedError}");
+        }
         else
+        {
             ImGui.TextUnformatted("Need at least 3 vertices in a union polygon to build ArenaBoundsCustom.");
+        }
 
         DrawExportControls();
         DrawPreview2D(player?.Position);
@@ -245,7 +279,9 @@ sealed class DebugArenaRecorder
                 var p = _polygons[i];
                 var label = $"Poly {i} ({(p.IsCutout ? "Cutout" : "Union")}, {p.Vertices.Count}v)";
                 if (ImGui.Selectable(label, i == _activeIndex))
+                {
                     _activeIndex = i;
+                }
             }
             ImGui.EndCombo();
         }
@@ -322,7 +358,9 @@ sealed class DebugArenaRecorder
     private void DrawPreview2D(Vector3? playerPos)
     {
         if (!ImGui.TreeNode("2D Preview"))
+        {
             return;
+        }
 
         const float size = 260f;
         var origin = ImGui.GetCursorScreenPos();
@@ -373,11 +411,16 @@ sealed class DebugArenaRecorder
                 {
                     var a = ToScreen(verts[i].X, verts[i].Z);
                     if (i + 1 < verts.Count)
+                    {
                         dl.AddLine(a, ToScreen(verts[i + 1].X, verts[i + 1].Z), color, pi == _activeIndex ? 2f : 1f);
+                    }
+
                     dl.AddCircleFilled(a, 3f, color);
                 }
                 if (_closeLoop && verts.Count >= 3)
+                {
                     dl.AddLine(ToScreen(verts[^1].X, verts[^1].Z), ToScreen(verts[0].X, verts[0].Z), color, pi == _activeIndex ? 2f : 1f);
+                }
             }
 
             if (_showJoinedPreview && _joinedBounds != null)
@@ -386,12 +429,16 @@ sealed class DebugArenaRecorder
                 {
                     DrawSpan2D(dl, _joinedBounds.Center, part.Exterior, Colors.Border, ToScreen);
                     for (var hi = 0; hi < part.HoleStarts.Count; ++hi)
+                    {
                         DrawSpan2D(dl, _joinedBounds.Center, part.Interior(hi), Colors.Danger, ToScreen);
+                    }
                 }
             }
 
             if (playerPos is { } pPos)
+            {
                 dl.AddCircleFilled(ToScreen(pPos.X, pPos.Z), 4f, Colors.PC);
+            }
         }
 
         ImGui.TreePop();
@@ -400,7 +447,10 @@ sealed class DebugArenaRecorder
     private static void DrawSpan2D(ImDrawListPtr dl, WPos center, ReadOnlySpan<WDir> pts, uint color, Func<float, float, Vector2> toScreen)
     {
         if (pts.Length < 2)
+        {
             return;
+        }
+
         for (var i = 0; i < pts.Length; ++i)
         {
             var p1 = center + pts[i];
@@ -413,7 +463,9 @@ sealed class DebugArenaRecorder
     {
         var verts = ActivePolygon.Vertices;
         if (!ImGui.TreeNode($"Vertices ({verts.Count})###vertices_tree"))
+        {
             return;
+        }
 
         if (ImGui.BeginTable("##arena_vertices_table", 4, ImGuiTableFlags.Borders | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingFixedFit))
         {
@@ -510,7 +562,9 @@ sealed class DebugArenaRecorder
         var rounded = RoundXZ(rawPos);
         var verts = ActivePolygon.Vertices;
         if (verts.Count > 0 && MathF.Abs(verts[^1].X - rounded.X) < 1e-4f && MathF.Abs(verts[^1].Z - rounded.Z) < 1e-4f)
+        {
             return;
+        }
 
         verts.Add(rounded);
         MarkDirty($"Recorded vertex {verts.Count - 1} in poly {_activeIndex}: ({FormatCoord(rounded.X)}, {FormatCoord(rounded.Z)})");
@@ -532,7 +586,9 @@ sealed class DebugArenaRecorder
     private static List<Vector3> SimplifyClosedLoop(List<Vector3> pts, float tolerance)
     {
         if (pts.Count <= 3)
+        {
             return [.. pts];
+        }
 
         var farthestIdx = 0;
         var maxDist = -1f;
@@ -547,26 +603,36 @@ sealed class DebugArenaRecorder
         }
 
         if (farthestIdx <= 0 || farthestIdx >= pts.Count - 1)
+        {
             return RamerDouglasPeucker(pts, tolerance);
+        }
 
         var firstHalf = RamerDouglasPeucker(pts.GetRange(0, farthestIdx + 1), tolerance);
         var secondSlice = new List<Vector3>(pts.Count - farthestIdx + 1);
         for (var i = farthestIdx; i < pts.Count; ++i)
+        {
             secondSlice.Add(pts[i]);
+        }
+
         secondSlice.Add(pts[0]);
         var secondHalf = RamerDouglasPeucker(secondSlice, tolerance);
 
         var merged = new List<Vector3>(firstHalf.Count + secondHalf.Count);
         merged.AddRange(firstHalf);
         for (var i = 1; i < secondHalf.Count - 1; ++i)
+        {
             merged.Add(secondHalf[i]);
+        }
+
         return merged;
     }
 
     private static List<Vector3> RamerDouglasPeucker(List<Vector3> pts, float tolerance)
     {
         if (pts.Count < 3)
+        {
             return [.. pts];
+        }
 
         var maxDist = 0f;
         var splitIdx = 0;
@@ -583,14 +649,19 @@ sealed class DebugArenaRecorder
         }
 
         if (maxDist <= tolerance)
+        {
             return [start, end];
+        }
 
         var left = RamerDouglasPeucker(pts.GetRange(0, splitIdx + 1), tolerance);
         var right = RamerDouglasPeucker(pts.GetRange(splitIdx, pts.Count - splitIdx), tolerance);
         var result = new List<Vector3>(left.Count + right.Count - 1);
         result.AddRange(left);
         for (var i = 1; i < right.Count; ++i)
+        {
             result.Add(right[i]);
+        }
+
         return result;
     }
 
@@ -607,7 +678,10 @@ sealed class DebugArenaRecorder
         var dz = b.Z - a.Z;
         var lenSq = dx * dx + dz * dz;
         if (lenSq < 1e-8f)
+        {
             return DistanceXZ(p, a);
+        }
+
         var num = MathF.Abs(dz * p.X - dx * p.Z + b.X * a.Z - b.Z * a.X);
         return num / MathF.Sqrt(lenSq);
     }
@@ -627,7 +701,10 @@ sealed class DebugArenaRecorder
     private void EnsureJoinedBounds()
     {
         if (!_boundsDirty)
+        {
             return;
+        }
+
         _boundsDirty = false;
         _joinedError = null;
 
@@ -636,17 +713,30 @@ sealed class DebugArenaRecorder
         foreach (var poly in _polygons)
         {
             if (poly.Vertices.Count < 3)
+            {
                 continue;
+            }
+
             var arr = new WPos[poly.Vertices.Count];
             for (var i = 0; i < poly.Vertices.Count; ++i)
+            {
                 arr[i] = new(poly.Vertices[i].X, poly.Vertices[i].Z);
+            }
+
             if (SignedAreaXZ(arr) > 0f)
+            {
                 Array.Reverse(arr);
+            }
+
             var shape = new PolygonCustom(arr);
             if (poly.IsCutout)
+            {
                 diffs.Add(shape);
+            }
             else
+            {
                 unions.Add(shape);
+            }
         }
 
         if (unions.Count == 0)
@@ -675,11 +765,16 @@ sealed class DebugArenaRecorder
         {
             var p = _polygons[i];
             if (p.Vertices.Count < 3)
+            {
                 continue;
+            }
+
             (p.IsCutout ? validDiffs : validUnions).Add(p);
         }
         if (validUnions.Count == 0)
+        {
             return BuildVerticesCode(ActivePolygon.Vertices);
+        }
 
         var sb = new StringBuilder();
         if (validUnions.Count == 1 && validDiffs.Count == 0)
@@ -706,9 +801,13 @@ sealed class DebugArenaRecorder
         }
 
         if (diffNames.Count == 0)
+        {
             sb.AppendLine($"private static readonly ArenaBoundsCustom arena = new([{string.Join(", ", unionNames)}]);");
+        }
         else
+        {
             sb.AppendLine($"private static readonly ArenaBoundsCustom arena = new([{string.Join(", ", unionNames)}], [{string.Join(", ", diffNames)}]);");
+        }
 
         return sb.ToString();
     }
@@ -745,9 +844,13 @@ sealed class DebugArenaRecorder
         if (unionExprs.Count > 0)
         {
             if (diffExprs.Count == 0)
+            {
                 sb.AppendLine($"private static readonly ArenaBoundsCustom arena = new([{string.Join(", ", unionExprs)}]);");
+            }
             else
+            {
                 sb.AppendLine($"private static readonly ArenaBoundsCustom arena = new([{string.Join(", ", unionExprs)}], [{string.Join(", ", diffExprs)}]);");
+            }
         }
 
         return sb.ToString();

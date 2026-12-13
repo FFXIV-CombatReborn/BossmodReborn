@@ -26,7 +26,9 @@ sealed class LimitlessDesolation : Components.UniformStackSpread
 
         var towerIndex = _towerAssignments[slot];
         if (towerIndex >= 0 && !actor.Position.InCircle(Arena.Center + _towerOffsets[towerIndex], _towerRadius))
+        {
             hints.Add("Soak assigned tower!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -35,7 +37,9 @@ sealed class LimitlessDesolation : Components.UniformStackSpread
 
         var towerIndex = _towerAssignments[pcSlot];
         if (towerIndex >= 0)
+        {
             Arena.ZoneCircleOutline(Arena.Center + _towerOffsets[towerIndex], _towerRadius, Colors.Safe, 2f);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -72,7 +76,9 @@ sealed class LimitlessDesolation : Components.UniformStackSpread
             _ => -1,
         };
         if (towerIndex < 0)
+        {
             return;
+        }
 
         // 00020001 = appear
         // 00200010 = occupied

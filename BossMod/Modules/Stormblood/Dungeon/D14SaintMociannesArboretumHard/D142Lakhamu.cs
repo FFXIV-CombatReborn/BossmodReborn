@@ -2,31 +2,31 @@ namespace BossMod.Stormblood.Dungeon.D14SaintMociannesArboretumHard.D142Lakhamu;
 
 public enum OID : uint
 {
-    Boss = 0x2429,
-    SiltGolem = 0x242A,
-    Helper = 0x233C
+    Boss = 0x2429, // R=2.000
+    SiltGolem = 0x242A, // R=2.200
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
-    StoneII = 12586,
-    EmptyGaze = 12587,
-    Tectonics = 12588,
-    EarthquakeVisual = 12589,
-    EarthquakeOut = 12590,
-    EarthquakeIn = 12591,
-    EarthShakerVisual = 12592,
-    EarthShaker = 12593,
-    LandslipVisual = 12594,
-    Landslip1 = 12595,
-    Rockslide = 12596,
-    Landslip2 = 12607
+    AutoAttack = 872, // Boss->player, no cast, single-target
+    StoneII = 12586, // Boss->player, 3.5s cast, single-target
+    EmptyGaze = 12587, // Boss->self, 3.5s cast, range 65 circle
+    Tectonics = 12588, // Boss->self, 3.5s cast, range 70 circle
+    EarthquakeVisual = 12589, // Boss->self, 3.0s cast, single-target
+    EarthquakeOut = 12590, // Helper->self, 3.0s cast, range 10+R circle
+    EarthquakeIn = 12591, // Helper->self, 2.5s cast, range 20+R circle
+    EarthShakerVisual = 12592, // Boss->self, 4.0s cast, single-target
+    EarthShaker = 12593, // Helper->self, no cast, range 75+R ?-degree cone
+    LandslipVisual = 12594, // Boss->self, 10.0s cast, single-target
+    Landslip1 = 12595, // Helper->self, 10.0s cast, range 45 width 10 rect
+    Rockslide = 12596, // SiltGolem->self, 8.0s cast, range 45 width 10 rect
+    Landslip2 = 12607 // Helper->self, 10.0s cast, range 45 width 13 rect
 }
 
 public enum IconID : uint
 {
-    EarthShaker = 40
+    EarthShaker = 40 // player->self
 }
 
 sealed class StoneII(BossModule module) : Components.SingleTargetCast(module, (uint)AID.StoneII);
@@ -162,7 +162,9 @@ sealed class LandslipSafeZone(BossModule module) : Components.GenericAOEs(module
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_aoe.Length != 0 && !_aoe[0].Check(actor.Position))
+        {
             hints.Add("Move to safe spot for knockback!");
+        }
     }
 }
 
@@ -178,9 +180,13 @@ sealed class Landslip(BossModule module) : Components.GenericKnockback(module, s
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Landslip1)
+        {
             KBs.Add(new(spell.LocXZ, 20f, Module.CastFinishAt(spell), _rect1, spell.Rotation, Kind.DirForward, actorID: caster.InstanceID, ignoreImmunes: true));
+        }
         else if (spell.Action.ID == (uint)AID.Landslip2)
+        {
             KBs.Add(new(spell.LocXZ, 20f, Module.CastFinishAt(spell), _rect2, spell.Rotation, Kind.DirForward, actorID: caster.InstanceID, ignoreImmunes: true));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -202,15 +208,21 @@ sealed class Landslip(BossModule module) : Components.GenericKnockback(module, s
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
     {
         if (!Arena.InBounds(pos))
+        {
             return true;
+        }
 
         _rockslide ??= Module.FindComponent<Rockslide>();
         if (_rockslide != null)
         {
             var casters = CollectionsMarshal.AsSpan(_rockslide.Casters);
             for (var i = 0; i < casters.Length; ++i)
+            {
                 if (casters[i].Check(pos))
+                {
                     return true;
+                }
+            }
         }
         return false;
     }

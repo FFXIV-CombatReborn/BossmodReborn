@@ -8,7 +8,7 @@ public enum OID : uint
     BuffetWind = 0x1EBFA9, // R0.500, x0 (spawn during fight), EventObj type
     BitingWind = 0x4BE2, // R1.000, x0 (spawn during fight)
     Deathwall = 0x4BE4, // R1.000, x1
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x16 (spawn during fight), Helper type
 }
 
 public enum AID : uint

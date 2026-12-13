@@ -1,4 +1,4 @@
-namespace BossMod.RealmReborn.Trial.T09WhorleaterH;
+﻿namespace BossMod.RealmReborn.Trial.T09WhorleaterH;
 
 class Hints(BossModule module) : BossComponent(module)
 {
@@ -7,7 +7,9 @@ class Hints(BossModule module) : BossComponent(module)
         var converters = Module.Enemies((uint)OID.Converter);
         var converter = converters.Count != 0 ? converters[0] : null;
         if (converter != null && converter.IsTargetable)
+        {
             hints.Add($"Activate the {converter.Name} or wipe!");
+        }
 
         var wavetooth = Module.Enemies((uint)OID.WavetoothSahagin);
         var countW = wavetooth.Count;
@@ -38,13 +40,16 @@ class Hints(BossModule module) : BossComponent(module)
     {
         var tails = Module.Enemies((uint)OID.Tail);
         var tail = tails.Count != 0 ? tails[0] : null;
+        // the tail's Mantle reflects magic, the head's Veil reflects physical ranged attacks
         // SID 2124 = Bluemage Tank Mimikry
-        if (tail != null && tail.FindStatus((uint)SID.Invincibility) == null && tail.FindStatus((uint)SID.MantleOfTheWhorl) != null)
+        if (tail != null && tail.FindStatus((uint)SID.Invincibility) == null && tail.FindStatus((uint)SID.MantleOfTheWhorl) != null
+            && (actor.Class.GetClassCategory() is ClassCategory.Caster or ClassCategory.Healer || actor.Class is Class.BLU && actor.FindStatus(2124u) == null) && actor.TargetID == tail.InstanceID)
         {
-            if ((actor.Class.GetClassCategory() is ClassCategory.Caster or ClassCategory.Healer || actor.Class is Class.BLU && actor.FindStatus(2124u) == null) && actor.TargetID == tail.InstanceID)
-                hints.Add("Attack the head! (Attacking the tail will reflect damage onto you)");
-            else if (actor.Class.GetClassCategory() is ClassCategory.PhysRanged && actor.TargetID == Module.PrimaryActor.InstanceID)
-                hints.Add("Attack the tail! (Attacking the head will reflect damage onto you)");
+            hints.Add("Attack the head! (Attacking the tail will reflect damage onto you)");
+        }
+        else if (actor.Class.GetClassCategory() is ClassCategory.PhysRanged && actor.TargetID == Module.PrimaryActor.InstanceID && Module.PrimaryActor.FindStatus((uint)SID.VeilOfTheWhorl) != null)
+        {
+            hints.Add("Attack the tail! (Attacking the head will reflect damage onto you)");
         }
     }
 
@@ -53,6 +58,8 @@ class Hints(BossModule module) : BossComponent(module)
         var converters = Module.Enemies((uint)OID.Converter);
         var converter = converters.Count != 0 ? converters[0] : null;
         if (converter != null && converter.IsTargetable)
+        {
             Arena.ZoneCircleOutline(converter.Position, 1.4f, Colors.Safe);
+        }
     }
 }

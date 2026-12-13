@@ -2,10 +2,10 @@
 
 public enum OID : uint
 {
-    YmirPiece = 0x4C93,
+    YmirPiece = 0x4C93, // R=4.000
     SahaginPiece = 0x4C95, // R2.000, x1
     YmirShell = 0x4C94, // R2.000, x1, Part type
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -28,7 +28,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    VulnerabilityDown = 2198,
+    VulnerabilityDown = 2198, // none->YmirPiece, extra=0x0
     ParalyzingSpikes = 5434, // none->4C95, extra=0x64
 }
 

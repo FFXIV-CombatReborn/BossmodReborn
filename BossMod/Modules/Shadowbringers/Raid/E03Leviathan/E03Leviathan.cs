@@ -2,9 +2,9 @@
 
 public enum OID : uint
 {
-    Boss = 0x296B,
-    Helper = 0x233C,
-    MaelstromVoidZone = 0x1EAC2B,
+    Boss = 0x296B, // R=18.000
+    Helper = 0x233C, // R=0.500
+    MaelstromVoidZone = 0x1EAC2B, // R=0.500
 }
 public enum AID : uint
 {
@@ -177,7 +177,9 @@ sealed class MaelstromVoidZones(BossModule module) : Components.GenericAOEs(modu
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].ActorID == id)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -227,7 +229,9 @@ sealed class TsunamiDonut(BossModule module) : Components.GenericBaitAway(module
                 for (var i = CurrentBaits.Count - 1; i >= 0; --i)
                 {
                     if (CurrentBaits[i].Target.InstanceID == spell.MainTargetID)
+                    {
                         CurrentBaits.RemoveAt(i);
+                    }
                 }
                 break;
         }
@@ -269,7 +273,9 @@ sealed class SurgingWaters(BossModule module) : Components.GenericKnockback(modu
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.SurgingWaters)
+        {
             _sources.Add((actor, status.ExpireAt));
+        }
     }
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
@@ -278,7 +284,9 @@ sealed class SurgingWaters(BossModule module) : Components.GenericKnockback(modu
             for (var i = _sources.Count - 1; i >= 0; --i)
             {
                 if (_sources[i].Source == actor)
+                {
                     _sources.RemoveAt(i);
+                }
             }
         }
     }
@@ -366,5 +374,5 @@ sealed class E03LeviathanStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "ported from upstream and modified by LTS", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 682, NameID = 8486)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "AndMyAxe (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 682, NameID = 8486)]
 public sealed class E03Leviathan(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsRect(20, 20));

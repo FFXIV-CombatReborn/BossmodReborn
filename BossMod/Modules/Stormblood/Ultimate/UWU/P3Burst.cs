@@ -71,7 +71,10 @@ sealed class P3Burst(BossModule module) : Components.GenericAOEs(module, (uint)A
     {
         var count = _bombs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = _aoesBuffer;
         aoes.Clear();
         for (var i = 0; i < count; ++i)
@@ -79,7 +82,9 @@ sealed class P3Burst(BossModule module) : Components.GenericAOEs(module, (uint)A
             var b = _bombs[i];
             var activation = _bombActivation.GetValueOrDefault(b.InstanceID);
             if (activation != null)
+            {
                 aoes.Add(new(_shape, b.Position, b.Rotation, Module.CastFinishAt(b.CastInfo, 0, activation.Value)));
+            }
         }
         return CollectionsMarshal.AsSpan(aoes);
     }
@@ -88,18 +93,25 @@ sealed class P3Burst(BossModule module) : Components.GenericAOEs(module, (uint)A
     {
         var count = _bombs.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var b = _bombs[i];
             if (!_bombActivation.ContainsKey(b.InstanceID))
+            {
                 _bombActivation[b.InstanceID] = WorldState.FutureTime(6.5d);
+            }
         }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _bombActivation[caster.InstanceID] = null;
+        }
     }
 }

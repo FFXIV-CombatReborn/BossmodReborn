@@ -6,7 +6,7 @@ public enum OID : uint
     Elimbit = 0x41D0, // R2.0
     EliminationClaw = 0x41CF, // R2.0
     LightningGenerator = 0x41D1, // R3.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x20, Helper type
 }
 
 public enum AID : uint
@@ -69,6 +69,12 @@ public enum AID : uint
     Elimination2 = 36796, // Helper->self, no cast, range 60 circle
 
     Explosion = 39239 // Helper->self, 8.5s cast, range 50 width 8 rect
+}
+
+public enum IconID : uint
+{
+    Electray = 139, // player
+    LightOfSalvation = 534, // Helper
 }
 
 sealed class DisruptionArenaChange(BossModule module) : Components.GenericAOEs(module)

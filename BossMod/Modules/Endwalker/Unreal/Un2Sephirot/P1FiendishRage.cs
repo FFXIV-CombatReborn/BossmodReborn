@@ -33,12 +33,16 @@ sealed class P1FiendishRage(BossModule module) : Components.CastCounter(module, 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var target in Raid.WithSlot(true, true, true).IncludedInMask(_targets))
+        {
             Arena.ZoneCircleOutline(target.Item2.Position, _range, Colors.Danger);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.FiendishRage)
+        {
             _targets.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }

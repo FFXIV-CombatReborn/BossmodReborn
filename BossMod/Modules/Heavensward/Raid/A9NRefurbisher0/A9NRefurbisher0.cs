@@ -87,17 +87,26 @@ sealed class EnergyDischarge(BossModule module) : Components.GenericAOEs(module,
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.PowerGenerator)
+        {
             _aoes.Add(new(_shape, actor.Position, default, WorldState.FutureTime(2.9d), actorID: actor.InstanceID));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.EnergyDischarge)
+        {
             return;
+        }
+
         ++NumCasts;
         for (var i = _aoes.Count - 1; i >= 0; --i)
+        {
             if (_aoes[i].ActorID == caster.InstanceID)
+            {
                 _aoes.RemoveAt(i);
+            }
+        }
     }
 }
 

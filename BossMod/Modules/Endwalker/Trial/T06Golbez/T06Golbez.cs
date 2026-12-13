@@ -6,7 +6,7 @@ public enum OID : uint
     ShadowDragon = 0x3F55, // x1, Dragon's Descent and Cauterize source
     GaleSphere = 0x3F56, // spawn during fight
     GolbezShadow = 0x3F5A, // x4
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -119,7 +119,9 @@ abstract class Explosion(BossModule module, uint aid, int minSoakers) : Componen
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.DragonsDescent)
+        {
             _forbidden.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -127,14 +129,18 @@ abstract class Explosion(BossModule module, uint aid, int minSoakers) : Componen
         base.OnCastStarted(caster, spell);
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < towers.Length; ++i)
+        {
             towers[i].ForbiddenSoakers = _forbidden;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         base.OnCastFinished(caster, spell);
         if (Towers.Count == 0)
+        {
             _forbidden.Reset();
+        }
     }
 }
 
@@ -149,13 +155,17 @@ sealed class CauterizeBait(BossModule module) : Components.GenericBaitAway(modul
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Cauterize && WorldState.Actors.Find(tether.Target) is Actor target)
+        {
             CurrentBaits.Add(new(source, target, _shape, WorldState.FutureTime(8.1d)));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Cauterize)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -175,7 +185,9 @@ sealed class GaleSphere(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < _spheres.Length; ++i)
         {
             if (_spheres[i].Count != 0)
+            {
                 return i;
+            }
         }
         return -1;
     }
@@ -184,14 +196,19 @@ sealed class GaleSphere(BossModule module) : Components.GenericAOEs(module)
     {
         var order = Current();
         if (order < 0)
+        {
             return [];
+        }
+
         _aoes.Clear();
         var spheres = _spheres[order];
         for (var i = 0; i < spheres.Count; ++i)
         {
             var s = spheres[i];
             if (s.CastInfo is ActorCastInfo cast)
+            {
                 _aoes.Add(new(_shape, s.Position, cast.Rotation, Module.CastFinishAt(cast)));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -199,24 +216,33 @@ sealed class GaleSphere(BossModule module) : Components.GenericAOEs(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_sides.Count != 0)
+        {
             hints.Add($"Order: {string.Join(" -> ", _sides)}");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         var order = CastOrder(spell.Action.ID);
         if (order >= 0)
+        {
             _spheres[order].Add(caster);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         var order = CastOrder(spell.Action.ID);
         if (order < 0)
+        {
             return;
+        }
+
         _spheres[order].Remove(caster);
         if (_sides.Count != 0 && _spheres[order].Count == 0)
+        {
             _sides.RemoveAt(0);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -260,10 +286,16 @@ sealed class VoidStardust(BossModule module) : Components.GenericAOEs(module)
         var count = _puddles.Count;
         var upcomingEnd = Math.Min(count, NumCasts + 12);
         for (var i = NumCasts + 2; i < upcomingEnd; ++i)
+        {
             _aoes.Add(new(_shape, _puddles[i].Pos, default, _puddles[i].Activation));
+        }
+
         var currentEnd = Math.Min(count, NumCasts + 2);
         for (var i = NumCasts; i < currentEnd; ++i)
+        {
             _aoes.Add(new(_shape, _puddles[i].Pos, default, _puddles[i].Activation, Colors.Danger));
+        }
+
         return CollectionsMarshal.AsSpan(_aoes);
     }
 
@@ -283,7 +315,9 @@ sealed class VoidStardust(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.VoidStardust2 or (uint)AID.VoidStardustRestAOE)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -295,7 +329,10 @@ sealed class EventideFall(BossModule module) : Components.UniformStackSpread(mod
         {
             case (uint)AID.EventideFallMark:
                 if (WorldState.Actors.Find(spell.MainTargetID) is Actor target)
+                {
                     AddStack(target, WorldState.FutureTime(8.6d));
+                }
+
                 break;
             case (uint)AID.EventideFallAOE:
                 var targets = CollectionsMarshal.AsSpan(spell.Targets);
@@ -345,5 +382,5 @@ sealed class T06GolbezStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and improved by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 949, NameID = 12365)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Kagekazu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 949, NameID = 12365)]
 public sealed class T06Golbez(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(15f));

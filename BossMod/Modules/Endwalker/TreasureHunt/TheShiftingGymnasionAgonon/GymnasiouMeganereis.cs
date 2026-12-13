@@ -77,7 +77,9 @@ class WaveOfTurmoil(BossModule module) : Components.SimpleKnockbacks(module, (ui
                 forbidden[i] = new SDCone(center, 20f, Angle.FromDirection(aoe.Origin - center), cone);
             }
             if (forbidden.Length != 0)
+            {
                 hints.AddForbiddenZone(new SDUnion(forbidden), Casters.Ref(0).Activation);
+            }
         }
     }
 }

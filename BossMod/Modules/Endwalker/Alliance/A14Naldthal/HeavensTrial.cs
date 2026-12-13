@@ -11,7 +11,10 @@ sealed class HeavensTrialCone(BossModule module) : Components.GenericBaitAway(mo
             case (uint)AID.HeavensTrialConeStart:
                 var target = WorldState.Actors.Find(spell.MainTargetID);
                 if (target != null)
+                {
                     CurrentBaits.Add(new(caster, target, _shape));
+                }
+
                 break;
             case (uint)AID.HeavensTrialSmelting:
                 CurrentBaits.Clear();

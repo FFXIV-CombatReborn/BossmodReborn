@@ -3,15 +3,15 @@
 public enum OID : uint
 {
     Boss = 0x4190, // R7.99
-    PalmTree1 = 0x1EBA45,
-    PalmTree2 = 0x1EBA43,
-    PalmTree3 = 0x1EBA46,
-    PalmTree4 = 0x1EBA44,
+    PalmTree1 = 0x1EBA45, // R=0.500
+    PalmTree2 = 0x1EBA43, // R=0.500
+    PalmTree3 = 0x1EBA46, // R=0.500
+    PalmTree4 = 0x1EBA44, // R=0.500
     IhuykatumuFlytrap = 0x4194, // R1.6
     ProdigiousPunutiy = 0x4191, // R4.23
     Punutiy = 0x4192, // R2.82
     PetitPunutiy = 0x4193, // R2.115
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -55,6 +55,12 @@ public enum AID : uint
 public enum TetherID : uint
 {
     BaitAway = 17 // ProdigiousPunutiy/Punutiy/PetitPunutiy->player
+}
+
+public enum IconID : uint
+{
+    PunutiyFlopLarge = 505, // player->self
+    PunutiyFlopSmall = 196, // player->self
 }
 
 sealed class HydrowaveBait(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeCone(60f, 15f.Degrees()), (uint)TetherID.BaitAway, (uint)AID.HydrowaveBait, (uint)OID.Punutiy, 8.6d)

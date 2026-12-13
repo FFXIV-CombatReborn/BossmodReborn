@@ -15,7 +15,7 @@ public enum OID : uint
     BlueOrochi3 = 0x25ED, // R1.0
     BlueOrochi4 = 0x2656, // R1.0
     Tower = 0x1EAA3C, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // invisible helper - casts the Kuji-kiri sigils, Great Typhoon, etc.
 }
 
 public enum AID : uint

@@ -7,10 +7,10 @@ public enum OID : uint
     FlightUnitCHi = 0x2E12, // R6.0
     FireVoidzoneSmall = 0x1EAEC8, // R0.5
     FireVoidzoneBig = 0x1EB07B, // R0.5
-    ALphaHelper = 0x2EF9,
-    BEtaHelper = 0x2EFA,
-    CHiHelper = 0x2EFB,
-    Helper = 0x233C
+    ALphaHelper = 0x2EF9, // R=0.500
+    BEtaHelper = 0x2EFA, // R=0.500
+    CHiHelper = 0x2EFB, // R=0.500
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x47B6, // R4.998
     Frogtourage = 0x47B7, // R3.142
     Spotlight = 0x47B8, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x40, Helper type
 }
 
 public enum AID : uint

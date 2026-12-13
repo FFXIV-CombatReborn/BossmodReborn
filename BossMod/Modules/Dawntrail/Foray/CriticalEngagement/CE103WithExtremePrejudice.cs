@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x46E1, // R4.92
     VassalVessel = 0x46E2, // R2.75
     CommandUrn = 0x4739, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x27, Helper type
 }
 
 public enum AID : uint

@@ -26,7 +26,9 @@ class HallOfSorrow(BossModule module) : Components.VoidzoneAtCastTarget(module, 
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -34,7 +36,9 @@ class HallOfSorrow(BossModule module) : Components.VoidzoneAtCastTarget(module, 
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -109,7 +113,10 @@ class ValfodrKB(BossModule module) : Components.GenericKnockback(module, (uint)A
             var countI = _aoe1.Casters.Count;
             var total = countV + countI;
             if (total == 0)
+            {
                 return;
+            }
+
             var forbidden = new ShapeDistance[total];
             var pos = Module.PrimaryActor.Position;
             for (var i = 0; i < countV; ++i)

@@ -156,7 +156,10 @@ sealed class TwofoldTempestRect(BossModule module) : Components.GenericBaitStack
             var baits = CollectionsMarshal.AsSpan(CurrentBaits);
 
             if (baits.Length == 0)
+            {
                 return;
+            }
+
             ref var b = ref baits[0];
             for (var i = 0; i < 5; ++i)
             {

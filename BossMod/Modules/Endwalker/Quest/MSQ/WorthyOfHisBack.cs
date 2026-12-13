@@ -8,7 +8,7 @@ public enum OID : uint
     TrueAeroIV = 0x342E, // R0.7
     Thelema = 0x342F, // R1.0
     ThelemaAgape = 0x3864, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x22, Helper type
 }
 
 public enum AID : uint
@@ -153,7 +153,9 @@ class ParhelionCone(BossModule module) : Components.GenericRotatingAOE(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ParhelionRotationFirst or (uint)AID.ParhelionRotationRest)
+        {
             AdvanceSequence(caster.Position, spell.Rotation, WorldState.CurrentTime);
+        }
     }
 }
 
@@ -162,7 +164,9 @@ class ParhelionDonut(BossModule module) : Components.ConcentricAOEs(module, [new
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Parhelion1)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -187,7 +191,10 @@ class EpeaPteroenta(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         ref var aoe = ref aoes[0];
@@ -225,7 +232,9 @@ sealed class CircumzenithalArc(BossModule module) : Components.SimpleAOEGroups(m
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_aoe.Casters.Count == 0)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -254,7 +263,10 @@ class Enomotos(BossModule module) : Components.Exaflare(module, 6f, (uint)AID.En
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     break;
                 }
             }
@@ -308,7 +320,7 @@ public class WorthyOfHisBackStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69968, NameID = 10586)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69968, NameID = 10586)]
 public class WorthyOfHisBack(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos arenaCenter = new(-630f, 72f);

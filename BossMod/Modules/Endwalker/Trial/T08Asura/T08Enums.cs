@@ -3,8 +3,8 @@ namespace BossMod.Endwalker.Trial.T08Asura;
 public enum OID : uint
 {
     Boss = 0x409B, //R=5.0
-    Helper = 0x233C,
-    Helper2 = 0x40A9,
+    Helper = 0x233C, // R=0.500
+    Helper2 = 0x40A9, // R=1.000
     PhantomAsura = 0x40F8, //R=5.0
     AsuraImage = 0x40A2 //R=45.0
 }

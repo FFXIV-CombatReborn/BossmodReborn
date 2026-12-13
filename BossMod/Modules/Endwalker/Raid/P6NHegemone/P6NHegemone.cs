@@ -98,7 +98,9 @@ sealed class Polyominoid(BossModule module) : Components.GenericAOEs(module, (ui
             var x0 = (q & 1) * 2;
             var z0 = (q >> 1) * 2;
             foreach (var (dx, dz) in Cells(markers[q]))
+            {
                 _aoesBuffer.Add(new(_shape, Arena.Center + new WDir(-15 + 10 * (x0 + dx), -15 + 10 * (z0 + dz)), default, _activation));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
@@ -106,7 +108,10 @@ sealed class Polyominoid(BossModule module) : Components.GenericAOEs(module, (ui
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is < 1 or > 4)
+        {
             return;
+        }
+
         var marker = state switch
         {
             0x00020001 or 0x00100001 => Marker.Plus,
@@ -115,28 +120,39 @@ sealed class Polyominoid(BossModule module) : Components.GenericAOEs(module, (ui
             _ => Marker.None
         };
         if (marker == Marker.None)
+        {
             return;
+        }
+
         _markers[index - 1] = marker;
         if (state is 0x00020001 or 0x00400020 or 0x02000100)
+        {
             _activation = WorldState.FutureTime(8.1f);
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.PolyExchange && WorldState.Actors.Find(tether.Target) is var target && target != null)
+        {
             _tethers.Add((source, target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.PolyExchange)
+        {
             _tethers.RemoveAll(t => t.from == source);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _activation = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -174,8 +190,13 @@ sealed class Transmission(BossModule module) : Components.GenericAOEs(module)
         _aoesBuffer.Clear();
         var affected = _infected | _stunned;
         foreach (var (i, p) in Raid.WithSlot(true))
+        {
             if (affected[i] && i != slot && (_stunned[i] || (_expire[i] - WorldState.CurrentTime).TotalSeconds < 3))
+            {
                 _aoesBuffer.Add(new(_shape, p.Position, p.Rotation, _expire[i].AddSeconds(4.9f)));
+            }
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
@@ -183,28 +204,41 @@ sealed class Transmission(BossModule module) : Components.GenericAOEs(module)
     {
         base.AddHints(slot, actor, hints);
         if (_infected[slot])
+        {
             hints.Add("Face away from raid!", Raid.WithoutSlot().AnyInShape(_shape, actor.Position, actor.Rotation, actor));
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (_infected[slot])
+        {
             foreach (var p in Raid.WithoutSlot())
+            {
                 if (p != actor)
+                {
                     hints.ForbiddenDirections.Add((Angle.FromDirection(p.Position - actor.Position), 15.Degrees(), _expire[slot]));
+                }
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_infected[pcSlot] || _stunned[pcSlot])
+        {
             _shape.Outline(Arena, pc.Position, pc.Rotation);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot < 0)
+        {
             return;
+        }
+
         switch (status.ID)
         {
             case (uint)SID.Glossomorph:
@@ -223,16 +257,22 @@ sealed class Transmission(BossModule module) : Components.GenericAOEs(module)
         if (status.ID is (uint)SID.Glossomorph or (uint)SID.OutOfControl && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
             if (status.ID == (uint)SID.Glossomorph)
+            {
                 _infected.Clear(slot);
+            }
             else
+            {
                 _stunned.Clear(slot);
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ReekHavoc)
+        {
             _stunned.Reset();
+        }
     }
 }
 
@@ -251,14 +291,20 @@ sealed class StropheIxou(BossModule module) : Components.GenericRotatingAOE(modu
             _ => _increment
         };
         foreach (ref var s in Sequences.AsSpan())
+        {
             if (s.Increment == default)
+            {
                 s.Increment = _increment;
+            }
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.PathogenicCellsFirst or (uint)AID.ChelicVectorFirst)
+        {
             Sequences.Add(new(_shape, spell.LocXZ, spell.Rotation, _increment, Module.CastFinishAt(spell), 1.6f, 8));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -270,7 +316,9 @@ sealed class StropheIxou(BossModule module) : Components.GenericRotatingAOE(modu
             _ => (Angle?)null
         };
         if (rot == null || Sequences.Count == 0)
+        {
             return;
+        }
 
         var index = 0;
         var best = float.MaxValue;
@@ -285,7 +333,10 @@ sealed class StropheIxou(BossModule module) : Components.GenericRotatingAOE(modu
         }
         ref var s = ref Sequences.AsSpan()[index];
         if (s.Increment == default && s.NumRemainingCasts < 8)
+        {
             s.Increment = (rot.Value - s.Rotation + s.Increment).Normalized();
+        }
+
         s.Rotation = rot.Value;
         AdvanceSequence(index, WorldState.CurrentTime);
         _increment = default;
@@ -310,5 +361,5 @@ sealed class P6NHegemoneStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 880, NameID = 11381)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 880, NameID = 11381)]
 public sealed class P6NHegemone(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20));

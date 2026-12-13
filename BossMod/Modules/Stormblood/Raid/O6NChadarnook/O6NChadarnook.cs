@@ -66,7 +66,10 @@ sealed class DemonicPain(BossModule module) : Components.CastHint(module, (uint)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Module.PrimaryActor.CastInfo?.Action.ID != (uint)AID.DemonicPain)
+        {
             return;
+        }
+
         var boss = Module.PrimaryActor.Position;
         hints.GoalZones.Add(p => (p - boss).LengthSq() > 225f ? 5f : 0f); // 15 yalms
     }
@@ -85,7 +88,9 @@ sealed class Easterlies(BossModule module) : Components.GenericAOEs(module)
         foreach (var (id, activation) in _activation)
         {
             if (WorldState.Actors.Find(id) is Actor orb)
+            {
                 _aoes.Add(new(Shape, orb.Position, activation: activation, risky: activation < riskyBefore));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -93,13 +98,17 @@ sealed class Easterlies(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Easterly)
+        {
             _activation[actor.InstanceID] = WorldState.FutureTime(14.8f);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Featherlance)
+        {
             _activation.Remove(caster.InstanceID);
+        }
     }
 
     public override void OnActorDestroyed(Actor actor) => _activation.Remove(actor.InstanceID);
@@ -143,10 +152,15 @@ sealed class Paintings(BossModule module) : BossComponent(module)
     private void Need(WPos pos)
     {
         if (FromPos(pos) is not Element element || _needed.Contains(element))
+        {
             return;
+        }
+
         _needed.Add(element);
         if (element == Element.Earth)
+        {
             _quakeDone = false;
+        }
     }
 
     private void Done(Element element)
@@ -158,33 +172,45 @@ sealed class Paintings(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is ((uint)AID.Possession) or ((uint)AID.HauntPossession))
+        {
             Need(spell.LocXZ);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.FlashFire)
+        {
             Done(Element.Fire);
+        }
         else if (spell.Action.ID == (uint)AID.Earthquake)
         {
             _quakeDone = true;
             Done(Element.Earth);
         }
         else if (spell.Action.ID == (uint)AID.DemonicWaveHit)
+        {
             Done(Element.Water);
+        }
         else if (spell.Action.ID == (uint)AID.Featherlance)
+        {
             Done(Element.Wind);
+        }
         else if (spell.Action.ID is ((uint)AID.Release) or ((uint)AID.HauntRelease))
         {
             if (FromPos(caster.Position) is Element element)
+            {
                 Done(element);
+            }
         }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Easterly)
+        {
             _orbSpawn[actor.InstanceID] = actor.Position;
+        }
     }
 
     public override void OnActorDestroyed(Actor actor) => _orbSpawn.Remove(actor.InstanceID);
@@ -192,10 +218,17 @@ sealed class Paintings(BossModule module) : BossComponent(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.Canvas)
+        {
             return;
+        }
+
         foreach (var spot in Spots)
+        {
             if ((actor.Position - spot.Canvas).LengthSq() < 9)
+            {
                 _brushed.Add(spot.Element);
+            }
+        }
     }
 
     private bool AllyOnWindMount(Actor player)
@@ -205,7 +238,9 @@ sealed class Paintings(BossModule module) : BossComponent(module)
         {
             var p = party[i];
             if (p != player && p.MountId == WindMount)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -213,7 +248,9 @@ sealed class Paintings(BossModule module) : BossComponent(module)
     private bool Open(Element element, Actor player)
     {
         if (!_needed.Contains(element) || _brushed.Contains(element))
+        {
             return false;
+        }
 
         return element != Element.Wind || !AllyOnWindMount(player);
     }
@@ -221,8 +258,13 @@ sealed class Paintings(BossModule module) : BossComponent(module)
     private WPos? NextCanvas(Actor player)
     {
         foreach (var spot in Spots)
+        {
             if (Open(spot.Element, player))
+            {
                 return spot.Canvas;
+            }
+        }
+
         return null;
     }
 
@@ -236,7 +278,9 @@ sealed class Paintings(BossModule module) : BossComponent(module)
         for (var i = 0; i < orbs.Count; ++i)
         {
             if (orbs[i].Position.InCircle(p, 8.5f))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -254,7 +298,10 @@ sealed class Paintings(BossModule module) : BossComponent(module)
             }
         }
         if (!anyBlown)
+        {
             return null;
+        }
+
         WPos? best = null;
         var bestDist = float.MaxValue;
         for (var x = -12; x <= 12; ++x)
@@ -263,7 +310,10 @@ sealed class Paintings(BossModule module) : BossComponent(module)
             {
                 var p = new WPos(x, z);
                 if (AnyOrbNear(p))
+                {
                     continue;
+                }
+
                 var dist = (p - from).LengthSq();
                 if (dist < bestDist)
                 {
@@ -293,7 +343,10 @@ sealed class Paintings(BossModule module) : BossComponent(module)
         {
             var o = orbs[i];
             if (Blown(o))
+            {
                 continue;
+            }
+
             var d = (o.Position - actor.Position).LengthSq();
             if (d < bestDist)
             {
@@ -302,20 +355,27 @@ sealed class Paintings(BossModule module) : BossComponent(module)
             }
         }
         if (orb == null)
+        {
             return;
+        }
+
         var towardCenter = new WPos(0, 0) - orb.Position;
         var stand = towardCenter.LengthSq() < 1 ? orb.Position + new WDir(0, -4) : orb.Position + 3 * towardCenter.Normalized();
         Goal(hints, stand, 1.5f);
 
         var inside = towardCenter.Dot(actor.Position - orb.Position) > 0;
         if (inside && (actor.Position - orb.Position).LengthSq() < 64)
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(AID.Snort), actor, ActionQueue.Priority.VeryHigh, facingAngle: actor.AngleTo(orb), forced: true);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor.MountId == EarthMount && _quakeDone)
+        {
             hints.WantDismount = true;
+        }
 
         if (actor.MountId == WindMount)
         {
@@ -324,7 +384,9 @@ sealed class Paintings(BossModule module) : BossComponent(module)
         }
 
         if (_needed.Contains(Element.Water) && _brushed.Contains(Element.Water))
+        {
             return;
+        }
 
         if (NextCanvas(actor) is WPos canvas)
         {
@@ -347,24 +409,36 @@ sealed class Paintings(BossModule module) : BossComponent(module)
         }
 
         if (AllyOnWindMount(actor) && _needed.Contains(Element.Wind) && SafePocket(actor.Position) is WPos pocket)
+        {
             Goal(hints, pocket, 1.5f);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.MountId == EarthMount && _quakeDone)
+        {
             hints.Add("Dismount");
+        }
         else if (actor.MountId == WindMount)
+        {
             hints.Add(SafePocket(actor.Position) != null ? "Dismount" : "Snort");
+        }
         else if (NextCanvas(actor) is WPos canvas)
+        {
             hints.Add((actor.Position - canvas).LengthSq() < 9 ? "Use the brush" : "Canvas");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var spot in Spots)
+        {
             if (Open(spot.Element, pc))
+            {
                 Arena.ZoneCircleOutline(spot.Canvas, 1.5f, Colors.Safe);
+            }
+        }
 
         if ((pc.MountId == WindMount || AllyOnWindMount(pc) && _needed.Contains(Element.Wind)) && SafePocket(pc.Position) is WPos pocket)
         {
@@ -384,13 +458,17 @@ sealed class BoulderShadow(BossModule module) : Components.GenericLineOfSightAOE
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if ((spell.Action.ID == (uint)AID.Possession || spell.Action.ID == (uint)AID.HauntPossession) && (spell.LocXZ - Painting).LengthSq() < 25)
+        {
             _water = true;
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (_water && actor.OID == (uint)OID.Canvas && (actor.Position - Boulder).LengthSq() < 9)
+        {
             Modify(Painting, [(Boulder, Radius)]);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -421,5 +499,5 @@ sealed class O6NChadarnookStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 287, NameID = 7097)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 287, NameID = 7097)]
 public sealed class O6NChadarnook(WorldState ws, Actor primary) : BossModule(ws, primary, new(0, 0), new ArenaBoundsRect(23, 15));

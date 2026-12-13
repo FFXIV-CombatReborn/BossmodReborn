@@ -128,7 +128,10 @@ sealed class GetDownBait(BossModule module) : Components.GenericBaitAway(module,
                         ref readonly var targ = ref targets[i];
                         var actor = WorldState.Actors.Find(targ.ID);
                         if (actor == null)
+                        {
                             continue;
+                        }
+
                         var angleToActor = Angle.FromDirection(actor.Position - Arena.Center);
                         var diff = (angleToActor - spell.Rotation).Normalized();
 

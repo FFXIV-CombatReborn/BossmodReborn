@@ -1,6 +1,6 @@
 ﻿using BossMod.Endwalker.Ultimate.TOP;
 
-namespace BossMod.ReplayAnalysis;
+namespace BossMod.Replays.Analysis;
 
 sealed class TOPSpecific
 {

@@ -3,8 +3,8 @@ namespace BossMod.Shadowbringers.Dungeon.D03QitanaRavel.D033Eros;
 public enum OID : uint
 {
     Boss = 0x27B1, //R=7.02
-    PoisonVoidzone = 0x1E972C,
-    Helper = 0x233C
+    PoisonVoidzone = 0x1E972C, // R=0.500
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -35,6 +35,20 @@ public enum AID : uint
     ConfessionOfFaithSpread = 15523 // Helper->player, 5.8s cast, range 5 circle, spread
 }
 
+public enum TetherID : uint
+{
+    HoundOutOfHeavenTetherGood = 1, // Boss->player
+    HoundOutOfHeavenTetherStretch = 57, // Boss->player
+}
+
+public enum IconID : uint
+{
+    tankbuster = 198, // 2754->self
+    stack = 62, // player
+    poisonbait = 171, // player
+    spread = 96, // player
+}
+
 class HoundOutOfHeaven(BossModule module) : Components.StretchTetherDuo(module, 19f, 5.2f);
 class ViperPoisonVoidzone(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.ViperPoisonPatterns, GetVoidzones, 0.8f)
 {
@@ -43,7 +57,9 @@ class ViperPoisonVoidzone(BossModule module) : Components.VoidzoneAtCastTarget(m
         var enemies = module.Enemies((uint)OID.PoisonVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -51,7 +67,9 @@ class ViperPoisonVoidzone(BossModule module) : Components.VoidzoneAtCastTarget(m
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

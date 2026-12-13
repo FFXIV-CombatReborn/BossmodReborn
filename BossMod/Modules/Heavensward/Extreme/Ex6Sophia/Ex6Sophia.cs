@@ -53,7 +53,9 @@ sealed class OnrushPrediction(BossModule module) : Components.GenericAOEs(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _aoe = [];
+        }
     }
 }
 
@@ -70,7 +72,10 @@ sealed class LightDewPrediction(BossModule module) : Components.GenericAOEs(modu
     public override void Update()
     {
         if (_pending == default)
+        {
             return;
+        }
+
         if (WorldState.CurrentTime > _pending.AddSeconds(1d))
         {
             _pending = default;
@@ -81,7 +86,9 @@ sealed class LightDewPrediction(BossModule module) : Components.GenericAOEs(modu
         {
             var b = barbelo[0];
             if (Math.Abs(b.Position.Z - Arena.Center.Z) > 13f)
+            {
                 _aoe = [new(_shape, (b.Position - 3.1f * b.Rotation.ToDirection()).Quantized(), b.Rotation, _pending)];
+            }
         }
     }
 

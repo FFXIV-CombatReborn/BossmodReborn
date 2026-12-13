@@ -90,13 +90,17 @@ sealed class HarrowingHell(BossModule module) : Components.CastCounter(module, (
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_active)
+        {
             hints.Add("8x raidwide, then knockback");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HarrowingHell)
+        {
             _active = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -130,18 +134,27 @@ sealed class SoulGrasp(BossModule module) : Components.IconSharedTankbuster(modu
     {
         base.OnEventIcon(actor, iconID, targetID);
         if (iconID == (uint)IconID.SoulGrasp)
+        {
             _hits = 0;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
+
         ++NumCasts;
         if (++_hits >= 4)
+        {
             Source = Target = null;
+        }
         else
+        {
             Activation = WorldState.FutureTime(1.6f);
+        }
     }
 }
 sealed class Ultima(BossModule module) : Components.RaidwideCast(module, (uint)AID.Ultima);
@@ -158,14 +171,19 @@ sealed class PartedPlumesVoidzone(BossModule module) : Components.GenericAOEs(mo
     {
         _aoesBuffer.Clear();
         if (_active)
+        {
             _aoesBuffer.Add(new(_shape, new WPos(100, 100)));
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (index == 4 && state is 0x00020001 or 0x00080004)
+        {
             _active = state == 0x00020001;
+        }
     }
 }
 
@@ -179,11 +197,18 @@ sealed class WickedStep(BossModule module) : Components.GenericTowers(module)
             for (var i = 0; i < Towers.Count; ++i)
             {
                 if (Towers[i].Activation < activation)
+                {
                     activation = Towers[i].Activation;
+                }
             }
             for (var i = 0; i < Towers.Count; ++i)
+            {
                 if (Towers[i].Activation > activation)
+                {
                     Towers[i] = Towers[i] with { Activation = activation };
+                }
+            }
+
             Towers.Add(new(caster.Position, 4, 1, 1, Raid.WithSlot().WhereActor(a => a.Role != Role.Tank).Mask(), activation));
         }
     }
@@ -207,7 +232,9 @@ sealed class Silkspit(BossModule module) : Components.UniformStackSpread(module,
         for (var i = 0; i < _points.Count; ++i)
         {
             if (_points[i].Position.InCircle(pos, SpreadRadius))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -216,15 +243,21 @@ sealed class Silkspit(BossModule module) : Components.UniformStackSpread(module,
     {
         base.AddHints(slot, actor, hints);
         if (IsSpreadTarget(actor) && AnyPointInRadius(actor.Position))
+        {
             hints.Add("GTFO from web points!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (IsSpreadTarget(actor))
+        {
             foreach (var p in _points)
+            {
                 hints.AddForbiddenZone(new SDCircle(p.Position, SpreadRadius));
+            }
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
@@ -236,13 +269,17 @@ sealed class Silkspit(BossModule module) : Components.UniformStackSpread(module,
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Silkspit)
+        {
             AddSpread(actor, WorldState.FutureTime(10.1f));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.SilkspitAOE)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -258,7 +295,9 @@ sealed class WebLines(BossModule module) : Components.GenericAOEs(module, defaul
         {
             var w = _webs[i];
             if (HoldsPlayer(w) && (w.from == actor || w.to == actor))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -269,7 +308,9 @@ sealed class WebLines(BossModule module) : Components.GenericAOEs(module, defaul
         {
             var w = _webs[i];
             if (HoldsPlayer(w))
+            {
                 return w.from.Type == ActorType.Player ? w.from : w.to;
+            }
         }
         return null;
     }
@@ -281,7 +322,10 @@ sealed class WebLines(BossModule module) : Components.GenericAOEs(module, defaul
         foreach (var w in _webs)
         {
             if (HoldsPlayer(w) || w.from == actor || w.to == actor)
+            {
                 continue;
+            }
+
             var dir = w.to.Position - w.from.Position;
             _aoesBuffer.Add(new(new AOEShapeRect(dir.Length(), 0.5f), w.from.Position, Angle.FromDirection(dir)));
         }
@@ -292,20 +336,30 @@ sealed class WebLines(BossModule module) : Components.GenericAOEs(module, defaul
     {
         base.AddHints(slot, actor, hints);
         if (Held(actor))
+        {
             hints.Add("Wait for someone to break your web", false);
+        }
         else if (FirstHeld() is { } held)
+        {
             hints.Add($"Run through the web to free {held.Name}", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (Held(actor) || actor.FindStatus((uint)SID.Heavy) != null)
+        {
             return;
+        }
+
         foreach (var w in _webs)
         {
             if (!HoldsPlayer(w))
+            {
                 continue;
+            }
+
             var mid = Mid(w);
             Actor? nearest = null;
             var bestDistSq = float.MaxValue;
@@ -314,7 +368,10 @@ sealed class WebLines(BossModule module) : Components.GenericAOEs(module, defaul
             {
                 var p = party[i];
                 if (p.IsDead || Held(p) || p.FindStatus((uint)SID.Heavy) != null)
+                {
                     continue;
+                }
+
                 var distSq = (p.Position - mid).LengthSq();
                 if (distSq < bestDistSq)
                 {
@@ -323,27 +380,37 @@ sealed class WebLines(BossModule module) : Components.GenericAOEs(module, defaul
                 }
             }
             if (nearest == actor)
+            {
                 hints.GoalZones.Add(AIHints.GoalProximity(mid, 30, 0.5f));
+            }
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var w in _webs)
+        {
             if (HoldsPlayer(w))
+            {
                 Arena.AddLine(w.from.Position, w.to.Position, Colors.Safe, 2);
+            }
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Web && WorldState.Actors.Find(tether.Target) is var target && target != null)
+        {
             _webs.Add((source, target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.Web)
+        {
             _webs.RemoveAll(w => w.from == source);
+        }
     }
 }
 
@@ -364,11 +431,19 @@ sealed class Platforms(BossModule module) : BossComponent(module)
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is not (2 or 3) || state is not (0x00020001 or 0x00080004))
+        {
             return;
+        }
+
         if (index == 2)
+        {
             _right = state == 0x00020001;
+        }
         else
+        {
             _left = state == 0x00020001;
+        }
+
         Arena.Bounds = Build(_left, _right);
     }
 }
@@ -399,5 +474,5 @@ sealed class P10NPandaemoniumStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 938, NameID = 12354)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 938, NameID = 12354)]
 public sealed class P10NPandaemonium(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 92.5f), Platforms.Build(false, false));

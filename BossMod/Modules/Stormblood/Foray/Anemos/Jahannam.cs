@@ -7,10 +7,10 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttack = 10964,
+    AutoAttack = 10964, // attack, single-target
 
-    AncientAeroIII = 10967,
-    Tornado = 10968
+    AncientAeroIII = 10967, // raidwide cast
+    Tornado = 10968 // single-target cast
 }
 
 sealed class AncientAeroIII(BossModule module) : Components.RaidwideCast(module, (uint)AID.AncientAeroIII);

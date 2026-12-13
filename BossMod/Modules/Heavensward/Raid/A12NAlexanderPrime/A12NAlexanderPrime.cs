@@ -84,7 +84,9 @@ sealed class Sacrament(BossModule module) : Components.GenericAOEs(module, (uint
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.SacramentVisual)
+        {
             _aoe = [new(_shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 0.6d))];
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -111,19 +113,25 @@ sealed class AggravatedAssault(BossModule module) : BossComponent(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.AggravatedAssault)
+        {
             _targets.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.PlaintOfSeverity or (uint)AID.PlaintOfSolidarity)
+        {
             _targets = default;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_targets[slot])
+        {
             hints.Add("Stay away from the stack!", false);
+        }
     }
 }
 
@@ -135,8 +143,13 @@ sealed class CommunionVoidzone(BossModule module) : Components.Voidzone(module, 
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }

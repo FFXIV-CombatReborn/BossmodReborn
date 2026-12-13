@@ -9,12 +9,18 @@ sealed class UpheldOverruling(BossModule module) : Components.UniformStackSpread
             case (uint)AID.UpheldOverrulingLight:
             case (uint)AID.UpheldRulingLight:
                 if (WorldState.Actors.Find(caster.Tether.Target) is var stackTarget && stackTarget != null)
+                {
                     AddStack(stackTarget, Module.CastFinishAt(spell, 0.3d));
+                }
+
                 break;
             case (uint)AID.UpheldOverrulingDark:
             case (uint)AID.UpheldRulingDark:
                 if (WorldState.Actors.Find(caster.Tether.Target) is var spreadTarget && spreadTarget != null)
+                {
                     AddSpread(spreadTarget, Module.CastFinishAt(spell, 0.3d));
+                }
+
                 break;
         }
     }

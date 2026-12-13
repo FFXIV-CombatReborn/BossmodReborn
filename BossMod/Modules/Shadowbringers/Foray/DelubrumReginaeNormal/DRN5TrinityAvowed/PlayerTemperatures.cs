@@ -7,7 +7,10 @@ sealed class PlayerTemperatures(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot is < 0 or > 23)
+        {
             return;
+        }
+
         switch (status.ID)
         {
             case (uint)SID.RunningHot1:
@@ -28,7 +31,10 @@ sealed class PlayerTemperatures(BossModule module) : BossComponent(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (Raid.FindSlot(actor.InstanceID) is var slot && slot is < 0 or > 23)
+        {
             return;
+        }
+
         switch (status.ID)
         {
             case (uint)SID.RunningHot1:

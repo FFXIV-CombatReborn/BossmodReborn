@@ -37,7 +37,7 @@ public enum AID : uint
     JestersReward = 33031 // Boss->self, 6.0s cast, range 28 180-degree cone
 }
 
-class AutoZero(BossModule module) : QuestBattle.RotationModule<ZeroAI>(module);
+class AutoZero(BossModule module) : QuestBattle.UnmanagedRotationComponent<ZeroAI>(module);
 class Explosion(BossModule module) : Components.CastTowers(module, (uint)AID.Explosion, 5f);
 class VoidSlash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.VoidSlash, new AOEShapeCone(9.7f, 45f.Degrees()));
 class JongleursX(BossModule module) : Components.SingleTargetCast(module, (uint)AID.JongleursX);
@@ -57,7 +57,9 @@ class Blackout2(BossModule module) : Components.CastHint(module, (uint)AID.Black
         {
             var e = hints.PotentialTargets[i];
             if (e.Actor.CastInfo?.Action.ID == WatchedAction)
+            {
                 e.Priority = 5;
+            }
         }
     }
 }
@@ -81,7 +83,7 @@ class FurcasStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70209, NameID = 12066)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 70209, NameID = 12066)]
 public class Furcas(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaBounds.Center, ArenaBounds)
 {
     public static readonly ArenaBoundsCustom ArenaBounds = new([new Polygon(new(97.85f, 286), 19.5f, 20)]);

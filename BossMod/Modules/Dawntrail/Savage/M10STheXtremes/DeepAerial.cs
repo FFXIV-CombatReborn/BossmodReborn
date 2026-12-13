@@ -12,7 +12,9 @@ sealed class WateryGrave(BossModule module) : Components.Adds(module, (uint)OID.
         base.DrawArenaBackground(pcSlot, pc);
 
         if (ActiveActorsCount > 0)
+        {
             Arena.ZoneCircleOutline(Arena.Center, 4f, default);
+        }
     }
 }
 
@@ -26,7 +28,9 @@ sealed class RedTether(BossModule module) : Components.BaitAwayIcon(module, new 
     {
         // no hints for people inside bubble
         if (actor.FindStatus((uint)SID.WateryGrave) != null)
+        {
             return;
+        }
 
         if (!IsBaitTarget(actor))
         {
@@ -36,7 +40,9 @@ sealed class RedTether(BossModule module) : Components.BaitAwayIcon(module, new 
 
         var source = BaitSource(actor);
         if (source == null)
+        {
             return;
+        }
 
         if (actor.DistanceToPoint(source.Position) <= 30f)
         {
@@ -45,7 +51,9 @@ sealed class RedTether(BossModule module) : Components.BaitAwayIcon(module, new 
 
         var orbs = Module.Enemies((uint)OID.WateryGrave);
         if (orbs.Count == 0)
+        {
             return;
+        }
 
         var orb = orbs[0];
         var pos = Module.PrimaryActor.Position;
@@ -66,7 +74,9 @@ sealed class BlueTether(BossModule module) : Components.BaitAwayIcon(module, new
     {
         var enemies = Module.Enemies((uint)OID.DeepBlue);
         if (enemies.Count == 0)
+        {
             return default;
+        }
 
         return enemies[0];
     }
@@ -74,7 +84,9 @@ sealed class BlueTether(BossModule module) : Components.BaitAwayIcon(module, new
     {
         // no hints for people inside bubble
         if (actor.FindStatus((uint)SID.WateryGrave) != null)
+        {
             return;
+        }
 
         if (!IsBaitTarget(actor))
         {
@@ -84,7 +96,9 @@ sealed class BlueTether(BossModule module) : Components.BaitAwayIcon(module, new
 
         var source = BaitSource(actor);
         if (source == null)
+        {
             return;
+        }
 
         if (actor.DistanceToPoint(source.Position) <= 30f)
         {
@@ -93,11 +107,15 @@ sealed class BlueTether(BossModule module) : Components.BaitAwayIcon(module, new
 
         var orbs = Module.Enemies((uint)OID.WateryGrave);
         if (orbs.Count == 0)
+        {
             return;
+        }
 
         var enemies = Module.Enemies((uint)OID.DeepBlue);
         if (enemies.Count == 0)
+        {
             return;
+        }
 
         var orb = orbs[0];
         var pos = enemies[0].Position;
@@ -127,7 +145,9 @@ sealed class RedBlueTether(BossModule module) : Components.GenericBaitAway(modul
         {
             var enemies = Module.Enemies((uint)OID.DeepBlue);
             if (enemies.Count == 0)
+            {
                 return;
+            }
 
             _blue = enemies[0];
             CurrentBaits.Add(new(_blue, WorldState.Actors.Find(targetID) ?? actor, _rect));

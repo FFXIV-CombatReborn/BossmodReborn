@@ -1,11 +1,11 @@
-namespace BossMod.RealmReborn.Dungeon.D17PharosSirius.D174Siren;
+﻿namespace BossMod.RealmReborn.Dungeon.D17PharosSirius.D174Siren;
 
 public enum OID : uint
 {
-    Siren = 0x8EF,
+    Siren = 0x8EF, // R=2.400
     Helper = 0x233C,
-    ZombieStormPrivate = 0x8F0,
-    ZombieStormSergeant = 0x8F1
+    ZombieStormPrivate = 0x8F0, // R=0.750
+    ZombieStormSergeant = 0x8F1 // R=0.500
 }
 
 public enum AID : uint
@@ -124,8 +124,8 @@ public sealed class D174Siren : BossModule
             new Rectangle(new WPos(25.38f, 5.63f), 0.75f, 0.75f, 0.000f.Degrees())
         ];
 
-        ArenaBoundsCustom arena = new([..unionShapes],
-        [..diffShapes]);
+        ArenaBoundsCustom arena = new([.. unionShapes],
+        [.. diffShapes]);
 
         return (ArenaCenter, arena);
     }

@@ -35,14 +35,19 @@ sealed class BlackHole(BossModule module) : Components.GenericTowersOpenWorld(mo
     {
         var count = Towers.Count;
         if (count == 0)
+        {
             return;
+        }
+
         base.DrawArenaForeground(pcSlot, pc);
         var towers = CollectionsMarshal.AsSpan(Towers);
         for (var i = 0; i < count; ++i)
         {
             var t = towers[i];
             if (t.NumInside(Module) == 0)
+            {
                 Arena.ZoneCircleOutline(t.Position, 2f, Colors.Vulnerable, 3f);
+            }
         }
     }
 
@@ -50,7 +55,10 @@ sealed class BlackHole(BossModule module) : Components.GenericTowersOpenWorld(mo
     {
         var count = Towers.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var uncovered = false;
         var isInside = false;
         var towers = CollectionsMarshal.AsSpan(Towers);
@@ -58,13 +66,20 @@ sealed class BlackHole(BossModule module) : Components.GenericTowersOpenWorld(mo
         {
             var t = towers[i];
             if (t.NumInside(Module) == 0)
+            {
                 uncovered = true;
+            }
             else if (t.IsInside(actor))
+            {
                 isInside = true;
+            }
         }
 
         if (uncovered)
+        {
             hints.Add(Hint2);
+        }
+
         hints.Add(Hint1, !isInside);
     }
 }

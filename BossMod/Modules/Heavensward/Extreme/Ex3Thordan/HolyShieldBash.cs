@@ -28,7 +28,10 @@ sealed class HolyShieldBash(BossModule module) : Components.GenericWildCharge(mo
         {
             case (uint)AID.HolyShieldBash:
                 if (NumCasts == 0)
+                {
                     NumCasts = 1;
+                }
+
                 break;
             case (uint)AID.SpearOfTheFury:
                 Source = null;

@@ -5,7 +5,7 @@ public enum OID : uint
     ForgivenNaivety = 0x460B, // R8.0
     ForgivenAdulation = 0x460C, // R5.0
     ForgivenAdulationHelper = 0x4823, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x34 (spawn during fight), Helper type
 }
 
 public enum AID : uint
@@ -117,10 +117,6 @@ public sealed class DD40ForgivenNaivety : BossModule
                 (uint)OID.ForgivenAdulation => 1,
                 _ => 0
             };
-            if (e.Priority == 1)
-            {
-                e.ForbidDOTs = true;
-            }
         }
     }
 }

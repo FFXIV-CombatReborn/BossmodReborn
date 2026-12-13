@@ -30,14 +30,20 @@ sealed class BladeOfEntropy(BossModule module) : TemperatureAOE(module)
                     {
                         temperature = c.temperature;
                         if (++numClips > 1)
+                        {
                             break;
+                        }
                     }
                 }
 
                 if (numClips > 1)
+                {
                     aoes.Add(new(_shapeCell, cellCenter, default, activation));
+                }
                 else if (activation != default && temperature == -playerTemp)
+                {
                     aoes.Add(new(_shapeCell, cellCenter, default, activation, Colors.SafeFromAOE, false));
+                }
             }
         }
         return CollectionsMarshal.AsSpan(aoes);

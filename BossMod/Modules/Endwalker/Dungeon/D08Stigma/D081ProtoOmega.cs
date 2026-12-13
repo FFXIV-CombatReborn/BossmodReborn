@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x3417, // R=8.99
     MarkIIGuidedMissile = 0x3418, // R1.000, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 
 public enum AID : uint
@@ -19,13 +19,24 @@ public enum AID : uint
     MustardBomb = 25387, // Boss->player, 5.0s cast, range 5 circle
     SideCannons1 = 25376, // Boss->self, 7.0s cast, range 60 180-degree cone
     SideCannons2 = 25377, // Boss->self, 7.0s cast, range 60 180-degree cone
-    ForwardInterceptorsVisual = 25378,
-    ForwardInterceptors = 25379
+    ForwardInterceptorsVisual = 25378, // Boss->self, 5.5s cast, single-target, visual, not seen yet
+    ForwardInterceptors = 25379 // ?->self, 7.5s cast, range 60 180-degree cone, not seen yet
 }
 
 public enum IconID : uint
 {
-    Burn = 139
+    Burn = 139 // player
+}
+
+public enum TetherID : uint
+{
+    GuidedMissile = 17, // MarkIIGuidedMissile->player
+}
+
+public enum SID : uint
+{
+    VulnerabilityUp = 1789, // MarkIIGuidedMissile->player, extra=0x1
+    Burns = 2088, // Boss->player, extra=0x0
 }
 
 class ElectricSlideKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.ElectricSlide, 15f, stopAtWall: true);

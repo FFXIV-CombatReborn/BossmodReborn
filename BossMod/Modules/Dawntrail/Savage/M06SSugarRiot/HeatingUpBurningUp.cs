@@ -16,7 +16,10 @@ sealed class HeatingBurningUp(BossModule module) : Components.GenericStackSpread
             for (var i = 0; i < 8; ++i)
             {
                 if (!DefamationStatus[i])
+                {
                     continue;
+                }
+
                 ref var def = ref defamation[i];
                 if (def != default && Math.Max(0d, (def.Item2 - WorldState.CurrentTime).TotalSeconds) < 8d)
                 {

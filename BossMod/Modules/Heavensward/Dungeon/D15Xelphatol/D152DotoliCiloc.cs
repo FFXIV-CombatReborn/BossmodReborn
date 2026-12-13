@@ -250,7 +250,7 @@ sealed class D152DotoliCilocStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 182u, NameID = 5269u, SortOrder = 6)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 182u, NameID = 5269u, SortOrder = 6)]
 public sealed class D152DotoliCiloc : BossModule
 {
     public D152DotoliCiloc(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

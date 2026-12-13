@@ -2,7 +2,7 @@ using BossMod.Autorotation;
 
 namespace BossMod.Stormblood.Ultimate.UCOB;
 
-sealed class Multibox(RotationModuleManager manager, Actor player) : RotationModule(manager, player)
+sealed class Multibox(IRotationModuleHost manager, Actor player) : RotationModule(manager, player)
 {
     public static RotationModuleDefinition Definition()
     {
@@ -13,7 +13,16 @@ sealed class Multibox(RotationModuleManager manager, Actor player) : RotationMod
 
     public override void Execute(StrategyValues strategy, Actor? primaryTarget, float estimatedAnimLockDelay, bool isMoving)
     {
-        if (World.Party.WithoutSlot(true, true, true).Any(p => p.IsDead || p.FindStatus((uint)SID.Paralysis) != null) && Bossmods.ActiveModule!.StateMachine.ActivePhaseIndex < 4)
+        var anyDisabled = false;
+        foreach (var p in World.Party.WithoutSlot(true, true, true))
+        {
+            if (p.IsDead || p.FindStatus((uint)SID.Paralysis) != null)
+            {
+                anyDisabled = true;
+                break;
+            }
+        }
+        if (anyDisabled && Bossmods.ActiveModule!.StateMachine.ActivePhaseIndex < 4)
         {
             Hints.ForcedMovement = -Player.DirectionTo(default(WPos)).ToVec3();
         }

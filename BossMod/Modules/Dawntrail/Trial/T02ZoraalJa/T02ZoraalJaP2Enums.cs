@@ -7,7 +7,7 @@ public enum OID : uint
     Fang2 = 0x42B6, // R1.0
     HalfCircuitHelper = 0x42B9, // R10.05
     ForgedTrackHelper = 0x19A, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

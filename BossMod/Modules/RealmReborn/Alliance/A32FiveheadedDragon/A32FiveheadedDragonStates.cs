@@ -11,6 +11,15 @@ class A32FiveheadedDragonStates : StateMachineBuilder
             .ActivateOnEnter<BreathOfPoison>()
             .ActivateOnEnter<BreathOfIce>()
             .ActivateOnEnter<Radiance>()
-            .ActivateOnEnter<HeatWave>();
+            .ActivateOnEnter<HeatWave>()
+            .ActivateOnEnter<Discordance>()
+            .ActivateOnEnter<Stack>()
+            .ActivateOnEnter<TankCleave>()
+            .ActivateOnEnter<Fermata>()
+            .ActivateOnEnter<Heads>()
+            .ActivateOnEnter<Prominence>()
+            .ActivateOnEnter<Slimes>()
+            .ActivateOnEnter<IceFloor>()
+            .ActivateOnEnter<HeatWavePyretic>();
     }
 }

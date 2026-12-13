@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x2DEC, // R0.875
     SpectralThief = 0x2DED, // R0.875
-    Marker = 0x1EAED9,
+    Marker = 0x1EAED9, // Circles?
     ChickenKnife = 0x2E71, // R1.0
     Helper = 0x233C
 }
@@ -38,6 +38,17 @@ public enum AID : uint
 public enum SID : uint
 {
     Dash = 2193 // none->Boss/SpectralThief, extra=0xB0/0xB1/0xB4/0xB3/0xB2/0xB5
+}
+
+public enum TetherID : uint
+{
+    Dash = 12,
+}
+
+public enum IconID : uint
+{
+    SpectralGust = 169,
+    TankBuster = 198,
 }
 
 class SpectralWhirlwind(BossModule module) : Components.RaidwideCast(module, (uint)AID.SpectralWhirlwind);
@@ -84,7 +95,9 @@ class VacuumBladePapercutter(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.Papercutter1 or (uint)AID.Papercutter2 or (uint)AID.VacuumBlade1 or (uint)AID.VacuumBlade2)
+        {
             _aoes.Clear();
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -92,7 +105,9 @@ class VacuumBladePapercutter(BossModule module) : Components.GenericAOEs(module)
         if (_aoe.ActiveCasters.Length != 0)
         { }
         else
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -109,5 +124,5 @@ class D111SpectralThiefStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 737, NameID = 9505)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 737, NameID = 9505)]
 public class D111SpectralThief(WorldState ws, Actor primary) : BossModule(ws, primary, new(-680f, 450f), new ArenaBoundsSquare(19.5f));

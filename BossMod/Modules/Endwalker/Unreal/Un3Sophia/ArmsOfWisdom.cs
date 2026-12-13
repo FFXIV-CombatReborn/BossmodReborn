@@ -23,21 +23,29 @@ sealed class ArmsOfWisdom(BossModule module) : Components.GenericKnockback(modul
         {
             // tank swap hints
             if (_caster.TargetID == actor.InstanceID)
+            {
                 hints.Add("Pass aggro to co-tank!");
+            }
             else if (actor.Role == Role.Tank)
+            {
                 hints.Add("Taunt!");
+            }
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _caster = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             _caster = null;
+        }
     }
 }

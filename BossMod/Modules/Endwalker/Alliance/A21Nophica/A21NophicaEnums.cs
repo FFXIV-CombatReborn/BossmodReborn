@@ -8,7 +8,7 @@ public enum OID : uint
     GoldSafeZone = 0x1EB846, // R0.5
     BlueFlowers = 0x1EB843, // R0.5
     GoldFlowers = 0x1EB844, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

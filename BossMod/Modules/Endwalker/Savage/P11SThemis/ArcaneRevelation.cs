@@ -43,11 +43,19 @@ sealed class ArcaneRevelation(BossModule module) : Components.GenericAOEs(module
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (id != 0x1E46)
+        {
             return;
+        }
+
         if (actor.OID == _activeMirrors)
+        {
             AddAOE(_shapeMirror);
+        }
         else if (actor.OID == _activeSpheres)
+        {
             AddAOE(_shapeSphere);
+        }
+
         void AddAOE(AOEShape shape) => _aoes.Add(new(shape, actor.Position.Quantized(), actor.Rotation, WorldState.FutureTime(8.7d)));
     }
 }
@@ -70,7 +78,9 @@ sealed class DismissalOverruling(BossModule module) : Components.GenericKnockbac
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.DismissalOverrulingLightAOE or (uint)AID.DismissalOverrulingDarkAOE)
+        {
             _source = caster;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

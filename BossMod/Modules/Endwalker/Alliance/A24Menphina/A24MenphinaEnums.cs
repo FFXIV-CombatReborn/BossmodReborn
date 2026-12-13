@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x3D70, // R6.016-11.501
     CeremonialPillar = 0x3E79, // R2.0
     IceSprite = 0x3E74, // R0.72
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

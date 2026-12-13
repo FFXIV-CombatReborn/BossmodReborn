@@ -259,11 +259,15 @@ public static class Intersect
 
         // too far outside to touch
         if (cornerOffset.X > circleRadius || cornerOffset.Z > circleRadius)
+        {
             return false;
+        }
 
         // outside along only one axis
         if (cornerOffset.X <= 0 || cornerOffset.Z <= 0)
+        {
             return true;
+        }
 
         // outside near a corner
         return cornerOffset.LengthSq() <= circleRadius * circleRadius;

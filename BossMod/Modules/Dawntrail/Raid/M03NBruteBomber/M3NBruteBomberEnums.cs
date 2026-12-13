@@ -6,7 +6,7 @@ public enum OID : uint
     LitFuse = 0x42C3, // R1.2
     Refbot = 0x42C4, // R3.36
     LariatHelper = 0x42C5, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x35, Helper type
 }
 
 public enum AID : uint
@@ -81,4 +81,12 @@ public enum SID : uint
     LitFuseLong = 4016, // none->LitFuse, extra=0x2E0
     LitFuseShortBurning = 4017, // none->LitFuse, extra=0x2E1
     LitFuseLongBurning = 4018, // none->LitFuse, extra=0x2E2
+}
+
+public enum IconID : uint
+{
+    BrutalBurn = 161, // player
+    KnuckleSandwich = 259, // player
+    SpinCW = 167, // Boss
+    SpinCCW = 168, // Boss
 }

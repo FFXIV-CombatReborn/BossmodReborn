@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    TinyMage = 0x4C6D,
-    Helper = 0x233C,
+    TinyMage = 0x4C6D, // R2.500, x1
+    Helper = 0x233C, // R0.500, x24, Helper type
     TinyMageHelper = 0x4D55, // R1.000, x1
     TinyApprentice = 0x4C6E, // R1.000, x0 (spawn during fight)
     ArcaneSphereSmall = 0x4C74, // R1.000, x0 (spawn during fight)
@@ -288,7 +288,9 @@ sealed class Comet(BossModule module) : BossComponent(module)
         {
             var sphere = arcaneSpheres[i];
             if (best == null || sphere.mages > best.mages)
+            {
                 best = sphere;
+            }
         }
         return best;
     }

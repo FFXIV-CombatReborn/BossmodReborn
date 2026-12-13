@@ -79,7 +79,9 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FieryExpiationTri or (uint)AID.FieryExpiationSq)
+        {
             ++NumCasts;
+        }
     }
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
@@ -94,7 +96,10 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
         {
             var dir = AngleToDirectionIndex(actor.Rotation);
             if (_symbols[dir] != Symbol.Unknown)
+            {
                 ReportError($"Duplicate symbols at {dir}");
+            }
+
             _symbols[dir] = symbol;
         }
     }
@@ -134,11 +139,17 @@ sealed class OrdealOfPurgation(BossModule module) : Components.GenericAOEs(modul
     private int TransformByMiddle(int index)
     {
         if (index == _midIncrement)
+        {
             return NormalizeDirectionIndex(index + 1);
+        }
         else if (index == _midDecrement)
+        {
             return NormalizeDirectionIndex(index - 1);
+        }
         else
+        {
             return index;
+        }
     }
 
     private AOEShape? ShapeAtDirection(int index) => _symbols[NormalizeDirectionIndex(index - _rotationOuter)] switch

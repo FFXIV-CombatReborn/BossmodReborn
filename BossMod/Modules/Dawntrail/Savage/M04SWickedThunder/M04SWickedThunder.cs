@@ -22,7 +22,7 @@ sealed class CrossTailSwitchLast(BossModule module) : Components.CastCounter(mod
 sealed class WickedSpecialCenter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WickedSpecialCenterAOE, new AOEShapeRect(40f, 10f));
 sealed class WickedSpecialSides(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WickedSpecialSidesAOE, new AOEShapeRect(40f, 7.5f));
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", PrimaryActorOID = (uint)OID.BossP1, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 992u, NameID = 13057u, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.BossP1, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 992u, NameID = 13057u, PlanLevel = 100)]
 public sealed class M04SWickedThunder(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f))
 {
     public static ArenaBoundsCustom GetTransitionBounds() => new([new Square(new(100f, 100f), 20f), new Rectangle(new(100f, 165f), 20f, 15f)]);

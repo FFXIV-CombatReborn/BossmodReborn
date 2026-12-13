@@ -2,46 +2,46 @@ namespace BossMod.Heavensward.Dungeon.D12LostCityOfAmdaporHard.D123Kuribu;
 
 public enum OID : uint
 {
-    Boss = 0x14D3,
-    Helper = 0xD25,
-    HighPutto = 0x14D4,
-    LowPutto = 0x14D5,
-    RegenHeal = 0x1E9F53,
-    RegenBleed = 0x1E9F54
+    Boss = 0x14D3, // R=2.700
+    Helper = 0xD25, // R=0.500
+    HighPutto = 0x14D4, // R=1.200
+    LowPutto = 0x14D5, // R=1.200
+    RegenHeal = 0x1E9F53, // R=0.500
+    RegenBleed = 0x1E9F54 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss->player, no cast, single-target
 
-    Glory = 5604,
-    RegenNormal = 5596,
-    RegenReverse = 5597,
-    Transference = 5598,
-    CureIVLight = 5599,
-    CureIVDark = 5600,
-    CureIIISelf = 5593,
-    CureIIIVisual = 5594,
-    CureIII = 5595,
-    Reverse = 5592,
-    DecoyHigh = 5601,
-    DecoyLow = 5602
+    Glory = 5604, // Boss->self, 3.0s cast, range 40+R 90.000-degree cone
+    RegenNormal = 5596, // Boss->location, 3.0s cast, range 8 circle
+    RegenReverse = 5597, // Boss->location, 3.0s cast, range 8 circle
+    Transference = 5598, // Boss->location, no cast, single-target
+    CureIVLight = 5599, // Boss->self, 8.0s cast, range 40 circle
+    CureIVDark = 5600, // Boss->self, 6.0s cast, range 40 circle
+    CureIIISelf = 5593, // Boss->self, 4.0s cast, range 10 circle
+    CureIIIVisual = 5594, // Boss->self, 3.0s cast, single-target
+    CureIII = 5595, // Helper->player, no cast, range 10 circle
+    Reverse = 5592, // Boss->self, no cast, single-target
+    DecoyHigh = 5601, // Boss->self, 2.0s cast, single-target
+    DecoyLow = 5602 // Boss->self, 2.0s cast, single-target
 }
 
 public enum SID : uint
 {
-    SeedOfLife = 1015,
-    Reverse = 1013,
-    Rehabilitation = 279,
-    Bleeding = 320,
-    Prey = 904,
-    BleedingLowPutto = 940,
-    HealingPotencyDown = 1063
+    SeedOfLife = 1015, // none->Boss, extra=0x1
+    Reverse = 1013, // The effects of white magicks have been reversed from beneficial to corrupting.
+    Rehabilitation = 279, // none->Boss/Helper, extra=0x0
+    Bleeding = 320, // none->player/LowPutto, extra=0x0
+    Prey = 904, // none->player, extra=0x0
+    BleedingLowPutto = 940, // Sustaining damage over time.
+    HealingPotencyDown = 1063 // none->player, extra=0x0
 }
 
 public enum IconID : uint
 {
-    CureIII = 74
+    CureIII = 74 // player->self
 }
 
 sealed class Glory(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Glory, new AOEShapeCone(42.7f, 45f.Degrees()));

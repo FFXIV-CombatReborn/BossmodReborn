@@ -18,7 +18,9 @@ sealed class DarkMatter(BossModule module) : Components.GenericBaitAway(module, 
                 {
                     var value = _remainingCasts[i];
                     if (value < minValue)
+                    {
                         minValue = value;
+                    }
                 }
                 return minValue;
             }
@@ -74,7 +76,9 @@ sealed class ForkedLightningDarkBeckons(BossModule module) : Components.UniformS
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ForkedLightning)
+        {
             AddSpread(actor, status.ExpireAt);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
@@ -86,7 +90,10 @@ sealed class ForkedLightningDarkBeckons(BossModule module) : Components.UniformS
                 break;
             case (uint)IconID.DarkMatter:
                 foreach (ref var s in Stacks.AsSpan())
+                {
                     s.ForbiddenPlayers.Set(Raid.FindSlot(actor.InstanceID));
+                }
+
                 break;
         }
     }

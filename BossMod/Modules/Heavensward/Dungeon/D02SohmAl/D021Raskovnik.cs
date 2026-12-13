@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0xE8F, // R3.68
     DravanianHornet = 0x13C2, // R0.4
-    Helper = 0x1B2
+    Helper = 0x1B2 // R=0.500
 }
 
 public enum AID : uint
@@ -48,7 +48,7 @@ class D021RaskovnikStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 37, NameID = 3791)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "VeraNala (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 37, NameID = 3791)]
 public class D021Raskovnik(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly WPos[] vertices = [new(-136.33f, 145.18f), new(-117.95f, 145.43f), new(-117.36f, 145.39f), new(-116.81f, 145.63f), new(-116.27f, 145.82f),

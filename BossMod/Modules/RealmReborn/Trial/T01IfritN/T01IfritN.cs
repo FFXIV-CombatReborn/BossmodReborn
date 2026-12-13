@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0xCF, // x1
     InfernalNail = 0xD0, // spawn during fight
-    Helper = 0x191
+    Helper = 0x191 // R=0.500
 }
 
 public enum AID : uint
@@ -26,7 +26,8 @@ class Hints(BossModule module) : BossComponent(module)
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        var nail = Module.Enemies((uint)OID.InfernalNail).FirstOrDefault();
+        var nails = Module.Enemies((uint)OID.InfernalNail);
+        var nail = nails.Count != 0 ? nails[0] : null;
         if (_nailSpawn == default && nail != null && nail.IsTargetable)
         {
             _nailSpawn = WorldState.CurrentTime;
@@ -56,7 +57,7 @@ class T01IfritNStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 56, NameID = 1185)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 56, NameID = 1185)]
 public class T01IfritN(WorldState ws, Actor primary) : BossModule(ws, primary, default, IfritArena)
 {
     public static readonly ArenaBoundsCustom IfritArena = new([new Polygon(default, 19.5f, 36)]);

@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    BorgnyTheVenomous = 0x4CD8,
-    Helper = 0x233C,
+    BorgnyTheVenomous = 0x4CD8, // R=7.000
+    Helper = 0x233C, // R=0.500
     MagitekArmorPuddle = 0x1EB704, // R0.500, x0 (spawn during fight), EventObj type
     PoisonCloud = 0x4CDA, // R2.000, x0 (spawn during fight)
     ToxicMass = 0x4CD9, // R1.200, x0 (spawn during fight)
@@ -160,7 +160,9 @@ sealed class MagitekArmorPuddles(BossModule module) : Components.Voidzone(module
         var enemies = module.Enemies((uint)OID.MagitekArmorPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -168,7 +170,9 @@ sealed class MagitekArmorPuddles(BossModule module) : Components.Voidzone(module
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -205,7 +209,10 @@ sealed class PoisonClouds(BossModule module) : Components.GenericAOEs(module)
     {
         var count = puddles.Count;
         if (aoes.Length != count)
+        {
             aoes = new AOEInstance[count]; // only reallocate when the puddle count changes
+        }
+
         for (var i = 0; i < count; ++i)
         {
             var puddle = puddles[i];

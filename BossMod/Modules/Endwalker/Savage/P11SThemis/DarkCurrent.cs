@@ -11,20 +11,30 @@ sealed class DarkCurrent(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 9 ? 9 : count;
         var aoesLen = max;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
 
         for (var i = 0; i < max; ++i)
         {
             var aoe = _aoes[i];
             if (i < 3)
+            {
                 aoes[i] = count > 3 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe;
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -35,7 +45,9 @@ sealed class DarkCurrent(BossModule module) : Components.GenericAOEs(module)
         {
             ++NumCasts;
             if (_aoes.Count != 0)
+            {
                 _aoes.RemoveAt(0);
+            }
         }
     }
 

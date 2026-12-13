@@ -20,10 +20,14 @@ sealed class P2BrokenSeal(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (NumCasts > 0)
+        {
             return;
+        }
 
         if (_playerStates[slot].TooFar)
+        {
             hints.Add("Move closer to partner!");
+        }
 
         var towers = _playerStates[slot].Color switch
         {
@@ -36,7 +40,9 @@ sealed class P2BrokenSeal(BossModule module) : BossComponent(module)
             for (var i = 0; i < towers.Count; ++i)
             {
                 if (actor.Position.InCircle(towers[i].Position, 2f))
+                {
                     return;
+                }
             }
             hints.Add("Soak the tower!");
         }
@@ -48,7 +54,9 @@ sealed class P2BrokenSeal(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (NumCasts > 0)
+        {
             return;
+        }
 
         var state = _playerStates[pcSlot];
         var partner = state.Color != Color.None && state.Partner >= 0 ? Raid[state.Partner] : null;
@@ -58,9 +66,14 @@ sealed class P2BrokenSeal(BossModule module) : BossComponent(module)
         }
 
         for (var i = 0; i < _fireTowers.Count; ++i)
+        {
             Arena.ZoneCircleOutline(_fireTowers[i].Position, 2, state.Color == Color.Fire ? Colors.Safe : default);
+        }
+
         for (var i = 0; i < _iceTowers.Count; ++i)
+        {
             Arena.ZoneCircleOutline(_iceTowers[i].Position, 2, state.Color == Color.Ice ? Colors.Safe : default);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -117,6 +130,8 @@ sealed class P2BrokenSeal(BossModule module) : BossComponent(module)
         ++NumAssigned;
         var slot = Raid.FindSlot(playerID);
         if (slot >= 0)
+        {
             _playerStates[slot].Color = color;
+        }
     }
 }

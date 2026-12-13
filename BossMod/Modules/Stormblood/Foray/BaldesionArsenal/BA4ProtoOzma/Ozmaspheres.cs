@@ -9,13 +9,18 @@ sealed class Ozmaspheres(BossModule module) : Components.GenericAOEs(module)
         var orbs = module.Enemies((uint)OID.Ozmasphere);
         var count = orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         List<Actor> orbz = [with(count)];
         for (var i = 0; i < count; ++i)
         {
             var o = orbs[i];
             if (!o.IsDead)
+            {
                 orbz.Add(o);
+            }
         }
         return orbz;
     }
@@ -26,10 +31,16 @@ sealed class Ozmaspheres(BossModule module) : Components.GenericAOEs(module)
         var orbs = GetOrbs(Module);
         var count = orbs.Count;
         if (count == 0 || actor.Role == Role.Tank)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -45,9 +56,13 @@ sealed class Ozmaspheres(BossModule module) : Components.GenericAOEs(module)
         if (orbs.Count != 0)
         {
             if (actor.Role == Role.Tank)
+            {
                 hints.Add("Soak the orbs (with mitigations)!");
+            }
             else
+            {
                 hints.Add("Avoid the orbs!");
+            }
         }
     }
 
@@ -68,7 +83,9 @@ sealed class Ozmaspheres(BossModule module) : Components.GenericAOEs(module)
                 hints.AddForbiddenZone(new SDIntersection(forbidden), DateTime.MaxValue);
             }
             else
+            {
                 base.AddAIHints(slot, actor, assignment, hints);
+            }
         }
     }
 
@@ -77,8 +94,13 @@ sealed class Ozmaspheres(BossModule module) : Components.GenericAOEs(module)
         var orbs = GetOrbs(Module);
         var count = orbs.Count;
         if (count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < count; ++i)
+        {
             Arena.ZoneCircleOutline(orbs[i].Position, 1f, pc.Role == Role.Tank ? Colors.Safe : default);
+        }
     }
 }

@@ -6,5 +6,5 @@ sealed class DoubleRushReturn(BossModule module) : Components.CastCounter(module
 sealed class SonicShatter(BossModule module) : Components.CastCounter(module, (uint)AID.SonicShatterRest);
 sealed class DevourBait(BossModule module) : Components.CastCounter(module, (uint)AID.DevourBait);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 873u, NameID = 11440u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 873u, NameID = 11440u, PlanLevel = 90)]
 public sealed class P5S(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(15f));

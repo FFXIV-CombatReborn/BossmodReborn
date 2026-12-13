@@ -2,10 +2,10 @@
 
 public enum OID : uint
 {
-    YoungerTablitaurPiece = 0x4C60,
+    YoungerTablitaurPiece = 0x4C60, // R=3.600
     ElderTablitaurPiece = 0x4C5F, // R3.600, x1
     Gen = 0x4E00, // R1.000, x2
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

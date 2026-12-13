@@ -6,7 +6,7 @@ public enum OID : uint
     StalactiteBig = 0x1EAACD, //R=0.5
     StalactiteSmall1 = 0x1EAACC, //R=0.5
     StalactiteSmall2 = 0x1EAACB, //R=0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -33,7 +33,9 @@ class Towerfall(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.StalactiteBig) // preliminary, caster position is somewhat off from stalactite position...
+        {
             _aoes.Add(new(cone, actor.Position, actor.Rotation, WorldState.FutureTime(12d)));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -58,7 +60,9 @@ class Towerfall(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.Towerfall)
+        {
             _aoes.Clear();
+        }
     }
 }
 

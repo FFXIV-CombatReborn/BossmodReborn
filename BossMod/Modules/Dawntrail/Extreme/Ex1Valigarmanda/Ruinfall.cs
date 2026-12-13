@@ -24,7 +24,9 @@ sealed class RuinfallTower(BossModule module) : Components.GenericTowers(module,
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == WatchedAction)
+        {
             Towers.Clear();
+        }
     }
 }
 

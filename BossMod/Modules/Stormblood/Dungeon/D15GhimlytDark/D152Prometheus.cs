@@ -118,7 +118,7 @@ sealed class D152PrometheusStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 611u, NameID = 7856u, SortOrder = 2)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 611u, NameID = 7856u, SortOrder = 2)]
 public sealed class D152Prometheus : BossModule
 {
     public D152Prometheus(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

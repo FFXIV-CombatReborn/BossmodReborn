@@ -45,8 +45,12 @@ class Friction(BossModule module) : BossComponent(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Module.PrimaryActor.CastInfo == null) // don't forbid standing near monoliths while boss is casting to allow avoiding aoes
+        {
             foreach (var m in ((T06GarudaH)Module).ActiveMonoliths)
+            {
                 hints.AddForbiddenZone(new SDCircle(m.Position, 5f));
+            }
+        }
     }
 }
 
@@ -83,7 +87,7 @@ class T06GarudaHStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 61, NameID = 1644)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 61, NameID = 1644)]
 public class T06GarudaH : BossModule
 {
     public readonly List<Actor> ActiveMonoliths;

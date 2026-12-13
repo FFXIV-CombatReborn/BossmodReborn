@@ -5,7 +5,7 @@ public enum OID : uint
     Malacoda = 0x48F5, // R4.5
     ArcaneCylinder1 = 0x48F7, // R1.0
     ArcaneCylinder2 = 0x48F6, // R4.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

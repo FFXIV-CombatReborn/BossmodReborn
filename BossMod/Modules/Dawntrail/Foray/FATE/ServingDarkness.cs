@@ -3,7 +3,7 @@ namespace BossMod.Dawntrail.Foray.FATE.ServingDarkness;
 public enum OID : uint
 {
     Boss = 0x4772, // R3.5
-    Helper = 0x4773
+    Helper = 0x4773 // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint

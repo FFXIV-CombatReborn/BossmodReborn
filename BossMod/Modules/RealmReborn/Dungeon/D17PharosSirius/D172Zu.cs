@@ -27,7 +27,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Windburn = 235,
+    Windburn = 235, // Zu->player, extra=0x0
     Hover = 412, // Zu flies up out of reach and becomes untargetable
     BroodRage = 372, // Zu rages when more than one egg is killed.
 }
@@ -123,8 +123,8 @@ public sealed class D172Zu : BossModule
         // 8 circle conduit plus and minus fifteen degrees of cardinal directions.
         Array.ForEach(Angle.AnglesCardinals, cardinal =>
         {
-            WPos minusFifteenDegrees = WPos.RotateAroundOrigin(cardinal.Deg - 15.0f, ArenaCenter, startPos);
-            WPos plusFifteenDegrees = WPos.RotateAroundOrigin(cardinal.Deg + 15.0f, ArenaCenter, startPos);
+            var minusFifteenDegrees = WPos.RotateAroundOrigin(cardinal.Deg - 15.0f, ArenaCenter, startPos);
+            var plusFifteenDegrees = WPos.RotateAroundOrigin(cardinal.Deg + 15.0f, ArenaCenter, startPos);
             _shapes.Add(new Circle(plusFifteenDegrees, 1f));
             _shapes.Add(new Circle(minusFifteenDegrees, 1f));
         });
@@ -132,7 +132,7 @@ public sealed class D172Zu : BossModule
         // 4 rectangle lights at intercardinals
         Array.ForEach(Angle.AnglesIntercardinals, interCardinal =>
         {
-            WPos pos = WPos.RotateAroundOrigin(interCardinal.Deg, ArenaCenter, startPos);
+            var pos = WPos.RotateAroundOrigin(interCardinal.Deg, ArenaCenter, startPos);
             _shapes.Add(new Square(pos, 1f, interCardinal));
             _shapes.Add(new Rectangle(pos, 1.75f, 0.35f, interCardinal));
         });

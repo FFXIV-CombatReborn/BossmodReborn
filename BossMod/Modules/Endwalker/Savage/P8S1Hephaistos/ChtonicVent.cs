@@ -11,13 +11,22 @@ sealed class CthonicVent(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _centers.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
+        {
             aoes[i] = new(_shape, _centers[i]);
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
@@ -25,7 +34,9 @@ sealed class CthonicVent(BossModule module) : Components.GenericAOEs(module)
     {
         // note: we can determine position ~0.1s earlier by using eobjanim
         if (spell.Action.ID == (uint)AID.CthonicVentAOE1)
+        {
             _centers.Add(caster.Position);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

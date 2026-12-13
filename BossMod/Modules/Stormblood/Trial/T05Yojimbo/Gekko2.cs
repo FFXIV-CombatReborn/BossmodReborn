@@ -16,7 +16,9 @@ class Gekko2(BossModule module) : Components.GenericAOEs(module)
         foreach (var t in _targets)
         {
             if (!t.IsDestroyed)
+            {
                 _aoes.Add(new(_circle, t.Position, default, WorldState.FutureTime(_gekko2Delay)));
+            }
         }
         return CollectionsMarshal.AsSpan(_aoes);
     }
@@ -24,7 +26,9 @@ class Gekko2(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == 144)
+        {
             _targets.Add(actor);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -55,13 +59,17 @@ class Gekko2(BossModule module) : Components.GenericAOEs(module)
         }
 
         if (_yukikazeActive && WorldState.CurrentTime >= _yukikazeExpiry)
+        {
             _yukikazeActive = false;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_targets.Contains(actor))
+        {
             hints.Add("Spread out!");
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -76,13 +84,18 @@ class Gekko2(BossModule module) : Components.GenericAOEs(module)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_yukikazeActive)
+        {
             return;
+        }
+
         var aoes = ActiveAOEs(slot, actor);
         for (var a = 0; a < aoes.Length; ++a)
         {
             ref readonly var aoe = ref aoes[a];
             if (!_circle.Check(actor.Position, aoe.Origin))
+            {
                 continue;
+            }
             // only forbid our circle if it overlaps another live target
             for (var i = 0; i < _targets.Count; ++i)
             {

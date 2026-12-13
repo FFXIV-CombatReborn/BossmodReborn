@@ -15,7 +15,7 @@ public enum OID : uint
     Twister = 0x2E09, // R1.95
     ArcaneSphere = 0x2E0E, // R1.0
     Meteor = 0x1EB039, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x16, Helper type
 }
 
 public enum AID : uint

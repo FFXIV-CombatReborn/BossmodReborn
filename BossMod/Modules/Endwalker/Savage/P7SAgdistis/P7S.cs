@@ -10,5 +10,5 @@ sealed class HemitheosHolySpread(BossModule module) : Components.SpreadFromCastT
 sealed class HemitheosTornado(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HemitheosTornado, 25f);
 sealed class HemitheosGlareMine(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HemitheosGlareMine, new AOEShapeDonut(5f, 30f)); // TODO: verify inner radius
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 877u, NameID = 11374u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 877u, NameID = 11374u, PlanLevel = 90)]
 public sealed class P7S(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCustom([new Polygon(new(100f, 100f), 20f, 128)]));

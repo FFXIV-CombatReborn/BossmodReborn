@@ -20,15 +20,22 @@ sealed class P6FlashGale : Components.GenericBaitAway
             var mainTarget = WorldState.Actors.Find(_source.TargetID);
             var farTarget = Raid.WithoutSlot(false, true, true).FarthestFrom(_source.Position);
             if (mainTarget != null)
+            {
                 CurrentBaits.Add(new(_source, mainTarget, _shape));
+            }
+
             if (farTarget != null)
+            {
                 CurrentBaits.Add(new(_source, farTarget, _shape));
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.FlashGale)
+        {
             ++NumCasts;
+        }
     }
 }

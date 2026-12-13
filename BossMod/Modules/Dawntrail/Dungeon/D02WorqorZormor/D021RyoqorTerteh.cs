@@ -7,7 +7,7 @@ public enum OID : uint
     QorrlohTeh1 = 0x415A, // R3.0
     QorrlohTeh2 = 0x43A2, // R0.5
     Snowball = 0x415C, // R2.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x4, Helper type
 }
 
 public enum AID : uint
@@ -34,6 +34,11 @@ public enum AID : uint
 public enum TetherID : uint
 {
     Freeze = 272 // RorrlohTeh/QorrlohTeh1->Boss
+}
+
+public enum IconID : uint
+{
+    SparklingSprinkling = 376, // player
 }
 
 sealed class ArenaChange(BossModule module) : Components.GenericAOEs(module)
@@ -75,7 +80,9 @@ sealed class IceScreamFrozenSwirl(BossModule module) : Components.GenericAOEs(mo
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (tetherCount == default)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var isTutorial = tutorial < 2u;
@@ -93,7 +100,9 @@ sealed class IceScreamFrozenSwirl(BossModule module) : Components.GenericAOEs(mo
             _ => null
         };
         if (shape != null)
+        {
             _aoes.Add(new(shape, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -163,7 +172,7 @@ sealed class D021RyoqorTertehStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.AISupport, Contributors = "The Combat Reborn Team (Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 824u, NameID = 12699u)]
+[ModuleInfo(BossModuleInfo.Maturity.AISupport, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 824u, NameID = 12699u)]
 public sealed class D021RyoqorTerteh : BossModule
 {
     public D021RyoqorTerteh(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

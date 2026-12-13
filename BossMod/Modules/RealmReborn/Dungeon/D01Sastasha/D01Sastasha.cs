@@ -20,19 +20,38 @@ public class D01Sastasha(WorldState ws) : ZoneModule(ws)
 
     public override void Update()
     {
-        if (_switchColor == Switch.Unknown)
+        if (_switchColor == Switch.Resolved)
         {
-            _switchColor = (OID)(World.Actors.FirstOrDefault(a => a.IsTargetable && (OID)a.OID is OID.BloodyMemoBlue or OID.BloodyMemoRed or OID.BloodyMemoGreen)?.OID ?? 0) switch
-            {
-                OID.BloodyMemoBlue => Switch.Blue,
-                OID.BloodyMemoRed => Switch.Red,
-                OID.BloodyMemoGreen => Switch.Green,
-                _ => Switch.Unknown
-            };
+            return;
         }
-        else if (_switchColor != Switch.Resolved && World.Actors.Any(a => a.IsTargetable && (OID)a.OID == OID.InconspicuousSwitch))
+
+        var unknown = _switchColor == Switch.Unknown;
+        foreach (var a in World.Actors)
         {
-            _switchColor = Switch.Resolved;
+            if (!a.IsTargetable)
+            {
+                continue;
+            }
+            if (unknown)
+            {
+                var color = a.OID switch
+                {
+                    (uint)OID.BloodyMemoBlue => Switch.Blue,
+                    (uint)OID.BloodyMemoRed => Switch.Red,
+                    (uint)OID.BloodyMemoGreen => Switch.Green,
+                    _ => Switch.Unknown
+                };
+                if (color != Switch.Unknown)
+                {
+                    _switchColor = color;
+                    return;
+                }
+            }
+            else if (a.OID == (uint)OID.InconspicuousSwitch)
+            {
+                _switchColor = Switch.Resolved;
+                return;
+            }
         }
     }
 

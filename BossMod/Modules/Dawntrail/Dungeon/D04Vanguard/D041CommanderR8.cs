@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x411D, // R3.24
     VanguardSentryR8 = 0x41BC, // R3.24
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -38,6 +38,11 @@ public enum AID : uint
 
     ElectrosurgeVisual = 36572, // Boss->self, 4.0+1.0s cast, single-target
     Electrosurge = 36573 // Helper->player, 5.0s cast, range 5 circle, spread
+}
+
+public enum IconID : uint
+{
+    Electrosurge = 315, // player
 }
 
 sealed class ElectrowaveArenaChange(BossModule module) : Components.GenericAOEs(module)

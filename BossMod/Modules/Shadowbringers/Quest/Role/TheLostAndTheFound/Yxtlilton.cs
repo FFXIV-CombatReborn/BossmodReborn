@@ -19,7 +19,9 @@ class CodexOfGravity(BossModule module) : Components.StackWithCastTargets(module
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (Stacks.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center, 1.5f), Stacks[0].Activation);
+        }
     }
 }
 
@@ -28,7 +30,9 @@ class LamittAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
     protected override void Exec(Actor? primaryTarget)
     {
         if (primaryTarget == null)
+        {
             return;
+        }
 
         var party = World.Party.WithoutSlot(false, false);
 
@@ -47,35 +51,51 @@ class LamittAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
         });
 
         if (party.Length == 0)
+        {
             return;
+        }
+
         var lowest = party[0];
         for (var i = 1; i < party.Length; ++i)
         {
             if (party[i].PendingHPRatio < lowest.PendingHPRatio)
+            {
                 lowest = party[i];
+            }
         }
         var esunable = Array.Find(party, x => x.FindStatus(482) != null);
         var doomed = Array.Find(party, x => x.FindStatus(1769) != null);
         var partyHealth = 0f;
         for (var i = 0; i < party.Length; ++i)
+        {
             partyHealth += party[i].PendingHPRatio;
+        }
+
         partyHealth /= party.Length;
 
         // pre heal during doom cast since it does insane damage for some reason
         if (primaryTarget.CastInfo is { Action.ID: 17011 } ci && ci.TargetID == Player.InstanceID)
         {
             if (Player.PendingHPRatio <= 0.8f)
+            {
                 UseAction(Roleplay.AID.RonkanCureII, Player);
+            }
         }
 
         if (partyHealth < 0.6f)
+        {
             UseAction(Roleplay.AID.RonkanMedica, Player);
+        }
 
         if (lowest.HPMP.CurHP * 3 <= lowest.HPMP.MaxHP)
+        {
             UseAction(Roleplay.AID.RonkanCureII, lowest);
+        }
 
         if (esunable != null)
+        {
             UseAction(Roleplay.AID.RonkanEsuna, esunable);
+        }
 
         if (doomed != null)
         {
@@ -87,7 +107,7 @@ class LamittAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
     }
 }
 
-class AutoLamitt(BossModule module) : QuestBattle.RotationModule<LamittAI>(module);
+class AutoLamitt(BossModule module) : QuestBattle.UnmanagedRotationComponent<LamittAI>(module);
 
 class YxtliltonStates : StateMachineBuilder
 {
@@ -100,7 +120,7 @@ class YxtliltonStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68806, NameID = 8393)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68806, NameID = 8393)]
 public class Yxtlilton(WorldState ws, Actor primary) : BossModule(ws, primary, new(-120f, -770f), new ArenaBoundsCircle(20f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -108,7 +128,9 @@ public class Yxtlilton(WorldState ws, Actor primary) : BossModule(ws, primary, n
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

@@ -92,7 +92,10 @@ sealed class WavelengthAlphaBeta(BossModule module) : BossComponent(module)
         {
             var slot = WorldState.Party.FindSlot(actor.InstanceID);
             if (slot < 0)
+            {
                 return;
+            }
+
             if (firstActivation == default)
             {
                 firstActivation = WorldState.FutureTime(27.5d);
@@ -114,7 +117,9 @@ sealed class WavelengthAlphaBeta(BossModule module) : BossComponent(module)
         {
             var slot = WorldState.Party.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 expirationBySlot[slot] = default;
+            }
         }
     }
 

@@ -21,7 +21,9 @@ sealed class GrimEmbraceBait(BossModule module) : Components.GenericBaitAway(mod
         {
             ref var s = ref _states[i];
             if (s.Shape != null && s.Activation != default && s.Activation < deadline)
+            {
                 CurrentBaits.Add(new(p, p, s.Shape, s.Activation));
+            }
         }
     }
 
@@ -29,7 +31,10 @@ sealed class GrimEmbraceBait(BossModule module) : Components.GenericBaitAway(mod
     {
         ref var s = ref _states[slot];
         if (s.Shape != null && s.Activation != default)
+        {
             hints.Add($"Dodge {(s.Shape == _shapeForward ? "backward" : "forward")} in {Math.Max(0d, (s.Activation - WorldState.CurrentTime).TotalSeconds):f1}s", false);
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
@@ -49,19 +54,25 @@ sealed class GrimEmbraceBait(BossModule module) : Components.GenericBaitAway(mod
             _ => null
         };
         if (shape != null && Raid.FindSlot(source.InstanceID) is var slot && slot >= 0 && slot < _states.Length)
+        {
             _states[slot].Shape = shape;
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DeadlyEmbrace && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _states.Length)
+        {
             _states[slot].Activation = status.ExpireAt;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DeadlyEmbrace && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _states.Length)
+        {
             _states[slot] = default;
+        }
     }
 }
 

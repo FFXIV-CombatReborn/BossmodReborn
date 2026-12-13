@@ -23,7 +23,9 @@ class Douse(BossModule module) : Components.VoidzoneAtCastTarget(module, 8f, (ui
         var enemies = module.Enemies((uint)OID.Voidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -31,7 +33,9 @@ class Douse(BossModule module) : Components.VoidzoneAtCastTarget(module, 8f, (ui
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -48,7 +52,9 @@ class DousePuddle(BossModule module) : BossComponent(module)
             for (var i = 0; i < len; ++i)
             {
                 if (Module.PrimaryActor.Position.InCircle(puddles[i].Position, 8f + Module.PrimaryActor.HitboxRadius))
+                {
                     return true;
+                }
             }
             return false;
         }
@@ -58,13 +64,17 @@ class DousePuddle(BossModule module) : BossComponent(module)
     {
         // indicate on minimap how far boss needs to be pulled
         if (BossInPuddle)
+        {
             Arena.ZoneCircleOutline(Module.PrimaryActor.Position, Module.PrimaryActor.HitboxRadius, Colors.Danger);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Module.PrimaryActor.TargetID == actor.InstanceID && BossInPuddle)
+        {
             hints.Add("Pull boss out of puddle!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -105,5 +115,5 @@ class DD170YulungguStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 215, NameID = 5449)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 215, NameID = 5449)]
 public class DD170Yulunggu(WorldState ws, Actor primary) : BossModule(ws, primary, SharedBounds.ArenaBounds160170180190.Center, SharedBounds.ArenaBounds160170180190);

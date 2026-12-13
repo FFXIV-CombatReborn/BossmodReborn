@@ -87,7 +87,9 @@ sealed class UnshadowedStake(BossModule module) : Components.BaitAwayTethers(mod
         {
             var act = Module.CastFinishAt(spell);
             foreach (ref var b in CurrentBaits.AsSpan())
+            {
                 b.Activation = act;
+            }
         }
     }
 }
@@ -104,7 +106,10 @@ sealed class StrengthInNumbersDonut(BossModule module) : Components.SimpleAOEs(m
     {
         // don't add hints if you have AwayWithThee cause they fight each other
         if (Module.FindComponent<AwayWithThee>()?.ActiveFor(actor) == true)
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
     }
 }
@@ -115,7 +120,10 @@ sealed class StrengthInNumbersCircle(BossModule module) : Components.SimpleAOEs(
     {
         // don't add hints if you have AwayWithThee cause they fight each other
         if (Module.FindComponent<AwayWithThee>()?.ActiveFor(actor) == true)
+        {
             return;
+        }
+
         base.AddAIHints(slot, actor, assignment, hints);
     }
 }
@@ -133,7 +141,9 @@ sealed class AwayWithThee(BossModule module) : Components.GenericKnockback(modul
         for (var i = 0; i < _sources.Count; ++i)
         {
             if (_sources[i].Target == actor)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -155,7 +165,10 @@ sealed class AwayWithThee(BossModule module) : Components.GenericKnockback(modul
         {
             var s = _sources[i];
             if (s.Target != actor)
+            {
                 continue;
+            }
+
             var dir = DirAt(s.Sid, actor.Rotation);
             if (dir != default)
             {
@@ -181,7 +194,9 @@ sealed class AwayWithThee(BossModule module) : Components.GenericKnockback(modul
             for (var i = _sources.Count - 1; i >= 0; --i)
             {
                 if (_sources[i].Target == actor)
+                {
                     _sources.RemoveAt(i);
+                }
             }
         }
     }
@@ -190,15 +205,23 @@ sealed class AwayWithThee(BossModule module) : Components.GenericKnockback(modul
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
     {
         if (base.DestinationUnsafe(slot, actor, pos))
+        {
             return true;
+        }
+
         _towers ??= Module.FindComponent<BlackSmoke>();
         if (_towers == null || _towers.Towers.Count == 0)
+        {
             return false;
+        }
+
         var towers = CollectionsMarshal.AsSpan(_towers.Towers);
         for (var i = 0; i < towers.Length; ++i)
         {
             if (towers[i].IsInside(pos))
+            {
                 return false;
+            }
         }
         return true;
     }
@@ -225,7 +248,9 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].AOE.Activation < cutoff)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
 
         if (_pendingPortalEntries.Count > 0 && _exitPortals.Count > 0)
@@ -251,11 +276,15 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
         {
             var a = _aoes[i];
             if (!(astral && !a.Astral || umbral && a.Astral) && a.AOE.Activation < first)
+            {
                 first = a.AOE.Activation;
+            }
         }
         _visible.Clear();
         if (first == DateTime.MaxValue)
+        {
             return [];
+        }
 
         var window = first.AddSeconds(0.5d);
         var entranceUp = false;
@@ -263,13 +292,17 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
         {
             var a = _aoes[i];
             if (!(astral && !a.Astral || umbral && a.Astral) && a.AOE.Activation <= window && !a.PortalExit)
+            {
                 entranceUp = true;
+            }
         }
         for (var i = 0; i < _aoes.Count; ++i)
         {
             var a = _aoes[i];
             if (!(astral && !a.Astral || umbral && a.Astral) && a.AOE.Activation <= window && (!entranceUp || !a.PortalExit))
+            {
                 _visible.Add(a.AOE);
+            }
         }
         _visible.Sort(static (a, b) => a.Activation.CompareTo(b.Activation));
         return CollectionsMarshal.AsSpan(_visible);
@@ -280,7 +313,10 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
         var astral = actor.FindStatus((uint)SID.AstralEffect) != null;
         var umbral = actor.FindStatus((uint)SID.UmbralEffect) != null;
         if ((astral || umbral) && _aoes.Count > 0)
+        {
             hints.Add(astral ? "Soak dark lane" : "Soak light lane");
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
@@ -299,7 +335,9 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
                 for (var i = _aoes.Count - 1; i >= 0; --i)
                 {
                     if (_aoes[i].PortalExit)
+                    {
                         _aoes.RemoveAt(i);
+                    }
                 }
                 break;
             case (uint)AID.LightsCourseExit:
@@ -313,14 +351,21 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Voidgate || source.OID != (uint)OID.Voidgate)
+        {
             return;
+        }
         // N/S are always entry voidgates, E/W are always exits. Just easier this way
         if (Math.Abs(source.Position.X - Arena.Center.X) <= 15)
+        {
             return;
+        }
+
         for (var i = 0; i < _pendingExitPortals.Count; ++i)
         {
             if (_pendingExitPortals[i].Pos.AlmostEqual(source.Position, 1f))
+            {
                 return;
+            }
         }
         _pendingExitPortals.Add((source.Position, source.Rotation));
     }
@@ -329,7 +374,9 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
     {
         var aid = spell.Action.ID;
         if (aid is not ((uint)AID.LightsCourse or (uint)AID.LightsCoursePortal or (uint)AID.LightsCourseNight or (uint)AID.LightsCourseShort or (uint)AID.DarksCourse or (uint)AID.DarksCoursePortal or (uint)AID.DarksCourseNight))
+        {
             return;
+        }
 
         var activation = Module.CastFinishAt(spell);
         var wave = WaveFor(activation);
@@ -351,7 +398,9 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
         }
 
         if (aid is (uint)AID.LightsCourseShort or (uint)AID.LightsCoursePortal or (uint)AID.DarksCoursePortal)
+        {
             _pendingPortalEntries.Add((aid is not (uint)AID.DarksCoursePortal, wave, activation));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -369,7 +418,9 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
                 {
                     var a = _aoes[i];
                     if (!a.PortalExit && a.AOE.Origin.AlmostEqual(caster.Position, 1f) && a.AOE.Rotation.AlmostEqual(spell.Rotation, 0.1f))
+                    {
                         _aoes.RemoveAt(i);
+                    }
                 }
                 break;
         }
@@ -382,7 +433,10 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
         for (var i = 0; i < _aoes.Count; ++i)
         {
             if (!_aoes[i].PortalExit)
+            {
                 continue;
+            }
+
             var d = (_aoes[i].AOE.Origin - pos).LengthSq();
             if (d < bestDist)
             {
@@ -391,21 +445,30 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
             }
         }
         if (best >= 0)
+        {
             _aoes.RemoveAt(best);
+        }
     }
 
     private int WaveFor(DateTime activation)
     {
         foreach (var a in _aoes)
+        {
             if (!a.PortalExit && Math.Abs((a.AOE.Activation - activation).TotalSeconds) < 0.5)
+            {
                 return a.Wave;
+            }
+        }
+
         return _nextWave++;
     }
 
     private void PredictPortalExits(bool astral, int wave, DateTime castFinish)
     {
         if (_exitPortals.Count == 0)
+        {
             return;
+        }
 
         // words of night + multi-portal resolves faster than words of motion portal redirects
         var night = false;
@@ -421,7 +484,10 @@ sealed class LightsAndDarksCourse(BossModule module) : Components.GenericAOEs(mo
         }
         var delay = night ? 3.2f : 6.1f;
         if (_portalEntries > 0 && Math.Abs((castFinish - _lastEntryFinish).TotalSeconds) < 0.5)
+        {
             delay += 3.1f;
+        }
+
         _lastEntryFinish = castFinish;
         var act = castFinish.AddSeconds(delay);
         var sign = (_portalEntries % 2 == 0) ? 1 : -1;
@@ -441,7 +507,10 @@ sealed class BlackSmoke(BossModule module) : Components.GenericTowers(module, (u
     public override void OnMapEffect(byte index, uint state)
     {
         if (state != 0x00200010)
+        {
             return;
+        }
+
         var pos = index switch
         {
             0x0E => new WPos(100, 93),
@@ -449,11 +518,16 @@ sealed class BlackSmoke(BossModule module) : Components.GenericTowers(module, (u
             _ => default
         };
         if (pos == default)
+        {
             return;
+        }
+
         for (var i = 0; i < Towers.Count; ++i)
         {
             if (Towers[i].Position.AlmostEqual(pos, 1f))
+            {
                 return;
+            }
         }
         Towers.Add(new(pos, 5f, activation: WorldState.FutureTime(15.1d)));
     }
@@ -492,5 +566,5 @@ sealed class E07TheIdolOfDarknessStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 726, NameID = 9298)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 726, NameID = 9298)]
 public sealed class E07TheIdolOfDarkness(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20));

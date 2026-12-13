@@ -66,7 +66,9 @@ sealed class Encumber(BossModule module) : Components.GenericAOEs(module)
             for (var i = 0; i < ghosts.Count; ++i)
             {
                 if (Visible(ghosts[i]))
+                {
                     _blocks.Add(ghosts[i]);
+                }
             }
             return _blocks;
         }
@@ -84,7 +86,10 @@ sealed class Encumber(BossModule module) : Components.GenericAOEs(module)
         {
             var ghost = ghosts[i];
             if (!Visible(ghost))
+            {
                 continue;
+            }
+
             var solid = Solid(ghost);
             var activation = _telegraph.GetValueOrDefault(ghost.InstanceID);
             _aoes.Add(new(Shape, ghost.Position, activation: solid ? default : activation, risky: !solid));
@@ -100,26 +105,35 @@ sealed class Encumber(BossModule module) : Components.GenericAOEs(module)
         {
             var ghost = ghosts[i];
             if (Visible(ghost) && Solid(ghost))
+            {
                 hints.TemporaryObstacles.Add(new SDRect(ghost.Position, new Angle(), 4f, 4f, 5f));
+            }
         }
     }
 
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (actor.OID == (uint)OID.WrothGhost && modelState == 4)
+        {
             _telegraph.TryAdd(actor.InstanceID, WorldState.FutureTime(4.2f));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Encumber)
+        {
             _telegraph[caster.InstanceID] = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.Encumber)
+        {
             return;
+        }
+
         _telegraph.Remove(caster.InstanceID);
         _solid.Add(caster.InstanceID);
     }
@@ -144,7 +158,9 @@ sealed class Encumber(BossModule module) : Components.GenericAOEs(module)
                 continue;
             }
             if (ghost.ModelState.ModelState == 4 && !_solid.Contains(ghost.InstanceID))
+            {
                 _telegraph.TryAdd(ghost.InstanceID, WorldState.FutureTime(4.2f));
+            }
         }
     }
 }
@@ -159,13 +175,17 @@ sealed class HeadOn(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HeadOnAOE)
+        {
             _aoes.Add(new(Shape, spell.LocXZ, activation: Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HeadOnAOE)
+        {
             O5NPhantomTrain.RemoveByActor(_aoes, caster.InstanceID);
+        }
     }
 }
 
@@ -187,7 +207,9 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
         {
             var g = ghosts[i];
             if (!g.IsDead && g.Tether.ID != 0 && g.Tether.Target == player.InstanceID)
+            {
                 return g;
+            }
         }
         return null;
     }
@@ -198,7 +220,9 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
         {
             var b = _beams[i];
             if (b.Target.InstanceID == targetID && b.Locked == null)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -208,7 +232,9 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < _beams.Count; ++i)
         {
             if (_beams[i].Target.InstanceID == id)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -216,9 +242,14 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
     public WPos? BaitSpot(Actor player)
     {
         if (TetheredGhost(player) != null)
+        {
             return null;
+        }
+
         if (!HasUnlockedBeam(player.InstanceID))
+        {
             return null;
+        }
 
         _encumber ??= Module.FindComponent<Encumber>();
         var source = _encumber?.ActiveBlocks ?? Module.Enemies((uint)OID.WrothGhost);
@@ -228,7 +259,9 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
         {
             var g = source[i];
             if (!g.IsDead && !_cleared.Contains(g.InstanceID) && !IsBeamTarget(g.InstanceID))
+            {
                 ghosts.Add(g);
+            }
         }
         ghosts.Sort(static (a, b) => a.Position.Z.CompareTo(b.Position.Z));
 
@@ -238,7 +271,10 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
         {
             var delta = ghosts[i + 1].Position - ghosts[i].Position;
             if (delta.LengthSq() is < 36 or > 144)
+            {
                 continue;
+            }
+
             var mid = ghosts[i].Position + delta * 0.5f;
             var dist = (mid - player.Position).LengthSq();
             if (dist < bestDist)
@@ -248,7 +284,9 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
             }
         }
         if (best != null)
+        {
             return best;
+        }
 
         for (var g = 0; g < ghosts.Count; ++g)
         {
@@ -275,7 +313,10 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
         {
             var beam = _beams[i];
             if (beam.Target.IsDead && beam.Locked == null)
+            {
                 continue;
+            }
+
             var chasing = beam.Locked == null && beam.Target.InstanceID == actor.InstanceID;
             _aoes.Add(new(Shape, beam.Locked ?? beam.Target.Position, activation: beam.Activation, risky: !chasing));
         }
@@ -296,35 +337,51 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
             return;
         }
         if (BaitSpot(actor) is WPos spot)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(spot, 0.4f, 10f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (TetheredGhost(actor) != null && HasUnlockedBeam(actor.InstanceID))
+        {
             hints.Add("Bait the ghost into the beam!");
+        }
         else if (BaitSpot(actor) != null)
+        {
             hints.Add("Bait the beam onto a ghost!");
+        }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.SaintlyBeam)
+        {
             _beams.Add(new(actor, WorldState.FutureTime(11.1f), WorldState.FutureTime(8.5f)));
+        }
     }
 
     public override void OnActorModelStateChange(Actor actor, byte modelState, byte animState1, byte animState2)
     {
         if (actor.OID != (uint)OID.Phantom || animState1 != 1)
+        {
             return;
+        }
+
         Beam? best = null;
         var bestDist = 16f;
         foreach (var beam in _beams)
         {
             if (beam.Locked != null)
+            {
                 continue;
+            }
+
             var dist = (beam.Target.Position - actor.Position).LengthSq();
             if (dist < bestDist)
             {
@@ -338,9 +395,14 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.SaintlyBeam)
+        {
             return;
+        }
+
         foreach (var t in spell.Targets)
+        {
             _cleared.Add(t.ID);
+        }
     }
 
     public override void Update()
@@ -355,7 +417,9 @@ sealed class SaintlyBeam(BossModule module) : Components.GenericAOEs(module)
                 continue;
             }
             if (beam.Locked == null && now >= beam.LockAt)
+            {
                 beam.Locked = beam.Target.Position;
+            }
         }
     }
 
@@ -377,7 +441,10 @@ sealed class DiabolicHeadlamp(BossModule module) : Components.GenericAOEs(module
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Module.PrimaryActor.CastInfo is not ActorCastInfo cast || cast.Action.ID != (uint)AID.DiabolicHeadlamp)
+        {
             return [];
+        }
+
         var target = WorldState.Actors.Find(Module.PrimaryActor.TargetID);
         return target != null ? _oneAOEInstance.Single(new(Shape, Origin, Angle.FromDirection(target.Position - Origin), Module.CastFinishAt(cast), Colors.SafeFromAOE)) : [];
     }
@@ -386,7 +453,9 @@ sealed class DiabolicHeadlamp(BossModule module) : Components.GenericAOEs(module
     {
         var aoes = ActiveAOEs(slot, actor);
         if (aoes.Length != 0)
+        {
             hints.Add("Stack in the line", !aoes[0].Check(actor.Position));
+        }
     }
 }
 
@@ -395,20 +464,27 @@ sealed class DiabolicWind(BossModule module) : Components.UniformStackSpread(mod
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.DiabolicWind)
+        {
             AddSpread(actor, WorldState.FutureTime(5.5f));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID != (uint)AID.DiabolicWind)
+        {
             return;
+        }
+
         var pos = spell.TargetXZ;
         var now = WorldState.CurrentTime;
         for (var i = Spreads.Count - 1; i >= 0; --i)
         {
             var s = Spreads[i];
             if (s.Target.Position.AlmostEqual(pos, 10f) || now >= s.Activation)
+            {
                 Spreads.RemoveAt(i);
+            }
         }
     }
 
@@ -418,7 +494,9 @@ sealed class DiabolicWind(BossModule module) : Components.UniformStackSpread(mod
         for (var i = Spreads.Count - 1; i >= 0; --i)
         {
             if (now > Spreads[i].Activation)
+            {
                 Spreads.RemoveAt(i);
+            }
         }
     }
 }
@@ -433,28 +511,38 @@ sealed class DiabolicLight(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DiabolicLight)
+        {
             _aoes.Add(new(Shape, spell.LocXZ, activation: Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DiabolicLight)
+        {
             O5NPhantomTrain.RemoveByActor(_aoes, caster.InstanceID);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
         if (actor.FindStatus((uint)SID.Prey) != null)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(Bait, 3f, 5f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.FindStatus((uint)SID.Prey) != null)
+        {
             hints.Add("Bait to the back of the train!");
+        }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 }
 
@@ -467,13 +555,18 @@ sealed class ChasingGhost(BossModule module) : Components.Voidzone(module, 4f, G
         var enemies = module.Enemies((uint)OID.Ghost);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var ghosts = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             if (!enemies[i].IsDead)
+            {
                 ghosts[index++] = enemies[i];
+            }
         }
         return ghosts[..index];
     }
@@ -498,7 +591,10 @@ sealed class ChasingGhost(BossModule module) : Components.Voidzone(module, 4f, G
                 }
             }
             if (ghost != null)
+            {
                 hints.GoalZones.Add(AIHints.GoalSingleTarget(ghost.Position, 1f, 5f));
+            }
+
             return;
         }
         base.AddAIHints(slot, actor, assignment, hints);
@@ -507,9 +603,13 @@ sealed class ChasingGhost(BossModule module) : Components.Voidzone(module, 4f, G
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.FindStatus((uint)SID.Throttle) != null)
+        {
             hints.Add("Get caught by a ghost");
+        }
         else
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
@@ -521,16 +621,23 @@ sealed class ChasingGhost(BossModule module) : Components.Voidzone(module, 4f, G
         }
         var ghosts = GetGhosts(Module);
         for (var i = 0; i < ghosts.Length; ++i)
+        {
             Arena.ZoneCircle(ghosts[i].Position, 4f, Colors.SafeFromAOE);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (pc.FindStatus((uint)SID.Throttle) == null)
+        {
             return;
+        }
+
         var ghosts = GetGhosts(Module);
         for (var i = 0; i < ghosts.Length; ++i)
+        {
             Arena.ZoneCircleOutline(ghosts[i].Position, 4f, Colors.Safe);
+        }
     }
 }
 
@@ -545,40 +652,61 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID is not (uint)OID.CartJump and not (uint)OID.RoofJump)
+        {
             return;
+        }
+
         if (state == 0x00010002)
+        {
             _up = true;
+        }
         else if (state is 0x00040008 or 0x00040004)
+        {
             _up = false;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!_up || actor.Position.X > 100)
+        {
             return;
+        }
 
         var chimney = FirstAlive((uint)OID.DoomChimney, false);
         if (chimney == null)
+        {
             return;
+        }
 
         if (actor.Position.X < -20f)
         {
             var pad = Pad((uint)OID.RoofJump);
             if (pad != null && actor.Position.Z < pad.Position.Z + 8f)
+            {
                 hints.GoalZones.Add(AIHints.GoalSingleTarget(pad.Position, 1.5f, 10f));
+            }
             else
+            {
                 hints.GoalZones.Add(AIHints.GoalSingleTarget(chimney.Position, 15f, 5f));
+            }
+
             return;
         }
 
         if (FirstAlive((uint)OID.PutridPassenger, true) == null && Pad((uint)OID.CartJump) is Actor cart)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(cart.Position, 1.5f, 10f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!_up || actor.Position.X > 100f || FirstAlive((uint)OID.DoomChimney, false) == null)
+        {
             return;
+        }
+
         if (actor.Position.X < -20)
         {
             var pad = Pad((uint)OID.RoofJump);
@@ -586,27 +714,45 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
             return;
         }
         if (FirstAlive((uint)OID.PutridPassenger, true) == null)
+        {
             hints.Add("Go to the jump pad!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (!_up)
+        {
             return;
+        }
+
         if (Pad((uint)OID.CartJump) is { } cart)
+        {
             Arena.ZoneCircle(cart.Position, 2, Colors.SafeFromAOE);
+        }
+
         if (Pad((uint)OID.RoofJump) is { } roof)
+        {
             Arena.ZoneCircle(roof.Position, 2, Colors.SafeFromAOE);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!_up)
+        {
             return;
+        }
+
         if (Pad((uint)OID.CartJump) is { } cart)
+        {
             Arena.ZoneCircleOutline(cart.Position, 2, Colors.Safe);
+        }
+
         if (Pad((uint)OID.RoofJump) is { } roof)
+        {
             Arena.ZoneCircleOutline(roof.Position, 2, Colors.Safe);
+        }
     }
 
     private Actor? Pad(uint oid)
@@ -622,7 +768,9 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
         {
             var a = actors[i];
             if (!a.IsDead && (!targetable || a.IsTargetable))
+            {
                 return a;
+            }
         }
         return null;
     }
@@ -649,7 +797,7 @@ sealed class O5NPhantomTrainStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 286, NameID = 7127)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 286, NameID = 7127)]
 public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(ws, primary, MainCenter, MainBounds)
 {
     public static readonly WPos MainCenter = new(0, 4);
@@ -664,7 +812,9 @@ public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(w
         for (var i = aoes.Count - 1; i >= 0; --i)
         {
             if (aoes[i].ActorID == id)
+            {
                 aoes.RemoveAt(i);
+            }
         }
     }
 
@@ -683,7 +833,9 @@ public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(w
             for (var i = 0; i < streams.Count; ++i)
             {
                 if (Near(player.Position, streams[i].Position, 12f))
+                {
                     return streams[i];
+                }
             }
         }
         return null;
@@ -693,7 +845,9 @@ public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(w
     {
         var player = Raid.Player();
         if (player == null)
+        {
             return;
+        }
 
         if (CarStream(player) is Actor stream)
         {
@@ -715,12 +869,16 @@ public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(w
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (slot == PartyState.PlayerSlot && Service.Condition?[Dalamud.Game.ClientState.Conditions.ConditionFlag.OccupiedInQuestEvent] == true)
+        {
             _occupied = true;
+        }
 
         var stream = CarStream(actor);
         var backOnCart = stream == null && !OnRoof(actor.Position) && MainBounds.Contains(actor.Position - MainCenter);
         if (slot == PartyState.PlayerSlot && _occupied && backOnCart)
+        {
             _occupied = false;
+        }
 
         if (stream != null)
         {
@@ -729,11 +887,15 @@ public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(w
             {
                 var enemy = targets[i];
                 if (!Near(enemy.Actor.Position, stream.Position, 7f))
-                    enemy.Priority = AIHints.Enemy.PriorityForbidden;
+                {
+                    enemy.Priority = AIHints.Enemy.PriorityUndesirable;
+                }
             }
 
             if (stream.IsTargetable && !_occupied)
+            {
                 hints.InteractWithTarget = stream;
+            }
         }
     }
 
@@ -741,25 +903,35 @@ public sealed class O5NPhantomTrain(WorldState ws, Actor primary) : BossModule(w
     {
         var player = Raid.Player();
         if (player == null)
+        {
             return base.GetDefaultTarget(slot);
+        }
+
         if (CarStream(player) is Actor stream)
         {
             foreach (var a in WorldState.Actors)
             {
                 if (a.Type == ActorType.Enemy && a.IsTargetable && !a.IsDead && Near(a.Position, stream.Position, 7f))
+                {
                     return a;
+                }
             }
             return null;
         }
         if (_occupied)
+        {
             return null;
+        }
+
         if (OnRoof(player.Position))
         {
             var chimneys = Enemies((uint)OID.DoomChimney);
             for (var i = 0; i < chimneys.Count; ++i)
             {
                 if (chimneys[i].IsTargetable && !chimneys[i].IsDead)
+                {
                     return chimneys[i];
+                }
             }
         }
         return base.GetDefaultTarget(slot);

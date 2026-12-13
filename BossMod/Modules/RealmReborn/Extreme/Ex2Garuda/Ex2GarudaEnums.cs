@@ -16,7 +16,7 @@ public enum OID : uint
     Monolith3 = 0x1E8708, // R2.000, x1, EventObj type
     Monolith4 = 0x1E8709, // R2.000, x1, EventObj type
     SpinyShield = 0x1E8F68, // R0.500, EventObj type, spawn during fight
-    Helper = 0x1B2
+    Helper = 0x1B2 // R0.500, x18
 }
 
 public enum AID : uint

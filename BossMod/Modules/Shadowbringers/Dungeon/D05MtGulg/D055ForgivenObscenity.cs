@@ -48,12 +48,18 @@ sealed class Orbs(BossModule module) : Components.GenericAOEs(module, default, "
     {
         var count = _orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var rings = Module.Enemies((uint)OID.Rings);
         var countR = rings.Count;
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {

@@ -24,16 +24,27 @@ public class GroupAssignment
     public int this[PartyRolesConfig.Assignment r]
     {
         get => (int)r is var index && index >= 0 && index < Assignments.Length ? Assignments[index] : -1;
-        set => Assignments[(int)r] = value;
+        set
+        {
+            var index = (int)r;
+            if (index >= 0 && index < Assignments.Length)
+            {
+                Assignments[index] = value;
+            }
+        }
     }
 
+    public bool HasValidLength => Assignments?.Length == (int)PartyRolesConfig.Assignment.Unassigned;
+
     public virtual bool Validate() => true;
+
+    public bool IsValid() => HasValidLength && Validate();
 
     // if these role->group assignments are valid and passed actor->role assignments are valid for passed raid, enumerate slot/group pairs
     // if anything is invalid, enumerable is empty
     public List<(int slot, int group)> Resolve(PartyState party, PartyRolesConfig actorAssignments)
     {
-        if (Validate())
+        if (IsValid())
         {
             var roleToSlot = actorAssignments.SlotsPerAssignment(party);
             var len = Assignments.Length;
@@ -83,6 +94,11 @@ public class GroupAssignmentLightParties : GroupAssignment
 
     public override bool Validate()
     {
+        if (!HasValidLength)
+        {
+            return false;
+        }
+
         for (var i = 0; i < (int)PartyRolesConfig.Assignment.Unassigned; i += 2)
         {
             if (Assignments[i] < 0 || Assignments[i] >= 2 || Assignments[i + 1] < 0 || Assignments[i + 1] >= 2 || Assignments[i] == Assignments[i + 1])
@@ -120,6 +136,11 @@ public class GroupAssignmentDDSupportPairs : GroupAssignment
 
     public override bool Validate()
     {
+        if (!HasValidLength)
+        {
+            return false;
+        }
+
         BitMask mask = default; // bits 0-3 - support for group N, bits 4-7 - dd for group (N-4)
         void addToMask(int group, int offset)
         {
@@ -175,10 +196,20 @@ public class GroupAssignmentUnique : GroupAssignment
 
     public override bool Validate()
     {
+        if (!HasValidLength)
+        {
+            return false;
+        }
+
         BitMask mask = default;
         for (var i = 0; i < 8; ++i)
         {
-            mask.Set(Assignments[i]);
+            var group = Assignments[i];
+            if (group is < 0 or >= 8)
+            {
+                return false;
+            }
+            mask.Set(group);
         }
 
         return mask.Raw == 0xff;

@@ -2,12 +2,12 @@
 
 public enum OID : uint
 {
-    MorbolPiece = 0x4CB9,
+    MorbolPiece = 0x4CB9, // R=6.000
     CarrionBroth = 0x4CBC, // R2.500, x3 (spawn during fight)
     SeedlingPiece = 0x4CBA, // R0.900, x0 (spawn during fight)
     OchuPiece = 0x4CBB, // R2.400, x0 (spawn during fight)
     GreenPuddle = 0x1E9F40, // R0.500, x0 (spawn during fight), EventObj type
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -64,7 +64,9 @@ sealed class GreenPuddle(BossModule module) : Components.Voidzone(module, 6f, Ge
         foreach (var source in Sources(Module))
         {
             if (ArenaProjectionLayerParticipantApplies(source, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
+            {
                 aoes.Add(new(Shape, source.Position, source.Rotation, color: Colors.Danger, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer));
+            }
         }
         return CollectionsMarshal.AsSpan(aoes);
     }
@@ -74,7 +76,9 @@ sealed class GreenPuddle(BossModule module) : Components.Voidzone(module, 6f, Ge
         var enemies = module.Enemies((uint)OID.GreenPuddle);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -82,7 +86,9 @@ sealed class GreenPuddle(BossModule module) : Components.Voidzone(module, 6f, Ge
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

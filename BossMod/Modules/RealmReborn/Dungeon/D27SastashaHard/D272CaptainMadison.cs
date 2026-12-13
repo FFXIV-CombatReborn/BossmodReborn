@@ -1,12 +1,12 @@
-namespace BossMod.RealmReborn.Dungeon.D27SastashaHard.D272CaptainMadison;
+﻿namespace BossMod.RealmReborn.Dungeon.D27SastashaHard.D272CaptainMadison;
 
 public enum OID : uint
 {
-    Boss = 0xCBB,
-    CaptainsGuard = 0xCBC,
-    CaptainsBoy = 0x0CBD,
-    CaptainsLeech = 0xCBE,
-    CaptainsSlave = 0xCBF
+    Boss = 0xCBB, // R=2.000
+    CaptainsGuard = 0xCBC, // R=0.500
+    CaptainsBoy = 0x0CBD, // R=0.500
+    CaptainsLeech = 0xCBE, // R=0.500
+    CaptainsSlave = 0xCBF // R=0.500
 }
 
 public enum AID : uint
@@ -14,16 +14,25 @@ public enum AID : uint
     Water = 971, // CBE->player, 1.0s cast, single-target
     AutoAttack = 870, // CBD/Boss/CBC->player, no cast, single-target
     Hornswaggle = 3062, // Boss->self, no cast, range 5+R ?-degree cone
+    Scuttle = 3063, // Boss->location, no cast, single-target
+    Keelhaul = 3064, // Boss->self, no cast, range 12+R cone
+    Musket = 3066, // Boss->player, no cast, single-target
     Rive = 1299, // CBD->self, 2.5s cast, range 30+R width 2 rect
     Bloodstain = 1099, // CBC->self, 2.5s cast, range 5 circle
     Thunder = 968, // CBE->player, 1.0s cast, single-target
     Tackle = 3068 // CBF->player, no cast, single-target
 }
 
+public enum SID : uint
+{
+    Grappled = 608, // CaptainsSlave->player, extra=0x64
+}
+
 class Bloodstain(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Bloodstain, new AOEShapeCircle(7.5f));
 
 // TODO: Confirm angle
-class Hornswaggle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Hornswaggle, new AOEShapeCone(5f, 45f.Degrees()));
+// instant frontal cone, so show it as an ongoing cleave instead of waiting on a cast that never happens
+class Hornswaggle(BossModule module) : Components.Cleave(module, (uint)AID.Hornswaggle, new AOEShapeCone(5f, 45f.Degrees()));
 
 class Rive(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Rive, new AOEShapeRect(18f, 1.5f));
 

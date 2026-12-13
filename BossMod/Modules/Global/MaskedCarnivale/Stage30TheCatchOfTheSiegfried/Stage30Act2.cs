@@ -64,7 +64,9 @@ sealed class SparksteelVoidzone(BossModule module) : Components.VoidzoneAtCastTa
         var enemies = module.Enemies((uint)OID.FireVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

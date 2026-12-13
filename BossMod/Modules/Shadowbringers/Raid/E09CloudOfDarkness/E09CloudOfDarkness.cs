@@ -78,7 +78,9 @@ sealed class HyperchargedClouds(BossModule module) : Components.Adds(module, (ui
         base.AddAIHints(slot, actor, assignment, hints);
         _flood ??= Module.FindComponent<FloodOfEmptiness>();
         if (_flood != null && _flood.ActiveAOEs(slot, actor).Length != 0)
+        {
             hints.AddForbiddenZone(FloodOfEmptiness.Tile, FloodOfEmptiness.CenterTile);
+        }
     }
 }
 
@@ -92,7 +94,9 @@ sealed class RejuvenatingBalm(BossModule module) : Components.GenericAOEs(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
         // can't use caster.Position cause they start in the center before teleporting to position
         var origin = WorldState.Actors.Find(spell.TargetID)?.Position ?? spell.LocXZ;
         _aoes.Add(new(_shape, origin, default, Module.CastFinishAt(spell)));
@@ -101,12 +105,17 @@ sealed class RejuvenatingBalm(BossModule module) : Components.GenericAOEs(module
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != WatchedAction)
+        {
             return;
+        }
+
         var origin = WorldState.Actors.Find(spell.TargetID)?.Position ?? spell.LocXZ;
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].Origin.AlmostEqual(origin, 1f))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 }
@@ -122,7 +131,9 @@ sealed class FloodOfEmptiness(BossModule module) : Components.GenericAOEs(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.MireOfDespair or (uint)AID.EarthShatteringParticleBeam)
+        {
             _aoes.Add(new(Tile, TileCenter(spell.LocXZ), default, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -136,7 +147,9 @@ sealed class FloodOfEmptiness(BossModule module) : Components.GenericAOEs(module
                 for (var i = 0; i < aoes.Length; ++i)
                 {
                     if (aoes[i].Origin.AlmostEqual(origin, 1f))
+                    {
                         aoes[i].Activation = default;
+                    }
                 }
                 break;
             case (uint)AID.ObscureWoods:
@@ -163,14 +176,19 @@ sealed class SeedVoidzones(BossModule module) : Components.Voidzone(module, 4, G
         var enemies = module.Enemies((uint)OID.StygianTendrils);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var voidzones = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -183,25 +201,39 @@ sealed class SeedTethers(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID != (uint)OID.StygianTendrils)
+        {
             return;
+        }
+
         RemoveTethers(source);
         if (tether.ID == 0 || tether.Target == 0)
+        {
             return;
+        }
+
         if (tether.ID is (uint)TetherID.SeedNear or (uint)TetherID.SeedFar or (uint)TetherID.SeedSuck)
+        {
             if (WorldState.Actors.Find(tether.Target) is { } target)
+            {
                 _tethers.Add((source, target, tether.ID));
+            }
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.StygianTendrils)
+        {
             RemoveTethers(source);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.Withdraw or (uint)AID.Aetherosynthesis or (uint)AID.DelugeOfDarkness)
+        {
             _tethers.Clear();
+        }
     }
 
     private void RemoveTethers(Actor source)
@@ -209,7 +241,9 @@ sealed class SeedTethers(BossModule module) : BossComponent(module)
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             if (_tethers[i].Source == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -218,7 +252,10 @@ sealed class SeedTethers(BossModule module) : BossComponent(module)
         foreach (var (src, tgt, id) in _tethers)
         {
             if (tgt != actor)
+            {
                 continue;
+            }
+
             hints.Add(id switch
             {
                 (uint)TetherID.SeedNear => "Get next to seeds!",
@@ -247,7 +284,10 @@ sealed class SeedTethers(BossModule module) : BossComponent(module)
         foreach (var (src, tgt, id) in _tethers)
         {
             if (tgt != actor)
+            {
                 continue;
+            }
+
             var offset = actor.Position - src.Position;
             var dist = offset.Length();
             var dir = dist > 0.1f ? offset / dist : new WDir(1, 0);
@@ -294,7 +334,10 @@ sealed class UnstableTiles : Components.GenericAOEs
         for (var i = 0; i < _states.Length; ++i)
         {
             if (_states[i] is not (TileState.Red or TileState.Destroyed) || _centers[i] is not WPos c)
+            {
                 continue;
+            }
+
             _aoes.Add(new(_tile, c, default, _activation[i]));
         }
         return CollectionsMarshal.AsSpan(_aoes);
@@ -303,7 +346,9 @@ sealed class UnstableTiles : Components.GenericAOEs
     public override void OnMapEffect(byte index, uint state)
     {
         if (index > 20)
+        {
             return;
+        }
 
         switch (state)
         {
@@ -345,18 +390,25 @@ sealed class UnstableTiles : Components.GenericAOEs
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.ObscureWoods or (uint)AID.DelugeOfDarkness or (uint)AID.DelugeOfDarknessAOE)
+        {
             Reset();
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!_active)
+        {
             return;
+        }
+
         var cell = CellCenter(actor.Position);
         for (var i = 0; i < _states.Length; ++i)
         {
             if (_centers[i] is not { } c || !c.AlmostEqual(cell, 1))
+            {
                 continue;
+            }
 
             // other states don't really matter
             if (_states[i] is TileState.Red)
@@ -370,25 +422,38 @@ sealed class UnstableTiles : Components.GenericAOEs
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!_active)
+        {
             return;
+        }
 
         for (var i = 0; i < _states.Length; ++i)
         {
             if (_centers[i] is not { } c)
+            {
                 continue;
+            }
+
             if (_states[i] is TileState.Red or TileState.Destroyed) // only move on red
+            {
                 hints.AddForbiddenZone(_tile, c);
+            }
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!_active)
+        {
             return;
+        }
+
         for (var i = 0; i < _states.Length; ++i)
         {
             if (_states[i] != TileState.Yellow || _centers[i] is not { } c)
+            {
                 continue;
+            }
+
             Arena.AddRect(c, new WDir(0, 1), 4, 4, 4, Colors.Danger);
         }
     }
@@ -403,13 +468,17 @@ sealed class UnstableTiles : Components.GenericAOEs
     private void FindCenter(int index)
     {
         if (_centers[index] != null)
+        {
             return;
+        }
 
         var claimed = new List<WPos>();
         for (var i = 0; i < _states.Length; ++i)
         {
             if (i != index && _states[i] != TileState.None && _centers[i] is { } c)
+            {
                 claimed.Add(c);
+            }
         }
 
         Actor? best = null;
@@ -429,15 +498,24 @@ sealed class UnstableTiles : Components.GenericAOEs
                 }
             }
             if (taken)
+            {
                 continue;
+            }
+
             if (best == null || actor == player)
+            {
                 best = actor;
+            }
         }
 
         if (best != null)
+        {
             _centers[index] = CellCenter(best.Position);
+        }
         else if (Raid.Player() is { } pc)
+        {
             _centers[index] = CellCenter(pc.Position);
+        }
     }
 
     private static WPos CellCenter(WPos p)
@@ -458,7 +536,9 @@ sealed class ParticleConcentration(BossModule module) : Components.GenericTowers
         {
             var act = WorldState.FutureTime(10.3f);
             foreach (var o in _offsets)
+            {
                 Towers.Add(new(Module.Center + o, 4, activation: act));
+            }
         }
     }
 
@@ -470,7 +550,9 @@ sealed class ParticleConcentration(BossModule module) : Components.GenericTowers
             for (var i = Towers.Count - 1; i >= 0; --i)
             {
                 if (Towers[i].Position.AlmostEqual(caster.Position, 2f))
+                {
                     Towers.RemoveAt(i);
+                }
             }
         }
     }
@@ -504,7 +586,7 @@ sealed class E09CloudOfDarknessStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 749, NameID = 9764)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 749, NameID = 9764)]
 public sealed class E09CloudOfDarkness(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

@@ -27,7 +27,9 @@ sealed class CLL1Brionac4thLegionHelldiverStates : StateMachineBuilder
                 {
                     var enemy = enemies[i];
                     if (!enemy.IsDeadOrDestroyed)
+                    {
                         return false;
+                    }
                 }
                 return module.PrimaryActor.IsDeadOrDestroyed && (module.BossHellDiver?.IsDeadOrDestroyed ?? true);
             };

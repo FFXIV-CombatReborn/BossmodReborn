@@ -14,7 +14,10 @@ sealed class SoulAndBody(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var first = aoes[0].Activation;
         var danger = first.AddSeconds(0.5d);
@@ -24,7 +27,10 @@ sealed class SoulAndBody(BossModule module) : Components.GenericAOEs(module)
         {
             ref var aoe = ref aoes[i];
             if (aoe.Activation > max)
+            {
                 break;
+            }
+
             aoe.Color = aoe.Activation < danger ? Colors.Danger : default;
             aoe.Risky = aoe.Activation < danger;
             ++len;
@@ -38,7 +44,9 @@ sealed class SoulAndBody(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].Activation < threshold)
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 
@@ -115,13 +123,17 @@ sealed class AddEnrage(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_enrage != default)
+        {
             hints.Add($"Kill all adds before Flaming Sword enrage in {Math.Max(0d, (_enrage - WorldState.CurrentTime).TotalSeconds):f1}s");
+        }
     }
 
     public override void Update()
     {
         if (_enrage != default && Module.Enemies((uint)OID.ForgivenShame).TrueForAll(static e => e.IsDead) && Module.Enemies((uint)OID.ForgivenVenery).TrueForAll(static e => e.IsDead))
+        {
             _enrage = default;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -145,19 +157,25 @@ sealed class AddLink(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_links > 0)
+        {
             hints.Add("Pull the tethered adds apart!");
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.AddLink)
+        {
             ++_links;
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.AddLink && _links > 0)
+        {
             --_links;
+        }
     }
 }
 sealed class GodRayCone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GodRayCone, new AOEShapeCone(5f, 50f.Degrees()));
@@ -178,11 +196,17 @@ sealed class Reprobation(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var first = aoes[0].Activation.AddSeconds(1d);
         for (var i = 0; i < count; ++i)
+        {
             aoes[i].Color = aoes[i].Activation < first ? Colors.Danger : default;
+        }
+
         return aoes;
     }
 
@@ -190,7 +214,10 @@ sealed class Reprobation(BossModule module) : Components.GenericAOEs(module)
     {
         var index = _aoes.Count;
         while (index > 0 && _aoes[index - 1].Activation > aoe.Activation)
+        {
             --index;
+        }
+
         _aoes.Insert(index, aoe);
     }
 
@@ -204,7 +231,10 @@ sealed class Reprobation(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.SwordThrow:
                 var dir = spell.LocXZ - caster.Position;
                 if (dir.LengthSq() > 1f)
+                {
                     Insert(new(_back, spell.LocXZ, Angle.FromDirection(-dir), Module.CastFinishAt(spell, 7.1d), actorID: caster.InstanceID));
+                }
+
                 break;
             case (uint)AID.ReprobationReturn:
                 RemoveBacks(spell.LocXZ);
@@ -218,14 +248,19 @@ sealed class Reprobation(BossModule module) : Components.GenericAOEs(module)
         for (var i = _aoes.Count - 1; i >= 0; --i)
         {
             if (_aoes[i].Shape == _back && _aoes[i].Origin.AlmostEqual(near, 2f))
+            {
                 _aoes.RemoveAt(i);
+            }
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is not ((uint)AID.Reprobation or (uint)AID.ReprobationReturn))
+        {
             return;
+        }
+
         ++NumCasts;
         var shape = spell.Action.ID == (uint)AID.Reprobation ? _out : _back;
         for (var i = 0; i < _aoes.Count; ++i)
@@ -260,13 +295,19 @@ sealed class DuelDescent(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.DuelDescentPath)
+        {
             return;
+        }
+
         var start = caster.Position;
         var stop = spell.LocXZ;
         var dir = stop - start;
         var len = dir.Length();
         if (len < 1f)
+        {
             return;
+        }
+
         var rot = Angle.FromDirection(dir);
         var now = WorldState.CurrentTime;
         _aoes.Add(new(new AOEShapeRect(len, HalfWidth), start, rot, now));
@@ -284,7 +325,9 @@ sealed class DuelDescentTether(BossModule module) : Components.BaitAwayTethers(m
     {
         base.AddHints(slot, actor, hints);
         if (IsBaitTarget(actor))
+        {
             hints.Add("Run to the far edge, away from the other sword's path!", false);
+        }
     }
 }
 

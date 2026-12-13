@@ -35,6 +35,11 @@ public enum AID : uint
     OdiousUproar = 39481 // Boss->self, 5.0s cast, range 40 circle
 }
 
+public enum IconID : uint
+{
+    EnervatingGloom = 161, // player
+}
+
 sealed class Flourish(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.FightersFlourish1, (uint)AID.FightersFlourish2, (uint)AID.FightersFlourish3,
 (uint)AID.DiscordantFlourish1, (uint)AID.DiscordantFlourish2, (uint)AID.DiscordantFlourish3], new AOEShapeCone(40f, 135f.Degrees()));
 sealed class Fullmoon(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.FullmoonFuryCircle1, (uint)AID.FullmoonFuryCircle2, (uint)AID.DiscordantMoonCircle], 20f);

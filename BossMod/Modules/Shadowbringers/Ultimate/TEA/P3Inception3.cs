@@ -65,7 +65,9 @@ sealed class P3Inception3Debuffs(BossModule module) : Components.GenericStackSpr
         {
             _inited = true;
             if (_sharedSentence != null)
+            {
                 Stacks.Add(new(_sharedSentence, 4f, 3, int.MaxValue, WorldState.FutureTime(4d), _avoid));
+            }
         }
         base.Update();
     }
@@ -74,7 +76,9 @@ sealed class P3Inception3Debuffs(BossModule module) : Components.GenericStackSpr
     {
         base.AddHints(slot, actor, hints);
         if (_tethered[slot] && FindPartner(slot) is var partner && partner != null && (partner.Position - actor.Position).LengthSq() < 900f)
+        {
             hints.Add("Stay farther from partner!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -82,7 +86,9 @@ sealed class P3Inception3Debuffs(BossModule module) : Components.GenericStackSpr
         base.DrawArenaForeground(pcSlot, pc);
 
         if (_tethered[pcSlot] && FindPartner(pcSlot) is var partner && partner != null)
+        {
             Arena.AddLine(pc.Position, partner.Position, (partner.Position - pc.Position).LengthSq() < 900f ? default : Colors.Safe);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -118,19 +124,25 @@ sealed class P3Inception3EarlyHints(TEA module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_safespots != null)
+        {
             Arena.ZoneCircleOutline(_safespots[pcSlot], 1f, Colors.Safe);
+        }
     }
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
         if (_safespots != null)
+        {
             movementHints.Add((actor.Position, _safespots[slot], Colors.Safe));
+        }
     }
 
     public override void Update()
     {
         if (_safespots != null)
+        {
             return;
+        }
 
         var h = module.TrueHeart();
         if (h != null && h.LastFrameMovement != default)

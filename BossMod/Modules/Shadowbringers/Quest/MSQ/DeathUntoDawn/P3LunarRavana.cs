@@ -18,7 +18,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Invincibility = 325
+    Invincibility = 325 // Invulnerable to all damage.
 }
 
 class GrahaAI(BossModule module, WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
@@ -30,44 +30,46 @@ class GrahaAI(BossModule module, WorldState ws) : QuestBattle.UnmanagedRotation(
 
     protected override void Exec(Actor? primaryTarget)
     {
-        var alladds = module.Enemies(_adds);
-        var count = alladds.Count;
-        var adds = new List<Actor>(count);
-
-        for (var i = 0; i < count; ++i)
+        var adds = module.Enemies(_adds);
+        adds.RemoveAll(a => !a.IsTargetable || a.IsDead || !ShouldBreak(a));
+        if (adds.Count > 0)
         {
-            var a = adds[i];
-            if (a.IsTargetable && !a.IsDead)
+            Hints.GoalZones.Add(pos =>
             {
-                adds.Add(a);
-                continue;
-            }
-            if (ShouldBreak(a) && a.Position.InCircle(Player.Position, 20f))
+                var hits = 0;
+                foreach (var add in adds)
+                {
+                    if (add.Position.InCircle(pos, 20f))
+                    {
+                        ++hits;
+                    }
+                }
+
+                return hits;
+            });
+            if (adds.Exists(a => a.Position.InCircle(Player.Position, 20f)))
+            {
                 UseAction(RID.Break, Player);
+            }
         }
 
-        Hints.GoalZones.Add(pos =>
-           {
-               var count = 0;
-               for (var i = 0; i < count; ++i)
-               {
-                   if (adds[i].Position.InCircle(pos, 20f))
-                       ++count;
-               }
-               return count;
-           });
-
         if (MP >= 1000 && Player.HPMP.CurHP * 3 < Player.HPMP.MaxHP)
+        {
             UseAction(RID.CureII, Player);
+        }
 
         if (MP < 800)
+        {
             UseAction(RID.AllaganBlizzardIV, primaryTarget);
+        }
 
         if (primaryTarget?.OID == (uint)OID.Boss)
         {
             var thunder = StatusDetails(primaryTarget, Roleplay.SID.ThunderIV, Player.InstanceID);
             if (thunder.Left < 3f)
+            {
                 UseAction(RID.ThunderIV, primaryTarget);
+            }
         }
 
         switch (ComboAction)
@@ -88,7 +90,7 @@ class GrahaAI(BossModule module, WorldState ws) : QuestBattle.UnmanagedRotation(
     }
 }
 
-class AutoGraha(BossModule module) : QuestBattle.RotationModule<GrahaAI>(module)
+class AutoGraha(BossModule module) : QuestBattle.UnmanagedRotationComponent<GrahaAI>(module)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -97,7 +99,9 @@ class AutoGraha(BossModule module) : QuestBattle.RotationModule<GrahaAI>(module)
         {
             var h = hints.PotentialTargets[i];
             if (h.Actor.FindStatus((uint)SID.Invincibility) != null)
+            {
                 h.Priority = AIHints.Enemy.PriorityInvincible;
+            }
         }
         base.AddAIHints(slot, actor, assignment, hints);
     }
@@ -116,7 +120,7 @@ class LunarRavanaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69602, NameID = 10037)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69602, NameID = 10037)]
 public class LunarRavana(WorldState ws, Actor primary) : BossModule(ws, primary, new(-144f, 83f), new ArenaBoundsCircle(20f))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -124,7 +128,9 @@ public class LunarRavana(WorldState ws, Actor primary) : BossModule(ws, primary,
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
     protected override bool CheckPull() => Raid.Player()?.InCombat == true;

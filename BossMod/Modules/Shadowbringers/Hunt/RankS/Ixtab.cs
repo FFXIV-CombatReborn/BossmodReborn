@@ -40,18 +40,28 @@ class DualCastTartareanFlameThunder(BossModule module) : Components.GenericAOEs(
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe with { Risky = false };
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -72,15 +82,25 @@ class DualCastTartareanFlameThunder(BossModule module) : Components.GenericAOEs(
                 break;
             case (uint)AID.TartareanThunder:
                 if (!dualCast)
+                {
                     AddAOE(circle);
+                }
                 else
+                {
                     AddAOEs(circle, donut);
+                }
+
                 break;
             case (uint)AID.TartareanFlame:
                 if (!dualCast)
+                {
                     AddAOE(donut);
+                }
                 else
+                {
                     AddAOEs(donut, circle);
+                }
+
                 break;
         }
     }
@@ -88,6 +108,7 @@ class DualCastTartareanFlameThunder(BossModule module) : Components.GenericAOEs(
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.TartareanFlame:
@@ -97,6 +118,7 @@ class DualCastTartareanFlameThunder(BossModule module) : Components.GenericAOEs(
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }
 
@@ -116,7 +138,9 @@ class Cryptcall(BossModule module) : Components.BaitAwayCast(module, (uint)AID.C
     public override void OnEventCast(Actor caster, ActorCastEvent spell) // bait resolves on cast event instead of cast finish
     {
         if (spell.Action.ID == WatchedAction)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -129,23 +153,34 @@ class Doom(BossModule module) : BossComponent(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom)
+        {
             _doomed.Add(actor);
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Doom)
+        {
             _doomed.Remove(actor);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_doomed.Count != 0)
+        {
             if (_doomed.Contains(actor))
+            {
                 if (!(actor.Role == Role.Healer))
+                {
                     hints.Add("You were doomed! Get healed to full fast.");
+                }
                 else
+                {
                     hints.Add("Heal yourself to full! (Doom).");
+                }
+            }
             else if (actor.Role == Role.Healer)
             {
                 var count = _doomed.Count;
@@ -154,6 +189,7 @@ class Doom(BossModule module) : BossComponent(module)
                     hints.Add($"Heal to full {_doomed[i].Name}! (Doom)");
                 }
             }
+        }
     }
 }
 

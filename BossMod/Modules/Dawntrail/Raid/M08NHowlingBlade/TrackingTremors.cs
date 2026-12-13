@@ -7,7 +7,9 @@ sealed class TrackingTremors(BossModule module) : Components.UniformStackSpread(
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.TrackingTremors)
+        {
             AddStack(actor, WorldState.FutureTime(5d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

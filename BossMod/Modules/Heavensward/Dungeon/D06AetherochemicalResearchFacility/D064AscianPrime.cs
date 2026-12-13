@@ -8,7 +8,7 @@ public enum OID : uint
     FrozenStar = 0x3DA8, // R1.5
     BurningStar = 0x3DA9, // R1.5
     ArcaneSphere = 0x3DAC, // R7.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -83,6 +83,17 @@ public enum IconID : uint
 public enum TetherID : uint
 {
     BurningChains = 9 // player->player
+}
+
+public enum SID : uint
+{
+    AncientCircle = 3534, // none->player, extra=0x0
+    AncientFrost = 3506, // none->player, extra=0x0
+    Bleeding = 2088, // Boss->player, extra=0x0
+    BurningChains1 = 3505, // none->player, extra=0x0
+    BurningChains2 = 769, // none->player, extra=0x0
+    DarkWhispers = 3535, // none->player, extra=0x0
+    Untargetable = 2056, // Boss->Boss, extra=0x231
 }
 
 class AncientCircle(BossModule module) : Components.DonutStack(module, (uint)AID.AncientCircle, (uint)IconID.AncientCircle, 10f, 20f, 8d, 4, 4);
@@ -166,7 +177,10 @@ class Stars(BossModule module) : Components.GenericAOEs(module)
             AddAOE(circle, _circle2, !reverse);
             AddAOE(donut, _donut, reverse);
             if (reverse)
+            {
                 _aoes.Reverse();
+            }
+
             void AddAOE(AOEShape shape, WPos pos, bool first) => _aoes.Add(new(shape, pos.Quantized(), default, WorldState.FutureTime(first ? 11.8d : 14.8d)));
         }
 

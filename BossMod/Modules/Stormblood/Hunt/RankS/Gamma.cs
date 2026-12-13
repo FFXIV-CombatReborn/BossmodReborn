@@ -33,37 +33,49 @@ class MagitekFlamehookPyretic(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if ((AID)spell.Action.ID == AID.MagitekFlamehook)
+        {
             casting = true;
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if ((AID)spell.Action.ID == AID.MagitekFlamehook)
+        {
             casting = false;
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if ((SID)status.ID == SID.Pyretic)
+        {
             _pyretic.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if ((SID)status.ID == SID.Pyretic)
+        {
             _pyretic.Clear(Raid.FindSlot(actor.InstanceID));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_pyretic[slot])
+        {
             hints.Add("Pyretic on you! STOP everything!");
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (casting)
+        {
             hints.Add("Applies Pyretic - STOP everything until it runs out!");
+        }
     }
 }
 

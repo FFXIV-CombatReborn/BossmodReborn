@@ -55,7 +55,9 @@ sealed class ChocoMeteorStrike(BossModule module) : Components.Exaflare(module, 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ChocoMeteorStrikeFirst)
+        {
             Lines.Add(new(caster.Position, 4f * spell.Rotation.ToDirection(), Module.CastFinishAt(spell), 1.1d, 8, 4));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -71,7 +73,10 @@ sealed class ChocoMeteorStrike(BossModule module) : Components.Exaflare(module, 
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     break;
                 }
             }
@@ -97,7 +102,10 @@ sealed class ChocoMeteorStream(BossModule module) : Components.GenericAOEs(modul
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 4 ? 4 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var maxC = Math.Min(max, count - NumCasts);
@@ -146,7 +154,9 @@ sealed class ChocoMeteorStream(BossModule module) : Components.GenericAOEs(modul
                 }
 
                 if (_aoes.Count == 28)
+                {
                     _aoes.Sort((x, y) => x.Activation.CompareTo(y.Activation));
+                }
             }
             else
             {

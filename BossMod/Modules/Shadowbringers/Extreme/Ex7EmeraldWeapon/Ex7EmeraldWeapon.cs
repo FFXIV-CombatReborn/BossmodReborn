@@ -14,50 +14,50 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    EmeraldBeam = 21873,
-    PhotonLaserCircle = 21883,
-    PhotonLaserDonut1 = 21885,
-    PhotonLaserDonut2 = 21887,
-    PhotonLaserDonut3 = 20504,
-    PhotonLaserDonut4 = 20503,
-    HeatRay = 23507,
-    EmeraldCrusher1 = 21891,
-    EmeraldCrusher2 = 21892,
-    EmeraldCrusher3 = 21974,
-    EmeraldCrusherKnockback = 21893,
-    Sidescathe1 = 21894,
-    Sidescathe2 = 21895,
-    Sidescathe3 = 21896,
-    Sidescathe4 = 21897,
-    Sidescathe5 = 21972,
-    Sidescathe6 = 21973,
-    AireTamStorm1 = 21902,
-    AireTamStorm2 = 21903,
-    AireTamStorm3 = 21968,
-    Expire1 = 21904,
-    Expire2 = 21905,
-    Expire3 = 21969,
-    MagitekMagnetism1 = 21908,
-    MagitekMagnetism2 = 21909,
-    PulseLaser = 21914,
-    AetheroplasmProduction1 = 21930,
-    AetheroplasmProduction2 = 21931,
-    ExtinctionImpact = 21933,
-    EmeraldShot = 21936,
-    OptimizedUltima1 = 21937,
-    OptimizedUltima2 = 21938,
-    Breakthrough = 21939,
-    LegioPhantasmatis = 21940,
-    UnluckyLot = 21941,
-    ShotsFired = 21943,
-    MagitekCannon = 21950,
-    DivideEtImperaVisual = 21851,
-    DivideEtImpera = 21977,
-    PrimusTerminusEstVisual = 21955,
-    SecundusTerminusEst = 21963,
-    TertiusTerminusEstCircle = 21965,
-    TertiusTerminusEst = 21966,
-    DisruptionField = 23298
+    EmeraldBeam = 21873, // Emerald Beam, 6.0s base cast, single-target
+    PhotonLaserCircle = 21883, // 12y circle
+    PhotonLaserDonut1 = 21885, // 10–17y donut
+    PhotonLaserDonut2 = 21887, // 16–23y donut
+    PhotonLaserDonut3 = 20504, // 15–20y donut
+    PhotonLaserDonut4 = 20503, // 20–25y donut
+    HeatRay = 23507, // 25y 60° cone
+    EmeraldCrusher1 = 21891, // Emerald Crusher, 7.0s base cast, 6y circle
+    EmeraldCrusher2 = 21892, // Emerald Crusher, 7.0s base cast, 6y circle
+    EmeraldCrusher3 = 21974, // Emerald Crusher, 7.0s base cast, 6y circle
+    EmeraldCrusherKnockback = 21893, // Emerald Crusher, 1.0s base cast, 50y circle
+    Sidescathe1 = 21894, // Sidescathe, 4.0s base cast, 50y line, 25y wide
+    Sidescathe2 = 21895, // Sidescathe, 4.0s base cast, 50y line, 25y wide
+    Sidescathe3 = 21896, // Sidescathe, 4.0s base cast, 50y line, 25y wide
+    Sidescathe4 = 21897, // Sidescathe, 4.0s base cast, 50y line, 25y wide
+    Sidescathe5 = 21972, // Sidescathe, 4.0s base cast, 50y line, 25y wide
+    Sidescathe6 = 21973, // Sidescathe, 4.0s base cast, 50y line, 25y wide
+    AireTamStorm1 = 21902, // Aire Tam Storm, 7.0s base cast, 6y circle
+    AireTamStorm2 = 21903, // Aire Tam Storm, 7.0s base cast, 6y circle
+    AireTamStorm3 = 21968, // Aire Tam Storm, 7.0s base cast, 6y circle
+    Expire1 = 21904, // Expire, 4.0s base cast, 12y circle
+    Expire2 = 21905, // Expire, 4.0s base cast, 12y circle
+    Expire3 = 21969, // Expire, 4.0s base cast, 12y circle
+    MagitekMagnetism1 = 21908, // Magitek Magnetism, 5.0s base cast, single-target
+    MagitekMagnetism2 = 21909, // Magitek Magnetism, 5.0s base cast, single-target
+    PulseLaser = 21914, // 50y line, 6y wide
+    AetheroplasmProduction1 = 21930, // Aetheroplasm Production, 5.0s base cast, single-target
+    AetheroplasmProduction2 = 21931, // Aetheroplasm Production, 5.0s base cast, single-target
+    ExtinctionImpact = 21933, // Extinction Impact, 3.0s base cast, 50y circle
+    EmeraldShot = 21936, // single-target cast
+    OptimizedUltima1 = 21937, // Optimized Ultima, 5.0s base cast, 40y circle
+    OptimizedUltima2 = 21938, // Optimized Ultima, 5.0s base cast, 40y circle
+    Breakthrough = 21939, // 53y line, 32y wide
+    LegioPhantasmatis = 21940, // Legio Phantasmatis, 5.0s base cast, single-target
+    UnluckyLot = 21941, // 8y circle
+    ShotsFired = 21943, // 50y line, 5y wide
+    MagitekCannon = 21950, // Magitek Cannon, 5.0s base cast, 60y circle
+    DivideEtImperaVisual = 21851, // Divide et Impera, 5.0s base cast, single-target
+    DivideEtImpera = 21977, // Divide et Impera, 40y cone
+    PrimusTerminusEstVisual = 21955, // Primus Terminus Est, 8.0s base cast, single-target
+    SecundusTerminusEst = 21963, // Secundus Terminus Est, 7.0s base cast
+    TertiusTerminusEstCircle = 21965, // 5y circle
+    TertiusTerminusEst = 21966, // Tertius Terminus Est, 7.0s base cast
+    DisruptionField = 23298 // Disruption Field, 4.0s base cast, single-target
 }
 
 sealed class Raidwides(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.OptimizedUltima1, (uint)AID.OptimizedUltima2, (uint)AID.DisruptionField, (uint)AID.MagitekCannon]);
@@ -90,11 +90,16 @@ sealed class DivideEtImpera(BossModule module) : Components.GenericBaitAway(modu
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.DivideEtImperaVisual)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot();
         var activation = Module.CastFinishAt(spell, 1d);
         for (var i = 0; i < party.Length; ++i)
+        {
             CurrentBaits.Add(new(caster, party[i], _cone, activation));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

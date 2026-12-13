@@ -34,11 +34,16 @@ sealed class P1FeatherRain : Components.GenericAOEs
         var totalCount = predictedCount + aoesCount;
 
         if (totalCount == 0)
+        {
             return [];
+        }
 
         var aoesLen = totalCount;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
@@ -49,7 +54,10 @@ sealed class P1FeatherRain : Components.GenericAOEs
         }
 
         for (var i = 0; i < aoesCount; ++i)
+        {
             aoes[index++] = _aoes[i];
+        }
+
         return aoes.AsSpan(0, aoesLen);
     }
 
@@ -61,7 +69,10 @@ sealed class P1FeatherRain : Components.GenericAOEs
             var party = Raid.WithoutSlot(false, true, true);
             var len = party.Length;
             for (var i = 0; i < len; ++i)
+            {
                 _predicted.Add(party[i].Position);
+            }
+
             _activation = WorldState.FutureTime(2.5d);
         }
     }

@@ -36,13 +36,17 @@ class Levinbolt(BossModule module) : Components.UniformStackSpread(module, 0f, 5
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.LevinboltVisual)
+        {
             AddSpreads(Raid.WithoutSlot(), Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Levinbolt)
+        {
             Spreads.Clear();
+        }
     }
 }
 class LevinboltAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LevinboltAOE, 5f);
@@ -61,13 +65,17 @@ class IcicleImpact(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.IcicleImpact)
+        {
             _aoes.Add(new(new AOEShapeCircle(6f), caster.Position.Quantized(), default, WorldState.CurrentTime));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Spikesicle)
+        {
             _aoes.RemoveAll(a => a.Origin == caster.Position.Quantized());
+        }
     }
 }
 
@@ -84,7 +92,9 @@ class ThinIce(BossModule module) : Components.ThinIce(module, 30f, stopAtWall: f
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Mask[slot])
+        {
             hints.Add("DO NOT MOVE UNLESS H2 TETHER");
+        }
     }
 }
 // the reiryu have to be HEALED to full before dragonflight resolves, so they are drawn but never a target
@@ -93,8 +103,12 @@ class Dragonflight(BossModule module) : Components.CastHint(module, (uint)AID.Dr
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         foreach (var r in Module.Enemies((uint)OID.Reiryu))
+        {
             if (hints.FindEnemy(r) is { } e)
+            {
                 e.Priority = AIHints.Enemy.PriorityForbidden;
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc) => Arena.Actors(Module.Enemies((uint)OID.Reiryu), Colors.Vulnerable);
@@ -120,7 +134,10 @@ class TailMarker(BossModule module) : BossComponent(module)
     {
         var toBoss = Module.PrimaryActor.Position - Arena.Center;
         if (_target == null || toBoss.LengthSq() < 100f)
+        {
             return null; // boss not on an edge, no idea what front is
+        }
+
         var fwd = toBoss.Normalized();
         var (_, f, r) = Drop(_target);
         return Arena.Center + fwd * f + fwd.OrthoR() * r;
@@ -138,31 +155,44 @@ class TailMarker(BossModule module) : BossComponent(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Tail)
+        {
             _target = null;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_target == null)
+        {
             return;
+        }
+
         var left = Math.Max(0d, (_snapshot - WorldState.CurrentTime).TotalSeconds);
         var (name, _, _) = Drop(_target);
         if (actor == _target)
+        {
             hints.Add($"TAIL MARKER: drop at {name} ({left:f0}s)");
+        }
         else
+        {
             hints.Add($"Tail on {_target.Name}: stay off {name} tile", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor == _target && DropTile() is { } tile)
+        {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(tile, 6f, 2f));
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_target != null && DropTile() is { } tile)
+        {
             Arena.ZoneRect(tile, new WDir(0f, 1f), 10f, 10f, 10f, pc == _target ? Colors.SafeFromAOE : Colors.AOE);
+        }
     }
 }
 
@@ -184,13 +214,17 @@ class CocoonSpread(BossModule module) : Components.UniformStackSpread(module, 0f
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.CocoonSpread)
+        {
             AddSpread(actor, WorldState.FutureTime(8d));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MeteorImpact2)
+        {
             Spreads.Clear();
+        }
     }
 
     public override void Update()
@@ -227,7 +261,9 @@ sealed class AkhRhaiBait(BossModule module) : Components.UniformStackSpread(modu
             {
                 var p = party[i];
                 if (p.Role != Role.Tank && p.InstanceID != spell.TargetID)
+                {
                     AddSpread(p, activation);
+                }
             }
         }
     }
@@ -235,7 +271,9 @@ sealed class AkhRhaiBait(BossModule module) : Components.UniformStackSpread(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.AkhRhai)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -312,7 +350,9 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Hypernova)
+        {
             _stack = default;
+        }
     }
 
     private List<Actor> Puddles()
@@ -324,7 +364,9 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         {
             var p = puddles[i];
             if (p.EventState != 7)
+            {
                 res.Add(p);
+            }
         }
         return res;
     }
@@ -356,7 +398,9 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         {
             var count = puddles.Count;
             for (var i = 0; i < count; ++i)
+            {
                 hints.AddForbiddenZone(new SDCircle(puddles[i].Position, Radius + 1f), _avoid);
+            }
         }
         else if (Target(puddles, actor) is Actor target)
         {
@@ -369,7 +413,10 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         var puddles = Puddles();
         var count = puddles.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var inWater = false;
         for (var i = 0; i < count; ++i)
         {
@@ -380,11 +427,17 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
             }
         }
         if (_avoid != default && inWater)
+        {
             hints.Add("Get out of water!");
+        }
         else if (_stack != default && Closest(puddles, Arena.Center) is Actor puddle && !actor.Position.InCircle(puddle.Position, Radius))
+        {
             hints.Add("Stack in the water!");
+        }
         else if (_seek != default && !inWater)
+        {
             hints.Add("Stand in water!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -396,11 +449,17 @@ sealed class WaterPuddles(BossModule module) : BossComponent(module)
         {
             var p = puddles[i];
             if (_avoid != default)
+            {
                 Arena.ZoneCircle(p.Position, Radius, Colors.AOE);
+            }
             else if (_seek != default || p == stackPuddle)
+            {
                 Arena.ZoneCircle(p.Position, Radius, Colors.SafeFromAOE);
+            }
             else
+            {
                 Arena.AddCircleUnfilled(p.Position, Radius, Colors.Object);
+            }
         }
     }
 }
@@ -410,13 +469,18 @@ sealed class Paralysis(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!actor.Class.CanEsuna())
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot();
         for (var i = 0; i < party.Length; ++i)
         {
             var member = party[i];
             if (member.FindStatus((uint)SID.Paralysis) != null && member.PendingDispels.Count == 0)
+            {
                 hints.Add($"Cleanse {member.Name}!");
+            }
         }
     }
 
@@ -427,7 +491,9 @@ sealed class Paralysis(BossModule module) : BossComponent(module)
         {
             var (partySlot, member) = party[i];
             if (member.FindStatus((uint)SID.Paralysis) != null)
+            {
                 hints.ShouldCleanse.Set(partySlot);
+            }
         }
     }
 }
@@ -438,10 +504,15 @@ sealed class DarkMatterPush(BossModule module) : BossComponent(module)
     {
         var hp = Module.PrimaryActor.HPMP;
         if (hp.MaxHP == 0 || Module.StateMachine.ActivePhaseIndex != 0 || Module.StateMachine.TimeSincePhaseEnter < 240f)
+        {
             return;
+        }
+
         var pct = 100f * hp.CurHP / hp.MaxHP;
         if (pct > 45f)
+        {
             hints.Add($"Push to 45% for Dark Matter (now {pct:f1}%)");
+        }
     }
 }
 
@@ -453,25 +524,33 @@ sealed class TouchdownSpot(BossModule module) : BossComponent(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.TouchdownAOE)
+        {
             _done = true;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (!_done)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(spot, 2f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (!_done && !actor.Position.InCircle(spot, 2f))
+        {
             hints.Add("Go to the north edge, Touchdown throws you onto the platform!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (!_done)
+        {
             Arena.AddCircleUnfilled(spot, 2f, Colors.Safe, 2f);
+        }
     }
 }
 
@@ -484,20 +563,26 @@ sealed class TailSpitKnockback(BossModule module) : Components.SimpleKnockbacks(
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(spot, 1.5f), Casters.Ref(0).Activation);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Casters.Count != 0 && !actor.Position.InCircle(spot, 1.5f))
+        {
             hints.Add("Stand north-west of the center, the knockback throws you onto the tail!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (Casters.Count != 0)
+        {
             Arena.AddCircleUnfilled(spot, 1.5f, Colors.Safe, 2f);
+        }
     }
 }
 sealed class TailSpitSmall(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailSpitSmall, 5f);
@@ -510,10 +595,15 @@ sealed class IceStormFreeze(BossModule module) : Components.StayMove(module)
     private void Refresh()
     {
         if (_iceStorm == default || _requirement == Requirement.None)
+        {
             return;
+        }
+
         var party = Raid.WithSlot();
         for (var i = 0; i < party.Length; ++i)
+        {
             PlayerStates[party[i].Item1] = new(_requirement, _iceStorm);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -549,9 +639,13 @@ sealed class IceStormFreeze(BossModule module) : Components.StayMove(module)
     {
         base.AddHints(slot, actor, hints);
         if (PlayerStates[slot].Requirement == Requirement.Stay2)
+        {
             hints.Add("Stand still for Ice Storm, Hypernova thaws you", false);
+        }
         else if (PlayerStates[slot].Requirement == Requirement.Move)
+        {
             hints.Add("Keep moving through Ice Storm, Levinbolt drops under you", false);
+        }
     }
 }
 
@@ -562,23 +656,33 @@ sealed class HypernovaP3(BossModule module) : Components.CastHint(module, (uint)
         var party = Raid.WithoutSlot();
         var len = party.Length;
         if (len == 0)
+        {
             return Arena.Center;
+        }
+
         var sum = new WDir();
         for (var i = 0; i < len; ++i)
+        {
             sum += party[i].Position - Arena.Center;
+        }
+
         return Arena.Center + sum / len;
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count != 0)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(StackSpot(), 2f), Module.CastFinishAt(Casters[0].CastInfo));
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Casters.Count != 0)
+        {
             Arena.AddCircleUnfilled(StackSpot(), 2f, Colors.Safe);
+        }
     }
 }
 
@@ -587,13 +691,17 @@ sealed class LevinboltP3Hint(BossModule module) : Components.UniformStackSpread(
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.LevinboltVisualP3)
+        {
             AddSpreads(Raid.WithoutSlot(), Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.LevinboltVisualP3)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -614,7 +722,9 @@ sealed class DoomPuddle(BossModule module) : BossComponent(module)
         for (var i = 0; i < count; ++i)
         {
             if (puddles[i].EventState != 7)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -631,7 +741,10 @@ sealed class DoomPuddle(BossModule module) : BossComponent(module)
             {
                 var p = pads[i];
                 if (!_activePads.Contains(p.InstanceID))
+                {
                     continue;
+                }
+
                 var d = (p.Position - actor.Position).LengthSq();
                 if (d < bestDist)
                 {
@@ -648,9 +761,13 @@ sealed class DoomPuddle(BossModule module) : BossComponent(module)
         if (actor.OID is (uint)OID.JumpPadWest or (uint)OID.JumpPadEast)
         {
             if (state == 0x00040008u)
+            {
                 _activePads.Add(actor.InstanceID);
+            }
             else if (state == 0x00010002u)
+            {
                 _activePads.Remove(actor.InstanceID);
+            }
         }
     }
 
@@ -659,37 +776,61 @@ sealed class DoomPuddle(BossModule module) : BossComponent(module)
         if (OnBack(actor))
         {
             if (_activePads.Count != 0)
+            {
                 hints.AddForbiddenZone(new SDInvertedCircle(back, 4f));
+            }
+
             return;
         }
         if (!WormwailActive && PuddleActive())
+        {
             hints.AddForbiddenZone(new SDCircle(Module.PrimaryActor.Position, Radius));
+        }
+
         if (ClosestPad(actor) is Actor pad)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(pad.Position, 2f));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (OnBack(actor))
+        {
             return;
+        }
+
         if (actor.FindStatus((uint)SID.Doom) != null)
+        {
             hints.Add("Doom: get out of the puddle!");
+        }
+
         if (ClosestPad(actor) != null)
+        {
             hints.Add("Jump onto Shinryu's back from a pad!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (!OnBack(pc) && !WormwailActive && PuddleActive())
+        {
             Arena.ZoneCircle(Module.PrimaryActor.Position, Radius, Colors.AOE);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (OnBack(pc))
+        {
             return;
+        }
+
         if (WormwailActive && PuddleActive())
+        {
             Arena.AddCircleUnfilled(Module.PrimaryActor.Position, Radius, Colors.Danger);
+        }
+
         foreach (var oid in padOIDs)
         {
             var pads = Module.Enemies(oid);
@@ -698,7 +839,9 @@ sealed class DoomPuddle(BossModule module) : BossComponent(module)
             {
                 var p = pads[i];
                 if (_activePads.Contains(p.InstanceID))
+                {
                     Arena.AddCircleUnfilled(p.Position, 2f, Colors.Safe, 2f);
+                }
             }
         }
     }
@@ -714,22 +857,31 @@ class ArenaChanges(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DarkMatter)
+        {
             _p3 = false;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Shatter)
+        {
             _p3 = true;
+        }
         else if (spell.Action.ID == (uint)AID.TouchdownAOE)
+        {
             _touchdown = true;
+        }
     }
 
     public override void Update()
     {
         var arena = _p3 ? 2 : _touchdown && Module.PrimaryActor.PosRot.Y >= 0f ? 1 : 0;
         if (arena == _arena)
+        {
             return;
+        }
+
         _arena = arena;
         switch (arena)
         {
@@ -749,5 +901,5 @@ class ArenaChanges(BossModule module) : BossComponent(module)
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Le-Vagabond (parts ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1118, NameID = 5640, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Le-Vagabond, Nonu (parts ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1118, NameID = 5640, PlanLevel = 100)]
 public class Un5Shinryu(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsSquare(30f, mapResolution: 0.3f));

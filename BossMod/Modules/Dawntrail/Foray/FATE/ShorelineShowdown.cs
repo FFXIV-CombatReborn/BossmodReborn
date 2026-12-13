@@ -196,7 +196,9 @@ sealed class TheDragonsVoiceBoss(BossModule module) : Components.SimpleAOEs(modu
                 {
                     var d = (o.Position - orb.Position).LengthSq();
                     if (d < distance)
+                    {
                         distance = d;
+                    }
                 }
             }
             if (distance > bestDistance)

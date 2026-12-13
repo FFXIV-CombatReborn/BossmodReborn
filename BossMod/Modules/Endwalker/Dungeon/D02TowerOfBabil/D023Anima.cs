@@ -7,7 +7,7 @@ public enum OID : uint
     IronNail = 0x3401, // R=1.0
     LunarNail = 0x33FE, // R=1.0
     MegaGraviton = 0x33FF, // R=1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -124,7 +124,9 @@ sealed class Gravitons(BossModule module) : Components.Voidzone(module, 1f, GetV
         var enemies = module.Enemies((uint)OID.MegaGraviton);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -132,7 +134,9 @@ sealed class Gravitons(BossModule module) : Components.Voidzone(module, 1f, GetV
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

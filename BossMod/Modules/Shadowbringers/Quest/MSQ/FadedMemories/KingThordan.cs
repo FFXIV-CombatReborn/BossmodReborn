@@ -23,7 +23,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Invincibility = 671
+    Invincibility = 671 // none->OmegaM, extra=0x0
 }
 
 class DragonsGaze(BossModule module) : Components.CastGaze(module, (uint)AID.TheDragonsGaze);
@@ -39,7 +39,7 @@ class KingThordanStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69311, NameID = 3632)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69311, NameID = 3632)]
 public class KingThordan(WorldState ws, Actor primary) : BossModule(ws, primary, new(-247f, 321f), new ArenaBoundsCircle(20f))
 {
     public static readonly uint[] all = [(uint)OID.Boss, (uint)OID.SerGrinnaux, (uint)OID.SerZephirin, (uint)OID.SerCharibert];

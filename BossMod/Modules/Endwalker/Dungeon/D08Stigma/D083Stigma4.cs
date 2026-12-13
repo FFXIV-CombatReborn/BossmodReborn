@@ -6,7 +6,7 @@ public enum OID : uint
     OmegaFrame = 0x342A, // R8.995, x0 (spawn during fight)
     HybridDragon = 0x342B, // R5.000, x0 (spawn during fight)
     ProtoRocketPunch = 0x3429, // R2.500, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 
 public enum AID : uint

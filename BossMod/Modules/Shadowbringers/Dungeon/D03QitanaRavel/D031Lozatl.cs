@@ -3,7 +3,7 @@ namespace BossMod.Shadowbringers.Dungeon.D03QitanaRavel.D031Lozatl;
 public enum OID : uint
 {
     Boss = 0x27AF, //R=4.4
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

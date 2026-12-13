@@ -9,9 +9,16 @@ sealed class InfernalFetters(BossModule module) : BossComponent(module)
     {
         if (Fetters[slot] && actor.Role != Role.Tank)
         {
-            var partner = Raid.WithSlot(false, true, true).Exclude(slot).IncludedInMask(Fetters).FirstOrDefault().Item2;
-            if (partner != null)
-                hints.AddForbiddenZone(new SDInvertedCircle(partner.Position, 10f)); // TODO: tweak range...
+            var party = Raid.WithSlot(false, true, true);
+            for (var i = 0; i < party.Length; ++i)
+            {
+                var (s, partner) = party[i];
+                if (s != slot && Fetters[s])
+                {
+                    hints.AddForbiddenZone(new SDInvertedCircle(partner.Position, 10f)); // TODO: tweak range...
+                    break;
+                }
+            }
         }
     }
 
@@ -24,7 +31,9 @@ sealed class InfernalFetters(BossModule module) : BossComponent(module)
             var from = Raid[Fetters.LowestSetBit()];
             var to = Raid[Fetters.HighestSetBit()];
             if (from != null && to != null)
+            {
                 Arena.AddLine(from.Position, to.Position, _fettersStrength > 1 ? Colors.Danger : Colors.Safe);
+            }
         }
     }
 

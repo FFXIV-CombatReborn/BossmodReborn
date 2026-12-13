@@ -6,7 +6,7 @@ public enum OID : uint
     LaserTurret = 0x4238, // R0.96
     FulminousFence = 0x4255, // R1.0
     ExplosiveTurret = 0x4239, // R0.96
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -50,6 +50,14 @@ public enum SID : uint
     LaserTurretsVisual = 2056, // Boss->Boss, extra=0x2CE
     AccelerationBomb = 3802, // Helper->player, extra=0x0
     AccelerationBombNPCs = 4144 // Helper->NPCs, extra=0x0
+}
+
+public enum IconID : uint
+{
+    RotateCW = 167, // Boss->self
+    RapidThunder = 218, // player
+    MotionSensor = 267, // player->self
+    TrackingBolt = 196, // player/41F3/41EB/41F1->self
 }
 
 sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)

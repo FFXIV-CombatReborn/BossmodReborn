@@ -18,7 +18,7 @@ public enum OID : uint
     Blaster = 0x15D8, // R2.250, x0 (spawn during fight)
     Swindler = 0x15DB, // R2.250, x0 (spawn during fight)
     BlasterMirage = 0x15D9, // R2.250, x0 (spawn during fight)
-    BruteJustice = 0x15DD
+    BruteJustice = 0x15DD // R=5.400
 }
 
 public enum AID : uint
@@ -49,7 +49,7 @@ public enum AID : uint
     MindBlast = 5945, // Blaster->self, no cast, range 80+R circle
     Mirage = 5960, // BlasterMirage->location, no cast, range 5 circle
     Supercharge = 5961, // BlasterMirage->self, 5.0s cast, range 70+R width 5 rect
-    Retribution = 5940,
+    Retribution = 5940, // Retribution, 100y circle
 }
 
 public enum SID : uint
@@ -87,7 +87,9 @@ sealed class Mirage(BossModule module) : Components.SpreadFromIcon(module, (uint
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Mirage)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -101,7 +103,9 @@ sealed class DoubleBuster(BossModule module) : Components.GenericBaitAway(module
         if (spell.Action.ID == (uint)AID.Attachment)
         {
             if (WorldState.Actors.Find(caster.TargetID) is { } target)
+            {
                 CurrentBaits.Add(new(caster, target, _shape, WorldState.FutureTime(6.2d)));
+            }
         }
         else if (spell.Action.ID == (uint)AID.DoubleBuster)
         {
@@ -115,9 +119,13 @@ sealed class Height(BossModule module) : Components.CastCounter(module, (uint)AI
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.FindStatus((uint)SID.HighArithmeticks) != null)
+        {
             hints.Add("Go to low ground!", false);
+        }
         else if (actor.FindStatus((uint)SID.LowArithmeticks) != null)
+        {
             hints.Add("Go to high ground!", false);
+        }
     }
 }
 
@@ -129,8 +137,13 @@ sealed class Sludge(BossModule module) : Components.Voidzone(module, 5f, GetVoid
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -143,8 +156,13 @@ sealed class IcePatch(BossModule module) : Components.Voidzone(module, 6f, GetVo
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -173,9 +191,15 @@ sealed class A8NOnslaughterStates : StateMachineBuilder
             .Raw.Update = () =>
             {
                 if (!module.PrimaryActor.IsDeadOrDestroyed)
+                {
                     return false;
+                }
+
                 if (module.Enemies((uint)OID.BruteJustice).Count != 0)
+                {
                     return true;
+                }
+
                 var robots = module.Enemies(A8NOnslaughter.Robots);
                 var count = robots.Count;
                 for (var i = 0; i < count; ++i)
@@ -187,7 +211,10 @@ sealed class A8NOnslaughterStates : StateMachineBuilder
                     }
                 }
                 if (_primaryGone == default)
+                {
                     _primaryGone = module.WorldState.CurrentTime;
+                }
+
                 return (module.WorldState.CurrentTime - _primaryGone).TotalSeconds > 5d;
             };
     }

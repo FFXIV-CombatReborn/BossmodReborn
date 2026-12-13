@@ -38,13 +38,17 @@ class Repose(BossModule module) : BossComponent(module)
         static bool SleepProof(Actor a)
         {
             if (a.FindStatus(1967u) != null || a.FindStatus(1968u) != null)
+            {
                 return true;
+            }
 
             return a.PendingStatuses.Exists(s => s.StatusId == 3);
         }
 
         if (WorldState.Actors.FirstMatching(x => x.IsTargetable && !x.IsAlly && x.OID != (uint)OID.Boss && !SleepProof(x)) is Actor e)
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(WHM.AID.Repose), e, ActionQueue.Priority.VeryHigh, castTime: 2.5f);
+        }
     }
 }
 
@@ -69,7 +73,7 @@ class SophrosyneStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68808, NameID = 8777)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68808, NameID = 8777)]
 public class Sophrosyne(WorldState ws, Actor primary) : BossModule(ws, primary, new(-651.8f, -127.25f), new ArenaBoundsCircle(20))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)
@@ -77,7 +81,9 @@ public class Sophrosyne(WorldState ws, Actor primary) : BossModule(ws, primary, 
         foreach (var a in WorldState.Actors)
         {
             if (!a.IsAlly)
+            {
                 Arena.Actor(a);
+            }
         }
     }
 }

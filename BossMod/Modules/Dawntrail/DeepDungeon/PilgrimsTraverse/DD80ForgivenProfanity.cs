@@ -4,7 +4,7 @@ public enum OID : uint
 {
     ForgivenProfanity = 0x485D, // R5.6
     BallOfLevin = 0x485E, // R1.3
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -56,17 +56,24 @@ sealed class StalkingStaticShock(BossModule module) : Components.GenericAOEs(mod
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.BallOfLevin && levins.Count == 9)
+        {
             _spawnTime = WorldState.CurrentTime;
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Lightning)
+        {
             return;
+        }
+
         _next[source.InstanceID] = tether.Target;
         _targets.Add(tether.Target);
         if (_next.Count == 8)
+        {
             BuildChain();
+        }
     }
 
     private void BuildChain()
@@ -87,7 +94,10 @@ sealed class StalkingStaticShock(BossModule module) : Components.GenericAOEs(mod
         {
             var next = WorldState.Actors.Find(nextID);
             if (next == null)
+            {
                 break;
+            }
+
             var pos = current.Position;
             var dir = next.Position.Quantized() - pos;
             var rot = Angle.FromDirection(dir);

@@ -5,13 +5,17 @@ sealed class HiemalStormSpread(BossModule module) : Components.UniformStackSprea
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.HiemalStorm)
+        {
             AddSpread(actor, WorldState.FutureTime(3));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.HiemalStormAOE)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -22,14 +26,19 @@ sealed class HiemalStormVoidzone(BossModule module) : Components.Voidzone(module
         var enemies = module.Enemies((uint)OID.HiemalStorm);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var voidzones = new Actor[count];
         var index = 0;
         for (var i = 0; i < count; ++i)
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -58,7 +67,9 @@ sealed class HeavyImpact(BossModule module) : Components.ConcentricAOEs(module, 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HeavyImpactAOE1)
+        {
             AddSequence(caster.Position, Module.CastFinishAt(spell), spell.Rotation);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -72,6 +83,8 @@ sealed class HeavyImpact(BossModule module) : Components.ConcentricAOEs(module, 
             _ => -1
         };
         if (!AdvanceSequence(order, caster.Position, WorldState.FutureTime(2), caster.Rotation))
+        {
             ReportError($"Unexpected ring {order}");
+        }
     }
 }

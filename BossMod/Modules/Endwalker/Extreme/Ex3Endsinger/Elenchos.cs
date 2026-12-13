@@ -12,16 +12,23 @@ sealed class Elenchos(BossModule module) : BossComponent(module)
     {
         var inAOE = _aoeCenter.Check(actor.Position, _center);
         for (var i = 0; i < _sides.Count && !inAOE; ++i)
+        {
             inAOE = _aoeSides.Check(actor.Position, _sides[i]);
+        }
+
         if (inAOE)
+        {
             hints.Add("GTFO from aoe!");
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         _aoeCenter.Draw(Arena, _center);
         foreach (var s in _sides)
+        {
             _aoeSides.Draw(Arena, s);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

@@ -113,7 +113,10 @@ sealed class WindsOfDecayBait(BossModule module) : Components.GenericBaitAway(mo
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (_kb.NumCasts == 2)
+        {
             return;
+        }
+
         var baits = ActiveBaitsOn(pc);
         if (baits.Count != 0)
         {

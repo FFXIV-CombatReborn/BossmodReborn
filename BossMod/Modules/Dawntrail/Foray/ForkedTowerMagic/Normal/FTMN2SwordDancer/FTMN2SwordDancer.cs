@@ -105,7 +105,9 @@ sealed class SwordDance(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
@@ -145,7 +147,9 @@ sealed class Steelsbreath(BossModule module) : Components.GenericKnockback(modul
     {
         var count = _knockbacks.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var kbs = CollectionsMarshal.AsSpan(_knockbacks);
         //var max = count > 2 ? 2 : count;

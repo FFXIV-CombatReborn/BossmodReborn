@@ -9,7 +9,10 @@ sealed class Towerfall(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         var max = count > 3 ? 3 : count;
         return aoes[..max];
@@ -18,12 +21,16 @@ sealed class Towerfall(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.TerrestrialTitans)
+        {
             _aoes.Add(new(rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 7f)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.Towerfall)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

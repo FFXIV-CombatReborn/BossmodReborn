@@ -55,7 +55,10 @@ sealed class Ex5NidhoggStates : StateMachineBuilder
         DeafeningBellow(id + 0x10000u, 7.1f);
         ScarletWhisper(id + 0x20000u, 6.3f);
         for (var i = 1u; i <= 3u; ++i)
+        {
             Phase1Cycle(id + i * 0x100000u, i == 1u ? 9.2f : 11.2f);
+        }
+
         SimpleState(id + 0x400000u, 100f, "Adds");
     }
 

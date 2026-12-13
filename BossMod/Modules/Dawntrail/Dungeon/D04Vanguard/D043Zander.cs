@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x411E, // R2.1
     BossP2 = 0x41BA, // R2.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -47,6 +47,12 @@ public enum AID : uint
     PhaseChangeVisual3 = 36578 // Boss->self, no cast, single-target
 }
 
+public enum IconID : uint
+{
+    SaberRush = 218, // player
+    SoulbaneShock = 376, // player
+}
+
 sealed class ElectrothermiaArenaChange(BossModule module) : Components.GenericAOEs(module)
 {
     private static readonly AOEShapeDonut donut = new(17f, 20f);
@@ -84,7 +90,10 @@ sealed class SlitherbaneBurstCombo(BossModule module) : Components.GenericAOEs(m
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 2 ? 2 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         ref var aoe0 = ref aoes[0];

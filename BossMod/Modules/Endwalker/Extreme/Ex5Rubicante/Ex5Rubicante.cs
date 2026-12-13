@@ -4,7 +4,7 @@ sealed class ShatteringHeatBoss(BossModule module) : Components.SpreadFromCastTa
 sealed class BlazingRapture(BossModule module) : Components.CastCounter(module, (uint)AID.BlazingRaptureAOE);
 sealed class InfernoSpread(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.InfernoSpreadAOE, 5f);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 924u, NameID = 12057u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 924u, NameID = 12057u, PlanLevel = 90)]
 public sealed class Ex5Rubicante : BossModule
 {
     public Ex5Rubicante(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

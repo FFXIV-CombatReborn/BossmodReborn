@@ -39,9 +39,13 @@ class EncounterHints : BossComponent
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.CharybdisCast or (uint)AID.Trounce or (uint)AID.Thunderbolt)
+        {
             ++NumCast;
+        }
         else if (spell.Action.ID == (uint)AID.EclipticMeteor)
+        {
             NumCast = 11;
+        }
 
         if (NumCast == 10)
         {
@@ -96,24 +100,6 @@ class Hints(BossModule module) : BossComponent(module)
     }
 }
 
-class ManualBurst(BossModule module) : BossComponent(module)
-{
-    private float HPRatio => Module.PrimaryActor.HPMP.CurHP / (float)Module.PrimaryActor.HPMP.MaxHP;
-    private bool Hold => HPRatio is > 0.15f and < 0.158f;
-
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
-    {
-        if (Hold && hints.FindEnemy(Module.PrimaryActor) is { } e)
-            e.Priority = AIHints.Enemy.PriorityForbidden;
-    }
-
-    public override void AddGlobalHints(Actor actor, GlobalHints hints)
-    {
-        if (HPRatio is > 0.15f and < 0.20f)
-            hints.Add("Autorotation will not attack if boss HP is between 15 and 16% - press buttons manually when ready to start burst");
-    }
-}
-
 class DD180DendainsonneStates : StateMachineBuilder
 {
     private const uint BeheMaxHP = 373545;
@@ -145,12 +131,11 @@ class DD180DendainsonneStates : StateMachineBuilder
             .ActivateOnEnter<Thunderbolt>()
             .ActivateOnEnter<Charybdis>()
             .ActivateOnEnter<Maelstrom>()
-            .ActivateOnEnter<Trounce>()
-            .ActivateOnEnter<ManualBurst>();
+            .ActivateOnEnter<Trounce>();
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 216, NameID = 5461, PlanLevel = 60)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 216, NameID = 5461, PlanLevel = 60)]
 public class DD180Dendainsonne : BossModule
 {
     public DD180Dendainsonne(WorldState ws, Actor primary) : base(ws, primary, SharedBounds.ArenaBounds160170180190.Center, SharedBounds.ArenaBounds160170180190)

@@ -38,9 +38,6 @@ public sealed class AutoDDConfig : ConfigNode
     [PropertyDisplay("Automatic mob targeting behavior")]
     public ClearBehavior AutoClear = ClearBehavior.Leveling;
 
-    [PropertyDisplay("Disable DoTs on non-boss floors (only affects BMR autorotation)")]
-    public bool ForbidDOTs = false;
-
     [PropertyDisplay("Max number of mobs to pull before pausing navigation (0 = do not navigate while in combat)")]
     [PropertySlider(0, 15)]
     public int MaxPull = 0;
@@ -73,6 +70,7 @@ public sealed class AutoDDConfig : ConfigNode
             ImGui.TextWrapped("This feature is disabled in parties.");
 
             for (var i = 1; i < (int)PomanderID.Count; ++i)
+            {
                 using (ImRaii.PushId($"pom{i}"))
                 {
                     var row = Service.LuminaRow<DeepDungeonItem>((uint)i)!.Value;
@@ -85,10 +83,16 @@ public sealed class AutoDDConfig : ConfigNode
                         Modified.Fire();
                     }
                     if (ImGui.IsItemHovered())
+                    {
                         ImGui.SetTooltip(row.Name.ToString());
+                    }
+
                     if (i % 8 > 0)
+                    {
                         ImGui.SameLine();
+                    }
                 }
+            }
 
             ImGui.Text(""); // undo last sameline
         }

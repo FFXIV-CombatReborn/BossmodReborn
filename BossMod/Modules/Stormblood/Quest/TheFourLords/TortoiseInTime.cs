@@ -44,26 +44,34 @@ class ExplosiveTataru(BossModule module) : BossComponent(module)
         {
             Balls.Remove(caster);
             if (Balls.Count == 0)
+            {
                 Tataru = null;
+            }
         }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Tataru != null)
+        {
             Arena.ZoneCircleOutline(Tataru.Position, 6, Colors.Danger);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Tataru != null)
+        {
             hints.AddForbiddenZone(new SDCircle(Tataru.Position, 6));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Tataru != null && actor.Position.InCircle(Tataru.Position, 6))
+        {
             hints.Add("GTFO from Tataru!");
+        }
     }
 }
 
@@ -77,25 +85,33 @@ class ShieldHint(BossModule module) : BossComponent(module)
     public override void OnActorEState(Actor actor, ushort state)
     {
         if (actor.OID == 0x1EA9C7 && state == 2)
+        {
             Shield = actor;
+        }
     }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (Shield is Actor s)
+        {
             Arena.ZoneCircle(s.Position, Radius, Colors.SafeFromAOE);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.GreatFlood1)
+        {
             Shield = null;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Shield is Actor s)
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(s.Position, Radius), Module.CastFinishAt(Module.PrimaryActor.CastInfo));
+        }
     }
 }
 
@@ -114,6 +130,6 @@ class SorobanStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68552, NameID = 7240)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68552, NameID = 7240)]
 public class Soroban(WorldState ws, Actor primary) : BossModule(ws, primary, new(62, -372), new ArenaBoundsSquare(19));
 

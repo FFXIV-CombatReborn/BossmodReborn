@@ -4,7 +4,7 @@ public enum OID : uint
 {
     Boss = 0x3D1B, // R5.95
     AllaganCrystal = 0x3D1C, // R1.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x12, 523 type
 }
 
 public enum AID : uint
@@ -23,6 +23,17 @@ public enum AID : uint
     ShatterCone = 31440, // AllaganCrystal->self, 2.5s cast, range 18+R 150-degree cone
     SteelClaw = 31445, // Boss->player, 5.0s cast, single-target
     Teleport = 31446 // Boss->location, no cast, single-target, boss teleports mid
+}
+
+public enum TetherID : uint
+{
+    FerocityTetherGood = 1, // Boss->player
+    FerocityTetherStretch = 57, // Boss->player
+}
+
+public enum IconID : uint
+{
+    tankbuster = 198, // player
 }
 
 class SteelClaw(BossModule module) : Components.SingleTargetDelayableCast(module, (uint)AID.SteelClaw);
@@ -69,9 +80,13 @@ class Shatter(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.ShatterCircle or (uint)AID.ShatterCone)
+        {
             _aoes.Clear();
+        }
         else if (spell.Action.ID is (uint)AID.PreternaturalTurnCircle or (uint)AID.PreternaturalTurnDonut)
+        {
             ferocityCasted = false;
+        }
     }
 }
 
@@ -95,5 +110,5 @@ class DD70AeturnaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "legendoficeman, Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 903, NameID = 12246)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 903, NameID = 12246)]
 public class DD70Aeturna(WorldState ws, Actor primary) : BossModule(ws, primary, new(-300f, -300f), new ArenaBoundsCircle(20f));

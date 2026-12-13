@@ -49,7 +49,9 @@ class P3BahamutMoon(BossModule module) : Components.Voidzone(module, 8f, GetVoid
         var enemies = module.Enemies((uint)OID.BahamutMoon);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;

@@ -2,13 +2,13 @@
 
 public enum OID : uint
 {
-    Enenra = 0x3EAD,
+    Enenra = 0x3EAD, // R2.800, x1
     EnenraClone = 0x3EAE, // R2.8
     SmokeVisual1 = 0x1EB88F, // R0.5
     SmokeVisual2 = 0x1EB890, // R0.5
     SmokeVisual3 = 0x1EB891, // R0.5
     Smoldering = 0x1EB892, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, Helper type
 }
 
 public enum AID : uint

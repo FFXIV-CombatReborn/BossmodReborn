@@ -26,7 +26,9 @@ class Diveboom(BossModule module) : Components.UniformStackSpread(module, 5f, 5f
                 {
                     var p = supports[i];
                     if (p.Class.IsSupport())
+                    {
                         AddStack(p, Module.CastFinishAt(spell));
+                    }
                 }
                 break;
         }

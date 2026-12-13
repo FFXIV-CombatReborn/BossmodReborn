@@ -11,7 +11,7 @@ public enum OID : uint
     PomguardPompiercer = 0x15FF, // R0.9
     PomguardPomfryer = 0x1600, // R0.9
     PomguardPomfluffer = 0x15FE, // R0.9
-    Helper = 0x1B2
+    Helper = 0x1B2 // R0.500, x23
 }
 
 public enum AID : uint
@@ -73,31 +73,41 @@ class ThousandKuponzeCharge(BossModule module) : Components.Cleave(module, (uint
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DemoniacalMogcane)
+        {
             active = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ThousandKuponzeCharge)
+        {
             active = false;
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (active)
+        {
             base.AddHints(slot, actor, hints);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (active)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (active)
+        {
             base.DrawArenaForeground(pcSlot, pc);
+        }
     }
 }
 
@@ -109,7 +119,9 @@ class PomPraise(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.PomPraise)
+        {
             positions.Add(spell.LocXZ);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -167,7 +179,9 @@ class PomPraise(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (RelevantMoogles.Count != 0)
+        {
             hints.Add("Push defeated moogles out of circles!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -176,7 +190,9 @@ class PomPraise(BossModule module) : BossComponent(module)
         {
             var count = positions.Count;
             for (var i = 0; i < count; ++i)
+            {
                 Arena.ZoneCircleOutline(positions[i], 4.9f, Colors.Vulnerable);
+            }
         }
     }
 }
@@ -201,7 +217,7 @@ class D131ChieftainMoglinStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 171, NameID = 4943, SortOrder = 2)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 171, NameID = 4943, SortOrder = 2)]
 public class D131ChieftainMoglin(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
     private static readonly ArenaBoundsCustom arena = new([new Polygon(new(-400f, -158.04f), 19.5f * CosPI.Pi60th, 64)], [new Rectangle(new(-400f, -138f), 20f, 1.05f),
@@ -213,7 +229,10 @@ public class D131ChieftainMoglin(WorldState ws, Actor primary) : BossModule(ws, 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (PrimaryActor.FindStatus((uint)SID.Invincibility) == null)
+        {
             Arena.Actor(PrimaryActor);
+        }
+
         var smallmoogles = Enemies(SmallMoogles);
         var count = smallmoogles.Count;
         List<Actor> balancedMoogles = [with(count)];
@@ -222,9 +241,13 @@ public class D131ChieftainMoglin(WorldState ws, Actor primary) : BossModule(ws, 
         {
             var moogle = smallmoogles[i];
             if (moogle.FindStatus((uint)SID.OffBalance) == null)
+            {
                 balancedMoogles.Add(moogle);
+            }
             else
+            {
                 offBalanceMoogles.Add(moogle);
+            }
         }
         Arena.Actors(balancedMoogles);
         Arena.Actors(offBalanceMoogles, Colors.Vulnerable);

@@ -41,6 +41,11 @@ public enum AID : uint
     CommandCurrent = 19330 // Helper->self, 5.0s cast, range 40 30-degree cone
 }
 
+public enum SID : uint
+{
+    MeatShield = 2267, // Subjects are serving as defense. All damage is nullified.
+}
+
 class ArenaChanges(BossModule module) : BossComponent(module)
 {
     public override void OnMapEffect(byte index, uint state)
@@ -58,7 +63,9 @@ class ArenaChanges(BossModule module) : BossComponent(module)
             }
         }
         else if (state == 0x00080004 && index is 0x017 or 0x18)
+        {
             Arena.Bounds = D103RukshsDheem.DefaultBounds;
+        }
     }
 }
 
@@ -73,26 +80,37 @@ class Wavebreaker(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         if (Arena.Bounds == D103RukshsDheem.SplitBounds)
         {
             var aoes1Len = count;
             if (_aoes1Buffer.Length < aoes1Len)
+            {
                 _aoes1Buffer = new AOEInstance[aoes1Len];
+            }
+
             var aoes1 = _aoes1Buffer;
             for (var i = 0; i < count; ++i)
             {
                 var aoe = _aoes[i];
                 if (i == 0)
+                {
                     aoes1[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+                }
                 else
+                {
                     aoes1[i] = aoe;
+                }
             }
             return aoes1.AsSpan(0, aoes1Len);
         }
         if (Arena.Bounds == D103RukshsDheem.DefaultBounds)
+        {
             return CollectionsMarshal.AsSpan(_aoes);
+        }
 
         var max = count > 4 ? 4 : count;
         List<AOEInstance> aoes = [with(max)];
@@ -100,10 +118,16 @@ class Wavebreaker(BossModule module) : Components.GenericAOEs(module)
         {
             var aoe = _aoes[i];
             if (aoe.Rotation == _aoes[0].Rotation)
+            {
                 if (i == 0)
+                {
                     aoes.Add(count > 1 ? aoe with { Color = Colors.Danger } : aoe);
+                }
                 else
+                {
                     aoes.Add(aoe);
+                }
+            }
         }
         return CollectionsMarshal.AsSpan(aoes);
     }
@@ -118,7 +142,10 @@ class Wavebreaker(BossModule module) : Components.GenericAOEs(module)
             case (uint)AID.Wavebreaker1:
             case (uint)AID.Wavebreaker2:
                 if (_aoes.Count > 0)
+                {
                     _aoes.RemoveAt(0);
+                }
+
                 break;
         }
     }
@@ -129,9 +156,13 @@ class Wavebreaker(BossModule module) : Components.GenericAOEs(module)
         var shape = rectNarrow;
 
         if (Arena.Bounds == D103RukshsDheem.NarrowBounds)
+        {
             activation = _aoes.Count > 3 ? 11.6d : 8d;
+        }
         else if (Arena.Bounds == D103RukshsDheem.SplitBounds)
+        {
             activation = 7.6d;
+        }
         else
         {
             activation = 9.8d;
@@ -170,16 +201,25 @@ class Drains(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (activation == default)
+        {
             return [];
+        }
+
         var countA = activeDrains.Count;
         var countS = solvedDrains.Count;
         var aoesLen = countA + countS;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
         for (var i = 0; i < countA; ++i)
+        {
             aoes[index++] = new(square, activeDrains[i], color: Colors.SafeFromAOE, risky: false);
+        }
+
         for (var i = 0; i < countS; ++i)
         {
             var drain = solvedDrains[i];
@@ -196,7 +236,9 @@ class Drains(BossModule module) : Components.GenericAOEs(module)
         // 0x0F - -11, -465 to 0x12 - -11, -435
         // 0x13 - 11, -465 to 0x16 - 11, -435
         if (index is < 0x0F or > 0x16)
+        {
             return;
+        }
 
         var positionIndex = index - 0x0F;
         var drainPosition = drainPositions[positionIndex];
@@ -207,7 +249,10 @@ class Drains(BossModule module) : Components.GenericAOEs(module)
                 activeDrains.Add(drainPosition);
                 solvedDrains.Remove(drainPosition);
                 if (activation == default)
+                {
                     activation = WorldState.FutureTime(12d); // 16s if all 8 drains are active
+                }
+
                 break;
 
             case 0x00080004u:
@@ -226,13 +271,18 @@ class Drains(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorDestroyed(Actor actor)
     {
         if (actor.OID == (uint)OID.QueensHarpooner) // there doesn't seem to be any ENVC or the like when mechanic ends
+        {
             activation = default;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (activation == default)
+        {
             return;
+        }
+
         var countS = solvedDrains.Count;
         for (var i = 0; i < countS; ++i)
         {
@@ -246,9 +296,14 @@ class Drains(BossModule module) : Components.GenericAOEs(module)
         var countA = activeDrains.Count;
         var forbidden = new ShapeDistance[countA];
         for (var i = 0; i < countA; ++i)
+        {
             forbidden[i] = new SDInvertedRect(activeDrains[i], dir, SideLength, SideLength, SideLength);
+        }
+
         if (forbidden.Length != 0)
+        {
             hints.AddForbiddenZone(new SDIntersection(forbidden), activation);
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -256,7 +311,10 @@ class Drains(BossModule module) : Components.GenericAOEs(module)
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         if (len == 0)
+        {
             return;
+        }
+
         var isBlocking = false;
         for (var i = 0; i < len; ++i)
         {

@@ -50,7 +50,7 @@ public enum AID : uint
     RoilofDarknessVisual = 26161, // RoilingDarkness->Boss, no cast, single-target
     Styx = 26611, // Boss->self
     StyxAOE = 26612, // Helper->target, no cast
-    Enrage = 26613,
+    Enrage = 26613, // Apomnemoneumata, 8.0s base cast, 60y circle
     AniaAOE = 27491, // Helper->MT, starts with Ania, 1 sec longer
     Kokytos = 27744, // Boss->self
     AutoAttack = 27763, // Boss->target, no cast
@@ -60,7 +60,7 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    TenebrousGrasp = 2832,
+    TenebrousGrasp = 2832, // Unable to move.
 }
 
 public enum TetherID : uint

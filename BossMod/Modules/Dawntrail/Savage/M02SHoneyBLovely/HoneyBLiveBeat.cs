@@ -12,14 +12,18 @@ sealed class HoneyBLiveHearts(BossModule module) : BossComponent(module)
     {
         var hearts = NumHearts(status.ID);
         if (hearts >= 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             Hearts[slot] = hearts;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         var hearts = NumHearts(status.ID);
         if (hearts >= 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && Hearts[slot] == hearts)
+        {
             Hearts[slot] = 0;
+        }
     }
 
     private static int NumHearts(uint sid) => sid switch
@@ -41,7 +45,9 @@ abstract class Fracture(BossModule module) : Components.CastTowers(module, (uint
     {
         var forbidden = UpdateForbidden();
         foreach (ref var t in Towers.AsSpan())
+        {
             t.ForbiddenSoakers = forbidden;
+        }
     }
 }
 
@@ -53,9 +59,16 @@ sealed class Fracture1(BossModule module) : Fracture(module)
     {
         var forbidden = new BitMask();
         if (_hearts != null)
+        {
             for (var i = 0; i < _hearts.Hearts.Length; ++i)
+            {
                 if (_hearts.Hearts[i] == 3)
+                {
                     forbidden.Set(i);
+                }
+            }
+        }
+
         return forbidden;
     }
 }
@@ -69,9 +82,16 @@ sealed class Fracture2(BossModule module) : Fracture(module)
     {
         var forbidden = _spreads;
         if (_hearts != null)
+        {
             for (var i = 0; i < _hearts.Hearts.Length; ++i)
+            {
                 if (_hearts.Hearts[i] > 1)
+                {
                     forbidden.Set(i);
+                }
+            }
+        }
+
         return forbidden;
     }
 
@@ -79,7 +99,9 @@ sealed class Fracture2(BossModule module) : Fracture(module)
     {
         // spread targets should never take towers
         if (iconID == (uint)IconID.Heartsore)
+        {
             _spreads.Set(Raid.FindSlot(actor.InstanceID));
+        }
     }
 }
 
@@ -137,7 +159,10 @@ sealed class HoneyBLiveBeat3BigBurst(BossModule module) : Components.UniformStac
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Order[slot] != 0)
+        {
             hints.Add($"Order: {Order[slot]}", false);
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
@@ -149,7 +174,9 @@ sealed class HoneyBLiveBeat3BigBurst(BossModule module) : Components.UniformStac
             Activation[order] = status.ExpireAt;
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
+            {
                 Order[slot] = order + 1;
+            }
         }
     }
 

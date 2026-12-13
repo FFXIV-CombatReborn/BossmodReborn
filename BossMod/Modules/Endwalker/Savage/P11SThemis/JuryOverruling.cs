@@ -5,7 +5,9 @@ sealed class JuryOverrulingProtean(BossModule module) : Components.BaitAwayEvery
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.JuryOverrulingProteanLight or (uint)AID.JuryOverrulingProteanDark)
+        {
             ++NumCasts;
+        }
     }
 }
 

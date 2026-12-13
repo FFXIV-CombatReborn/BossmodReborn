@@ -46,7 +46,9 @@ class NumbingNoiseTailSnapRotating(BossModule module) : Components.GenericRotati
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.NumbingNoiseRotationAOE or (uint)AID.TailSnapRotationAOE)
+        {
             AdvanceSequence(0, WorldState.CurrentTime);
+        }
     }
 }
 
@@ -66,7 +68,9 @@ class NumbingNoiseTailSnapAttract(BossModule module) : Components.GenericKnockba
             return _oneKnockback;
         }
         else
+        {
             return [];
+        }
     }
 
     public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
@@ -87,13 +91,17 @@ class NumbingNoiseTailSnapAttract(BossModule module) : Components.GenericKnockba
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.NumbingNoiseRotation or (uint)AID.TailSnapRotation)
+        {
             _activation = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.NumbingNoiseRotation or (uint)AID.TailSnapRotation)
+        {
             _activation = default;
+        }
     }
 }
 

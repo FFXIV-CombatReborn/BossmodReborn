@@ -26,13 +26,17 @@ class MagneticLysisPolarity(BossModule module) : Components.GenericAOEs(module)
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.MagneticLysis1 or (uint)SID.MagneticLysis2 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _polarity.Length)
+        {
             _polarity[slot] = status.ID;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.MagneticLysis1 or (uint)SID.MagneticLysis2 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _polarity.Length && _polarity[slot] == status.ID)
+        {
             _polarity[slot] = 0;
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)
@@ -41,7 +45,9 @@ class MagneticLysisPolarity(BossModule module) : Components.GenericAOEs(module)
         {
             _endedFields.Add(actor.InstanceID);
             if (_field == actor)
+            {
                 _field = null;
+            }
         }
     }
 
@@ -65,14 +71,22 @@ class MagneticLysisPolarity(BossModule module) : Components.GenericAOEs(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_field == null || slot < 0 || slot >= _polarity.Length)
+        {
             return default;
+        }
+
         var pol = _polarity[slot];
         if (pol == 0)
+        {
             return default;
+        }
 
         var badDir = pol == (uint)SID.MagneticLysis1 ? _field.Rotation : _field.Rotation + 180f.Degrees();
         if (_aoe.Length == 0)
+        {
             _aoe = new AOEInstance[1];
+        }
+
         _aoe[0] = new(_shape, Module.Center, badDir, WorldState.FutureTime(1d));
         return _aoe;
     }
@@ -81,7 +95,9 @@ class MagneticLysisPolarity(BossModule module) : Components.GenericAOEs(module)
     {
         var aoes = ActiveAOEs(slot, actor);
         if (aoes.Length > 0 && aoes[0].Check(actor.Position))
+        {
             hints.Add("Move to opposite polarity!");
+        }
     }
 }
 
@@ -96,7 +112,9 @@ class CycloneTornadoes(BossModule module) : Components.Voidzone(module, 4f, GetT
         {
             var c = enemies[i];
             if (!c.IsDead && c.EventState != 7)
+            {
                 active.Add(c);
+            }
         }
         return active;
     }
@@ -109,9 +127,14 @@ class WindAzerTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether4 || source.OID != (uint)OID.WindAzer)
+        {
             return;
+        }
+
         if (WorldState.Actors.Find(tether.Target) is not { } target)
+        {
             return;
+        }
 
         var count = _tethers.Count;
         for (var i = 0; i < count; ++i)
@@ -128,12 +151,16 @@ class WindAzerTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether4)
+        {
             return;
+        }
 
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             if (_tethers[i].source == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -143,7 +170,9 @@ class WindAzerTether(BossModule module) : BossComponent(module)
         {
             var (source, target) = _tethers[i];
             if (source.IsDeadOrDestroyed || target.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -178,16 +207,23 @@ class ArchaeodemonTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether1 || source.OID != (uint)OID.Archaeodemon)
+        {
             return;
+        }
+
         if (WorldState.Actors.Find(tether.Target) is not { } target || target.OID != (uint)OID.Archaeodemon)
+        {
             return;
+        }
 
         var count = _tethers.Count;
         for (var i = 0; i < count; ++i)
         {
             var (a, b) = _tethers[i];
-            if ((a == source && b == target) || (a == target && b == source))
+            if (a == source && b == target || a == target && b == source)
+            {
                 return;
+            }
         }
         _tethers.Add((source, target));
     }
@@ -195,13 +231,17 @@ class ArchaeodemonTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether1)
+        {
             return;
+        }
 
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var (a, b) = _tethers[i];
             if (a == source || b == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -211,7 +251,9 @@ class ArchaeodemonTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a.IsDeadOrDestroyed || b.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 

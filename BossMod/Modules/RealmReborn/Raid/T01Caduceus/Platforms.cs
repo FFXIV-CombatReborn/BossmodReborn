@@ -138,15 +138,21 @@ class Platforms(BossModule module) : BossComponent(module)
             var n = e.d.OrthoL();
             var dirDot = d.Dot(n);
             if (dirDot < 0.05f)
+            {
                 continue;
+            }
 
             var ts = n.Dot(e.p - p) / dirDot;
             if (ts < 0 || ts > l)
+            {
                 continue;
+            }
 
             var te = d.OrthoL().Dot(p - e.p) / e.d.Dot(d.OrthoL());
             if (te >= 0 && te <= e.l)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -167,9 +173,14 @@ class Platforms(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var i in (ActivePlatforms ^ allPlatforms).SetBits())
+        {
             Arena.AddPolygon(PlatformPoly(i), Colors.Border);
+        }
+
         foreach (var i in ActivePlatforms.SetBits())
+        {
             Arena.AddPolygon(PlatformPoly(i), Colors.Enemy);
+        }
     }
 
     public override void OnActorEState(Actor actor, ushort state)
@@ -178,11 +189,16 @@ class Platforms(BossModule module) : BossComponent(module)
         {
             var i = Array.FindIndex(hexaPlatformCenters, c => actor.Position.InCircle(c, 2));
             if (i == -1)
+            {
                 i = 12;
+            }
+
             var active = state == 2;
             ActivePlatforms[i] = active;
             if (active)
+            {
                 ExplosionAt = WorldState.FutureTime(6d);
+            }
         }
     }
 }

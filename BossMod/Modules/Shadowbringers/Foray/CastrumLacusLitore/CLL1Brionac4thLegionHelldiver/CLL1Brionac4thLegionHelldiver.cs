@@ -95,7 +95,7 @@ public sealed class CLL1Brionac4thLegionHelldiver : BossModule
                 // if top boss got less than 20% hp, but hp difference to bottom boss is > 10%, forbid attacking
                 else if (e == PrimaryActor && e.HPRatio is var ratio && ratio <= 0.2f && ratio - BossHellDiver?.HPRatio < -0.1f)
                 {
-                    enemyPrio = AIHints.Enemy.PriorityForbidden;
+                    enemyPrio = AIHints.Enemy.PriorityUndesirable;
                 }
                 else if (oid == (uint)OID.FourthLegionSkyArmor && ActorMatchesArenaProjectionLayer(actor, 1, true))
                 {
@@ -116,7 +116,7 @@ public sealed class CLL1Brionac4thLegionHelldiver : BossModule
                 // unless tunnel armor is almost dead, then risk the enrage sequence
                 else if (e == BossHellDiver && e.HPRatio is var ratio && ratio <= 0.2f && ratio - PrimaryActor.HPRatio < -0.1f && TunnelArmor?.HPRatio > 0.1f)
                 {
-                    enemyPrio = AIHints.Enemy.PriorityForbidden;
+                    enemyPrio = AIHints.Enemy.PriorityUndesirable;
                 }
                 else if (oid == (uint)OID.FourthLegionSkyArmor && ActorMatchesArenaProjectionLayer(actor, 0, true))
                 {

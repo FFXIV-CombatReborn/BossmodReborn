@@ -44,9 +44,13 @@ sealed class P1SStates : StateMachineBuilder
     private State CastMaybeOmitStart(uint id, AID aid, float delay, float castTime, string name)
     {
         if (delay > 0f)
+        {
             return Cast(id, aid, delay, castTime, name);
+        }
         else
+        {
             return CastEnd(id, castTime, name);
+        }
     }
 
     private void HeavyHand(uint id, float delay)

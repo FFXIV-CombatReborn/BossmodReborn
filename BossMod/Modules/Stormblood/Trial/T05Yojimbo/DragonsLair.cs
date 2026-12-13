@@ -18,7 +18,9 @@ class DragonsLair(BossModule module) : Components.Exaflare(module, _rect)
         foreach (var line in Lines)
         {
             if (line.ExplosionsLeft > 0 && now >= line.NextExplosion)
+            {
                 AdvanceLine(line, line.Next);
+            }
         }
         base.Update();
     }

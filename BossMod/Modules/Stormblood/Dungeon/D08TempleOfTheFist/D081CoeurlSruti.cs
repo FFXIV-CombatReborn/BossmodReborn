@@ -2,29 +2,29 @@ namespace BossMod.Stormblood.Dungeon.D08TempleOfTheFist.D081CoeurlSruti;
 
 public enum OID : uint
 {
-    Boss = 0x1B53,
-    CoeurlSmriti = 0x1B54,
-    Helper = 0x18D6
+    Boss = 0x1B53, // R=4.200
+    CoeurlSmriti = 0x1B54, // R=4.200
+    Helper = 0x18D6 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttack = 870,
+    AutoAttack = 870, // Boss/CoeurlSmriti->player, no cast, single-target
 
-    Pounce = 8145,
-    Jump = 8146,
-    RadialBlaster = 8147,
-    WideBlaster = 8148,
-    BasicInstinct = 8149,
-    ElectricBurst = 8150,
-    HeatLightningVisual = 8151,
-    HeatLightning = 8152
+    Pounce = 8145, // Boss/CoeurlSmriti->player, no cast, single-target
+    Jump = 8146, // Boss/CoeurlSmriti->location, no cast, single-target
+    RadialBlaster = 8147, // Boss->self, 4.0s cast, range 11+R circle
+    WideBlaster = 8148, // CoeurlSmriti->self, 4.0s cast, range 26+R 120.000-degree cone
+    BasicInstinct = 8149, // CoeurlSmriti->self, 3.0s cast, single-target
+    ElectricBurst = 8150, // CoeurlSmriti->self, 4.0s cast, range 80+R circle
+    HeatLightningVisual = 8151, // CoeurlSmriti->self, 3.4s cast, single-target
+    HeatLightning = 8152 // Helper->player, 4.0s cast, range 5 circle
 }
 
 public enum SID : uint
 {
-    MagicVulnerabilityUp = 658,
-    DamageUp = 290
+    MagicVulnerabilityUp = 658, // Magic damage taken is increased.
+    DamageUp = 290 // CoeurlSmriti->Helper/CoeurlSmriti, extra=0x0
 }
 
 sealed class RadialBlaster(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RadialBlaster, 15.2f);

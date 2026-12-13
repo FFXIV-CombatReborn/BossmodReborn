@@ -20,7 +20,9 @@ sealed class BombarianSpecial(BossModule module) : Components.UniformStackSpread
                 {
                     var p = supports[i];
                     if (p.Class.IsSupport())
+                    {
                         AddStack(p, WorldState.FutureTime(delay));
+                    }
                 }
                 break;
         }
@@ -29,7 +31,9 @@ sealed class BombarianSpecial(BossModule module) : Components.UniformStackSpread
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (CurMechanic != Mechanic.None)
+        {
             hints.Add(CurMechanic.ToString());
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -41,7 +45,9 @@ sealed class BombarianSpecial(BossModule module) : Components.UniformStackSpread
             _ => Mechanic.None
         };
         if (mechanic != Mechanic.None)
+        {
             CurMechanic = mechanic;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

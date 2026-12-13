@@ -10,7 +10,7 @@ public enum OID : uint
     TuligoraQueen = 0x4304, // R0.84, icon 5, needs to be killed in order from 1 to 5 for maximum rewards
     UolonOfFortune = 0x42FF, // R3.5
     AlpacaOfFortune = 0x42FE, // R1.8
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x16, Helper type
 }
 
 public enum AID : uint

@@ -16,8 +16,8 @@ sealed class SHydrobomb(BossModule module) : Hydrobomb(module, (uint)AID.SHydrob
 
 public abstract class C031Ketuduke(WorldState ws, Actor primary) : BossModule(ws, primary, default, new ArenaBoundsSquare(20f));
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12605u, SortOrder = 5, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.NBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 979u, NameID = 12605u, SortOrder = 5, PlanLevel = 90)]
 public sealed class C031NKetuduke(WorldState ws, Actor primary) : C031Ketuduke(ws, primary);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12605u, SortOrder = 5, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.SBoss, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 980u, NameID = 12605u, SortOrder = 5, PlanLevel = 90)]
 public sealed class C031SKetuduke(WorldState ws, Actor primary) : C031Ketuduke(ws, primary);

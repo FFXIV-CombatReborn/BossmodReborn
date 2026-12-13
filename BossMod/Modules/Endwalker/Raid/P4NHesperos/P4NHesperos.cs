@@ -103,7 +103,9 @@ sealed class ShiftDirection(BossModule module) : BossComponent(module)
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_hint != null)
+        {
             hints.Add(_hint);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -121,13 +123,17 @@ sealed class ShiftDirection(BossModule module) : BossComponent(module)
             _ => null
         };
         if (hint != null)
+        {
             _hint = hint;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.ShiftingStrikeSword or (uint)AID.ShiftingStrikeCloak)
+        {
             _hint = null;
+        }
     }
 }
 
@@ -144,15 +150,22 @@ sealed class PinaxTileCenters(BossModule module) : Components.GenericAOEs(module
     {
         _aoesBuffer.Clear();
         for (var i = 0; i < _placed.Length; ++i)
+        {
             if (_placed[i])
+            {
                 _aoesBuffer.Add(new(Shape, TileCenter(i)));
+            }
+        }
+
         return CollectionsMarshal.AsSpan(_aoesBuffer);
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (index is >= 5 and <= 20 && state is 0x00020001 or 0x02000001 or 0x08000004)
+        {
             _placed[(index - 5) & 3] = state == 0x00020001;
+        }
     }
 
     private WPos TileCenter(int corner) => Module.Center + 10 * corner switch
@@ -173,7 +186,10 @@ sealed class LevinstrikeMekhane(BossModule module) : Components.GenericAOEs(modu
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (_aoe is not AOEInstance aoe)
+        {
             return [];
+        }
+
         _aoeBuffer[0] = aoe;
         return _aoeBuffer;
     }
@@ -181,13 +197,17 @@ sealed class LevinstrikeMekhane(BossModule module) : Components.GenericAOEs(modu
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.LevinstrikePinax)
+        {
             _aoe = new(Shape, Module.Center, default, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.LevinstrikeMekhane)
+        {
             _aoe = null;
+        }
     }
 }
 
@@ -200,7 +220,10 @@ sealed class WellMekhane(BossModule module) : Components.GenericKnockback(module
     {
         _kbBuffer.Clear();
         if (_activation != default)
+        {
             _kbBuffer.Add(new(Module.Center, 15f, _activation));
+        }
+
         return CollectionsMarshal.AsSpan(_kbBuffer);
     }
 
@@ -215,13 +238,17 @@ sealed class WellMekhane(BossModule module) : Components.GenericKnockback(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.WellPinax)
+        {
             _activation = Module.CastFinishAt(spell);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.WellMekhane)
+        {
             _activation = default;
+        }
     }
 }
 
@@ -237,7 +264,9 @@ sealed class BeloneCoils(BossModule module) : Components.GenericTowers(module)
             _ => null
         };
         if (banned != null)
+        {
             Towers.Add(new(caster.Position, 4, 1, 8, Raid.WithSlot().WhereActor(banned).Mask(), Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -270,7 +299,9 @@ sealed class BeloneBursts(BossModule module) : BossComponent(module)
             {
                 var o = _orbs[i];
                 if (!o.IsDead && _orbRoles.TryGetValue(o.InstanceID, out var role))
+                {
                     _liveOrbs.Add((o, role));
+                }
             }
             return _liveOrbs;
         }
@@ -279,28 +310,46 @@ sealed class BeloneBursts(BossModule module) : BossComponent(module)
     private bool InWrongOrb(int slot, Actor actor)
     {
         foreach (var o in LiveOrbs)
+        {
             if (Lethal(slot, actor, o.role) && o.orb.Position.InCircle(actor.Position, PopRadius))
+            {
                 return true;
+            }
+        }
+
         return false;
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_orbRoles.Count == 0)
+        {
             return;
+        }
+
         if (InWrongOrb(slot, actor))
+        {
             hints.Add("GTFO from wrong orb!");
+        }
         else if (_ruin[slot] < 2)
+        {
             hints.Add("Intercept an orb of another role", false);
+        }
         else
+        {
             hints.Add("Avoid orbs", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         foreach (var (orb, role) in LiveOrbs)
+        {
             if (Lethal(slot, actor, role))
+            {
                 hints.AddForbiddenZone(new SDCircle(orb.Position, PopRadius + 1));
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -311,7 +360,9 @@ sealed class BeloneBursts(BossModule module) : BossComponent(module)
             Arena.Actor(orb, lethal ? Colors.Enemy : Colors.Object, true);
             Arena.ZoneCircleOutline(orb.Position, PopRadius, lethal ? Colors.Danger : Colors.Safe);
             if (WorldState.Actors.Find(orb.Tether.Target) is var target && target != null)
+            {
                 Arena.AddLine(orb.Position, target.Position, Colors.Danger);
+            }
         }
     }
 
@@ -329,7 +380,10 @@ sealed class BeloneBursts(BossModule module) : BossComponent(module)
                 break;
             case (uint)SID.ThriceComeRuin:
                 if (Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+                {
                     _ruin[slot] = status.Extra;
+                }
+
                 break;
         }
     }
@@ -337,13 +391,17 @@ sealed class BeloneBursts(BossModule module) : BossComponent(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.ThriceComeRuin && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             _ruin[slot] = 0;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.BurstOrbTank or (uint)AID.BurstOrbHealer or (uint)AID.BurstOrbDPS)
+        {
             _orbRoles.Remove(caster.InstanceID);
+        }
     }
 }
 
@@ -369,5 +427,5 @@ sealed class P4NHesperosStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 800, NameID = 10742)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Nonu (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 800, NameID = 10742)]
 public sealed class P4NHesperos(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsSquare(20));

@@ -42,7 +42,9 @@ class UriangerAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
                {
                    ref readonly var p = ref positions[i];
                    if (p.InCircle(pos, 16f))
+                   {
                        ++count;
+                   }
                }
                return count;
            });
@@ -72,10 +74,14 @@ class UriangerAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
         if (Player.FindStatus((uint)Roleplay.SID.DestinyDrawn) != null)
         {
             if (ComboAction == RID.DestinyDrawn)
+            {
                 UseAction(RID.LordOfCrowns, primaryTarget, -100f);
+            }
 
             if (ComboAction == RID.DestinysSleeve)
+            {
                 UseAction(RID.TheScroll, Player, -100f);
+            }
         }
         else
         {
@@ -87,7 +93,7 @@ class UriangerAI(WorldState ws) : QuestBattle.UnmanagedRotation(ws, 25f)
     }
 }
 
-class AutoUrianger(BossModule module) : QuestBattle.RotationModule<UriangerAI>(module);
+class AutoUrianger(BossModule module) : QuestBattle.UnmanagedRotationComponent<UriangerAI>(module);
 class Fetters(BossModule module) : Components.Adds(module, (uint)OID.Fetters);
 
 class GunmetalSoul(BossModule module) : Components.GenericAOEs(module)
@@ -103,15 +109,22 @@ class GunmetalSoul(BossModule module) : Components.GenericAOEs(module)
         for (var i = 0; i < countE; ++i)
         {
             if (enemies[i].EventState != 7)
+            {
                 ++count;
+            }
         }
 
         if (count == 0)
+        {
             return [];
+        }
 
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         var index = 0;
 
@@ -119,7 +132,9 @@ class GunmetalSoul(BossModule module) : Components.GenericAOEs(module)
         {
             var e = enemies[i];
             if (e.EventState != 7)
+            {
                 aoes[index++] = new(donut, e.Position);
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -148,7 +163,7 @@ public class LunarOdinStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69602, NameID = 10034)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69602, NameID = 10034)]
 public class LunarOdin(WorldState ws, Actor primary) : BossModule(ws, primary, new(146.5f, 84.5f), new ArenaBoundsCircle(20f))
 {
     protected override bool CheckPull() => Raid.Player()?.InCombat == true;

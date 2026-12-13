@@ -92,7 +92,9 @@ sealed class FallingDusk(BossModule module) : Components.SimpleAOEs(module, (uin
     {
         var shackle = Module.Enemies((uint)OID.FilthyShackle);
         if (shackle.Count != 0 && !shackle[0].IsDead)
+        {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 }
 
@@ -118,7 +120,9 @@ sealed class DawnlitBolt(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.DawnlitBoltTelegraph)
+        {
             _aoes.Add(new(circle, spell.LocXZ, default, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -145,7 +149,9 @@ sealed class Fetters(BossModule module) : BossComponent(module)
     {
         var shackle = Module.Enemies((uint)OID.FilthyShackle);
         if (shackle.Count != 0 && !shackle[0].IsDead)
+        {
             hints.Add($"Destroy fetters on Kuiyki!");
+        }
     }
 }
 

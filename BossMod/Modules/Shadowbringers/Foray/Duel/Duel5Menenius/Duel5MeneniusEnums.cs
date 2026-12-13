@@ -18,7 +18,7 @@ public enum AID : uint
     ActivateBlueMine = 23888, // Helper->self, no cast, single-target
     ActivateRedMine = 23889, // Helper->self, no cast, single-target
     DetonateBlueMine = 23890, // Helper->self, no cast, range 8 circle
-    Explosion = 23873,
+    Explosion = 23873, // Explosion, 8y circle
     GigaTempest = 23875, // Boss->self, 5.0s cast, range 60 circle
     GigaTempestLargeStart = 23876, // Helper->self, 5.0s cast, range 35 width 13 rect
     GigaTempestSmallStart = 23877, // Helper->self, 5.0s cast, range 10 width 13 rect
@@ -33,14 +33,14 @@ public enum AID : uint
     RuinationExaStart = 23881, // Helper->self, 7.0s cast, range 4 circle
     RuinationExaMove = 23882, // Helper->self, no cast, range 4 circle
     SpiralScourge = 23900, // Boss->player, 6.0s cast, single-target
-    TeraTempest = 23904,
-    DetonateRedMine = 23873,
-    IndiscriminateDetonation = 23892,
-    ProactiveMunition = 23896,
-    ProactiveMunitionTrackingStart = 23897,
-    ProactiveMunitionTrackingMove = 23898,
-    ReactiveMunition = 23894,
-    SenseWeakness = 23893
+    TeraTempest = 23904, // Tera Tempest, 25.0s base cast, 60y circle
+    DetonateRedMine = 23873, // Explosion, 8y circle
+    IndiscriminateDetonation = 23892, // Indiscriminate Detonation, 4.0s base cast, single-target
+    ProactiveMunition = 23896, // Proactive Munition, 5.0s base cast, single-target
+    ProactiveMunitionTrackingStart = 23897, // Proactive Munition, 5.0s base cast, 6y circle
+    ProactiveMunitionTrackingMove = 23898, // Proactive Munition, 6y circle
+    ReactiveMunition = 23894, // Reactive Munition, 3.0s base cast, single-target
+    SenseWeakness = 23893 // Sense Weakness, 4.5s base cast, single-target
 }
 
 public enum SID : uint
@@ -51,5 +51,5 @@ public enum SID : uint
     LeftFace = 1295, // none->player, extra=0x0
     RightFace = 1296, // none->player, extra=0x0
     ForcedMarch = 1257, // none->player, extra=0x4/0x1/0x2/0x8
-    AccelerationBomb = 1072
+    AccelerationBomb = 1072 // none->player, extra=0x0
 }

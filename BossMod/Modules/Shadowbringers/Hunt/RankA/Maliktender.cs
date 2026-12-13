@@ -16,8 +16,8 @@ public enum AID : uint
 
 public enum SID : uint
 {
-    Haste = 1962,
-    Stun = 149,
+    Haste = 1962, // Weaponskill cast time and recast time, spell cast time and recast time, and auto-attack delay are reduced.
+    Stun = 149, // Unable to execute actions.
 }
 
 class Sabotendance(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Sabotendance, 8f);
@@ -30,13 +30,17 @@ class Haste(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Haste)
+        {
             HasteB = true;
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (HasteB)
+        {
             hints.Add("Getting hit by the needle attack will instantly kill you from now on!");
+        }
     }
 }
 

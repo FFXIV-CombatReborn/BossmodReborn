@@ -26,5 +26,5 @@ sealed class DryBlowsRaidwide(BossModule module) : Components.CastCounter(module
 sealed class DryBlowsPuddle(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DryBlowsPuddle, 3f);
 sealed class IronOut(BossModule module) : Components.CastCounter(module, (uint)AID.IronOutAOE);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 871u, NameID = 11398u, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 871u, NameID = 11398u, PlanLevel = 90)]
 public sealed class Ex4Barbariccia(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsCircle(20f));

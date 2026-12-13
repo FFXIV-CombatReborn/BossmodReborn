@@ -19,7 +19,9 @@ sealed class P6AkhAfah(BossModule module) : Components.UniformStackSpread(module
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.AkhAfahN)
+        {
             AddStacks(Array.FindAll(Raid.WithoutSlot(true, true, true), p => p.Role == Role.Healer));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

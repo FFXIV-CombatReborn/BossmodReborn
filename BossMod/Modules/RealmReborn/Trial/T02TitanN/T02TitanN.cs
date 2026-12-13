@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0xF6, // x1
     TitansHeart = 0x5E3, // Part type, spawn during fight
     GraniteGaol = 0x5A4, // spawn during fight
-    Helper = 0x1B2
+    Helper = 0x1B2 // x4
 }
 
 public enum AID : uint
@@ -28,7 +28,7 @@ class Hints(BossModule module) : BossComponent(module)
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        var heartExists = ((T02TitanN)Module).ActiveHeart.Any();
+        var heartExists = ((T02TitanN)Module).HeartActive;
         if (_heartSpawn == default && heartExists)
         {
             _heartSpawn = WorldState.CurrentTime;
@@ -58,11 +58,26 @@ class T02TitanNStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 57, NameID = 1801)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 57, NameID = 1801)]
 public class T02TitanN : BossModule
 {
     private readonly List<Actor> _heart;
-    public IEnumerable<Actor> ActiveHeart => _heart.Where(h => h.IsTargetable && !h.IsDead);
+    public bool HeartActive
+    {
+        get
+        {
+            var count = _heart.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                var a = _heart[i];
+                if (a.IsTargetable && !a.IsDead)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
 
     public T02TitanN(WorldState ws, Actor primary) : base(ws, primary, default, new ArenaBoundsCircle(20)) // note: initial area is size 25, but it becomes smaller at 75%
     {

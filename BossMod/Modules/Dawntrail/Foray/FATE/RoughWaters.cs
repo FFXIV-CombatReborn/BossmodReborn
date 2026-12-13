@@ -3,7 +3,7 @@ namespace BossMod.Dawntrail.Foray.FATE.RoughWaters;
 public enum OID : uint
 {
     Boss = 0x4718, // R5.5
-    Helper = 0x4719
+    Helper = 0x4719 // R0.500, x0 (spawn during fight)
 }
 
 public enum AID : uint

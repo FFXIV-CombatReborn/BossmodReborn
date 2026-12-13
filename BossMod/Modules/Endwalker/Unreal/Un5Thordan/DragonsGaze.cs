@@ -13,7 +13,9 @@ sealed class DragonsGaze(BossModule module) : Components.GenericGaze(module)
         foreach (var c in _casters)
         {
             if (c.CastInfo is ActorCastInfo ci)
+            {
                 _eyes.Add(new(c.Position, Module.CastFinishAt(ci)));
+            }
         }
         return CollectionsMarshal.AsSpan(_eyes);
     }
@@ -22,7 +24,9 @@ sealed class DragonsGaze(BossModule module) : Components.GenericGaze(module)
     {
         base.DrawArenaForeground(pcSlot, pc);
         if (_posHint != default)
+        {
             Arena.ZoneCircleOutline(_posHint, 1, Colors.Safe);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -37,7 +41,9 @@ sealed class DragonsGaze(BossModule module) : Components.GenericGaze(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.DragonsGaze or (uint)AID.DragonsGlory)
+        {
             _casters.Remove(caster);
+        }
     }
 
     public override void OnActorEAnim(Actor actor, uint state)

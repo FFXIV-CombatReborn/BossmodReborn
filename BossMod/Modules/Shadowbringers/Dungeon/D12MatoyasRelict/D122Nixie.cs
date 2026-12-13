@@ -41,6 +41,11 @@ public enum TetherID : uint
     Gurgle = 3 // Boss->Helper
 }
 
+public enum SID : uint
+{
+    HeadInTheClouds = 2472, // none->player, extra=0x0
+}
+
 sealed class Gurgle(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly AOEShapeRect rect = new(60f, 5f);

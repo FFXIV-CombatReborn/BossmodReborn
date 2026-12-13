@@ -44,7 +44,9 @@ sealed class SplitScourge(BossModule module) : Components.GenericBaitAway(module
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (_armed && actor.OID == (uint)OID.Lindwurm2 && id == 0x11D3)
+        {
             _dragons.Add((actor, WorldState.CurrentTime));
+        }
     }
 
     public override void Update()
@@ -52,7 +54,10 @@ sealed class SplitScourge(BossModule module) : Components.GenericBaitAway(module
         CurrentBaits.Clear();
         var count = _dragons.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var party = Raid.WithoutSlot(false, true, true);
         for (var i = 0; i < count; ++i)
         {
@@ -69,7 +74,9 @@ sealed class SplitScourge(BossModule module) : Components.GenericBaitAway(module
                 }
             }
             if (closest != null)
+            {
                 CurrentBaits.Add(new(dragon, closest, rect, spawn.AddSeconds(7.4d)));
+            }
         }
     }
 }
@@ -87,7 +94,10 @@ sealed class VenomousScourge(BossModule module) : Components.GenericStackSpread(
         {
             case (uint)AID.SplitScourge1:
                 if (_activation == default)
+                {
                     _activation = WorldState.FutureTime(2.4d);
+                }
+
                 break;
             case (uint)AID.VenomousScourge:
                 ++NumCasts;
@@ -101,7 +111,10 @@ sealed class VenomousScourge(BossModule module) : Components.GenericStackSpread(
     {
         Spreads.Clear();
         if (_activation == default)
+        {
             return;
+        }
+
         _sorted.Clear();
         _sorted.AddRange(Raid.WithoutSlot(false, true, true));
         _sorted.Sort(static (a, b) => a.Position.X.CompareTo(b.Position.X));
@@ -110,12 +123,16 @@ sealed class VenomousScourge(BossModule module) : Components.GenericStackSpread(
         for (var i = 0; i < count && i < 3; ++i) // westmost three
         {
             if (_sorted[i].Position.X < centerX)
+            {
                 Spreads.Add(new(_sorted[i], 5f, _activation));
+            }
         }
         for (var i = count - 1; i >= 0 && i >= count - 3; --i) // eastmost three
         {
             if (_sorted[i].Position.X > centerX)
+            {
                 Spreads.Add(new(_sorted[i], 5f, _activation));
+            }
         }
     }
 }

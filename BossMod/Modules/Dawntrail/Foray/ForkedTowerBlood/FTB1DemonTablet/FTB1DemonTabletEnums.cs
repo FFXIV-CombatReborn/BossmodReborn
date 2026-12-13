@@ -81,3 +81,15 @@ public enum SID : uint
     CraterLater = 4354, // none->player, extra=0x0
     DarkDefenses = 4355 // none->SummonedArchDemon, extra=0x0
 }
+
+public enum TetherID : uint
+{
+    DemonTether = 217, // DemonSpawn->Boss
+}
+
+public enum IconID : uint
+{
+    Tankbuster = 497, // player->self
+    StackKBNorth = 574, // player->self
+    StackKBSouth = 575, // player->self
+}

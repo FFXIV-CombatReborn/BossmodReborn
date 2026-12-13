@@ -16,7 +16,9 @@ sealed class P1Platforms(BossModule module) : Components.GenericAOEs(module)
             _ => default
         };
         if (dir == default)
+        {
             return;
+        }
 
         switch (state)
         {

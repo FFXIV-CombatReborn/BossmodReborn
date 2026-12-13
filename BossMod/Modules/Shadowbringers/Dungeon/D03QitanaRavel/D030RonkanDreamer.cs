@@ -58,7 +58,9 @@ class WrathOfTheRonka(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.WrathOfTheRonkaShort or (uint)AID.WrathOfTheRonkaMedium or (uint)AID.WrathOfTheRonkaLong)
+        {
             _aoes.Clear();
+        }
     }
 
     private static AOEShapeRect? GetAOEShape(WPos position)
@@ -67,7 +69,9 @@ class WrathOfTheRonka(BossModule module) : Components.GenericAOEs(module)
         {
             var aoe = aoeMap[i];
             if (position.AlmostEqual(aoe.Position, 1f))
+            {
                 return aoe.Shape;
+            }
         }
         return null;
     }

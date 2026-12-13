@@ -40,7 +40,7 @@ public enum OID : uint
     BossP5 = 0x45AF, // R7.000, x0 (spawn during fight)
     FulgentBladeLine = 0x1EBBF7, // R0.500, x0 (spawn during fight), EventObj type
 
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

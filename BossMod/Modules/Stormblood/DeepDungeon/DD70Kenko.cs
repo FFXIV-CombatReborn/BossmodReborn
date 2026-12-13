@@ -23,6 +23,12 @@ public enum IconID : uint
     HoundOutOfHell = 1 // player->self
 }
 
+public enum SID : uint
+{
+    Minimum = 438, // none->player, extra=0x32
+    Stun = 149, // Boss->player, extra=0x0
+}
+
 sealed class PredatorClaws(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PredatorClaws, new AOEShapeCone(15f, 60f.Degrees()));
 sealed class Slabber(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Slabber, 8f);
 
@@ -38,9 +44,13 @@ sealed class InnerspaceVoidzone(BossModule module) : Components.GenericAOEs(modu
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (slot != target || ululation)
+        {
             return _aoe;
+        }
         else
+        {
             return _aoeTarget;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -140,7 +150,9 @@ sealed class Devour(BossModule module) : Components.GenericBaitAway(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Devour)
+        {
             CurrentBaits.Clear();
+        }
     }
 }
 
@@ -171,5 +183,5 @@ sealed class DD70KenkoStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 546, NameID = 7489)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "LegendofIceman (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 546, NameID = 7489)]
 public sealed class DD70Kenko(WorldState ws, Actor primary) : HoHArena2(ws, primary);

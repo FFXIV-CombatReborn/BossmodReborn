@@ -8,7 +8,7 @@ public enum OID : uint
     GreatWispPiece = 0x4DD4, // R1.600, x?
     BurningWardPuddle = 0x1E9927, // R0.500, x?, EventObj type
     BallOfFire = 0x4B8F, // R1.000, x?
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -14,7 +14,9 @@ sealed class P1HandOfPartingPrayer(TEA module) : BossComponent(module)
             _ => ""
         };
         if (hint.Length > 0)
+        {
             hints.Add(hint);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

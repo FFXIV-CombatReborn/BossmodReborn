@@ -6,9 +6,9 @@ public enum OID : uint
     Art = 0x2661, // R2.7
     Munderg = 0x265E, // R2.7
     IvoryPalm = 0x266B, // R2.0
-    Helper1 = 0x265F,
-    Helper2 = 0x2671,
-    Helper3 = 0x2660
+    Helper1 = 0x265F, // R0.500, x13, mixed types
+    Helper2 = 0x2671, // R0.500, x12, Helper type
+    Helper3 = 0x2660 // R0.500, x1
 }
 
 public enum AID : uint

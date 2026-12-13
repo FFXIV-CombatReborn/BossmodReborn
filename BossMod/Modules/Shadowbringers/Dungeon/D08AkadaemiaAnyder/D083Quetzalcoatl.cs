@@ -45,20 +45,27 @@ sealed class OrbCollecting(BossModule module) : BossComponent(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.CollectableOrb)
+        {
             _orbs.Add(actor);
+        }
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_orbs.Count != 0)
+        {
             hints.Add("Soak the orbs!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         var count = _orbs.Count;
         if (count == 0)
+        {
             return;
+        }
+
         var orbs = new ShapeDistance[count];
         var aoes = _aoe.Casters;
         var activation = aoes.Count != 0 ? aoes.Ref(0).Activation.AddSeconds(1.1d) : WorldState.FutureTime(2d);

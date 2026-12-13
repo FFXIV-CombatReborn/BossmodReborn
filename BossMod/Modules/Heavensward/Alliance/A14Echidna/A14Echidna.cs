@@ -33,7 +33,9 @@ class Gehenna(BossModule module) : Components.RaidwideInstant(module, (uint)AID.
     {
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == (uint)AID.Unknown && Activation == default)
+        {
             Activation = WorldState.FutureTime(Delay);
+        }
     }
 }
 
@@ -44,14 +46,18 @@ class SplitTether(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether2 || WorldState.Actors.Find(tether.Target) is not { } target)
+        {
             return;
+        }
 
         var count = _tethers.Count;
         for (var i = 0; i < count; ++i)
         {
             var (a, b) = _tethers[i];
-            if ((a == source && b == target) || (a == target && b == source))
+            if (a == source && b == target || a == target && b == source)
+            {
                 return;
+            }
         }
         _tethers.Add((source, target));
     }
@@ -59,13 +65,17 @@ class SplitTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Tether2)
+        {
             return;
+        }
 
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var (a, b) = _tethers[i];
             if (a == source || b == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -75,7 +85,9 @@ class SplitTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a.IsDeadOrDestroyed || b.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -112,7 +124,10 @@ public class A14Echidna(WorldState ws, Actor primary) : BossModule(ws, primary, 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (!PrimaryActor.IsDeadOrDestroyed)
+        {
             Arena.Actor(PrimaryActor);
+        }
+
         Arena.Actors(Enemies((uint)OID.Echidna));
         Arena.Actors(Enemies((uint)OID.Dexter));
         Arena.Actors(Enemies((uint)OID.Sinister));

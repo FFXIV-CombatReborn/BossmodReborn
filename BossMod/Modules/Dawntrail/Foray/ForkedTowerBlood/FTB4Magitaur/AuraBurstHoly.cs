@@ -206,7 +206,9 @@ sealed class ArcaneRecoil(BossModule module) : BossComponent(module)
                 for (var k = j + 1; k < countDistances; ++k)
                 {
                     if (distances[k].distSq < distances[selIdx].distSq)
+                    {
                         selIdx = k;
+                    }
                 }
 
                 if (selIdx != j)
@@ -246,7 +248,10 @@ sealed class ArcaneRecoil(BossModule module) : BossComponent(module)
     {
         var count = targets.Count;
         if (count == 0 || actor.IsDead)
+        {
             return;
+        }
+
         if (actor.Role == Role.Tank)
         {
             var isTarget = false;

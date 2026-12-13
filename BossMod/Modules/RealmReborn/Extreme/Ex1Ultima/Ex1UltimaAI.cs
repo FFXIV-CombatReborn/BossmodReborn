@@ -7,9 +7,22 @@ sealed class Ex1UltimaAI(BossModule module) : BossComponent(module)
     private const float _meleeRange = 7f;
     private const float _rangedRange = 15f; // outside ceruleum vent range, which is 14
 
+    private bool AnyBitAlive()
+    {
+        var bits = Module.Enemies((uint)OID.MagitekBit);
+        for (var i = 0; i < bits.Count; ++i)
+        {
+            if (!bits[i].IsDead)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (Module.PrimaryActor.TargetID != actor.InstanceID && hints.ForbiddenZones.Count == 1 && !Module.Enemies((uint)OID.MagitekBit).Any(a => !a.IsDead)) // for non-mt, there is always a cleave
+        if (Module.PrimaryActor.TargetID != actor.InstanceID && hints.ForbiddenZones.Count == 1 && !AnyBitAlive()) // for non-mt, there is always a cleave
         {
             // default positions: tank boss at the edge facing N, OT south of boss, M1/M2 to the left/right (so that they can slightly adjust for positionals), H1/H2/R1/R2 to S outside ceruleum vent range, all spread somewhat to avoid homing lasers
             // when tanks need to swap, OT moves between boss and MT and taunts; OT needs to ignore diffractive lasers at this point

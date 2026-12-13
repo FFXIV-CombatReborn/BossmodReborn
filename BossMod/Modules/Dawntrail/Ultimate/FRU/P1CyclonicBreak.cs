@@ -36,7 +36,9 @@ sealed class P1CyclonicBreakSpreadStack(BossModule module) : Components.UniformS
                 {
                     var p = stackParty[i];
                     if (p.Class.IsSupport())
+                    {
                         AddStack(p, Activation);
+                    }
                 }
                 break;
             case (uint)AID.CyclonicBreakBossSpread:
@@ -93,7 +95,9 @@ sealed class P1CyclonicBreakCone(BossModule module) : Components.GenericAOEs(mod
                     _currentBundle = WorldState.CurrentTime.AddSeconds(1d);
                     ++NumCasts;
                     foreach (ref var aoe in AOEs.AsSpan())
+                    {
                         aoe.Rotation -= 22.5f.Degrees();
+                    }
                 }
                 break;
         }
@@ -107,12 +111,45 @@ sealed class P1CyclonicBreakAIBait(BossModule module) : BossComponent(module)
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var clockspot = _config.P1CyclonicBreakSpots[assignment];
+        var clockspot = _config.CyclonicBreakSpots[assignment];
         if (clockspot < 0 || _spreadStack == null || !_spreadStack.Active)
+        {
             return; // no assignment
+        }
+
         var assignedDirection = (180f - 45f * clockspot).Degrees();
         // TODO: think about melee vs ranged distance...
         hints.AddForbiddenZone(new SDInvertedRect(Module.PrimaryActor.Position, assignedDirection, 15f, -5f, 1f), _spreadStack.Activation);
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!_config.UseNAUR || _spreadStack == null || !_spreadStack.Active)
+        {
+            return;
+        }
+
+        var clockspot = _config.CyclonicBreakSpots[FRUNaur.Assignment(Module, slot)];
+        if (clockspot >= 0)
+        {
+            hints.Add($"NAUR: bait cone {FRUNaur.ClockSpot(clockspot)}, then {(_spreadStack.Stacks.Count > 0 ? "pair up" : "spread")} {(actor.Class.IsSupport() ? "CCW" : "CW")}", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (!_config.UseNAUR || _spreadStack == null || !_spreadStack.Active)
+        {
+            return;
+        }
+
+        var assignment = FRUNaur.Assignment(Module, pcSlot);
+        var clockspot = _config.CyclonicBreakSpots[assignment];
+        if (clockspot >= 0)
+        {
+            var range = assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT or PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2 ? 5f : 10f;
+            FRUNaur.DrawSpot(Arena, Module.PrimaryActor.Position + range * (180f - 45f * clockspot).Degrees().ToDirection());
+        }
     }
 }
 
@@ -125,25 +162,15 @@ sealed class P1CyclonicBreakAIDodgeSpreadStack(BossModule module) : BossComponen
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var clockspot = _config.P1CyclonicBreakSpots[assignment];
+        var clockspot = _config.CyclonicBreakSpots[assignment];
         if (clockspot < 0 || _cones == null || _spreadStack == null || !_spreadStack.Active)
-            return;
-
-        _forbiddenDirections.Forbidden.Clear();
-        var aoes = CollectionsMarshal.AsSpan(_cones.AOEs);
-        var len = aoes.Length;
-        for (var i = 0; i < len; ++i)
         {
-            _forbiddenDirections.ForbidArcByLength(aoes[i].Rotation, P1CyclonicBreakCone.Shape.HalfAngle);
+            return;
         }
 
         var isSupport = actor.Class.IsSupport();
-        var dodgeCCW = _spreadStack.Stacks.Count > 0 ? _config.P1CyclonicBreakStackSupportsCCW == isSupport : isSupport ? _config.P1CyclonicBreakSpreadSupportsCCW : _config.P1CyclonicBreakSpreadDDCCW;
-        var assignedDirection = (180f - 45f * clockspot).Degrees();
-        var safeAngles = _forbiddenDirections.NextAllowed(assignedDirection, dodgeCCW);
-        var (rangeMin, rangeMax) = _spreadStack.Stacks.Count > 0 ? (4, 10) : assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT or PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2 ? (3, 6) : (7, 15);
-
-        hints.AddForbiddenZone(new SDInvertedDonutSector(_forbiddenDirections.Center, rangeMin, rangeMax, (safeAngles.min + safeAngles.max) * 0.5f, (safeAngles.max - safeAngles.min) * 0.5f), _spreadStack.Activation);
+        var (safeDir, safeHalfWidth, rangeMin, rangeMax) = SafeSector(actor, assignment, clockspot);
+        hints.AddForbiddenZone(new SDInvertedDonutSector(_forbiddenDirections.Center, rangeMin, rangeMax, safeDir, safeHalfWidth), _spreadStack.Activation);
 
         // micro adjusts if activation is imminent
         if (_spreadStack.Activation < WorldState.FutureTime(0.5f))
@@ -157,7 +184,10 @@ sealed class P1CyclonicBreakAIDodgeSpreadStack(BossModule module) : BossComponen
                 {
                     var p = party[i];
                     if (p.Class.IsSupport() == isSupport)
+                    {
                         continue;
+                    }
+
                     var d = (p.Position - actor.Position).LengthSq();
                     if (d < bestDistSq)
                     {
@@ -166,7 +196,9 @@ sealed class P1CyclonicBreakAIDodgeSpreadStack(BossModule module) : BossComponen
                     }
                 }
                 if (closestPartner != null)
+                {
                     hints.AddForbiddenZone(new SDInvertedCircle(closestPartner.Position, _spreadStack.StackRadius), _spreadStack.Activation);
+                }
             }
             else
             {
@@ -175,10 +207,56 @@ sealed class P1CyclonicBreakAIDodgeSpreadStack(BossModule module) : BossComponen
                 {
                     var p = party[i];
                     if (p != actor)
+                    {
                         hints.AddForbiddenZone(new SDCircle(p.Position, _spreadStack.SpreadRadius), _spreadStack.Activation);
+                    }
                 }
             }
         }
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (_config.UseNAUR && _spreadStack != null && _spreadStack.Active)
+        {
+            hints.Add($"NAUR: dodge {(actor.Class.IsSupport() ? "CCW" : "CW")}{(_spreadStack.Stacks.Count > 0 ? " into partner" : "")}", false);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (!_config.UseNAUR || _cones == null || _spreadStack == null || !_spreadStack.Active)
+        {
+            return;
+        }
+
+        var assignment = FRUNaur.Assignment(Module, pcSlot);
+        var clockspot = _config.CyclonicBreakSpots[assignment];
+        if (clockspot < 0)
+        {
+            return;
+        }
+
+        var (safeDir, _, rangeMin, rangeMax) = SafeSector(pc, assignment, clockspot);
+        FRUNaur.DrawSpot(Arena, _forbiddenDirections.Center + 0.5f * (rangeMin + rangeMax) * safeDir.ToDirection());
+    }
+
+    private (Angle dir, Angle halfWidth, float rangeMin, float rangeMax) SafeSector(Actor actor, PartyRolesConfig.Assignment assignment, int clockspot)
+    {
+        _forbiddenDirections.Forbidden.Clear();
+        var aoes = CollectionsMarshal.AsSpan(_cones!.AOEs);
+        var len = aoes.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            _forbiddenDirections.ForbidArcByLength(aoes[i].Rotation, P1CyclonicBreakCone.Shape.HalfAngle);
+        }
+        var isSupport = actor.Class.IsSupport();
+        var stack = _spreadStack!.Stacks.Count > 0;
+        var dodgeCCW = stack ? _config.CyclonicBreakStackSupportsCCW == isSupport : isSupport ? _config.CyclonicBreakSpreadSupportsCCW : _config.CyclonicBreakSpreadDDCCW;
+        var assignedDirection = (180f - 45f * clockspot).Degrees();
+        var safeAngles = _forbiddenDirections.NextAllowed(assignedDirection, dodgeCCW);
+        var (rangeMin, rangeMax) = stack ? (4f, 10f) : assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT or PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2 ? (3f, 6f) : (7f, 15f);
+        return ((safeAngles.min + safeAngles.max) * 0.5f, (safeAngles.max - safeAngles.min) * 0.5f, rangeMin, rangeMax);
     }
 }
 

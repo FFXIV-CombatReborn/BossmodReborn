@@ -72,7 +72,10 @@ public sealed class ObstacleMapDatabase
                     jwriter.WriteNumber(nameof(Entry.ViewHeight), e.ViewHeight);
                     jwriter.WriteString(nameof(Entry.Filename), e.Filename);
                     if (e.Comment.Length > 0)
+                    {
                         jwriter.WriteString(nameof(Entry.Comment), e.Comment);
+                    }
+
                     jwriter.WriteEndObject();
                 }
                 jwriter.WriteEndArray();

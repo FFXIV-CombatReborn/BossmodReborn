@@ -8,6 +8,7 @@ sealed class Knockback : BossComponent
     private readonly bool _isFlare; // true -> purge aka flare (stay away from MT), false -> grace aka holy (stack to MT)
     private readonly Actor? _knockbackTarget;
     private WPos _knockbackPos;
+    private readonly DateTime _aoeActivation;
 
     private const float _kbDistance = 15f;
     private const float _flareRange = 24f; // max range is 50, but it has distance falloff - linear up to ~24, then constant ~3k
@@ -17,8 +18,11 @@ sealed class Knockback : BossComponent
     {
         _isFlare = Module.PrimaryActor.CastInfo?.IsSpell(AID.KnockbackPurge) ?? false;
         _knockbackTarget = WorldState.Actors.Find(Module.PrimaryActor.CastInfo?.TargetID ?? 0);
+        _aoeActivation = Module.CastFinishAt(Module.PrimaryActor.CastInfo, 4.3d, WorldState.FutureTime(9.3d));
         if (_knockbackTarget == null)
+        {
             ReportError("Failed to determine knockback target");
+        }
     }
 
     public override void Update()
@@ -74,7 +78,9 @@ sealed class Knockback : BossComponent
             // i'm not the current tank - I should gtfo if tank is invul soaking, from flare or from holy if i'm vulnerable, otherwise stack to current tank
             var target = WorldState.Actors.Find(Module.PrimaryActor.TargetID);
             if (target == null)
+            {
                 return;
+            }
 
             if (RaidShouldStack(target) && actor != _knockbackTarget)
             {
@@ -96,6 +102,38 @@ sealed class Knockback : BossComponent
         }
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var boss = Module.PrimaryActor;
+        if (boss.CastInfo != null && actor == _knockbackTarget)
+        {
+            var act = Module.CastFinishAt(boss.CastInfo);
+            if (Arena.Bounds is ArenaBoundsCircle)
+            {
+                hints.AddForbiddenZone(new SDKnockbackInCircleAwayFromOrigin(Arena.Center, boss.Position, _kbDistance, Arena.Bounds.Radius - 1f), act);
+            }
+            else
+            {
+                hints.AddForbiddenZone(new SDKnockbackInAABBRectAwayFromOrigin(Arena.Center, boss.Position, _kbDistance, Arena.Bounds.Radius - 1f, Arena.Bounds.Radius - 1f), act);
+            }
+        }
+
+        if (_isFlare || boss.TargetID == actor.InstanceID || WorldState.Actors.Find(boss.TargetID) is not { } target)
+        {
+            return;
+        }
+
+        var targetPos = target == _knockbackTarget ? _knockbackPos : target.Position;
+        if (RaidShouldStack(target) && actor != _knockbackTarget)
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(targetPos, _holyRange - 1f), _aoeActivation);
+        }
+        else
+        {
+            hints.AddForbiddenZone(new SDCircle(targetPos, _holyRange + 1f), _aoeActivation);
+        }
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Module.PrimaryActor.CastInfo != null && pc == _knockbackTarget && pc.Position != _knockbackPos)
@@ -106,7 +144,9 @@ sealed class Knockback : BossComponent
 
         var target = WorldState.Actors.Find(Module.PrimaryActor.TargetID);
         if (target == null)
+        {
             return;
+        }
 
         var targetPos = target == _knockbackTarget ? _knockbackPos : target.Position;
         var aoeRange = _isFlare ? _flareRange : _holyRange;
@@ -128,13 +168,17 @@ sealed class Knockback : BossComponent
 
         // draw vulnerable target
         if (_knockbackTarget != pc && _knockbackTarget != target)
+        {
             Arena.Actor(_knockbackTarget, Colors.Vulnerable, drawWorld: true);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.TrueHoly2 or (uint)AID.TrueFlare2)
+        {
             AOEDone = true;
+        }
     }
 
     // we assume that if boss target is the same as knockback target, it's a tank using invul, and so raid shouldn't stack

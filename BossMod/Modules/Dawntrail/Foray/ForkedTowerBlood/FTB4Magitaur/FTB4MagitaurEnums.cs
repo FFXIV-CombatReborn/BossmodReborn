@@ -10,7 +10,7 @@ public enum OID : uint
     LanceEmpowermentConduit = 0x46EB, // R4.0
     LuminousLance = 0x46E4, // R1.0
     ArenaFeatures = 0x1EA1A1, // R2.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x30, Helper type
 }
 
 public enum AID : uint
@@ -77,4 +77,11 @@ public enum SID : uint
     PreyLesserAxebit = 4336, // none->player, extra=0x0
     PreyLancepoint = 4338, // none->player, extra=0x0
     Unsealed = 4339 // Boss->Boss, extra=0x354/0x353 - 353: axe, 354: lance
+}
+
+public enum IconID : uint
+{
+    RuinousRuneLarge = 573, // player->self
+    RuinousRuneSmall = 345, // player->self
+    HolyIV = 100, // player->self
 }

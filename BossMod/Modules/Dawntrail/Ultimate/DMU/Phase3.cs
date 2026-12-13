@@ -106,7 +106,9 @@ sealed class Crystals(BossModule module) : BossComponent(module)
         for (var i = 0; i < count; ++i)
         {
             if (crystalsStored[i].actor.OID == oid)
+            {
                 return crystalsStored[i];
+            }
         }
         return default;
     }
@@ -121,7 +123,9 @@ sealed class Crystals(BossModule module) : BossComponent(module)
         for (var i = 0; i < count && result.Count < 2; ++i)
         {
             if (debuffPlayers[i].debuff.ID == sid)
+            {
                 result.Add(debuffPlayers[i]);
+            }
         }
         return result;
     }
@@ -234,7 +238,9 @@ sealed class Crystals(BossModule module) : BossComponent(module)
         for (var i = 0; i < list.Count; ++i)
         {
             if (list[i].actor == player)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -1078,7 +1084,9 @@ sealed class Cyclone(BossModule module) : Components.GenericStackSpread(module)
         {
             var (slot, player) = party[i];
             if (windDebuffs.Direction[slot] is (uint)SID.Headwind or (uint)SID.Tailwind)
+            {
                 Stacks.Add(new(player, 6.0f));
+            }
         }
     }
 }
@@ -1303,7 +1311,10 @@ sealed class P3Firewall(BossModule module) : Components.GenericInvincible(module
     protected override ReadOnlySpan<Actor> ForbiddenTargets(int slot, Actor actor)
     {
         if (slot < 0 || slot >= _sides.Length)
+        {
             return [];
+        }
+
         var otherBoss = _sides[slot] switch
         {
             Side.Epic => _fatedBoss,
@@ -1311,7 +1322,10 @@ sealed class P3Firewall(BossModule module) : Components.GenericInvincible(module
             _ => null
         };
         if (otherBoss == null)
+        {
             return [];
+        }
+
         _forbidden[0] = otherBoss;
         return _forbidden;
     }
@@ -1324,7 +1338,10 @@ sealed class P3Firewall(BossModule module) : Components.GenericInvincible(module
             case (uint)SID.FatedHero:
                 var slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     _sides[slot] = status.ID == (uint)SID.EpicHero ? Side.Epic : Side.Fated;
+                }
+
                 break;
             case (uint)SID.EpicVillain:
                 _epicBoss = actor;
@@ -1343,7 +1360,10 @@ sealed class P3Firewall(BossModule module) : Components.GenericInvincible(module
             case (uint)SID.FatedHero:
                 var slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     _sides[slot] = Side.None;
+                }
+
                 break;
             case (uint)SID.EpicVillain:
                 _epicBoss = null;
@@ -1978,7 +1998,10 @@ sealed class StompAMole(BossModule module) : Components.GenericTowers(module)
         foreach (var (tower, _, w) in towers)
         {
             if (w != wave)
+            {
                 continue;
+            }
+
             if (tower.ForbiddenSoakers[pcSlot] || !tower.IsInside(pc) && tower.NumInside(Module) >= tower.MaxSoakers)
             {
                 tower.Shape.Draw(Arena, tower.Position, tower.Rotation);

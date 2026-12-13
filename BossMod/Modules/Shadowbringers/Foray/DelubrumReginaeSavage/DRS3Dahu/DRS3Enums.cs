@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x30A8, // R4.600, x1
     Marchosias = 0x30A9, // R2.500, spawn during fight
     CrownedMarchosias = 0x30AA, // R2.500, spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x20
 }
 
 public enum AID : uint

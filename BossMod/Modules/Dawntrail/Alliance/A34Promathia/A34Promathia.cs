@@ -307,7 +307,10 @@ sealed class EmptySeed(BossModule module) : Components.SimpleKnockbacks(module, 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Casters.Count == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < Casters.Count; ++i)
         {
             var source = Casters[i].Origin;

@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    LaudaTheSpellcleaver = 0x4D1E,
+    LaudaTheSpellcleaver = 0x4D1E, // R=4.000
     ThanatosIdlePiece = 0x4E5E, // R1.400, x0 (spawn during fight)
     ThanatosPiece = 0x4D24, // R2.000, x0 (spawn during fight)
     EphemeralBlade = 0x4D21, // R1.500, x14
@@ -13,7 +13,7 @@ public enum OID : uint
     MoltenBlade = 0x4D20, // R1.000, x0 (spawn during fight)
     MagickedBlade = 0x4EB8, // R1.500, x0 (spawn during fight)
     IndefatigableBlade = 0x4D22, // R1.500, x0 (spawn during fight)
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

@@ -43,7 +43,9 @@ sealed class WreathOfThorns3(BossModule module) : BossComponent(module)
                     foreach (var (j, p) in Raid.WithSlot(false, true, true))
                     {
                         if (j != i && p.Position.InCone(Module.PrimaryActor.Position, direction, _coneAOE.HalfAngle))
+                        {
                             _playersInAOE.Set(j);
+                        }
                     }
                 }
             }
@@ -88,7 +90,9 @@ sealed class WreathOfThorns3(BossModule module) : BossComponent(module)
             foreach (var (s, player) in Raid.WithSlot(false, true, true))
             {
                 if (_coneTargets[s])
+                {
                     _coneAOE.Draw(Arena, Module.PrimaryActor.Position, Angle.FromDirection(player.Position - Module.PrimaryActor.Position));
+                }
             }
         }
     }
@@ -104,14 +108,21 @@ sealed class WreathOfThorns3(BossModule module) : BossComponent(module)
         if (CurState != State.Done)
         {
             foreach (var tower in CurState == State.RangedTowers ? RangedTowers : MeleeTowers)
+            {
                 Arena.ZoneCircleOutline(tower.Position, P4S2.WreathTowerRadius, Colors.Safe);
+            }
         }
 
         if (NumCones != NumJumps)
         {
             foreach (var (s, player) in Raid.WithSlot(false, true, true))
+            {
                 if (_coneTargets[s])
+                {
                     Arena.Actor(player, Colors.Danger, drawWorld: true);
+                }
+            }
+
             Arena.Actor(_jumpTarget, Colors.Vulnerable, drawWorld: true);
         }
         else if (_jumpTarget != null)
@@ -124,17 +135,25 @@ sealed class WreathOfThorns3(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (source.OID == (uint)OID.Helper && tether.ID == (uint)TetherID.WreathOfThorns)
+        {
             _relevantHelpers.Add(source);
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (CurState == State.RangedTowers && spell.Action.ID == (uint)AID.AkanthaiExplodeTower)
+        {
             CurState = State.Knockback;
+        }
         else if (CurState == State.Knockback && spell.Action.ID == (uint)AID.AkanthaiExplodeKnockback)
+        {
             CurState = State.MeleeTowers;
+        }
         else if (CurState == State.MeleeTowers && spell.Action.ID == (uint)AID.AkanthaiExplodeTower)
+        {
             CurState = State.Done;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

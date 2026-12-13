@@ -11,7 +11,9 @@ sealed class Glaukopis(BossModule module) : Components.GenericBaitAway(module)
         for (var i = 0; i < CurrentBaits.Count; ++i)
         {
             if (CurrentBaits[i].Source.TargetID == CurrentBaits[i].Target.InstanceID)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -19,7 +21,10 @@ sealed class Glaukopis(BossModule module) : Components.GenericBaitAway(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (actor.Role == Role.Tank && BossTargetsBaiter())
+        {
             hints.Add(Module.PrimaryActor.TargetID != actor.InstanceID ? "Taunt!" : "Pass aggro!");
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
@@ -29,7 +34,9 @@ sealed class Glaukopis(BossModule module) : Components.GenericBaitAway(module)
         {
             var target = WorldState.Actors.Find(spell.TargetID);
             if (target != null)
+            {
                 CurrentBaits.Add(new(caster, target, _shape));
+            }
         }
     }
 
@@ -39,7 +46,9 @@ sealed class Glaukopis(BossModule module) : Components.GenericBaitAway(module)
         {
             CurrentBaits.Clear();
             if (++NumCasts < 2 && WorldState.Actors.Find(caster.TargetID) is var target && target != null)
+            {
                 CurrentBaits.Add(new(caster, target, _shape));
+            }
         }
     }
 }

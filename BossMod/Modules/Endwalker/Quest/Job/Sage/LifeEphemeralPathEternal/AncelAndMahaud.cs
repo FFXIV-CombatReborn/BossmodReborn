@@ -34,6 +34,24 @@ public enum AID : uint
     ClassicalStone = 26850, // Helper->self, 9.0s cast, range 50 circle
 }
 
+public enum TetherID : uint
+{
+    Noulith = 17, // StrengthenedNoulith->Lalah/player/Loifa
+    Craniotomy = 174, // EnhancedNoulith->Lalah/Loifa/player/Mahaud/Ancel
+}
+
+public enum IconID : uint
+{
+    Tankbuster = 230, // Lalah
+    Noulith = 244, // player/Loifa
+}
+
+public enum SID : uint
+{
+    Craniotomy = 2968, // none->player/Lalah/Mahaud/Ancel/Loifa, extra=0x0
+    DownForTheCount = 1953, // none->player/Lalah/Mahaud/Ancel/Loifa, extra=0xEC7
+}
+
 class DemifireII(BossModule module) : Components.SingleTargetCast(module, (uint)AID.DemifireII);
 class ElectrogeneticForce(BossModule module) : Components.CastTowers(module, (uint)AID.ElectrogeneticForce, 6f);
 class RawRockbreaker(BossModule module) : Components.ConcentricAOEs(module, [new AOEShapeCircle(10f), new AOEShapeDonut(10f, 20f)])
@@ -41,7 +59,9 @@ class RawRockbreaker(BossModule module) : Components.ConcentricAOEs(module, [new
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.RawRockbreaker)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -83,7 +103,7 @@ class AncelAndMahaudStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69608, NameID = 10732)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69608, NameID = 10732)]
 public class AncelAndMahaud(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaBounds.Center, ArenaBounds)
 {
     public static readonly ArenaBoundsCustom ArenaBounds = new([new Polygon(new(224.8f, -855.8f), 19.5f, 20)]);

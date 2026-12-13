@@ -14,7 +14,9 @@ sealed class P3Inception4Cleaves(BossModule module) : Components.GenericBaitAway
             List<Actor> sorted = [];
             Raid.WithoutSlot(false, true, true).SortedByRange(source.Position, sorted);
             for (var i = 0; i < sorted.Count && i < 3; ++i)
+            {
                 CurrentBaits.Add(new(source, sorted[i], _shape));
+            }
         }
     }
 }

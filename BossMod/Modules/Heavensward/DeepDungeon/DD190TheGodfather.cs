@@ -30,7 +30,9 @@ sealed class Flashthoom(BossModule module) : Components.SimpleAOEs(module, (uint
         base.AddAIHints(slot, actor, assignment, hints);
         var bomb = Module.Enemies((uint)OID.LavaBomb);
         if (bomb.Count != 0 && bomb[0] is Actor g && Module.PrimaryActor.Position.InCircle(g.Position, 7.2f))
+        {
             hints.SetPriority(g, AIHints.Enemy.PriorityForbidden);
+        }
     }
 }
 sealed class Sap(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Sap, 8f);
@@ -77,5 +79,5 @@ sealed class DD190TheGodfatherStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 217, NameID = 5471)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "LegendofIceman (ported from upstream by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 217, NameID = 5471)]
 public sealed class DD190TheGodfather(WorldState ws, Actor primary) : BossModule(ws, primary, SharedBounds.ArenaBounds160170180190.Center, SharedBounds.ArenaBounds160170180190);

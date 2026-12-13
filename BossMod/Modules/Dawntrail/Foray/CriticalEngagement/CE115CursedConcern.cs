@@ -11,7 +11,7 @@ public enum OID : uint
     FourGlintingCoins = 0x1EBD40, // R0.5
     Deathwall = 0x1EBD37, // R0.5
     DeathwallHelper = 0x4865, // R0.5
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x20, Helper type
 }
 
 public enum AID : uint
@@ -98,7 +98,10 @@ sealed class BuyersRemorseForcedMarch(BossModule module) : Components.GenericKno
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
         if (affectedPlayers[slot])
+        {
             return new Knockback[1] { new(actor.Position, 35f, activation, direction: actor.Rotation, kind: Kind.DirForward, ignoreImmunes: true) };
+        }
+
         return [];
     }
 
@@ -276,7 +279,10 @@ sealed class WhatreYouBuying(BossModule module) : Components.GenericAOEs(module)
         {
             var delta = data.required - data.current;
             if (delta <= 0)
+            {
                 return;
+            }
+
             var coinOIDs = new (int bit, uint oid)[]
             {
                 (4, (uint)OID.FourGlintingCoins),
@@ -287,7 +293,9 @@ sealed class WhatreYouBuying(BossModule module) : Components.GenericAOEs(module)
             {
                 var coinOID = coinOIDs[i];
                 if ((delta & coinOID.bit) != 0)
+                {
                     Arena.Actors(Module.Enemies(coinOID.oid), Colors.Object);
+                }
             }
         }
     }
@@ -300,7 +308,10 @@ sealed class WhatreYouBuying(BossModule module) : Components.GenericAOEs(module)
         {
             var delta = data.required - data.current;
             if (delta <= 0)
+            {
                 return;
+            }
+
             var coinOIDs = new (int bit, uint oid)[]
             {
                 (4, (uint)OID.FourGlintingCoins),
@@ -348,7 +359,9 @@ sealed class WhatreYouBuying(BossModule module) : Components.GenericAOEs(module)
         {
             var delta = data.required - data.current;
             if (delta <= 0)
+            {
                 hints.Add("Deliver the coins!", false);
+            }
             else
             {
                 hints.Add($"Fetch {delta} more coin{(delta == 1 ? "" : "s")}!");

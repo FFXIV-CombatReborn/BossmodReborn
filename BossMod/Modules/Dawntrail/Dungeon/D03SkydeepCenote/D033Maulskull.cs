@@ -3,7 +3,7 @@
 public enum OID : uint
 {
     Boss = 0x41C7, // R19.98
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -67,6 +67,13 @@ public enum AID : uint
     Ashlayer = 36712 // Helper->self, no cast, range 60 circle
 }
 
+public enum IconID : uint
+{
+    DestructiveHeat = 375, // player/41F6/41EB/41F8->self
+    WroughtFire = 344, // 41F6->self
+    BuildingHeat = 317, // 41EB/41F6->self
+}
+
 sealed class Stonecarver(BossModule module) : Components.GenericAOEs(module)
 {
     public readonly List<AOEInstance> AOEs = [with(2)];
@@ -77,7 +84,10 @@ sealed class Stonecarver(BossModule module) : Components.GenericAOEs(module)
     {
         var count = AOEs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(AOEs);
         ref var aoe0 = ref aoes[0];
         aoe0.Risky = true;

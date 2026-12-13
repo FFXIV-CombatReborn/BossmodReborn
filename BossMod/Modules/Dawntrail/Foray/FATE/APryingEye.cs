@@ -22,6 +22,13 @@ public enum AID : uint
     VoidThunderII = 43045 // Helper->location, 3.0s cast, range 6 circle
 }
 
+public enum SID : uint
+{
+    Search = 2552, // 47DD/4818->47DD/4818, extra=0x372
+    Prey = 4473, // 4818->player, extra=0x0
+    Stun = 4374, // 4818->player, extra=0x0
+}
+
 sealed class SearchMarkOfDeath(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly AOEShapeCone cone2 = new(9f, 60f.Degrees()); // bigger than MarkOfDeath since its moving and we want a safety margin
@@ -32,7 +39,10 @@ sealed class SearchMarkOfDeath(BossModule module) : Components.GenericAOEs(modul
         var observers = Module.Enemies(allObservers);
         var count = observers.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         var act = WorldState.FutureTime(1.1d);
         var index = 0;
@@ -53,7 +63,10 @@ sealed class SearchMarkOfDeath(BossModule module) : Components.GenericAOEs(modul
         var aoes = ActiveAOEs(slot, actor);
         var len = aoes.Length;
         if (len == 0)
+        {
             return;
+        }
+
         for (var i = 0; i < len; ++i)
         {
             ref readonly var aoe = ref aoes[i];

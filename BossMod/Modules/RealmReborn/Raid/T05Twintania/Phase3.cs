@@ -9,14 +9,21 @@ class P3Divebomb(BossModule module) : Components.GenericAOEs(module)
 
     private static readonly AOEShapeRect _shape = new(35f, 6f);
 
+    private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Target != null)
         {
             if (Module.PrimaryActor.CastInfo == null)
-                return new AOEInstance[1] { new(_shape, Module.PrimaryActor.Position, Angle.FromDirection(Target.Value - Module.PrimaryActor.Position), HitAt) };
+            {
+                _oneAOEInstance[0] = new(_shape, Module.PrimaryActor.Position, Angle.FromDirection(Target.Value - Module.PrimaryActor.Position), HitAt);
+                return _oneAOEInstance;
+            }
             else
-                return new AOEInstance[1] { new(_shape, Module.PrimaryActor.Position, Module.PrimaryActor.CastInfo.Rotation, Module.CastFinishAt(Module.PrimaryActor.CastInfo)) };
+            {
+                _oneAOEInstance[0] = new(_shape, Module.PrimaryActor.Position, Module.PrimaryActor.CastInfo.Rotation, Module.CastFinishAt(Module.PrimaryActor.CastInfo));
+                return _oneAOEInstance;
+            }
         }
         return [];
     }
@@ -41,14 +48,41 @@ class P3Adds(BossModule module) : BossComponent(module)
 {
     private readonly List<Actor> _hygieia = module.Enemies((uint)OID.Hygieia);
     public readonly List<Actor> Asclepius = module.Enemies((uint)OID.Asclepius);
-    public IEnumerable<Actor> ActiveHygieia => _hygieia.Where(a => !a.IsDead);
+    private readonly List<Actor> _activeHygieia = [];
+
+    // note: returns a shared buffer, which is overwritten by the next access
+    public List<Actor> ActiveHygieia
+    {
+        get
+        {
+            _activeHygieia.Clear();
+            foreach (var a in _hygieia)
+            {
+                if (!a.IsDead)
+                {
+                    _activeHygieia.Add(a);
+                }
+            }
+
+            return _activeHygieia;
+        }
+    }
 
     private const float _explosionRadius = 8;
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var nextHygieia = ActiveHygieia.MinBy(a => a.InstanceID); // select next add to kill by lowest hp
-        var asclepiusVuln = Asclepius.FirstOrDefault()?.FindStatus((uint)SID.Disseminate);
+        // select next add to kill by lowest instance id
+        Actor? nextHygieia = null;
+        foreach (var a in ActiveHygieia)
+        {
+            if (nextHygieia == null || a.InstanceID < nextHygieia.InstanceID)
+            {
+                nextHygieia = a;
+            }
+        }
+
+        var asclepiusVuln = Asclepius.Count != 0 ? Asclepius[0].FindStatus((uint)SID.Disseminate) : null;
         var killHygieia = asclepiusVuln == null || (asclepiusVuln.Value.ExpireAt - WorldState.CurrentTime).TotalSeconds < 10;
         var count = hints.PotentialTargets.Count;
         for (var i = 0; i < count; ++i)
@@ -65,7 +99,10 @@ class P3Adds(BossModule module) : BossComponent(module)
                     e.ShouldBeTanked = assignment == PartyRolesConfig.Assignment.OT;
                     var gtfo = predictedHP <= (e.ShouldBeTanked ? 1 : 0.1f * e.Actor.HPMP.MaxHP);
                     if (gtfo)
+                    {
                         hints.AddForbiddenZone(new SDCircle(e.Actor.Position, 9f));
+                    }
+
                     break;
                 case (uint)OID.Asclepius:
                     e.Priority = 1;
@@ -75,7 +112,13 @@ class P3Adds(BossModule module) : BossComponent(module)
             }
         }
 
-        if (!Module.PrimaryActor.IsTargetable && !ActiveHygieia.Any() && !Asclepius.Any(a => !a.IsDead))
+        var asclepiusAlive = false;
+        foreach (var a in Asclepius)
+        {
+            asclepiusAlive |= !a.IsDead;
+        }
+
+        if (!Module.PrimaryActor.IsTargetable && ActiveHygieia.Count == 0 && !asclepiusAlive)
         {
             // once all adds are dead, gather where boss will return
             hints.AddForbiddenZone(new SDInvertedCircle(new(-6.67f, 5f), 5f), DateTime.MaxValue);
@@ -101,13 +144,15 @@ class P3AethericProfusion(BossModule module) : Components.CastCounter(module, (u
     {
         // select neurolinks to stand at; let everyone except MT stay in one closer to boss
         var neurolinks = Module.Enemies((uint)OID.Neurolink);
-        var closerNeurolink = neurolinks.Closest(Module.PrimaryActor.Position);
+        var closerNeurolink = neurolinks.ClosestTo(Module.PrimaryActor.Position);
         foreach (var neurolink in neurolinks)
         {
             var isClosest = neurolink == closerNeurolink;
             var stayAtClosest = assignment != PartyRolesConfig.Assignment.MT;
             if (isClosest == stayAtClosest)
+            {
                 hints.AddForbiddenZone(new SDInvertedCircle(neurolink.Position, T05Twintania.NeurolinkRadius), _activation);
+            }
         }
 
         // let MT taunt boss if needed
@@ -116,12 +161,16 @@ class P3AethericProfusion(BossModule module) : Components.CastCounter(module, (u
         // mitigate heavy raidwide
         hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _activation);
         if (actor.Role == Role.Ranged)
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(ClassShared.AID.Addle), Module.PrimaryActor, ActionQueue.Priority.High, (float)(_activation - WorldState.CurrentTime).TotalSeconds);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         foreach (var neurolink in Module.Enemies((uint)OID.Neurolink))
+        {
             Arena.ZoneCircleOutline(neurolink.Position, T05Twintania.NeurolinkRadius, Colors.Safe);
+        }
     }
 }

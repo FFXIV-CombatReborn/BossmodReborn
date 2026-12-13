@@ -2,8 +2,8 @@
 
 public enum OID : uint
 {
-    Metamorph = 0x4C77,
-    Helper = 0x233C,
+    Metamorph = 0x4C77, // R3.000-6.000, x1
+    Helper = 0x233C, // R0.500, x39, Helper type
     Metamorph1 = 0x4DFD, // R1.000, x1
     Arrow = 0x1EC09B, // R0.500, x0 (spawn during fight), EventObj type
     WindSphere = 0x1EC09C, // R0.500, x0 (spawn during fight), EventObj type

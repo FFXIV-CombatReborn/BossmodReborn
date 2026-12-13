@@ -8,5 +8,5 @@ abstract class QuickMarch(BossModule module) : Components.StatusDrivenForcedMarc
 
 sealed class GleamingArrow(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GleamingArrow, new AOEShapeRect(60f, 5f));
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 761u, NameID = 9853u, PlanLevel = 80)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 761u, NameID = 9853u, PlanLevel = 80)]
 public sealed class DRS6TrinityAvowed(WorldState ws, Actor primary) : TrinityAvowed(ws, primary);

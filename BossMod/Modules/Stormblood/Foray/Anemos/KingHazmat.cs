@@ -9,11 +9,11 @@ public enum OID : uint
 
 public enum AID : uint
 {
-    AutoAttackBoss = 10838,
-    AutoAttackAdd = 10839,
+    AutoAttackBoss = 10838, // attack, single-target
+    AutoAttackAdd = 10839, // attack, single-target
 
-    BombshellDrop = 10745,
-    SelfDestruct = 10747
+    BombshellDrop = 10745, // Bombshell Drop, 3.0s base cast, single-target
+    SelfDestruct = 10747 // 8y circle
 }
 
 sealed class SelfDestruct(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SelfDestruct, 8f);

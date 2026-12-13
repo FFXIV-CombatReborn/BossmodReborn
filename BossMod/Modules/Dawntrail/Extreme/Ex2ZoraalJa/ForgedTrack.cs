@@ -63,7 +63,10 @@ sealed class ForgedTrack(BossModule module) : Components.GenericAOEs(module)
         {
             // N => wide/knockback
             if (_patternN == Pattern.Unknown)
+            {
                 return;
+            }
+
             var rightIsWide = west == (_patternN == Pattern.A);
             var adjustedLaneOffset = laneOffset + (laneRight ? -5f : 5f);
             if (rightIsWide == laneRight)
@@ -81,7 +84,10 @@ sealed class ForgedTrack(BossModule module) : Components.GenericAOEs(module)
         {
             // S => narrow
             if (_patternS == Pattern.Unknown)
+            {
                 return;
+            }
+
             var crossInner = west == (_patternS == Pattern.A);
             var cross = crossInner == laneInner;
             var adjustedRight = cross ^ laneRight;

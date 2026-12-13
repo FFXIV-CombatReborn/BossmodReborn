@@ -51,13 +51,17 @@ class BloodyPuddle(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Hydrosphere)
+        {
             AOEs.Add(new(circle, actor.Position.Quantized(), default, WorldState.FutureTime(8.6d)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (AOEs.Count != 0 && spell.Action.ID == (uint)AID.BloodyPuddle)
+        {
             AOEs.Clear();
+        }
     }
 }
 
@@ -98,7 +102,9 @@ class RisingSeasKB(BossModule module) : Components.SimpleKnockbacks(module, (uin
                 forbidden[i] = new SDCone(center, 20f, Angle.FromDirection(aoe.Origin - center), cone);
             }
             if (forbidden.Length != 0)
+            {
                 hints.AddForbiddenZone(new SDUnion(forbidden), Casters.Ref(0).Activation);
+            }
         }
     }
 }

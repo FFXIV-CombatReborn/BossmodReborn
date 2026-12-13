@@ -24,8 +24,8 @@ enum AID : uint
 
 enum SID : uint
 {
-    BlazeSpikes = 197,
-    IceSpikes = 198,
+    BlazeSpikes = 197, // Elemental spikes are dealing fire damage to attackers.
+    IceSpikes = 198, // Elemental spikes are dealing ice damage to and sometimes slowing down attackers.
 }
 
 public abstract class PalaceFloorModule(WorldState ws) : AutoClear(ws, 60)
@@ -89,7 +89,9 @@ public abstract class PalaceFloorModule(WorldState ws) : AutoClear(ws, 60)
             var p = hints.PotentialTargets[i];
             // this mob will enrage after some time
             if (p.Actor.OID == 0x1842 && p.Actor.InCombat && p.Actor.TargetID == player.InstanceID)
+            {
                 p.Priority = 10;
+            }
         }
     }
 }

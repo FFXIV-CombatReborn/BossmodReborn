@@ -51,7 +51,9 @@ sealed class Geocentrism(BossModule module) : Components.GenericAOEs(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.DemiParhelionGeoLine or (uint)AID.DemiParhelionGeoDonut or (uint)AID.DemiParhelionGeoCircle)
+        {
             ++NumCasts;
+        }
     }
 }
 
@@ -60,13 +62,17 @@ sealed class DivineExcoriation(BossModule module) : Components.UniformStackSprea
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.DivineExcoriation)
+        {
             AddSpread(actor, WorldState.FutureTime(3.1d));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.DivineExcoriation)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -78,7 +84,9 @@ sealed class GaiaochosEnd(BossModule module) : BossComponent(module)
     {
         // note: there are 3 env controls happening at the same time, not sure which is the actual trigger: .9=02000001, .11=00800001, .12=00080004
         if (index == 9 && state == 0x02000001)
+        {
             Finished = true;
+        }
     }
 }
 
@@ -97,9 +105,13 @@ sealed class UltimaBlow(BossModule module) : Components.CastCounter(module, (uin
             var source = _tethers.Find(t => t.target == actor).source;
             var numHit = source != null ? Raid.WithoutSlot(false, true, true).CountInShape(_shape, source.Position, Angle.FromDirection(actor.Position - source.Position), actor) : 0;
             if (numHit == 0)
+            {
                 hints.Add("Hide behind partner!");
+            }
             else if (numHit > 1)
+            {
                 hints.Add("Bait away from raid!");
+            }
         }
         else if (_tethers.Count > 0)
         {
@@ -108,12 +120,18 @@ sealed class UltimaBlow(BossModule module) : Components.CastCounter(module, (uin
             {
                 var t = _tethers[i];
                 if (_shape.Check(actor.Position, t.source.Position, Angle.FromDirection(t.target.Position - t.source.Position)))
+                {
                     ++numHit;
+                }
             }
             if (numHit == 0)
+            {
                 hints.Add("Intercept the charge!");
+            }
             else if (numHit > 1)
+            {
                 hints.Add("GTFO from other charges!");
+            }
         }
     }
 
@@ -122,7 +140,9 @@ sealed class UltimaBlow(BossModule module) : Components.CastCounter(module, (uin
         for (var i = 0; i < _tethers.Count; ++i)
         {
             if (_tethers[i].target == player)
+            {
                 return PlayerPriority.Danger;
+            }
         }
         return PlayerPriority.Irrelevant;
     }
@@ -130,9 +150,15 @@ sealed class UltimaBlow(BossModule module) : Components.CastCounter(module, (uin
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_vulnerable[pcSlot]) // TODO: reconsider
+        {
             foreach (var t in _tethers)
+            {
                 if (t.target != pc)
+                {
                     _shape.Draw(Arena, t.source.Position, Angle.FromDirection(t.target.Position - t.source.Position));
+                }
+            }
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -142,7 +168,9 @@ sealed class UltimaBlow(BossModule module) : Components.CastCounter(module, (uin
             Arena.Actor(t.source, Colors.Object, true);
             Arena.AddLine(t.source.Position, t.target.Position, 0);
             if (t.target == pc || !_vulnerable[pcSlot])
+            {
                 _shape.Outline(Arena, t.source.Position, Angle.FromDirection(t.target.Position - t.source.Position), t.target == pc ? Colors.Safe : 0); // TODO: reconsider...
+            }
         }
     }
 

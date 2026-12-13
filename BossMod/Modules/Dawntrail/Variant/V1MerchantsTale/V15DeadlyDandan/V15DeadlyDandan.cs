@@ -41,7 +41,9 @@ sealed class AiryBubbles(BossModule module) : Components.Voidzone(module, 5f, Ge
         var enemies = module.Enemies((uint)OID.AiryBubble);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -49,7 +51,9 @@ sealed class AiryBubbles(BossModule module) : Components.Voidzone(module, 5f, Ge
         {
             var z = enemies[i];
             if (z.Renderflags == 0 && z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -122,13 +126,17 @@ sealed class StingingTentacle(BossModule module) : Components.GenericAOEs(module
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_active)
+        {
             return [];
+        }
 
         var tentacles = CollectionsMarshal.AsSpan(_tentacles);
         var len = tentacles.Length;
 
         if (len == 0)
+        {
             return [];
+        }
 
         var aoes = _aoesBuffer;
         aoes.Clear();

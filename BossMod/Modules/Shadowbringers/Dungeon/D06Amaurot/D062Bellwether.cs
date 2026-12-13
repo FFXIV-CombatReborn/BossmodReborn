@@ -10,7 +10,7 @@ public enum OID : uint
     TerminusShriver = 0x27BC, // R=1.35
     TerminusRoiler = 0x27BB, // R=1.2
     TerminusBeholder = 0x27BE, // R=1.32
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

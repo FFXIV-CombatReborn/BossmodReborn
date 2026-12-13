@@ -118,7 +118,10 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
                 ++NumCasts;
                 var (closestSlot, closestPlayer) = Raid.WithSlot(true, true, true).Closest(spell.TargetXZ);
                 if (closestPlayer != null)
+                {
                     _playerStates[closestSlot].TetherSource = null;
+                }
+
                 break;
         }
     }
@@ -180,7 +183,9 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
         {
             var (i, p) = party[j];
             if (p != player && SourceIfActive(i) is Actor src && IsClipped(src.Position, p.Position, player.Position))
+            {
                 return true;
+            }
         }
         return false;
     }

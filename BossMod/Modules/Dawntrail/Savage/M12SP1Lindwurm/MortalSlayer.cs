@@ -82,12 +82,17 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
 
             // determine purple side when first purple orb spawns
             if (isPurple && _purpleSideIsLeft == null)
+            {
                 _purpleSideIsLeft = isLeft;
+            }
 
             // orbs within WaveGroupingThresholdMs are in the same wave
             var now = WorldState.CurrentTime;
             if (_lastOrbSpawnTime != default && (now - _lastOrbSpawnTime).TotalMilliseconds > WaveGroupingThresholdMs)
+            {
                 _currentWaveIndex++;
+            }
+
             _lastOrbSpawnTime = now;
 
             _allOrbs.Add(new OrbInfo(actor, isPurple, isLeft, _currentWaveIndex, now, false));
@@ -115,7 +120,9 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
         _aoes.Clear();
 
         if (_mechanicActivation == default)
+        {
             return;
+        }
 
         // build list of active non-destroyed, non-baited orbs for prediction
         var activeOrbs = _activeOrbs;
@@ -123,7 +130,9 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
         foreach (var orb in _allOrbs)
         {
             if (IsOrbActive(orb))
+            {
                 activeOrbs.Add(orb.Orb);
+            }
         }
 
         // reset when orbs have spawned and all are now baited/destroyed
@@ -170,8 +179,13 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
     {
         var minWave = int.MaxValue;
         foreach (var orb in _allOrbs)
+        {
             if (IsOrbActive(orb) && orb.WaveIndex < minWave)
+            {
                 minWave = orb.WaveIndex;
+            }
+        }
+
         return minWave == int.MaxValue ? -1 : minWave;
     }
 
@@ -198,7 +212,9 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
     {
         // danger if player already has the debuff
         if (player.FindStatus((uint)SID.PoisonResistanceDownII) != null)
+        {
             return true;
+        }
 
         var (isDPS, isHealer, isTank) = GetRoleInfo(playerSlot, player);
 
@@ -212,9 +228,13 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
                 if (IsOnPurpleSide(o))
                 {
                     if (o.IsPurple)
+                    {
                         ++purpleCount;
+                    }
                     else
+                    {
                         ++greenCount;
+                    }
                 }
             }
             if (purpleCount == 1 && greenCount == 1)
@@ -226,15 +246,21 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
 
         // DPS should only bait green on DPS side
         if (isDPS && (orb.IsPurple || IsOnPurpleSide(orb)))
+        {
             return true;
+        }
 
         // healer should only bait green on purple side
         if (isHealer && orb.IsPurple)
+        {
             return true;
+        }
 
         // tank should only bait purple
         if (isTank && !orb.IsPurple)
+        {
             return true;
+        }
 
         return false;
     }
@@ -242,22 +268,32 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (_mechanicActivation == default)
+        {
             return;
+        }
 
         var currentWave = GetCurrentWaveIndex();
         if (currentWave < 0)
+        {
             return;
+        }
 
         var party = Raid.WithoutSlot(false, true, true);
         if (party.Length == 0)
+        {
             return;
+        }
 
         // collect active orbs in current wave
         var waveOrbs = _waveOrbs;
         waveOrbs.Clear();
         foreach (var orb in _allOrbs)
+        {
             if (IsOrbActive(orb) && orb.WaveIndex == currentWave)
+            {
                 waveOrbs.Add(orb);
+            }
+        }
 
         // for each orb, find the closest player (who will bait it)
         // then draw circle with appropriate color
@@ -265,7 +301,9 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
         {
             var closest = ClosestTo(party, orb.Orb.Position);
             if (closest == null)
+            {
                 continue;
+            }
 
             var isSelf = closest.InstanceID == pc.InstanceID;
             var playerSlot = Raid.FindSlot(closest.InstanceID);
@@ -282,11 +320,15 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
         base.AddHints(slot, actor, hints);
 
         if (_purpleSideIsLeft == null)
+        {
             return;
+        }
 
         var currentWave = GetCurrentWaveIndex();
         if (currentWave < 0)
+        {
             return;
+        }
 
         var (isDPS, isHealer, isTank) = GetRoleInfo(slot, actor);
 
@@ -305,18 +347,27 @@ sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
 
         // show bait order
         if (isDPS && _dpsGreenBaited < DPSOrder.Length)
+        {
             hints.Add($"Order: {BuildRemainingOrder(DPSOrder, _dpsGreenBaited)}", false);
+        }
         else if (isHealer && _healerGreenBaited < HealerOrder.Length)
+        {
             hints.Add($"Order: {BuildRemainingOrder(HealerOrder, _healerGreenBaited)}", false);
+        }
         else if (isTank && _tankPurpleBaited < TankOrder.Length)
+        {
             hints.Add($"Order: {BuildRemainingOrder(TankOrder, _tankPurpleBaited)}", false);
+        }
     }
 
     private static string BuildRemainingOrder(PartyRolesConfig.Assignment[] order, int baited)
     {
         var parts = new List<string>();
         for (var i = baited; i < order.Length; ++i)
+        {
             parts.Add(order[i].ToString());
+        }
+
         return string.Join(" > ", parts);
     }
 }

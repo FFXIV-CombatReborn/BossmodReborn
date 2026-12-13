@@ -8,7 +8,10 @@ sealed class ForbiddenFruit8(BossModule module) : ForbiddenFruitCommon(module, (
     {
         var slot = TryAssignTether(source, tether);
         if (slot < 0)
+        {
             return;
+        }
+
         var safe = ValidPlatformsMask & ~_noBirdsPlatforms;
         safe.Clear(PlatformIDFromOffset(source.Position - Arena.Center));
         SafePlatforms[slot] = safe;
@@ -17,7 +20,9 @@ sealed class ForbiddenFruit8(BossModule module) : ForbiddenFruitCommon(module, (
     protected override DateTime? PredictUntetheredCastStart(Actor fruit)
     {
         if (fruit.OID != (uint)OID.ForbiddenFruitBird)
+        {
             return null;
+        }
 
         _noBirdsPlatforms.Clear(PlatformIDFromOffset(fruit.Position - Arena.Center));
         Array.Fill(SafePlatforms, _noBirdsPlatforms);

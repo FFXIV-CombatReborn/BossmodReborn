@@ -24,10 +24,16 @@ class FreedomOfBozja : TemperatureAOE
         var playerTemp = Temperature(actor);
         var count = _orbs.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
@@ -41,7 +47,9 @@ class FreedomOfBozja : TemperatureAOE
     {
         if (spell.Action.ID is (uint)AID.ChillBlast1 or (uint)AID.FreezingBlast1 or (uint)AID.HeatedBlast1 or (uint)AID.SearingBlast1 or (uint)AID.ChillBlast2
         or (uint)AID.FreezingBlast2 or (uint)AID.HeatedBlast2 or (uint)AID.SearingBlast2)
+        {
             ++NumCasts;
+        }
     }
 
     public bool ActorUnsafeAt(Actor actor, WPos pos)
@@ -55,7 +63,9 @@ class FreedomOfBozja : TemperatureAOE
             var tempCheck = o.temperature == -playerTemp;
 
             if (shapeCheck != tempCheck)
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -65,7 +75,9 @@ class FreedomOfBozja : TemperatureAOE
         var orbs = Module.Enemies(oid);
         var orb = orbs.Count != 0 ? orbs[0] : null;
         if (orb != null)
+        {
             _orbs.Add((orb, temp));
+        }
     }
 }
 

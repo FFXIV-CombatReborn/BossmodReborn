@@ -35,6 +35,13 @@ public enum AID : uint
     RoarOfAlbion = 31364 // Albion->self, 7.0s cast, range 60 circle
 }
 
+public enum IconID : uint
+{
+    Tankbuster = 218, // player
+    Target = 210, // IceCrystal
+    Spreadmarker = 139, // player
+}
+
 sealed class WildlifeCrossing(BossModule module) : Components.GenericAOEs(module)
 {
     struct Stampede(bool active, WPos pos, Angle rot, List<Actor> beasts)

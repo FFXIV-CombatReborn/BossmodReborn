@@ -25,7 +25,9 @@ class Triboelectricity(BossModule module) : Components.Voidzone(module, 8f, GetC
         {
             var c = enemies[i];
             if (!c.IsDead && c.EventState != 7)
+            {
                 active.Add(c);
+            }
         }
         return active;
     }
@@ -42,7 +44,9 @@ class Missiles(BossModule module) : Components.Voidzone(module, 4.3f, GetMissile
         {
             var m = enemies[i];
             if (!m.IsDead && m.EventState != 7)
+            {
                 active.Add(m);
+            }
         }
         return active;
     }
@@ -62,7 +66,9 @@ class AccelerationBomb(BossModule module) : Components.StayMove(module)
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.AccelerationBomb && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
             ClearState(slot);
+        }
     }
 }
 
@@ -76,7 +82,9 @@ class PolarityTether(BossModule module) : BossComponent(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Ferrofluid)
+        {
             _deadline = Module.CastFinishAt(spell, 2.1d);
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
@@ -88,28 +96,39 @@ class PolarityTether(BossModule module) : BossComponent(module)
             _ => 0
         };
         if (c != 0 && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _charge.Length)
+        {
             _charge[slot] = c;
+        }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
         if (status.ID is (uint)SID.PositiveCharge or (uint)SID.NegativeCharge && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0 && slot < _charge.Length)
+        {
             _charge[slot] = 0;
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Polarity)
+        {
             return;
+        }
+
         if (WorldState.Actors.Find(tether.Target) is not { } target)
+        {
             return;
+        }
 
         var count = _tethers.Count;
         for (var i = 0; i < count; ++i)
         {
             var (a, b) = _tethers[i];
-            if ((a == source && b == target) || (a == target && b == source))
+            if (a == source && b == target || a == target && b == source)
+            {
                 return;
+            }
         }
         _tethers.Add((source, target));
     }
@@ -117,13 +136,17 @@ class PolarityTether(BossModule module) : BossComponent(module)
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.Polarity)
+        {
             return;
+        }
 
         for (var i = _tethers.Count - 1; i >= 0; --i)
         {
             var (a, b) = _tethers[i];
             if (a == source || b == source)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -133,7 +156,9 @@ class PolarityTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a.IsDeadOrDestroyed || b.IsDeadOrDestroyed)
+            {
                 _tethers.RemoveAt(i);
+            }
         }
     }
 
@@ -141,11 +166,20 @@ class PolarityTether(BossModule module) : BossComponent(module)
     {
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0 && slot < _charge.Length && _charge[slot] != 0)
+        {
             return _charge[slot];
+        }
+
         if (actor.FindStatus((uint)SID.PositiveCharge) != null)
+        {
             return 1;
+        }
+
         if (actor.FindStatus((uint)SID.NegativeCharge) != null)
+        {
             return -1;
+        }
+
         return 0;
     }
 
@@ -156,12 +190,18 @@ class PolarityTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a != actor && b != actor)
+            {
                 continue;
+            }
+
             var partner = a == actor ? b : a;
             var c1 = ChargeOf(a);
             var c2 = ChargeOf(b);
             if (c1 == 0 || c2 == 0)
+            {
                 return null;
+            }
+
             return (partner, c1 != c2);
         }
         return null;
@@ -170,24 +210,36 @@ class PolarityTether(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (GetPartner(actor) is not var (partner, stretch))
+        {
             return;
+        }
 
         if (stretch)
+        {
             hints.Add("Stretch tether away from partner!", actor.Position.InCircle(partner.Position, StretchDistance));
+        }
         else
+        {
             hints.Add("Stack with tether partner!", !actor.Position.InCircle(partner.Position, 5f));
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (GetPartner(actor) is not var (partner, stretch))
+        {
             return;
+        }
 
         var deadline = _deadline != default ? _deadline : WorldState.FutureTime(4d);
         if (stretch)
+        {
             hints.AddForbiddenZone(new SDCircle(partner.Position, StretchDistance), deadline);
+        }
         else
+        {
             hints.AddForbiddenZone(new SDInvertedCircle(partner.Position, 5f), deadline);
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -197,7 +249,9 @@ class PolarityTether(BossModule module) : BossComponent(module)
         {
             var (a, b) = _tethers[i];
             if (a != pc && b != pc)
+            {
                 continue;
+            }
 
             var c1 = ChargeOf(a);
             var c2 = ChargeOf(b);
@@ -221,7 +275,10 @@ class Dispose(BossModule module) : Components.GenericRotatingAOE(module)
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Sequences.Count > 0 && _firstCastDone && Sequences[0].Increment == default)
+        {
             return default;
+        }
+
         return base.ActiveAOEs(slot, actor);
     }
 
@@ -265,7 +322,9 @@ class Dispose(BossModule module) : Components.GenericRotatingAOE(module)
         {
             _firstCastDone = true;
             if (Sequences.Count > 0)
+            {
                 AdvanceSequence(0, WorldState.CurrentTime);
+            }
         }
         else if (spell.Action.ID is (uint)AID.Dispose2 or (uint)AID.Dispose4)
         {
@@ -294,7 +353,9 @@ sealed class Teleporter(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (ShouldTeleport(actor))
+        {
             hints.Add("Go to the teleporter!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -309,7 +370,9 @@ sealed class Teleporter(BossModule module) : BossComponent(module)
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (bossmod.PlatformCleared)
+        {
             Arena.AddCircleUnfilled(A23Construct7.TeleporterPosition, 1f, Colors.Safe, 2f);
+        }
     }
 }
 
@@ -357,7 +420,9 @@ public sealed class A23Construct7(WorldState ws, Actor primary) : BossModule(ws,
     protected override void UpdateModule()
     {
         if (Raid.Player() is not Actor player)
+        {
             return;
+        }
 
         if (player.Position.Z < 400f)
         {
@@ -368,7 +433,9 @@ public sealed class A23Construct7(WorldState ws, Actor primary) : BossModule(ws,
         }
 
         if (Platform < 0)
+        {
             Platform = PlatformIndex(player.Position);
+        }
 
         if (!PlatformCleared)
         {
@@ -390,7 +457,9 @@ public sealed class A23Construct7(WorldState ws, Actor primary) : BossModule(ws,
             ChangeArena(bounds.Center, bounds);
         }
         else
+        {
             ChangeArena(PlatformCenters[Platform], platformBounds);
+        }
     }
 
     private void ChangeArena(WPos center, ArenaBounds bounds)
@@ -402,7 +471,9 @@ public sealed class A23Construct7(WorldState ws, Actor primary) : BossModule(ws,
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Platform < 0)
+        {
             return;
+        }
 
         var platformAdd = platformAdds[Platform];
         var count = hints.PotentialTargets.Count;
@@ -411,15 +482,22 @@ public sealed class A23Construct7(WorldState ws, Actor primary) : BossModule(ws,
             var e = hints.PotentialTargets[i];
             var oid = e.Actor.OID;
             if (oid != platformAdd && oid is (uint)OID.Construct711 or (uint)OID.Construct712 or (uint)OID.Construct713)
+            {
                 e.Priority = AIHints.Enemy.PriorityUndesirable;
+            }
         }
     }
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (!PrimaryActor.IsDeadOrDestroyed)
+        {
             Arena.Actor(PrimaryActor);
+        }
+
         if (Platform >= 0)
+        {
             Arena.Actors(Enemies(platformAdds[Platform]));
+        }
     }
 }

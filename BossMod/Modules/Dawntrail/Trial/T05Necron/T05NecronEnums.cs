@@ -15,7 +15,7 @@ public enum OID : uint
     IcyHands4 = 0x4905, // R3.575
     IcyHands5 = 0x4906, // R3.575
     IcyHands6 = 0x4909, // R3.575
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint

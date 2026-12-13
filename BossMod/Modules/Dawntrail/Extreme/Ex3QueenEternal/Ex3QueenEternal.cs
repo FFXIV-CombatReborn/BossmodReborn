@@ -4,7 +4,7 @@ sealed class ProsecutionOfWar(BossModule module) : Components.TankSwap(module, (
 sealed class DyingMemory(BossModule module) : Components.CastCounter(module, (uint)AID.DyingMemory);
 sealed class DyingMemoryLast(BossModule module) : Components.CastCounter(module, (uint)AID.DyingMemoryLast);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", PrimaryActorOID = (uint)OID.BossP1, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1017u, NameID = 13029u, PlanLevel = 100)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", PrimaryActorOID = (uint)OID.BossP1, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1017u, NameID = 13029u, PlanLevel = 100)]
 public sealed class Ex3QueenEternal(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsSquare(20f))
 {
     public static Rectangle[] GetIceRects() => [new(new(112f, 95f), 4f, 15f), new(new(88f, 95f), 4f, 15f), new(new(100f, 100f), 2f, 10f)];

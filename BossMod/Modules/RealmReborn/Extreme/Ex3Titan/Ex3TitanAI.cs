@@ -1,10 +1,9 @@
 ﻿using BossMod.AI;
 using BossMod.Autorotation;
-using BossMod.Pathfinding;
 
 namespace BossMod.RealmReborn.Extreme.Ex3Titan;
 
-sealed class Ex3TitanAIRotation(RotationModuleManager manager, Actor player) : AIRotationModule(manager, player)
+sealed class Ex3TitanAIRotation(IRotationModuleHost manager, Actor player) : AIRotationModule(manager, player)
 {
     public enum Track { Movement }
     public enum MovementStrategy { None, Pathfind, Explicit }
@@ -21,14 +20,13 @@ sealed class Ex3TitanAIRotation(RotationModuleManager manager, Actor player) : A
 
     public override void Execute(StrategyValues strategy, Actor? primaryTarget, float estimatedAnimLockDelay, bool isMoving)
     {
-        SetForcedMovement(CalculateDestination(strategy.Option(Track.Movement)));
+        SetDestination(CalculateDestination(strategy.Option(Track.Movement)));
     }
 
-    private WPos CalculateDestination(StrategyValues.OptionRef strategy) => strategy.As<MovementStrategy>() switch
+    private WPos? CalculateDestination(StrategyValues.OptionRef strategy) => strategy.As<MovementStrategy>() switch
     {
-        MovementStrategy.Pathfind => NavigationDecision.Build(NavigationContext, World.CurrentTime, Hints, Player, Speed()).Destination ?? Player.Position,
         MovementStrategy.Explicit => ResolveTargetLocation(strategy.Value),
-        _ => Player.Position
+        _ => null
     };
 }
 
@@ -40,12 +38,14 @@ sealed class Ex3TitanAI(BossModule module) : BossComponent(module)
     public override void Update()
     {
         if (KillNextBomb && Module.Enemies((uint)OID.BombBoulder).Count == 0)
+        {
             KillNextBomb = false;
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var haveGaolers = Module.Enemies((uint)OID.GraniteGaoler).Any(a => a.IsTargetable && !a.IsDead);
+        var haveGaolers = Ex3Titan.AnyTargetableAlive(Module.Enemies((uint)OID.GraniteGaoler));
         foreach (var e in hints.PotentialTargets)
         {
             e.StayAtLongRange = true;
@@ -101,7 +101,9 @@ sealed class Ex3TitanAI(BossModule module) : BossComponent(module)
             {
                 var pos = StackPosition();
                 if (pos != null)
+                {
                     hints.AddForbiddenZone(new SDInvertedCircle(pos.Value, 2), /*module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.BossCastStart)*/DateTime.MaxValue);
+                }
             }
         }
     }
@@ -111,10 +113,16 @@ sealed class Ex3TitanAI(BossModule module) : BossComponent(module)
         var boss = Module.PrimaryActor;
         var res = boss.Position + 3 * (boss.Rotation + 135f.Degrees()).ToDirection();
         if (Arena.InBounds(res))
+        {
             return res;
+        }
+
         res = boss.Position + 3 * (boss.Rotation - 135f.Degrees()).ToDirection();
         if (Arena.InBounds(res))
+        {
             return res;
+        }
+
         return null;
     }
 

@@ -13,7 +13,10 @@ sealed class WorldlyPursuitBait(BossModule module) : Components.GenericBaitAway(
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (_order[slot] >= 0)
+        {
             hints.Add($"Order: {_order[slot] + 1}", false);
+        }
+
         base.AddHints(slot, actor, hints);
     }
 
@@ -21,7 +24,9 @@ sealed class WorldlyPursuitBait(BossModule module) : Components.GenericBaitAway(
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.FightingSpirits)
+        {
             UpdateBait();
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -54,7 +59,9 @@ sealed class WorldlyPursuitBait(BossModule module) : Components.GenericBaitAway(
         CurrentBaits.Clear();
         var baiter = Raid[Array.IndexOf(_order, NumCasts)];
         if (baiter != null)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, baiter, _shape));
+        }
     }
 }
 
@@ -76,6 +83,8 @@ sealed class WorldlyPursuitLast(BossModule module) : Components.GenericAOEs(modu
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.NWorldlyPursuitAOE or (uint)AID.SWorldlyPursuitAOE)
+        {
             ++NumCasts;
+        }
     }
 }

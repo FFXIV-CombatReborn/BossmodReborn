@@ -7,7 +7,7 @@ public enum OID : uint
     DraconicRegard = 0x2432, // R3.0
     Mist = 0x2433, // R2.16
     Helper2 = 0x2434, // R7.0
-    Helper = 0x233C
+    Helper = 0x233C // R0.500, x?, Helper type
 }
 
 public enum AID : uint
@@ -39,6 +39,11 @@ public enum IconID : uint
 {
     BaitawayCone = 26, // player
     BaitawayRect = 14 // player
+}
+
+public enum TetherID : uint
+{
+    DragonicRegard = 85,
 }
 
 sealed class FogPlumeCross(BossModule module) : Components.GenericAOEs(module)
@@ -255,7 +260,9 @@ sealed class FrostBreath(BossModule module) : BaitAway(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.FrostBreath)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -286,7 +293,9 @@ sealed class IceVoidzone(BossModule module) : Components.Voidzone(module, 6f, Ge
         var enemies = module.Enemies((uint)OID.IceVoidzone);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -294,7 +303,9 @@ sealed class IceVoidzone(BossModule module) : Components.Voidzone(module, 6f, Ge
         {
             var z = enemies[i];
             if (z.EventState != 7)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }

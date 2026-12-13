@@ -7,13 +7,17 @@ sealed class ElectrifyingWitchHuntSpread(BossModule module) : Components.Uniform
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ElectrifyingWitchHunt)
+        {
             AddSpreads(Raid.WithoutSlot(true, true, true), Module.CastFinishAt(spell, 0.1f));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ElectrifyingWitchHuntAOE)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -60,9 +64,14 @@ sealed class ElectrifyingWitchHuntResolve(BossModule module) : Components.Generi
         foreach (var (i, p) in Raid.WithSlot(true, true, true))
         {
             if (ForbidBait[i])
+            {
                 Spreads.Add(new(p, 5, _activation));
+            }
+
             if (_baits[i])
+            {
                 Spreads.Add(new(p, 6, _activation));
+            }
         }
 
         base.Update();

@@ -2,7 +2,7 @@
 
 public enum OID : uint
 {
-    Boss = 0x2A45,
+    Boss = 0x2A45, // R=0.550
     Fustuarium = 0x2AD8, // R0.5
     CullingBlade = 0x2AD3, // R0.5
     IndustrialForce = 0x2BCE, // R0.5
@@ -59,7 +59,10 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
             var count = casters.Count;
             var aoesLen = count;
             if (_aoesBuffer.Length < aoesLen)
+            {
                 _aoesBuffer = new AOEInstance[aoesLen];
+            }
+
             var aoes = _aoesBuffer;
             for (var i = 0; i < count; ++i)
             {
@@ -74,14 +77,18 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.TerminusEst)
+        {
             casters.Add(actor);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         // check if we already have terminuses out, because he can use this spell for a diff mechanic
         if (casters.Count != 0 && spell.Action.ID == (uint)AID.TheOrder)
+        {
             casting = true;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -91,7 +98,9 @@ class TerminusEst(BossModule module) : Components.GenericAOEs(module)
             casters.Remove(caster);
             // reset for next iteration
             if (casters.Count == 0)
+            {
                 casting = false;
+            }
         }
     }
 }
@@ -118,5 +127,5 @@ class VitusQuoMessallaStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68802, NameID = 8872)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 68802, NameID = 8872)]
 public class VitusQuoMessalla(WorldState ws, Actor primary) : BossModule(ws, primary, new(-266f, -507f), new ArenaBoundsCircle(19.5f));

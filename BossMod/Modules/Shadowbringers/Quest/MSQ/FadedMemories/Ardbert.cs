@@ -59,6 +59,11 @@ public enum IconID : uint
     RotateCW = 167 // Boss
 }
 
+public enum SID : uint
+{
+    Invincibility = 671, // none->OmegaM, extra=0x0
+}
+
 class Overcome(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Overcome, new AOEShapeCone(8f, 60f.Degrees()), 2);
 class Skydrive(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Skydrive, 5f);
 class LandsOfOld(BossModule module) : Components.RaidwideCast(module, (uint)AID.LandsOfOld);
@@ -87,7 +92,10 @@ class SkyHighDrive(BossModule module) : Components.GenericRotatingAOE(module)
         if (_rotation.Count == 2 && _increment != default)
         {
             for (var i = 0; i < 2; ++i)
+            {
                 Sequences.Add(new(rect, source.Position.Quantized(), _rotation[i], _increment, _activation, 0.6f, 10, 4));
+            }
+
             _rotation.Clear();
             _increment = default;
         }
@@ -106,7 +114,9 @@ class SkyHighDrive(BossModule module) : Components.GenericRotatingAOE(module)
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID is (uint)AID.SkyHighDriveFirst or (uint)AID.SkyHighDriveRest)
+        {
             AdvanceSequence(caster.Position, spell.Rotation, WorldState.CurrentTime);
+        }
     }
 }
 
@@ -119,7 +129,9 @@ class OvercomeAllOdds(BossModule module) : Components.SimpleAOEs(module, (uint)A
     {
         base.OnCastFinished(caster, spell);
         if (NumCasts > 0)
+        {
             MaxCasts = 2;
+        }
     }
 }
 class Soulflash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Soulflash1, 4f);
@@ -149,7 +161,10 @@ class GroundbreakerExaflares(BossModule module) : Components.Exaflare(module, 6f
                 {
                     AdvanceLine(line, pos);
                     if (line.ExplosionsLeft == 0)
+                    {
                         Lines.RemoveAt(i);
+                    }
+
                     return;
                 }
             }
@@ -184,5 +199,5 @@ class ArdbertStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69311, NameID = 8258)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69311, NameID = 8258)]
 public class Ardbert(WorldState ws, Actor primary) : BossModule(ws, primary, new(-392f, 780f), new ArenaBoundsCircle(20f));

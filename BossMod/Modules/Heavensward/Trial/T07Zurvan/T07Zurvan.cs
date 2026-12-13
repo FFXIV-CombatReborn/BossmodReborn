@@ -2,71 +2,71 @@ namespace BossMod.Heavensward.Trial.T07Zurvan;
 
 public enum OID : uint
 {
-    Boss = 0x1996,
-    BossP2 = 0x1997,
-    Infinity = 0x1998,
-    ExecratedWill = 0x1999,
-    ExecratedWit = 0x199A,
-    ExecratedThew = 0x199C,
-    Helper = 0x199D,
-    ExecratedWitHelper = 0x19A,
-    PlatformE = 0x1EA28A,
-    PlatformN = 0x1EA28B,
-    PlatformW = 0x1EA28C,
-    FlamingHalberdVoidzone = 0x1EA2A4,
-    IcyVoidzone = 0x1EA2A5,
-    SouthernCrossVoidzone = 0x1EA2A6,
-    FireTower = 0x1EA2A7,
-    IceTower = 0x1EA2A8
+    Boss = 0x1996, // R=7.440
+    BossP2 = 0x1997, // R=5.270
+    Infinity = 0x1998, // R=5.270
+    ExecratedWill = 0x1999, // R=3.600
+    ExecratedWit = 0x199A, // R=3.000
+    ExecratedThew = 0x199C, // R=2.100
+    Helper = 0x199D, // R=0.500
+    ExecratedWitHelper = 0x19A, // R=0.500
+    PlatformE = 0x1EA28A, // R=2.000
+    PlatformN = 0x1EA28B, // R=2.000
+    PlatformW = 0x1EA28C, // R=2.000
+    FlamingHalberdVoidzone = 0x1EA2A4, // R=0.500
+    IcyVoidzone = 0x1EA2A5, // R=0.500
+    SouthernCrossVoidzone = 0x1EA2A6, // R=0.500
+    FireTower = 0x1EA2A7, // R=0.500
+    IceTower = 0x1EA2A8 // R=0.500
 }
 
 public enum AID : uint
 {
-    AutoAttackP2 = 872,
-    AutoAttackAdd = 6498,
-    Soar = 7689,
-    FlareStarVisual = 7710,
-    FlareStar = 7711,
-    ThePurge = 7712,
-    Sarva1 = 7713,
-    TwinSpiritFirst = 7714,
-    TwinSpiritSecond = 7715,
-    FlamingHalberd = 7716,
-    DemonicDive = 7717,
-    Sarva2 = 7719,
-    IceAndFire = 7720,
-    Ciclicle = 7723,
-    SouthernCrossVisual = 7724,
-    SouthernCross = 7725,
-    Sarva3 = 7727,
-    AhuraMazda = 7728,
-    HardThrust = 7729,
-    Berserk = 7730,
-    MeracydianMeteor = 7731,
-    Comet = 7732,
-    Tyrfing = 7735,
-    TyrfingRest = 7736,
-    FireIII = 7737,
-    MetalCutterP2 = 7738,
-    WaveCannon = 7741,
-    MetalCutterP1 = 7744,
-    InfiniteFire = 7770,
-    InfiniteIce = 7771,
-    TheSouthStar = 7772,
-    TheNorthStar = 7773,
-    BrokenSeal = 7776
+    AutoAttackP2 = 872, // BossP2->player, no cast, single-target
+    AutoAttackAdd = 6498, // ExecratedThew/ExecratedWill->player, no cast, single-target
+    Soar = 7689, // BossP2->self, 5.0s cast, single-target
+    FlareStarVisual = 7710, // Boss->self, 3.0s cast, single-target
+    FlareStar = 7711, // Helper->location, 3.6s cast, range 6 circle
+    ThePurge = 7712, // Boss->self, no cast, range 100 circle
+    Sarva1 = 7713, // BossP2->self, no cast, single-target
+    TwinSpiritFirst = 7714, // Infinity->location, 4.0s cast, width 10 rect charge
+    TwinSpiritSecond = 7715, // Infinity->location, 4.0s cast, width 10 rect charge
+    FlamingHalberd = 7716, // Helper->location, no cast, range 12 circle
+    DemonicDive = 7717, // BossP2->location, no cast, range 7 circle
+    Sarva2 = 7719, // BossP2->self, no cast, single-target
+    IceAndFire = 7720, // BossP2->self, no cast, single-target
+    Ciclicle = 7723, // BossP2->self, 5.0s cast, range 20 circle
+    SouthernCrossVisual = 7724, // BossP2->self, 3.0s cast, single-target
+    SouthernCross = 7725, // Helper->location, 3.0s cast, range 6 circle
+    Sarva3 = 7727, // BossP2->self, no cast, single-target
+    AhuraMazda = 7728, // BossP2->self, no cast, range 100 circle
+    HardThrust = 7729, // ExecratedWill->player, no cast, single-target
+    Berserk = 7730, // ExecratedWill->self, no cast, single-target
+    MeracydianMeteor = 7731, // ExecratedWit->location, 20.0s cast, range 100 circle
+    Comet = 7732, // ExecratedWitHelper->location, 2.0s cast, range 4 circle
+    Tyrfing = 7735, // BossP2->player, 3.0s cast, single-target
+    TyrfingRest = 7736, // BossP2->player, no cast, single-target
+    FireIII = 7737, // BossP2->player, no cast, range 5 circle
+    MetalCutterP2 = 7738, // BossP2->self, no cast, range 30+R ?-degree cone
+    WaveCannon = 7741, // BossP2->self, 5.0s cast, range 50+R width 10 rect
+    MetalCutterP1 = 7744, // Boss->self, no cast, range 30+R ?-degree cone
+    InfiniteFire = 7770, // Helper->player, no cast, single-target
+    InfiniteIce = 7771, // Helper->player, no cast, single-target
+    TheSouthStar = 7772, // Helper->self, no cast, range 2 circle
+    TheNorthStar = 7773, // Helper->self, no cast, range 2 circle
+    BrokenSeal = 7776 // BossP2->self, 3.0s cast, single-target
 }
 
 public enum SID : uint
 {
-    InfiniteFire = 1143,
-    InfiniteIce = 1144
+    InfiniteFire = 1143, // Helper->player, extra=0x0
+    InfiniteIce = 1144 // Helper->player, extra=0x0
 }
 
 public enum IconID : uint
 {
-    FlamingHalberd = 44,
-    DemonicDive = 62
+    FlamingHalberd = 44, // player->self
+    DemonicDive = 62 // player->self
 }
 
 sealed class MetalCutterP1(BossModule module) : Components.Cleave(module, (uint)AID.MetalCutterP1, new AOEShapeCone(37.4f, 45f.Degrees()));
@@ -87,7 +87,9 @@ sealed class FlamingHalberd(BossModule module) : Components.SpreadFromIcon(modul
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.FlamingHalberd)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -99,8 +101,13 @@ abstract class ZurvanVoidzone(BossModule module, float radius, uint oid) : Compo
         var count = zones.Count;
         List<Actor> res = [];
         for (var i = 0; i < count; ++i)
+        {
             if (zones[i].EventState != 7)
+            {
                 res.Add(zones[i]);
+            }
+        }
+
         return res;
     }
 }
@@ -119,7 +126,10 @@ sealed class Platforms(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (state != 0x00040008u)
+        {
             return;
+        }
+
         Angle? dir = actor.OID switch
         {
             (uint)OID.PlatformE => 90f.Degrees(),
@@ -128,13 +138,17 @@ sealed class Platforms(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (dir is Angle d)
+        {
             _aoes.Add(new(_shape, Arena.Center, d, WorldState.FutureTime(5d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.ThePurge)
+        {
             _aoes.Clear();
+        }
     }
 }
 
@@ -149,20 +163,30 @@ sealed class BrokenSeal(BossModule module) : BossComponent(module)
     {
         var towers = Towers(actor);
         if (towers == null)
+        {
             return;
+        }
+
         var active = false;
         var count = towers.Count;
         for (var i = 0; i < count; ++i)
         {
             var t = towers[i];
             if (t.EventState == 7)
+            {
                 continue;
+            }
+
             active = true;
             if (actor.Position.InCircle(t.Position, 2f))
+            {
                 return;
+            }
         }
         if (active)
+        {
             hints.Add("Soak the tower!");
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -176,8 +200,12 @@ sealed class BrokenSeal(BossModule module) : BossComponent(module)
     {
         var count = towers.Count;
         for (var i = 0; i < count; ++i)
+        {
             if (towers[i].EventState != 7)
+            {
                 Arena.AddCircleUnfilled(towers[i].Position, 2f, safe ? Colors.Safe : Colors.Danger, 2f);
+            }
+        }
     }
 }
 

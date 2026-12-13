@@ -5,7 +5,7 @@ sealed class LightningBolt(BossModule module) : Components.SimpleAOEs(module, (u
 sealed class BoltsFromTheBlue(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.BoltsFromTheBlue, (uint)AID.BoltsFromTheBlueAOE, 1d);
 sealed class DestructiveStrike(BossModule module) : Components.BaitAwayCast(module, (uint)AID.DestructiveStrike, new AOEShapeCone(13f, 60f.Degrees()), endsOnCastEvent: true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 866u, NameID = 11274u, SortOrder = 2, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 866u, NameID = 11274u, SortOrder = 2, PlanLevel = 90)]
 public sealed class A10RhalgrEmissary : BossModule
 {
     public A10RhalgrEmissary(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

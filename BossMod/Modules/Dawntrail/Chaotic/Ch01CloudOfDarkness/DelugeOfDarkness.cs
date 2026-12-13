@@ -74,7 +74,10 @@ sealed class Phase2InnerCells(BossModule module) : Components.GenericAOEs(module
         //   11 13 14 15 1C 1B 1A 18
         //      12             19
         if (index is < 0x03 or > 0x1E)
+        {
             return;
+        }
+
         _breakTime[index - 3] = state switch
         {
             0x00200010u => WorldState.FutureTime(44d),
@@ -128,7 +131,9 @@ sealed class Phase2InnerCells(BossModule module) : Components.GenericAOEs(module
             {
                 var index = CellIndex(x, y);
                 if (index >= 0)
+                {
                     map[index] = (x, y);
+                }
             }
         }
         return map;

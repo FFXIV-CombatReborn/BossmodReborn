@@ -86,6 +86,8 @@ public sealed class FTB3MarbleDragon(WorldState ws, Actor primary) : BossModule(
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         if (PrimaryActor.FindStatus((uint)SID.Invincibility) == null)
+        {
             Arena.Actor(PrimaryActor);
+        }
     }
 }

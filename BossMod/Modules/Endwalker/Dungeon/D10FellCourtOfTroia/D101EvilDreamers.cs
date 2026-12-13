@@ -37,11 +37,16 @@ sealed class UniteMare3(BossModule module) : Components.GenericAOEs(module)
         var dreamers = Module.Enemies((uint)OID.EvilDreamer3);
         var count = dreamers.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         for (var i = 0; i < count; ++i)
         {
             if (dreamers[i].IsDead)
+            {
                 return CollectionsMarshal.AsSpan(_aoes);
+            }
         }
         return [];
     }
@@ -108,7 +113,9 @@ public sealed class D101EvilDreamers(WorldState ws, Actor primary) : BossModule(
         {
             var enemy = enemies[i];
             if (enemy.InCombat)
+            {
                 return true;
+            }
         }
         return false;
     }

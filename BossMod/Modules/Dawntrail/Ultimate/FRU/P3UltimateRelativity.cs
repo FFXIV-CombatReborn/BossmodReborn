@@ -36,7 +36,9 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
         {
             var r = LaserRotations[i];
             if (r.origin.Position.AlmostEqual(pos, 1f))
+            {
                 return r.rotation;
+            }
         }
         return default;
     }
@@ -44,7 +46,9 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (States[slot].RewindOrder == 0)
+        {
             return;
+        }
 
         var isSupport = actor.Class.IsSupport();
         var hintBuilder = new StringBuilder();
@@ -59,6 +63,13 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
         }
 
         hints.Add(hintBuilder.ToString(), false);
+
+        if (_config.UseNAUR && States[slot].AssignedDir != default && NumCasts < 6)
+        {
+            var rel = (int)MathF.Round((Angle.FromDirection(States[slot].AssignedDir) - Angle.FromDirection(_relNorth)).Normalized().Deg / 45f) & 7;
+            string[] names = ["N", "NW", "W", "SW", "S", "SE", "E", "NE"];
+            hints.Add($"NAUR: your spot is relative {names[rel]} (top of the yellow Y is north)", false);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
@@ -83,14 +94,21 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
                         {
                             var (i, p) = party[j];
                             if (i == slot)
+                            {
                                 continue;
+                            }
+
                             var avoidRadius = avoidBlizzard && States[i].HaveDarkBlizzard ? 12f : 8f;
                             hints.AddForbiddenZone(new SDCircle(p.Position, avoidRadius));
                         }
                         var lasers = Module.FindComponent<P3UltimateRelativitySinboundMeltdownAOE>();
                         if (lasers != null)
+                        {
                             foreach (var laser in lasers.ActiveAOEs(slot, actor))
+                            {
                                 hints.AddForbiddenZone(laser.Shape.Distance(laser.Origin, laser.Rotation), laser.Activation);
+                            }
+                        }
                     }
                     break;
                 case RangeHintLaser:
@@ -152,12 +170,18 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
             case (uint)SID.SpellInWaitingDarkEruption:
                 slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     States[slot].HaveDarkEruption = true;
+                }
+
                 break;
             case (uint)SID.SpellInWaitingReturn:
                 slot = Raid.FindSlot(actor.InstanceID);
                 if (slot >= 0)
+                {
                     States[slot].RewindOrder = (status.ExpireAt - WorldState.CurrentTime).TotalSeconds < 20 ? 1 : 2;
+                }
+
                 break;
             case (uint)SID.DelightsHourglassRotation:
                 var rot = status.Extra switch
@@ -167,7 +191,10 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
                     _ => default
                 };
                 if (rot != default)
+                {
                     LaserRotations.Add((actor, rot, status.ExpireAt));
+                }
+
                 break;
             case (uint)SID.Return:
                 slot = Raid.FindSlot(actor.InstanceID);
@@ -198,7 +225,9 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
         {
             _relNorth += source.Position - Arena.Center;
             if (++_numYellowTethers == 3)
+            {
                 InitAssignments();
+            }
         }
     }
 
@@ -215,19 +244,25 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
     {
         // determine who flexes
         Span<(int slot, int prio)> eastFlex = [(-1, -1), (-1, -1)]; // [support, dd]
-        foreach (var (slot, group) in _config.P3UltimateRelativityAssignment.Resolve(Raid))
+        foreach (var (slot, group) in _config.UltimateRelativityAssignment.Resolve(Raid))
         {
             var player = Raid[slot];
             if (player == null)
+            {
                 continue;
+            }
 
             var isSupport = player.Class.IsSupport();
             if (States[slot].FireOrder != (isSupport ? 3 : 1))
+            {
                 continue; // fixed assignment
+            }
 
             ref var flex = ref eastFlex[isSupport ? 0 : 1];
             if (group > flex.prio)
+            {
                 flex = (slot, group);
+            }
         }
 
         // calculate positions
@@ -236,7 +271,9 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
         {
             var player = Raid[i];
             if (player == null)
+            {
                 continue;
+            }
 
             ref var state = ref States[i];
             var isSupport = player.Class.IsSupport();
@@ -299,7 +336,10 @@ sealed class P3UltimateRelativity(BossModule module) : Components.CastCounter(mo
         var assignedDir = States[slot].AssignedDir;
         var safespot = Arena.Center + range * assignedDir;
         if (IsBaitingLaser(States[slot], NumCasts) && LaserRotationAt(safespot) is var rot && rot != default)
+        {
             safespot += 1.5f * (Angle.FromDirection(assignedDir) - 4.5f * rot).ToDirection();
+        }
+
         return safespot;
     }
 }
@@ -314,11 +354,17 @@ sealed class P3UltimateRelativityDarkFireUnholyDarkness(BossModule module) : Com
         {
             case (uint)SID.SpellInWaitingUnholyDarkness:
                 if ((status.ExpireAt - WorldState.CurrentTime).TotalSeconds < 10d)
+                {
                     AddStack(actor, status.ExpireAt);
+                }
+
                 break;
             case (uint)SID.SpellInWaitingDarkFire:
                 if ((status.ExpireAt - WorldState.CurrentTime).TotalSeconds < 10d)
+                {
                     AddSpread(actor, status.ExpireAt);
+                }
+
                 break;
         }
     }
@@ -353,7 +399,9 @@ sealed class P3UltimateRelativitySinboundMeltdownBait(BossModule module) : Compo
         for (var i = 0; i < baits.Length; ++i)
         {
             if (IsClippedBy(actor, ref baits[i]))
+            {
                 return true;
+            }
         }
         return false;
     }
@@ -361,7 +409,9 @@ sealed class P3UltimateRelativitySinboundMeltdownBait(BossModule module) : Compo
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
 
         var shouldBait = (_rel?.States[slot].LaserOrder ?? 0) == CurrentOrder;
         var baitIndex = CurrentBaits.FindIndex(b => b.Target == actor);
@@ -372,7 +422,9 @@ sealed class P3UltimateRelativitySinboundMeltdownBait(BossModule module) : Compo
         }
 
         if (IsClippedByOthers(actor))
+        {
             hints.Add("GTFO from baited aoe!");
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // handled by main component
@@ -455,7 +507,10 @@ sealed class P3UltimateRelativitySinboundMeltdownAOE(BossModule module) : Compon
             case (uint)AID.UltimateRelativitySinboundMeltdownAOEFirst:
                 var rot = _rel?.LaserRotationAt(caster.Position) ?? default;
                 for (var i = 1; i < 10; ++i)
+                {
                     _aoes.Add(new(_shape, caster.Position, spell.Rotation + i * rot, WorldState.FutureTime(i + 1d)));
+                }
+
                 break;
             case (uint)AID.UltimateRelativitySinboundMeltdownAOERest:
                 ++NumCasts;
@@ -472,7 +527,10 @@ sealed class P3UltimateRelativitySinboundMeltdownAOE(BossModule module) : Compon
                     }
                 }
                 if (count != 1)
+                {
                     ReportError($"Unexpected aoe at {caster.Position} -> {spell.Rotation}");
+                }
+
                 break;
         }
     }
@@ -489,7 +547,10 @@ sealed class P3UltimateRelativityDarkBlizzard(BossModule module) : Components.Ge
     {
         var count = _sources.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = new AOEInstance[count];
         for (var i = 0; i < count; ++i)
         {

@@ -16,7 +16,7 @@ public enum AID : uint
 
 class AerialBombardment(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AerialBombardment, 12);
 
-class GWarrior(BossModule module) : QuestBattle.RotationModule<SapphireWeapon>(module);
+class GWarrior(BossModule module) : QuestBattle.UnmanagedRotationComponent<SapphireWeapon>(module);
 
 class GuidanceSystemStates : StateMachineBuilder
 {
@@ -28,13 +28,15 @@ class GuidanceSystemStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69431, NameID = 9461)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.Quest, GroupID = 69431, NameID = 9461)]
 public class GuidanceSystem(WorldState ws, Actor primary) : SleepNowInSapphireSharedBounds(ws, primary)
 {
     protected override void CalculateModuleAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (actor.FindStatus((uint)Roleplay.SID.PyreticBooster) == null)
+        {
             hints.ActionsToExecute.Push(ActionID.MakeSpell(Roleplay.AID.PyreticBooster), actor, ActionQueue.Priority.Medium);
+        }
     }
 }
 

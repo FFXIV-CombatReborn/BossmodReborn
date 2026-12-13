@@ -15,7 +15,9 @@ sealed class Hieroglyphika(BossModule module) : Components.GenericAOEs(module, (
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.Bind)
+        {
             BindsAssigned = true;
+        }
     }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)

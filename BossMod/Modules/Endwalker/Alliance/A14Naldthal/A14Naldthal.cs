@@ -10,7 +10,7 @@ sealed class SoulVessel(BossModule module) : Components.Adds(module, (uint)OID.S
 sealed class Twingaze(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Twingaze, new AOEShapeCone(60f, 15f.Degrees()));
 sealed class MagmaticSpell(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.MagmaticSpellAOE, 6f, 8, 24);
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "Malediktus", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 866, NameID = 11286, SortOrder = 6, PlanLevel = 90)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 866, NameID = 11286, SortOrder = 6, PlanLevel = 90)]
 public sealed class A14Naldthal : BossModule
 {
     public A14Naldthal(WorldState ws, Actor primary) : this(ws, primary, BuildArena()) { }

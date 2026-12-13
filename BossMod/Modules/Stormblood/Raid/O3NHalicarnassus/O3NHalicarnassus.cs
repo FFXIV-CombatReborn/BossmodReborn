@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x1E14, // R0.5
     SoulReaper = 0x1E15, // R2.0
     GreatDragon = 0x1E16, // R6.0
-    Helper = 0x186D
+    Helper = 0x186D // R=1.200 observed
 }
 
 public enum AID : uint

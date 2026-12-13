@@ -10,7 +10,10 @@ sealed class SeasonsOfTheFleeting(BossModule module) : Components.GenericAOEs(mo
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var max = count > 8 ? 8 : count;
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (max > 4)

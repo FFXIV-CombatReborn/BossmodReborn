@@ -899,11 +899,31 @@ public sealed class ReplayParserLog : IDisposable
             var r = bi.RawReader;
             var mask = r.ReadByte();
             var hpmp = bi.LastHPMP.GetValueOrDefault(id);
-            if ((mask & (1 << 0)) != 0) hpmp.CurHP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
-            if ((mask & (1 << 1)) != 0) hpmp.MaxHP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
-            if ((mask & (1 << 2)) != 0) hpmp.Shield = (uint)ReplayBinaryCodec.ReadVarUInt(r);
-            if ((mask & (1 << 3)) != 0) hpmp.CurMP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
-            if ((mask & (1 << 4)) != 0) hpmp.MaxMP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
+            if ((mask & (1 << 0)) != 0)
+            {
+                hpmp.CurHP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
+            }
+
+            if ((mask & (1 << 1)) != 0)
+            {
+                hpmp.MaxHP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
+            }
+
+            if ((mask & (1 << 2)) != 0)
+            {
+                hpmp.Shield = (uint)ReplayBinaryCodec.ReadVarUInt(r);
+            }
+
+            if ((mask & (1 << 3)) != 0)
+            {
+                hpmp.CurMP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
+            }
+
+            if ((mask & (1 << 4)) != 0)
+            {
+                hpmp.MaxMP = (uint)ReplayBinaryCodec.ReadVarUInt(r);
+            }
+
             bi.LastHPMP[id] = hpmp;
             return new(id, hpmp);
         }
@@ -1067,7 +1087,10 @@ public sealed class ReplayParserLog : IDisposable
         var iid = _input.ReadULong(true);
         var cs = _version >= 15 && _input.ReadBool();
         if (_version is >= 15 and < 31)
+        {
             _input.ReadString(); // member name, not stored here anymore (just look them up in worldstate)
+        }
+
         return new(slot, new(cid, iid, cs));
     }
     private PartyState.OpModify ParsePartyLeave() => new(_input.ReadInt(), new(0, 0, false));

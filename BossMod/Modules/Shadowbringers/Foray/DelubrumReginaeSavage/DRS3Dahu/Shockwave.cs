@@ -9,7 +9,10 @@ sealed class Shockwave(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         for (var i = 0; i < count; ++i)
         {
@@ -17,11 +20,16 @@ sealed class Shockwave(BossModule module) : Components.GenericAOEs(module)
             if (i == 0)
             {
                 if (count > 1)
+                {
                     aoe.Color = Colors.Danger;
+                }
+
                 aoe.Risky = true;
             }
             else
+            {
                 aoe.Risky = false;
+            }
         }
         return aoes;
     }
@@ -39,6 +47,8 @@ sealed class Shockwave(BossModule module) : Components.GenericAOEs(module)
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID is (uint)AID.LeftSidedShockwaveFirst or (uint)AID.RightSidedShockwaveFirst or (uint)AID.LeftSidedShockwaveSecond or (uint)AID.RightSidedShockwaveSecond)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }

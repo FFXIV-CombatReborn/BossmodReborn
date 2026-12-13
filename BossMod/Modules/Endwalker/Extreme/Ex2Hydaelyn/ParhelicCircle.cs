@@ -16,13 +16,17 @@ sealed class ParhelicCircle(BossModule module) : Components.GenericAOEs(module)
             var dir = c + 17f * actor.Rotation.ToDirection();
             _aoes.Add(new(_circle, c.Quantized(), default, activation));
             for (var i = 1; i < 7; ++i)
+            {
                 _aoes.Add(new(_circle, WPos.RotateAroundOrigin(i * 60f, c, dir.Quantized()), default, activation));
+            }
         }
         else if (oid == (uint)OID.RefulgenceTriangle)
         {
             var dir = c + 8f * actor.Rotation.ToDirection();
             for (var i = 1; i < 4; ++i)
+            {
                 _aoes.Add(new(_circle, WPos.RotateAroundOrigin(-60f + i * 120f, c, dir.Quantized()), default, activation));
+            }
         }
     }
 

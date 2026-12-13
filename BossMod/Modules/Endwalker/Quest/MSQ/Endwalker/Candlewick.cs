@@ -7,7 +7,9 @@ sealed class Candlewick(BossModule module) : Components.ConcentricAOEs(module, _
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.CandlewickPointBlank)
+        {
             AddSequence(spell.LocXZ, Module.CastFinishAt(spell, 2f));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

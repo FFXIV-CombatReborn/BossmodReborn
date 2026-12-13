@@ -9,7 +9,9 @@ sealed class PredaceousPounce(BossModule module) : Components.GenericAOEs(module
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var aoes = CollectionsMarshal.AsSpan(_aoes);
         if (count >= 3)
@@ -33,7 +35,9 @@ sealed class PredaceousPounce(BossModule module) : Components.GenericAOEs(module
                 SortHelpers.SortAOEByActivation(_aoes);
                 var aoes = CollectionsMarshal.AsSpan(_aoes);
                 for (var i = 0; i < count; ++i)
+                {
                     aoes[i].Activation = WorldState.FutureTime(13.5d + i * 0.5d);
+                }
             }
         }
         switch (spell.Action.ID)
@@ -61,6 +65,7 @@ sealed class PredaceousPounce(BossModule module) : Components.GenericAOEs(module
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0)
+        {
             switch (spell.Action.ID)
             {
                 case (uint)AID.PredaceousPounceCharge1:
@@ -70,5 +75,6 @@ sealed class PredaceousPounce(BossModule module) : Components.GenericAOEs(module
                     _aoes.RemoveAt(0);
                     break;
             }
+        }
     }
 }

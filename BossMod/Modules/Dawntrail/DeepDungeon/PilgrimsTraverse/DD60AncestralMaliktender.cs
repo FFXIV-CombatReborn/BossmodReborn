@@ -35,6 +35,12 @@ public enum AID : uint
     TwoStoneMarch = 44863, // AncestralMaliktender->self, 14.0s cast, single-target
 }
 
+public enum IconID : uint
+{
+    TurnRight = 167, // Boss->self
+    TurnLeft = 168, // Boss->self
+}
+
 sealed class SeveralThousandNeedles : Components.SimpleAOEs
 {
     public SeveralThousandNeedles(BossModule module) : base(module, (uint)AID.SeveralThousandNeedles1, new AOEShapeRect(10f, 5f), 6)

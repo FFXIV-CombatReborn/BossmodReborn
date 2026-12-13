@@ -7,7 +7,9 @@ sealed class UnrelentingAnguish(BossModule module) : Components.Voidzone(module,
         var enemies = module.Enemies((uint)OID.AratamaForce);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -15,7 +17,9 @@ sealed class UnrelentingAnguish(BossModule module) : Components.Voidzone(module,
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -35,7 +39,10 @@ sealed class OminousWind(BossModule module) : BossComponent(module)
             {
                 ref readonly var p = ref party[i];
                 if (p.Item1 == slot)
+                {
                     continue;
+                }
+
                 if (Targets[i] && p.Item2.Position.InCircle(actor.Position, 6f))
                 {
                     hints.Add("GTFO from other bubble!");
@@ -96,7 +103,9 @@ sealed class VacuumClaw(BossModule module) : Components.Voidzone(module, 12f, Ge
         var enemies = module.Enemies((uint)OID.VacuumClaw);
         var count = enemies.Count;
         if (count == 0)
+        {
             return [];
+        }
 
         var voidzones = new Actor[count];
         var index = 0;
@@ -104,7 +113,9 @@ sealed class VacuumClaw(BossModule module) : Components.Voidzone(module, 12f, Ge
         {
             var z = enemies[i];
             if (!z.IsDead)
+            {
                 voidzones[index++] = z;
+            }
         }
         return voidzones[..index];
     }
@@ -112,7 +123,11 @@ sealed class VacuumClaw(BossModule module) : Components.Voidzone(module, 12f, Ge
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.VacuumClaw)
+        {
             if (++NumCasts == 13 * GetVoidzones(Module).Length) // 1-3 voidzones depending on player count
+            {
                 Active = false;
+            }
+        }
     }
 }

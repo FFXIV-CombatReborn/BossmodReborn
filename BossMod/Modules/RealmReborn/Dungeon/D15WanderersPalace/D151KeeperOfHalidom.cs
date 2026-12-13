@@ -25,14 +25,22 @@ class InhaleGoobbuesGrief(BossModule module) : Components.GenericAOEs(module)
 
     private static readonly AOEShapeCone _shapeInhale = new(22.85f, 45f.Degrees());
     private static readonly AOEShapeCircle _shapeGrief = new(8.85f);
+    private readonly List<AOEInstance> _aoes = [with(2)];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        var aoes = new List<AOEInstance>(2);
-        if (_showInhale)
-            aoes.Add(new(_shapeInhale, Module.PrimaryActor.CastInfo!.LocXZ, Module.PrimaryActor.CastInfo.Rotation, Module.CastFinishAt(Module.PrimaryActor.CastInfo)));
+        var aoes = _aoes;
+        aoes.Clear();
+        if (_showInhale && Module.PrimaryActor.CastInfo is ActorCastInfo cast)
+        {
+            aoes.Add(new(_shapeInhale, cast.LocXZ, cast.Rotation, Module.CastFinishAt(cast)));
+        }
+
         if (_showGrief)
+        {
             aoes.Add(new(_shapeGrief, Module.PrimaryActor.Position, default, _griefActivation));
+        }
+
         return CollectionsMarshal.AsSpan(aoes);
     }
 
@@ -77,5 +85,5 @@ class D151KeeperOfHalidomStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Verified, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 10, NameID = 1548)]
+[ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 10, NameID = 1548)]
 public class D151KeeperOfHalidom(WorldState ws, Actor primary) : BossModule(ws, primary, new(125f, 108f), new ArenaBoundsSquare(20f));

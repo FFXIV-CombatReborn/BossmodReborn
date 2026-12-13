@@ -19,13 +19,19 @@ sealed class MustardBomb(BossModule module) : Components.UniformStackSpread(modu
                 var wantTether = actor.Role == Role.Tank;
                 var hasTether = _bombTargets[slot];
                 if (wantTether != hasTether)
+                {
                     hints.Add(wantTether ? "Grab tether!" : "Pass tether!");
+                }
+
                 break;
             case Mechanic.Nisi:
                 var wantNisi = !_forbidden[slot];
                 var hasNisi = _bombTargets[slot];
                 if (wantNisi != hasNisi)
+                {
                     hints.Add(wantNisi ? "Grab nisi!" : "Pass nisi!");
+                }
+
                 break;
         }
     }
@@ -42,8 +48,12 @@ sealed class MustardBomb(BossModule module) : Components.UniformStackSpread(modu
         base.DrawArenaForeground(pcSlot, pc);
 
         if (CurMechanic == Mechanic.Tethers && _tetherTarget != null)
+        {
             foreach (var (_, p) in Raid.WithSlot(false, true, true).IncludedInMask(_bombTargets))
+            {
                 Arena.AddLine(_tetherTarget.Position, p.Position);
+            }
+        }
     }
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -63,7 +73,9 @@ sealed class MustardBomb(BossModule module) : Components.UniformStackSpread(modu
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.MustardBomb)
+        {
             _bombTargets[Raid.FindSlot(source.InstanceID)] = false;
+        }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)

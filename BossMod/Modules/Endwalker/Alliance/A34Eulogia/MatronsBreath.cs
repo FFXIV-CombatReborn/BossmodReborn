@@ -26,7 +26,9 @@ sealed class MatronsBreath(BossModule module) : Components.GenericAOEs(module)
             _ => null
         };
         if (safezone != null)
+        {
             _flowers.Add(new(_shape, safezone.Position, default, WorldState.FutureTime(11d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

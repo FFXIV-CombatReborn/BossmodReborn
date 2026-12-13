@@ -13,61 +13,61 @@ public enum OID : uint
     PeaseblossomGiant = 0x27EA,
     PuckGiant = 0x27EB,
     SpiritOfWood = 0x27EC,
-    RootGrowth = 0x1EABE4,
-    WaterPuddles = 0x1EABE5,
-    WaterPuddlesBurst = 0x1E9E3C
+    RootGrowth = 0x1EABE4, // R0.500, x?, EventObj type
+    WaterPuddles = 0x1EABE5, // R0.500, x?, EventObj type puddle counter for summoning spirit of dew
+    WaterPuddlesBurst = 0x1E9E3C // R0.500, x?, EventObj type : if spirit of dew happens these take over as puddles.
 }
 
 public enum AID : uint
 {
-    AutoAttack = 872,
+    AutoAttack = 872, // attack, single-target
     AutoAttackPeaseblossomGiant = 18058,
     AutoAttackPuckGiant = 18059,
 
-    ThunderRune = 15657,
-    ThunderRuneFinal = 16170,
-    FrostRuneVisual = 15658,
-    FrostRune = 15659,
-    FaeLight = 15660,
-    FaeLightRepeat = 15661,
-    GrowthRune = 15662,
+    ThunderRune = 15657, // tethered bait
+    ThunderRuneFinal = 16170, // Thunder Rune, 6y circle
+    FrostRuneVisual = 15658, // Frost Rune, 3.0s base cast, single-target
+    FrostRune = 15659, // 10y circle
+    FaeLight = 15660, // Fae Light, 5.0s base cast, single-target
+    FaeLightRepeat = 15661, // Fae Light, 10y cone
+    GrowthRune = 15662, // Titania->self, 3.0s cast, single-target : Cast for woodsEmbrace cross
     WoodsEmbrace = 15663,
-    MidsummerNightsDream = 15664,
-    BeingMortalVisual = 15666,
-    BeingMortal = 15667,
-    Peasebomb = 15668,
-    Pease = 15669,
-    HardSwipe = 15670,
-    Pummel = 15671,
-    LeafstormVisual = 15672,
-    Leafstorm = 15673,
-    PucksCaprice = 15674,
-    Wallop = 15675,
-    LoveInIdleness = 15677,
-    LeafstormGiantVisual = 15678,
-    PeasebombGiant = 15679,
-    WarAndPease = 15680,
-    PucksBreath = 15681,
-    PucksRebukeVisual = 15682,
-    PucksRebukeCenter = 15683,
-    PucksRebuke = 15684,
-    MistRune = 15685,
-    SpringShower = 15686,
-    FlameRune = 15687,
-    FlameHammer = 15688,
-    LeafstormGiant = 15689,
-    DivinationRune = 15690,
-    BrightSabbath = 15691,
-    PhantomRuneCircle = 15692,
-    PhantomRuneDonut = 15693,
-    GentleBreeze = 16258,
-    WhisperingWind = 16610,
-    Uplift = 16926
+    MidsummerNightsDream = 15664, // Titania->self, 4.0s cast, single-target : Arena change? Does size change TODO
+    BeingMortalVisual = 15666, // Being Mortal, 4.0s base cast, single-target
+    BeingMortal = 15667, // raidwide cast
+    Peasebomb = 15668, // Peaseblossom->self, 5.0s cast, single-target : spread markers with pease 6circle?
+    Pease = 15669, // spread on cast targets
+    HardSwipe = 15670, // Hard Swipe, 4.0s base cast, single-target
+    Pummel = 15671, // Pummel, 4.0s base cast, single-target
+    LeafstormVisual = 15672, // Mustardseed->self, 2.5s cast, single-target
+    Leafstorm = 15673, // Leafstorm, 3.0s base cast, 50y cone
+    PucksCaprice = 15674, // raidwide cast
+    Wallop = 15675, // 20y line, 5y wide
+    LoveInIdleness = 15677, // Titania->self, 4.0s cast, single-target : Revive the trees and make them giant.
+    LeafstormGiantVisual = 15678, // Leafstorm, 4.5s base cast, single-target
+    PeasebombGiant = 15679, // PeaseblossomGiant->self, 5.0s cast, single-target
+    WarAndPease = 15680, // spread on cast targets
+    PucksBreath = 15681, // stack on cast target
+    PucksRebukeVisual = 15682, // PuckGiant->self, no cast, single-target
+    PucksRebukeCenter = 15683, // 5y circle
+    PucksRebuke = 15684, // Puck's Rebuke, 5.0s base cast, 60y circle
+    MistRune = 15685, // Titania->self, 3.0s cast, single-target
+    SpringShower = 15686, // raidwide cast
+    FlameRune = 15687, // Titania->self, 3.0s cast, single-target : Flame stack cast marker for Flamehammer probable
+    FlameHammer = 15688, // stack marker
+    LeafstormGiant = 15689, // Leafstorm, 5.0s base cast, 50y cone
+    DivinationRune = 15690, // baited AoE
+    BrightSabbath = 15691, // raidwide cast
+    PhantomRuneCircle = 15692, // 10y circle
+    PhantomRuneDonut = 15693, // 5–60y donut
+    GentleBreeze = 16258, // 60y line, 4y wide
+    WhisperingWind = 16610, // raidwide cast
+    Uplift = 16926 // spread on cast targets
 }
 
 public enum IconID : uint
 {
-    FlameRune = 62,
+    FlameRune = 62, // stack marker
     Pease = 139
 }
 
@@ -75,7 +75,7 @@ public enum TetherID : uint
 {
     ChainOfBrambles = 12,
     Vulnerability = 14,
-    ThunderRune = 84
+    ThunderRune = 84 // tethered bait
 }
 
 sealed class BrightSabbath(BossModule module) : Components.RaidwideCast(module, (uint)AID.BrightSabbath);
@@ -109,17 +109,24 @@ sealed class ChainOfBrambles(BossModule module) : BossComponent(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID == (uint)TetherID.ChainOfBrambles && WorldState.Actors.Find(tether.Target) is Actor target)
+        {
             _chains.Add((source, target));
+        }
     }
 
     public override void OnUntethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID != (uint)TetherID.ChainOfBrambles)
+        {
             return;
+        }
+
         for (var i = _chains.Count - 1; i >= 0; --i)
         {
             if (_chains[i].Item1 == source)
+            {
                 _chains.RemoveAt(i);
+            }
         }
     }
 
@@ -129,9 +136,14 @@ sealed class ChainOfBrambles(BossModule module) : BossComponent(module)
         {
             var (a, b) = _chains[i];
             if (a == actor)
+            {
                 return b;
+            }
+
             if (b == actor)
+            {
                 return a;
+            }
         }
         return null;
     }
@@ -139,19 +151,25 @@ sealed class ChainOfBrambles(BossModule module) : BossComponent(module)
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (Partner(actor) is Actor p)
+        {
             hints.Add("Run away from your partner to break the chain!", (p.Position - actor.Position).LengthSq() < BreakDistance * BreakDistance);
+        }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (Partner(actor) is Actor p)
+        {
             hints.AddForbiddenZone(new SDCircle(p.Position, BreakDistance));
+        }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         if (Partner(pc) is Actor p)
+        {
             Arena.AddLine(pc.Position, p.Position, Colors.Danger);
+        }
     }
 }
 
@@ -160,7 +178,10 @@ sealed class WoodsEmbrace(BossModule module) : Components.GenericBaitAway(module
     public override void OnActorEAnim(Actor actor, uint state)
     {
         if (actor.OID != (uint)OID.RootGrowth)
+        {
             return;
+        }
+
         if (state == 0x00010002u)
         {
             CurrentBaits.Add(new(actor, actor, new AOEShapeCross(10f, 3f)));
@@ -176,12 +197,17 @@ sealed class WoodsEmbrace(BossModule module) : Components.GenericBaitAway(module
     public override void Update()
     {
         if (CurrentBaits.Count == 0)
+        {
             return;
+        }
+
         var roots = Module.Enemies((uint)OID.RootGrowth);
         for (var i = 0; i < roots.Count; ++i)
         {
             if (!roots[i].IsDead)
+            {
                 return;
+            }
         }
         CurrentBaits.Clear();
     }
@@ -192,15 +218,21 @@ sealed class WaterTowers(BossModule module) : Components.GenericTowers(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.WaterPuddles)
+        {
             Towers.Add(new(actor.Position, 5f, 1, 2));
+        }
         else if (actor.OID == (uint)OID.WaterPuddlesBurst)
+        {
             Towers.Clear();
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.MistRune)
+        {
             Towers.Clear();
+        }
     }
 }
 

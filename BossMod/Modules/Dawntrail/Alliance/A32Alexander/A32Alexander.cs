@@ -88,7 +88,9 @@ class Electrify(BossModule module) : Components.GenericAOEs(module)
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if ((TetherID)tether.ID == TetherID.Electrify)
+        {
             _tethers.Add(new(_circle, source.Position, default, WorldState.FutureTime(9)));
+        }
     }
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
@@ -104,7 +106,7 @@ class Electrify(BossModule module) : Components.GenericAOEs(module)
 }
 sealed class DivineBolt(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeRect(60f, 3f), (uint)IconID.DivineBolt, (uint)AID.DivineBolt1, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "The Combat Reborn Team, HerStolenLight, Xan", PrimaryActorOID = (uint)OID.AlexanderResurrected, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1117u, NameID = 14529u)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - HerStolenLight, LTS)", PrimaryActorOID = (uint)OID.AlexanderResurrected, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1117u, NameID = 14529u)]
 public sealed class A32Alexander(WorldState ws, Actor primary) : BossModule(ws, primary, new(0f, 360f), new ArenaBoundsSquare(25f))
 {
     public override bool ShouldPrioritizeAllEnemies => true;

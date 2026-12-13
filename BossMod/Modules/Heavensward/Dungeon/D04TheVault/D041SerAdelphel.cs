@@ -59,18 +59,28 @@ sealed class BrightSphere(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe;
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -78,13 +88,17 @@ sealed class BrightSphere(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.BrightSphere)
+        {
             _aoes.Add(new(circle, actor.Position.Quantized(), default, WorldState.FutureTime(4.6d)));
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.BrightFlare)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 }
 
@@ -106,18 +120,28 @@ sealed class ShiningBlade(BossModule module) : Components.GenericAOEs(module)
     {
         var count = _aoes.Count;
         if (count == 0)
+        {
             return [];
+        }
+
         var aoesLen = count;
         if (_aoesBuffer.Length < aoesLen)
+        {
             _aoesBuffer = new AOEInstance[aoesLen];
+        }
+
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
             var aoe = _aoes[i];
             if (i == 0)
+            {
                 aoes[i] = count > 1 ? aoe with { Color = Colors.Danger } : aoe;
+            }
             else
+            {
                 aoes[i] = aoe;
+            }
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -125,25 +149,37 @@ sealed class ShiningBlade(BossModule module) : Components.GenericAOEs(module)
     public override void OnActorNpcYell(Actor actor, ushort id)
     {
         if (id != 2523)
+        {
             return;
+        }
 
         var primary = Module.PrimaryActor.Position;
         var activationTimes = GetActivationTimes(WorldState.FutureTime(0.08f));
         var center = Arena.Center;
         if (primary.InCone(center, a90, a60))
+        {
             AddAOEs(primary, west, south, north, east, activationTimes);
+        }
         else if (primary.InCone(center, am90, a60))
+        {
             AddAOEs(primary, east, north, south, west, activationTimes);
+        }
         else if (primary.InCone(center, a180, a60))
+        {
             AddAOEs(primary, south, east, west, north, activationTimes);
+        }
         else if (primary.InCone(center, (Angle)default, a60))
+        {
             AddAOEs(primary, north, west, east, south, activationTimes);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (_aoes.Count != 0 && spell.Action.ID == (uint)AID.ShiningBlade)
+        {
             _aoes.RemoveAt(0);
+        }
     }
 
     private static List<DateTime> GetActivationTimes(DateTime activation)

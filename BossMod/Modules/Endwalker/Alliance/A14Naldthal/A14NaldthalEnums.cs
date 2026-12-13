@@ -6,7 +6,7 @@ public enum OID : uint
     FortuneFluxHelper = 0x38A0, // x3
     SoulVesselFake = 0x3907, // untargetable/tethered placeholders that spawn during fight
     SoulVesselReal = 0x38A1, // adds that spawn during fight
-    Helper = 0x233C
+    Helper = 0x233C // x31
 }
 
 // nald = orange, thal = blue

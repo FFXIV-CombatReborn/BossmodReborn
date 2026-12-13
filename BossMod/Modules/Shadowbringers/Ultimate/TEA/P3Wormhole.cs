@@ -16,11 +16,15 @@ sealed class P3WormholeRepentance(TEA module) : BossComponent(module)
     {
         var alex = module.AlexPrime();
         if (alex == null || NumSoaks >= 3)
+        {
             return;
+        }
 
         var order = _limitCut?.PlayerOrder[slot] ?? 0;
         if (order == 0)
+        {
             return;
+        }
 
         var dirToAlex = (alex.Position - Arena.Center).Normalized();
         var dirToSide = SelectSide(order, dirToAlex);
@@ -32,7 +36,9 @@ sealed class P3WormholeRepentance(TEA module) : BossComponent(module)
             var radius = _radiuses[NumSoaks];
             var soakingWormhole = _wormholes.Exists(w => actor.Position.InCircle(w, radius));
             if (soakingWormhole != shouldSoak)
+            {
                 hints.Add(shouldSoak ? "Soak the wormhole!" : "GTFO from wormhole!");
+            }
         }
     }
 
@@ -40,11 +46,15 @@ sealed class P3WormholeRepentance(TEA module) : BossComponent(module)
     {
         var alex = module.AlexPrime();
         if (alex == null || NumSoaks >= 3)
+        {
             return;
+        }
 
         var order = _limitCut?.PlayerOrder[slot] ?? 0;
         if (order == 0)
+        {
             return;
+        }
 
         if (!ShouldSoakWormhole(order) || !_chakramsDone)
         {
@@ -58,27 +68,37 @@ sealed class P3WormholeRepentance(TEA module) : BossComponent(module)
     {
         var alex = module.AlexPrime();
         if (alex == null || NumSoaks >= 3)
+        {
             return;
+        }
 
         var pcOrder = _limitCut?.PlayerOrder[pcSlot] ?? 0;
         if (pcOrder == 0)
+        {
             return;
+        }
 
         var dirToAlex = (alex.Position - Arena.Center).Normalized();
         var dirToSide = SelectSide(pcOrder, dirToAlex);
         var shouldSoak = ShouldSoakWormhole(pcOrder);
 
         foreach (var w in _wormholes)
+        {
             Arena.ZoneCircleOutline(w, _radiuses[NumSoaks], shouldSoak && dirToSide.Dot(w - Arena.Center) > 0f ? Colors.Safe : default);
+        }
 
         if (!shouldSoak || !_chakramsDone)
+        {
             Arena.ZoneCircleOutline(Arena.Center + SafeSpotOffset(pcOrder, dirToAlex, dirToSide), 1f, Colors.Safe);
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.Wormhole1)
+        {
             _wormholes.Add(actor.Position);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

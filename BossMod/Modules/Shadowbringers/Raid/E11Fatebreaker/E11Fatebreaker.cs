@@ -113,7 +113,9 @@ sealed class Blastburn(BossModule module) : Components.GenericKnockback(module)
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID is (uint)AID.Blastburn or (uint)AID.CloneBlastburn)
+        {
             _sources.Add((caster, caster.Position, spell.Rotation, Module.CastFinishAt(spell)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
@@ -123,7 +125,9 @@ sealed class Blastburn(BossModule module) : Components.GenericKnockback(module)
             for (var i = _sources.Count - 1; i >= 0; --i)
             {
                 if (_sources[i].Caster == caster)
+                {
                     _sources.RemoveAt(i);
+                }
             }
         }
     }
@@ -137,13 +141,17 @@ sealed class BurnMark(BossModule module) : Components.UniformStackSpread(module,
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.PowderMark)
+        {
             AddSpread(actor, status.ExpireAt);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.BurnMark)
+        {
             Spreads.Clear();
+        }
     }
 }
 
@@ -165,7 +173,9 @@ sealed class BlastingZone(BossModule module) : Components.GenericAOEs(module, (u
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID != (uint)AID.BlastingZoneVis || _aoes.Count > 0)
+        {
             return;
+        }
 
         var act = Module.CastFinishAt(spell);
         foreach (var image in Module.Enemies((uint)OID.FatebreakersImage))
@@ -212,7 +222,7 @@ sealed class E11FatebreakerStates : StateMachineBuilder
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 751, NameID = 9707)]
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "croizat (ported from upstream and modified by The Combat Reborn Team - LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 751, NameID = 9707)]
 public sealed class E11Fatebreaker(WorldState ws, Actor primary) : BossModule(ws, primary, new(100, 100), new ArenaBoundsCircle(20))
 {
     protected override void DrawEnemies(int pcSlot, Actor pc)

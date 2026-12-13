@@ -6,7 +6,7 @@ public enum OID : uint
     Crystal = 0x35DA, // R1.0
     TargetMarker1 = 0x346C, // R1.0
     TargetMarker2 = 0x346D, // R1.0
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -28,6 +28,22 @@ public enum AID : uint
     Vexillatio = 25678 // Boss->self, 4.0s cast, single-target
 }
 
+public enum TetherID : uint
+{
+    Tether161 = 161, // Crystal->Boss
+}
+
+public enum IconID : uint
+{
+    Icon218 = 218, // player->self
+}
+
+public enum SID : uint
+{
+    Unknown1 = 2056, // none->Crystal/Boss, extra=0x135/0x14E
+    Unknown2 = 2193, // none->Crystal, extra=0x136
+}
+
 class ArenaChanges(BossModule module) : BossComponent(module)
 {
     public bool Safespots;
@@ -44,20 +60,29 @@ class ArenaChanges(BossModule module) : BossComponent(module)
     {
         var rects = new Rectangle[4];
         for (var i = 0; i < 4; ++i)
+        {
             rects[i] = new(positions[i], 2f, 1.5f);
+        }
+
         return rects;
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
         if (state == 0x00020001 && index == 0x00)
+        {
             UpdateArena();
+        }
         else if (state == 0x00200010)
         {
             if (index == 0x01) // 0x01 and 0x04 always are a pair
+            {
                 union.AddRange([squares[0], squares[2]]);
+            }
             else if (index == 0x02) // 0x02 and 0x03 always are a pair
+            {
                 union.AddRange([squares[1], squares[3]]);
+            }
 
             Safespots = true;
             activation = WorldState.FutureTime(7.3d);
@@ -91,7 +116,10 @@ class ArenaChanges(BossModule module) : BossComponent(module)
         {
             var forbidden = new ShapeDistance[2];
             for (var i = 0; i < 2; ++i)
+            {
                 forbidden[i] = new SDInvertedCircle(union[i].Center, 5f);
+            }
+
             hints.AddForbiddenZone(new SDIntersection(forbidden), activation);
         }
     }
@@ -105,7 +133,10 @@ class ShieldSkewer(BossModule module) : Components.SimpleAOEs(module, (uint)AID.
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (Casters.Count == 0)
+        {
             return [];
+        }
+
         _aoe[0] = Casters[0] with { Risky = !_arena.Safespots };
         return _aoe;
     }
@@ -158,9 +189,14 @@ class Shrapnel(BossModule module) : Components.GenericAOEs(module)
                 if (marker.PosRot.Z < 144f)
                 {
                     if (marker.Rotation >= 0.1f.Degrees())
+                    {
                         AddAOEs(shrapnelPositionsSWNE);
+                    }
                     else if (marker.Rotation <= -0.1f.Degrees())
+                    {
                         AddAOEs(shrapnelPositionsNWSE);
+                    }
+
                     return;
                 }
             }
@@ -186,7 +222,9 @@ class Shrapnel(BossModule module) : Components.GenericAOEs(module)
     private void AddAOEs(WPos[] coords)
     {
         for (var i = 0; i < 18; ++i)
+        {
             _aoes.Add(new(circle, coords[i], default, WorldState.FutureTime(8d)));
+        }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)

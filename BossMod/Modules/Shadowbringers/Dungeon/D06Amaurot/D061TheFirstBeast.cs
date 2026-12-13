@@ -5,7 +5,7 @@ public enum OID : uint
     Boss = 0x27B6, // R=5.4
     FallenStar = 0x29DC, // R=2.4
     FallingTower = 0x18D6, // R=0.5
-    Helper = 0x233C
+    Helper = 0x233C // R=0.500
 }
 
 public enum AID : uint
@@ -47,13 +47,17 @@ sealed class Meteors(BossModule module) : Components.GenericBaitAway(module, cen
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.Meteor)
+        {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, circle, WorldState.FutureTime(8.1d)));
+        }
     }
 
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.FallenStar)
+        {
             CurrentBaits.Clear();
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)

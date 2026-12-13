@@ -89,7 +89,9 @@ sealed class ParticleConcentration(BossModule module) : Components.GenericTowers
     public override void OnMapEffect(byte index, uint state)
     {
         if (state != 0x00020001u) // appear
+        {
             return;
+        }
 
         var (offset, count) = index switch
         {
