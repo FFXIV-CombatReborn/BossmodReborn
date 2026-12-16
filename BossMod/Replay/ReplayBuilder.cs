@@ -76,6 +76,8 @@ public sealed class ReplayBuilder : IDisposable
         _mgr.Dispose();
     }
 
+    internal void SetSummary(ReplaySummary summary) => _res.Summary = summary;
+
     public void Start(ulong qpf, string gameVersion)
     {
         _res.QPF = _ws.QPF = qpf;

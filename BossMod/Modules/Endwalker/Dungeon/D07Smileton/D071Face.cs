@@ -50,15 +50,74 @@ public enum TetherID : uint
 {
     Tether169 = 169, // 34D0->Boss
 }
-class OffMyLawnKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.OffMyLawnKnockback, 8f, shape: new AOEShapeRect(31f, 15f), kind: Kind.DirForward, stopAtWall: true);
+class OffMyLawnKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.OffMyLawnKnockback, 8f, shape: new AOEShapeRect(31f, 15f), kind: Kind.DirForward, stopAtWall: true)
+{
+    public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
+        => Module.FindComponent<FaceLines>() is FaceLines lines && IsRiskyAt(lines.ActiveAOEs(slot, actor), pos)
+        || Module.FindComponent<MixedFeelings>() is MixedFeelings mixed && IsRiskyAt(mixed.ActiveAOEs(slot, actor), pos);
+
+    private static bool IsRiskyAt(ReadOnlySpan<Components.GenericAOEs.AOEInstance> aoes, WPos pos)
+    {
+        for (var i = 0; i < aoes.Length; ++i)
+        {
+            ref readonly var aoe = ref aoes[i];
+            if (aoe.Risky && aoe.Shape.Check(pos, aoe.Origin, aoe.Rotation))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public bool PendingOffset(int slot, Actor actor, out WDir offset)
+    {
+        offset = default;
+        if (Casters.Count == 0)
+        {
+            return false;
+        }
+        ref readonly var kb = ref Casters.Ref(0);
+        if (IsImmune(slot, kb.Activation) || kb.Shape != null && !kb.Shape.Check(actor.Position, kb.Origin, kb.Direction))
+        {
+            return false;
+        }
+        offset = kb.Distance * kb.Direction.ToDirection();
+        return true;
+    }
+
+    public static void AddShiftedHints(OffMyLawnKnockback? kb, ReadOnlySpan<Components.GenericAOEs.AOEInstance> aoes, int slot, Actor actor, AIHints hints)
+    {
+        var shifted = kb != null && kb.PendingOffset(slot, actor, out var offset) ? offset : default;
+        for (var i = 0; i < aoes.Length; ++i)
+        {
+            ref readonly var aoe = ref aoes[i];
+            if (aoe.Risky)
+            {
+                hints.AddForbiddenZone(aoe.Shape.Distance(aoe.Origin - shifted, aoe.Rotation), aoe.Activation);
+            }
+        }
+    }
+}
+
 class TemperTemperSpread(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.TemperTemperSpread, 5f);
-class MixedFeelings(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MixedFeelings, new AOEShapeRect(60f, 1f));
+
+class MixedFeelings(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MixedFeelings, new AOEShapeRect(60f, 1f))
+{
+    private readonly OffMyLawnKnockback? _kb = module.FindComponent<OffMyLawnKnockback>();
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+        => OffMyLawnKnockback.AddShiftedHints(_kb, ActiveAOEs(slot, actor), slot, actor, hints);
+}
 
 sealed class FaceLines(BossModule module) : Components.GenericAOEs(module)
 {
     private static readonly AOEShapeRect _shape = new(45f, 3f);
     private readonly List<(Actor Caster, bool Smiley)> _casters = [];
     private readonly List<AOEInstance> _aoes = [];
+    private readonly OffMyLawnKnockback? _kb = module.FindComponent<OffMyLawnKnockback>();
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+        => OffMyLawnKnockback.AddShiftedHints(_kb, ActiveAOEs(slot, actor), slot, actor, hints);
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {

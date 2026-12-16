@@ -46,6 +46,23 @@ abstract class SpinnersWheelGaze(BossModule module, bool inverted, uint aid, uin
             _affected.Set(slot);
         }
     }
+
+    public override void OnStatusLose(Actor actor, ref ActorStatus status)
+    {
+        if (status.ID == sid && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
+        {
+            _affected.Clear(slot);
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
+        {
+            _affected = default;
+        }
+    }
 }
 sealed class SpinnersWheelArcaneAttraction(BossModule module) : SpinnersWheelGaze(module, false, (uint)AID.SpinnersWheelArcaneAttraction, (uint)SID.ArcaneAttraction);
 sealed class SpinnersWheelAttractionReversed(BossModule module) : SpinnersWheelGaze(module, true, (uint)AID.SpinnersWheelAttractionReversed, (uint)SID.AttractionReversed);

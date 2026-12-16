@@ -1,5 +1,6 @@
 using BossMod.AI;
 using BossMod.Autorotation;
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Plugin;
 using RebornMaterial;
@@ -14,6 +15,12 @@ internal static class MaterialUI
     private static SettingsWindow? _settings;
     private static readonly List<FoldHost> _folds = [];
     private static bool _frameFailed;
+    private static bool _densityApplied;
+    private static bool _lastCompact;
+    private static float _lastTextScale;
+    private static float _lastElementScale;
+    private static float _lastPaddingScale;
+    private static float _lastMotionScale;
 
     internal static bool ReducedMotion => _dalamud?.UiBuilder.ShouldUseReducedMotion ?? false;
 
@@ -39,7 +46,7 @@ internal static class MaterialUI
         M3Brand.Version = $"v{typeof(MaterialUI).Assembly.GetName().Version}";
         M3Brand.FallbackIcon = FontAwesomeIcon.Dragon;
         M3Brand.SetLogoResource(typeof(MaterialUI).Assembly, "BossMod.RebornUI.Images.Logo.png");
-        M3Appearance.ApplyDensity();
+        ApplyDensityIfNeeded();
         _dalamud = dalamud;
 
         dalamud.UiBuilder.Draw += BeginFrame;
@@ -143,6 +150,7 @@ internal static class MaterialUI
         _interfaceConfig = null;
         _dalamud = null;
         _frameFailed = false;
+        _densityApplied = false;
     }
 
     private static void Try(Action action)
@@ -166,16 +174,33 @@ internal static class MaterialUI
 
         try
         {
-            if (_interfaceConfig != null)
-            {
-                M3Appearance.ApplyDensity();
-            }
+            ApplyDensityIfNeeded();
             M3.BeginFrame();
         }
         catch (Exception ex)
         {
             _frameFailed = true;
             Service.Logger.Error(ex, "[RebornUI] Per-frame update failed; it's off until the plugin reloads");
+        }
+    }
+
+    private static void ApplyDensityIfNeeded()
+    {
+        if (_interfaceConfig is not { } cfg)
+        {
+            return;
+        }
+
+        if (!_densityApplied || _lastCompact != cfg.CompactSettings || _lastTextScale != cfg.TextScale || _lastElementScale != cfg.ElementScale
+            || _lastPaddingScale != cfg.PaddingScale || _lastMotionScale != cfg.MotionScale)
+        {
+            _densityApplied = true;
+            _lastCompact = cfg.CompactSettings;
+            _lastTextScale = cfg.TextScale;
+            _lastElementScale = cfg.ElementScale;
+            _lastPaddingScale = cfg.PaddingScale;
+            _lastMotionScale = cfg.MotionScale;
+            M3Appearance.ApplyDensity();
         }
     }
 
@@ -201,6 +226,8 @@ internal static class MaterialUI
         }
         return (_lastRotationStatus, M3.Severity(M3Severity.Success));
     }
+
+    internal static Vector4 TextColor(uint color) => M3.TextColor(ImGui.ColorConvertU32ToFloat4(color));
 
     private static (string, Vector4?) AIStatus(AIManager ai)
     {

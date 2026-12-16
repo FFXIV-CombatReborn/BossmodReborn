@@ -15,7 +15,8 @@ public abstract class ThinIce(BossModule module, float distance, bool createforb
     {
         if (Mask[slot] && ArenaProjectionLayerParticipantApplies(actor, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
         {
-            return new Knockback[1] { new(actor.Position, Distance, default, default, MovementOverride.Instance!.LegacyMode ? Camera.Instance!.CameraAzimuth.Radians() + 180f.Degrees() : actor.Rotation, Kind.DirForward, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer) };
+            var direction = Camera.Instance is { } camera && MovementOverride.Instance?.LegacyMode == true ? camera.CameraAzimuth.Radians() + 180f.Degrees() : actor.Rotation;
+            return new Knockback[1] { new(actor.Position, Distance, default, default, direction, Kind.DirForward, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer) };
         }
         return [];
     }

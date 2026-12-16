@@ -13,6 +13,29 @@ public sealed class DeveloperConfig : ConfigNode
 
     [PropertyDisplay("Obstacle maps: source path", tooltip: "Should be <repo root>/BossModReborn/Pathfinding/ObstacleMaps/maplist.json", depends: nameof(MapLoadFromSource))]
     public string MapSourcePath = "";
+
+    [SectionStart("Replay packets", icon: Dalamud.Interface.FontAwesomeIcon.NetworkWired)]
+    [PropertyDisplay("Record and store server packets in the replay")]
+    public bool RecordServerPackets = false;
+
+    [PropertyDisplay("Filter noisy server packets (movement, HP/MP, inventory) when recording", depends: nameof(RecordServerPackets))]
+    public bool FilterNoisyServerPackets = false;
+
+    [PropertyDisplay("Dump server packets into dalamud.log")]
+    public bool DumpServerPackets = false;
+
+    [PropertyDisplay("Ignore packets for other players when dumping to dalamud.log", depends: nameof(DumpServerPackets))]
+    public bool DumpServerPacketsPlayerOnly = false;
+
+    [PropertyDisplay("Dump client packets into dalamud.log")]
+    public bool DumpClientPackets = false;
+
+    [SectionStart("Replay library", icon: Dalamud.Interface.FontAwesomeIcon.Database)]
+    [PropertyDisplay("Save downloaded replays in a 'library' subfolder", tooltip: "Keeps downloaded replays apart from your own recordings, so they don't count toward the replay limit and don't show up in the upload list.")]
+    public bool LibrarySubfolder = true;
+
+    public string ReplayLibraryKey = "";
+    public string ReplayLibraryLabel = "";
 }
 
 public sealed class ObstacleMapManager : IDisposable

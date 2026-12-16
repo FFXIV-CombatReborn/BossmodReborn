@@ -30,7 +30,7 @@ public abstract class ZoneModule(WorldState ws) : IDisposable
 
     public void DrawGlobalHints()
     {
-        using var color = ImRaii.PushColor(ImGuiCol.Text, Colors.TextColor11);
+        using var color = ImRaii.PushColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(Colors.TextColor11));
         var hints = CalculateGlobalHints();
         var count = hints.Count;
         for (var i = 0; i < count; ++i)

@@ -56,6 +56,8 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
 
     public float? ScaleOverride;
     public bool Embedded;
+    public bool NoWorldProjection;
+    public Action? Recenter;
 
     public float CurrentScale => ScaleOverride ?? Config.ArenaScale;
     public float ScreenHalfSize => 150f * CurrentScale;
@@ -196,7 +198,14 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
         {
             if (UIMisc.MenuItem("Recenter and Resize Radar"))
             {
-                Service.BossModWindow?.RecenterWindow();
+                if (Recenter != null)
+                {
+                    Recenter();
+                }
+                else
+                {
+                    Service.BossModWindow?.RecenterWindow();
+                }
             }
             ImGui.EndPopup();
         }
@@ -263,7 +272,7 @@ public sealed partial class MiniArena(WPos center, ArenaBounds bounds, Func<Acto
             _frameArenaProjectionLayer = null;
         }
 
-        _frameWorldCamera = Config.ProjectRadarInto3DWorld && !Embedded ? Camera.Instance : null;
+        _frameWorldCamera = Config.ProjectRadarInto3DWorld && !Embedded && !NoWorldProjection ? Camera.Instance : null;
         _frameProjectIntoWorld = _frameWorldCamera != null;
 
         if (_frameProjectIntoWorld)

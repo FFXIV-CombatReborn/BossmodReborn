@@ -39,12 +39,13 @@ sealed partial class WorldStateGameSync : IDisposable
     private readonly ActorVisibilityCache[] _actorVisibilityCache = new ActorVisibilityCache[ObjectTableSize];
 
     private bool _needInventoryUpdate = true;
+    private bool _hadBozjaHolster;
 
     private readonly Network.OpcodeMap _opcodeMap = new();
     private readonly Network.PacketInterceptor _interceptor = new();
     private readonly Network.PacketDecoderGame _decoder = new();
 
-    private readonly ConfigListener<ReplayManagementConfig> _netConfig;
+    private readonly ConfigListener<Pathfinding.DeveloperConfig> _netConfig;
     private readonly EventSubscriptions _subscriptions;
 
     private delegate void ProcessPacketActorCastDelegate(uint casterId, Network.ServerIPC.ActorCast* packet);
@@ -103,7 +104,7 @@ sealed partial class WorldStateGameSync : IDisposable
         _interceptor.ServerIPCReceived += ServerIPCReceived;
         _interceptor.ClientIPCSent += ClientIPCSent;
 
-        _netConfig = Service.Config.GetAndSubscribe<ReplayManagementConfig>(config =>
+        _netConfig = Service.Config.GetAndSubscribe<Pathfinding.DeveloperConfig>(config =>
         {
             _interceptor.ActiveRecv = config.RecordServerPackets || config.DumpServerPackets;
             _interceptor.ActiveSend = config.DumpClientPackets;

@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace BossMod;
 
 // tracks the player's recent casts and how they ended, so that a cast interrupted by movement (ours, manual or someone else's) can be told apart
@@ -11,6 +13,7 @@ public sealed class CastTracker
         public readonly ActionID Action = action;
         public readonly uint Sequence = sequence; // request sequence, matched against the action effect; 0 if unknown
         public readonly DateTime Start = start;
+        public readonly long StartTimestamp = Stopwatch.GetTimestamp();
         public readonly WPos StartPos = startPos;
         public Outcome Outcome;
         public float Duration; // until effect or end, or elapsed so far while casting
@@ -76,7 +79,7 @@ public sealed class CastTracker
         _current.AutoMoveFrames += autoMove ? 1 : 0;
         _current.UserMoveFrames += userMove ? 1 : 0;
         _current.Drift = Math.Max(_current.Drift, (pos - _current.StartPos).Length());
-        _current.Duration = (float)(DateTime.Now - _current.Start).TotalSeconds;
+        _current.Duration = (float)Stopwatch.GetElapsedTime(_current.StartTimestamp).TotalSeconds;
 
         if (castRemaining <= 0f)
         {
@@ -93,7 +96,7 @@ public sealed class CastTracker
         var e = _current!;
         _current = null;
         e.Outcome = outcome;
-        e.Duration = (float)(DateTime.Now - e.Start).TotalSeconds;
+        e.Duration = (float)Stopwatch.GetElapsedTime(e.StartTimestamp).TotalSeconds;
         if (outcome == Outcome.Interrupted)
         {
             e.RemainingAtEnd = _lastRemaining;

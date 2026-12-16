@@ -298,7 +298,7 @@ public sealed partial class ModuleViewer
         var accent = MaterialMaturityColor(maturity);
         var textSize = ImGui.CalcTextSize(mod.DisplayName);
         var textPos = new Vector2(x, start.Y + (height - textSize.Y) * 0.5f);
-        drawList.AddText(textPos, M3.U32(accent), mod.DisplayName);
+        drawList.AddText(textPos, M3.TextU32(accent), mod.DisplayName);
         var hoverMax = textPos + textSize;
 
         if (MaterialMaturityBadge(maturity) is { } badge)

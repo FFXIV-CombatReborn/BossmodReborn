@@ -58,6 +58,11 @@ sealed class Axioma(BossModule module) : Components.GenericAOEs(module)
             _aoe = [new(shape, center, default, act, shapeDistance: shape.Distance(center, default))];
             _aoeInv = [new(shape, center, default, act, Colors.SafeFromAOE, shapeDistance: shape.InvertedDistance(center, default))];
         }
+        else if (index == 0x00 && state == 0x00080004u)
+        {
+            _aoe = _aoeInv = [];
+            ShouldBeInZone = false;
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

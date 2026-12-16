@@ -226,6 +226,13 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         _ => OtherColor
     };
 
+    private static Vector4 KindTextColor(MitigationCatalog.Kind kind) => kind switch
+    {
+        MitigationCatalog.Kind.Party => M3.Scheme.Primary,
+        MitigationCatalog.Kind.Personal => M3.Scheme.Tertiary,
+        _ => M3.Scheme.OnSurfaceVariant
+    };
+
     private List<SheetColumn> BuildColumns(List<Row> rows)
     {
         List<SheetColumn> columns = [];
@@ -384,9 +391,9 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         }
     }
 
-    private static void DrawColoredText(string text, uint color)
+    private static void DrawColoredText(string text, Vector4 color)
     {
-        using var c = ImRaii.PushColor(ImGuiCol.Text, color);
+        using var c = ImRaii.PushColor(ImGuiCol.Text, M3.TextColor(color));
         ImGui.AlignTextToFramePadding();
         ImGui.TextUnformatted(text);
     }
@@ -460,12 +467,12 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             ImGui.TableSetColumnIndex(2);
             if (planner.NodeIssue(row.Node) != null)
             {
-                DrawColoredText("none", WarningColor);
+                DrawColoredText("none", M3.Scheme.Error);
             }
             else
             {
                 var (party, personal) = CountCoverage(columns, ri);
-                DrawColoredText(CoverageText(party, personal), FaintTextColor);
+                DrawColoredText(CoverageText(party, personal), M3.Scheme.Outline);
             }
 
             for (var ci = 0; ci < columns.Count; ++ci)
@@ -545,7 +552,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             }
             if (anchored.Count > 1)
             {
-                dl.AddText(new(center.X + radius + 2, min.Y), SelectedColor, anchored.Count.ToString());
+                dl.AddText(new(center.X + radius + 2, min.Y), M3.TextU32(M3.Scheme.OnSurface), anchored.Count.ToString());
             }
             if (anchored.Exists(planner.IsSelected))
             {
@@ -840,11 +847,11 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             ImGui.TableSetColumnIndex(2);
             if (missing)
             {
-                DrawColoredText("none", WarningColor);
+                DrawColoredText("none", M3.Scheme.Error);
             }
             else
             {
-                DrawColoredText(CoverageText(party, personal), FaintTextColor);
+                DrawColoredText(CoverageText(party, personal), M3.Scheme.Outline);
             }
 
             for (var ci = 0; ci < columns.Count; ++ci)
@@ -908,7 +915,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
                 ImGui.TextUnformatted(", ");
                 ImGui.SameLine(0, 0);
             }
-            using (ImRaii.PushColor(ImGuiCol.Text, faint ? FaintTextColor : KindColor(u.Kind)))
+            using (ImRaii.PushColor(ImGuiCol.Text, M3.TextColor(faint ? M3.Scheme.Outline : KindTextColor(u.Kind))))
             {
                 ImGui.TextUnformatted(faint ? $"({u.Name})" : u.Name);
             }

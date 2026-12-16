@@ -16,6 +16,9 @@ sealed class A14ShadowLordStates : StateMachineBuilder
             .ActivateOnEnter<BindingSigil>()
             .ActivateOnEnter<UnbridledRage>()
             .ActivateOnEnter<DoomArc>()
+            .ActivateOnEnter<FlamesOfHatredRaidwide>()
+            .ActivateOnEnter<CthonicFuryRaidwide>()
+            .ActivateOnEnter<TeraSlash>()
             .ActivateOnEnter<DarkNova>();
     }
 
@@ -161,8 +164,6 @@ sealed class A14ShadowLordStates : StateMachineBuilder
     {
         Cast(id, AID.Nightfall, delay, 5f);
         ComponentCondition<TeraSlash>(id + 0x10u, 34.1f, static comp => comp.NumCasts > 0, "Raidwide")
-            .ActivateOnEnter<TeraSlash>()
-            .DeactivateOnExit<TeraSlash>()
             .SetHint(StateMachine.StateHint.Raidwide);
     }
 

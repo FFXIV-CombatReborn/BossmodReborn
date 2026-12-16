@@ -27,7 +27,7 @@ internal static class AIControls
     private static bool DistanceThresholdRow(AIConfig config, Role role, string label, bool enabled)
     {
         var (minimum, maximum) = config.TargetDistanceFor(role);
-        if (!M3Widgets.RowRange($"{label}###ai_distance_{role}", ref minimum, ref maximum, 0f, TargetDistanceRange.Limit, "%.1f y", enabled: enabled, step: 0.1f))
+        if (!M3Widgets.RowRange($"{label}###ai_distance_{role}", ref minimum, ref maximum, 0f, TargetDistanceRange.Limit, "%.1f y", enabled: enabled, step: 0.5f))
         {
             return false;
         }

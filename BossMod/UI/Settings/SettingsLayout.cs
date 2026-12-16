@@ -66,17 +66,17 @@ internal static class SettingsLayout
                 {
                     var config = (BossModuleConfig)node;
                     ImGui.TextUnformatted("Hint preview");
-                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextColor11))
+                    using (ImRaii.PushColor(ImGuiCol.Text, MaterialUI.TextColor(Colors.TextColor11)))
                     {
                         UIText.DrawHint("Raidwide damage incoming", config);
                     }
 
-                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.Danger))
+                    using (ImRaii.PushColor(ImGuiCol.Text, MaterialUI.TextColor(Colors.Danger)))
                     {
                         UIText.DrawHint("Move out of the AoE!", config);
                     }
 
-                    using (ImRaii.PushColor(ImGuiCol.Text, Colors.Safe))
+                    using (ImRaii.PushColor(ImGuiCol.Text, MaterialUI.TextColor(Colors.Safe)))
                     {
                         UIText.DrawHint("In a safe spot", config);
                     }
@@ -180,7 +180,14 @@ internal static class SettingsLayout
         {
             Icon = FontAwesomeIcon.Film,
             Description = "Recording fights for bug reports, module development and cooldown planning",
-            Tags = ["record", "log"],
+            Tags = ["record", "log", "upload"],
+            SectionExtras = static (_, section, _, _) =>
+            {
+                if (section == "Upload")
+                {
+                    Service.ReplayUploader?.Draw();
+                }
+            },
         },
 
         [typeof(DeveloperConfig)] = new()
@@ -188,7 +195,14 @@ internal static class SettingsLayout
             Name = "Developer",
             Icon = FontAwesomeIcon.Code,
             Description = "Settings for people working on BossMod Reborn itself",
-            Tags = ["developer settings", "obstacle"],
+            Tags = ["developer settings", "obstacle", "replay library", "download", "packets", "dump"],
+            SectionExtras = static (_, section, _, _) =>
+            {
+                if (section == "Replay library")
+                {
+                    Service.ReplayLibrary?.Draw();
+                }
+            },
         },
     };
 

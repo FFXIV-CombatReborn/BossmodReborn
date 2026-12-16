@@ -105,6 +105,7 @@ public sealed class AIHintsBuilder : IDisposable
             else
             {
                 CalculateAutoHints(hints, player, inFate);
+                hints.AllowDynamicObstacles = _zmm.ActiveModule == null && hints.PathfindMapObstacles.Bitmap == null;
                 _zmm.ActiveModule?.CalculateAIHints(playerSlot, player, hints);
             }
             FakeAoeTest.Apply(_ws, player, hints);

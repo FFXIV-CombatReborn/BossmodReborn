@@ -167,6 +167,8 @@ sealed class ReplayDetailsWindow : RebornPanelWindow
     private readonly PartyRolesConfig _roles = Service.Config.Get<PartyRolesConfig>();
     private bool _showMovementHints = true;
     private bool _showForcedMovement = true;
+    private ReplayRadarWindow? _radarWindow;
+    private bool RadarDetached => _radarWindow?.IsOpen == true;
     private readonly EventList _events;
     private readonly Analysis.AnalysisManager _analysis;
     private int _tab;
@@ -264,6 +266,8 @@ sealed class ReplayDetailsWindow : RebornPanelWindow
             }
         }
         _smWindows.Clear();
+        _radarWindow?.Dispose();
+        _radarWindow = null;
         _cancel.Cancel();
         _cancel.Dispose();
         _pass.Dispose();
@@ -280,6 +284,7 @@ sealed class ReplayDetailsWindow : RebornPanelWindow
     {
         _playing = false;
         SaveViewerSplit();
+        _radarWindow?.IsOpen = false;
         base.OnClose();
     }
 
@@ -823,6 +828,16 @@ sealed class ReplayDetailsWindow : RebornPanelWindow
         var azimuth = _azimuthOverride ? _azimuth.Degrees() : _mgr.WorldState.Client.CameraAzimuth;
         module.Draw(azimuth, _povSlot, true, false);
 
+        if (RadarDetached)
+        {
+            ImGui.Dummy(new(0f, M3.Space3));
+            if (M3Widgets.EmptyState("##replay_radar_detached", "The radar is in its own window", "It follows your radar settings, like the radar in a duty.", FontAwesomeIcon.ExternalLinkAlt, "Bring radar back"))
+            {
+                _radarWindow!.IsOpen = false;
+            }
+            return;
+        }
+
         var avail = ImGui.GetContentRegionAvail();
         var readoutHeight = ImGui.GetTextLineHeightWithSpacing() + pad;
         var side = MathF.Max(64f * scale, MathF.Min(avail.X - pad, avail.Y - readoutHeight));
@@ -892,6 +907,12 @@ sealed class ReplayDetailsWindow : RebornPanelWindow
             _showForcedMovement = !_showForcedMovement;
         }
 
+        flow.Next(M3Widgets.ChipWidth("Pop out radar", FontAwesomeIcon.ExternalLinkAlt));
+        if (M3Widgets.Chip("##popout", "Pop out radar", RadarDetached, FontAwesomeIcon.ExternalLinkAlt, "Show the radar in its own window, using your radar settings like in a duty"))
+        {
+            ToggleRadarWindow();
+        }
+
         flow.Next(M3Widgets.ChipWidth("Fixed camera", FontAwesomeIcon.Compass));
         if (M3Widgets.Chip("##camlock", "Fixed camera", _azimuthOverride, FontAwesomeIcon.Compass, "Turn off to follow the recorded camera direction"))
         {
@@ -902,6 +923,17 @@ sealed class ReplayDetailsWindow : RebornPanelWindow
         {
             M3Widgets.RowDragFloat("Camera direction", ref _azimuth, -180f, 180f, "%.0f°", step: 1f);
         }
+    }
+
+    private void ToggleRadarWindow()
+    {
+        if (RadarDetached)
+        {
+            _radarWindow!.IsOpen = false;
+            return;
+        }
+        _radarWindow ??= new(_player.Replay.Path, () => _mgr.ActiveModule, () => _zmm.ActiveModule, () => _povSlot, ApplyComponentVisibility);
+        _radarWindow.OpenAndBringToFront();
     }
 
     private void DrawMovementOverlays(BossModule module, Actor pc)
@@ -1733,7 +1765,7 @@ sealed class ReplayDetailsWindow : RebornPanelWindow
                         ImGui.SameLine();
                     }
                     firstHint = false;
-                    ImGui.PushStyleColor(ImGuiCol.Text, risk ? M3.Scheme.Error : M3.Scheme.Success);
+                    ImGui.PushStyleColor(ImGuiCol.Text, M3.TextColor(risk ? M3.Scheme.Error : M3.Scheme.Success));
                     ImGui.TextUnformatted(hint);
                     ImGui.PopStyleColor();
                 }

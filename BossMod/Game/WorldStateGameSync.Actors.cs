@@ -38,7 +38,7 @@ sealed partial class WorldStateGameSync
                 obj = null;
             }
 
-            if (obj == null || actor.InstanceID != obj->EntityId || _ws.Actors.Find(obj->EntityId) == null)
+            if (obj == null || actor.InstanceID != obj->EntityId || actor.IsDestroyed)
             {
                 _actorsByIndex[i] = null;
                 _actorNamesByIndex[i].Text = null;
@@ -47,6 +47,9 @@ sealed partial class WorldStateGameSync
             }
         }
 
+        var playerObj = mgr->Objects.IndexSorted[0].Value;
+        var nowMs = Environment.TickCount64;
+        var nowTicks = _ws.CurrentTime.Ticks;
         for (var i = 0; i < len; ++i)
         {
             var actor = _actorsByIndex[i];
@@ -56,7 +59,7 @@ sealed partial class WorldStateGameSync
                 continue;
             }
 
-            UpdateActor(obj, i, actor);
+            UpdateActor(obj, i, actor, playerObj, nowMs, nowTicks);
         }
 
         foreach (var (id, ops) in _actorOps)
@@ -103,7 +106,7 @@ sealed partial class WorldStateGameSync
         return text;
     }
 
-    private unsafe void UpdateActor(GameObject* obj, int index, Actor? act)
+    private unsafe void UpdateActor(GameObject* obj, int index, Actor? act, GameObject* playerObj, long nowMs, long nowTicks)
     {
         var chr = obj->IsCharacter() ? (Character*)obj : null;
         var name = ReadActorName(obj, index);
@@ -138,7 +141,7 @@ sealed partial class WorldStateGameSync
 
         // currently we don't care about Actors that are not targetable, not an enemy or more than 50 yalms away because the raycasting is stupidly expensive
         // targetable returns true even if the actor is not actually targetable due to being too far away
-        var visibility = !isDead && targetable && act?.Type == ActorType.Enemy ? DetermineVisibility(obj, index) : Visibility.Unknown;
+        var visibility = !isDead && targetable && act?.Type == ActorType.Enemy ? DetermineVisibility(obj, index, playerObj, nowMs) : Visibility.Unknown;
 
         if (act == null)
         {
@@ -261,7 +264,8 @@ sealed partial class WorldStateGameSync
                 if (s.StatusId != default)
                 {
                     var dur = Math.Min(Math.Abs(s.RemainingTime), 100000f);
-                    ActorStatus curStatus = new(s.StatusId, s.Param, _ws.CurrentTime.AddSeconds(dur), SanitizedObjectID(s.SourceObject));
+                    var expireAt = new DateTime(nowTicks + (long)(dur * TimeSpan.TicksPerSecond));
+                    ActorStatus curStatus = new(s.StatusId, s.Param, expireAt, SanitizedObjectID(s.SourceObject));
                     UpdateActorStatus(act, i, ref curStatus);
                 }
                 else if (act.Statuses[i].ID != default)
@@ -340,10 +344,8 @@ sealed partial class WorldStateGameSync
         }));
     }
 
-    private unsafe Visibility DetermineVisibility(GameObject* obj, int index)
+    private unsafe Visibility DetermineVisibility(GameObject* obj, int index, GameObject* playerObj, long now)
     {
-        var playerObj = GameObjectManager.Instance()->Objects.IndexSorted[0].Value;
-
         if (playerObj == null)
         {
             return Visibility.Unknown;
@@ -356,7 +358,6 @@ sealed partial class WorldStateGameSync
 
         var sourcePos = playerObj->Position;
         var targetPos = obj->Position;
-        var now = Environment.TickCount64;
         ref var cache = ref _actorVisibilityCache[index];
         if (cache.NextCheckMs != 0 && now < cache.NextCheckMs && Vector3.DistanceSquared(sourcePos, cache.PlayerPos) <= 0.01f && Vector3.DistanceSquared(targetPos, cache.TargetPos) <= 0.01f)
         {
@@ -395,7 +396,7 @@ sealed partial class WorldStateGameSync
         // note: some statuses have non-zero remaining time but never tick down (e.g. FC buffs); currently we ignore that fact, to avoid log spam...
         // note: RemainingTime is not monotonously decreasing (I assume because it is really calculated by game and frametime fluctuates...), we ignore 'slight' duration increases (<1 sec)
         ref readonly var prev = ref act.Statuses[index];
-        if (prev.ID == value.ID && prev.SourceID == value.SourceID && prev.Extra == value.Extra && (value.ExpireAt - prev.ExpireAt).TotalSeconds <= 1d)
+        if (prev.ID == value.ID && prev.SourceID == value.SourceID && prev.Extra == value.Extra && (value.ExpireAt.Ticks - prev.ExpireAt.Ticks) <= TimeSpan.TicksPerSecond)
         {
             act.Statuses[index].ExpireAt = value.ExpireAt;
             return;

@@ -118,6 +118,8 @@ sealed class Orbs(BossModule module) : BossComponent(module)
         return best ?? fallback;
     }
 
+    private bool CanPop(Actor orb, Actor player) => SafeToPop(orb, player) && (player.InstanceID != Module.PrimaryActor.TargetID || Popper(orb) == player);
+
     private IEnumerable<Actor> ActiveOrbs()
     {
         foreach (var list in new[] { _wind, _stone, _holy })
@@ -147,7 +149,7 @@ sealed class Orbs(BossModule module) : BossComponent(module)
     {
         foreach (var o in ActiveOrbs())
         {
-            if (Popper(o) == actor)
+            if (CanPop(o, actor))
             {
                 hints.Add("Pop the orb!", false);
                 return;
@@ -163,9 +165,9 @@ sealed class Orbs(BossModule module) : BossComponent(module)
             {
                 hints.AddForbiddenZone(new SDCircle(o.Position, 2f));
             }
-            else if (Popper(o) == actor)
+            else if (CanPop(o, actor))
             {
-                hints.GoalZones.Add(AIHints.GoalSingleTarget(o.Position, 1f, 10f));
+                hints.GoalZones.Add(AIHints.GoalSingleTarget(o.Position, 1f, Popper(o) == actor ? 10f : 5f));
             }
         }
     }
@@ -174,7 +176,7 @@ sealed class Orbs(BossModule module) : BossComponent(module)
     {
         foreach (var o in ActiveOrbs())
         {
-            var color = !SafeToPop(o, pc) ? Colors.Danger : Popper(o) == pc ? Colors.Safe : Colors.Object;
+            var color = !SafeToPop(o, pc) ? Colors.Danger : CanPop(o, pc) ? Colors.Safe : Colors.Object;
             Arena.AddCircleUnfilled(o.Position, 1.5f, color);
         }
     }

@@ -724,7 +724,7 @@ public abstract class BossModule : IDisposable
 
     private void DrawGlobalHints(BossComponent.GlobalHints hints)
     {
-        using var color = ImRaii.PushColor(ImGuiCol.Text, Colors.TextColor11);
+        using var color = ImRaii.PushColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(Colors.TextColor11));
         var count = hints.Count;
         for (var i = 0; i < count; ++i)
         {
@@ -740,7 +740,7 @@ public abstract class BossModule : IDisposable
         for (var i = 0; i < count; ++i)
         {
             var hint = hints[i];
-            using var color = ImRaii.PushColor(ImGuiCol.Text, hint.Item2 ? Colors.Danger : Colors.Safe);
+            using var color = ImRaii.PushColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(hint.Item2 ? Colors.Danger : Colors.Safe));
             UIText.DrawHint(hint.Item1, WindowConfig, cachePlainText: false);
             ImGui.SameLine();
         }

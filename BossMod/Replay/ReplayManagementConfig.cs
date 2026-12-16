@@ -12,7 +12,7 @@ public sealed class ReplayManagementConfig : ConfigNode
     [PropertyDisplay("Show chat alert when a duty with no module is entered or recorded")]
     public bool ImportantDutyAlert = true;
 
-    [PropertyDisplay("Auto record replays on duty start/end or outdoor module start/end")]
+    [PropertyDisplay("Auto record duties, field operation combat and outdoor encounters")]
     public bool AutoRecord2 = true;
 
     [PropertyDisplay("Auto record in Duty Recorder replays", depends: nameof(AutoRecord2))]
@@ -25,24 +25,21 @@ public sealed class ReplayManagementConfig : ConfigNode
     [PropertySlider(0, 1000)]
     public int MaxReplays = 0;
 
+    [PropertyDisplay("Maximum extracted clears to keep", tooltip: "0 keeps every clear.")]
+    [PropertySlider(0, 1000)]
+    public int MaxClears = 0;
+
+    [PropertyDisplay("Maximum recordings with errors to keep", tooltip: "0 keeps every error recording.")]
+    [PropertySlider(0, 1000)]
+    public int MaxErrors = 0;
+
     [PropertyDisplay("Format for recorded logs")]
     public ReplayLogFormat WorldLogFormat = ReplayLogFormat.BinaryCompressed;
 
-    [SectionStart("Packets", icon: FontAwesomeIcon.NetworkWired)]
-    [PropertyDisplay("Record and store server packets in the replay")]
-    public bool RecordServerPackets = false;
+    [SectionStart("Upload", icon: FontAwesomeIcon.CloudUploadAlt)]
+    [PropertyDisplay("Anonymize replays before uploading", tooltip: "Uploads a copy with player names and content IDs replaced. Your own replay file is not changed.")]
+    public bool AnonymizeUploads = true;
 
-    [PropertyDisplay("Filter noisy server packets (movement, HP/MP, inventory) when recording", depends: nameof(RecordServerPackets))]
-    public bool FilterNoisyServerPackets = false;
-
-    [PropertyDisplay("Dump server packets into dalamud.log")]
-    public bool DumpServerPackets = false;
-
-    [PropertyDisplay("Ignore packets for other players when dumping to dalamud.log", depends: nameof(DumpServerPackets))]
-    public bool DumpServerPacketsPlayerOnly = false;
-
-    [PropertyDisplay("Dump client packets into dalamud.log")]
-    public bool DumpClientPackets = false;
     public string ReplayFolder = "";
     public float ViewerSplit = 0.45f;
     public int ViewerLanes = 831;

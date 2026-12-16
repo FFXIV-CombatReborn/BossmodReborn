@@ -159,7 +159,7 @@ public sealed class PlanExecution
         int TargetParam);
 
     // returns planned entries within [now, now + lookAheadSeconds), resolved along the currently active branch of the plan
-    // only tracks where every non-default option maps 1:1 to an associated action are resolved to a concrete ActionId; others are skipped
+    // only tracks whose non-default options all resolve to a single associated action (1:1, or one action shared by every option) are exported; others are skipped
     public List<PlannedAction> GetUpcomingPlannedActions(WorldState ws, int playerSlot, float lookAheadSeconds = 60)
     {
         var result = new List<PlannedAction>();
@@ -181,8 +181,7 @@ public sealed class PlanExecution
                 {
                     continue;
                 }
-                // only resolve tracks where associated actions map 1:1 to non-default options
-                if (config.AssociatedActions.Count != config.Options.Count - 1)
+                if (!PlanFactory.IsReadableByRotationSolver(config))
                 {
                     continue;
                 }
@@ -206,7 +205,12 @@ public sealed class PlanExecution
                         continue;
                     }
 
-                    var action = config.AssociatedActions[stv.Option - 1];
+                    var action = PlanFactory.OptionAction(config, stv.Option);
+                    if (action == default)
+                    {
+                        continue;
+                    }
+
                     result.Add(new(
                         module.Type.FullName ?? module.Type.Name,
                         config.InternalName,

@@ -234,8 +234,8 @@ public abstract class Trash1Arena(WorldState ws, Actor primary, bool savage) : B
 
     private Actor? _raiko;
     private Actor? _fuko;
-    public Actor? Raiko() => _raiko;
-    public Actor? Fuko() => _fuko;
+    public Actor? Raiko() => _raiko ??= GetActor(savage ? (uint)OID.SRaiko : (uint)OID.NRaiko);
+    public Actor? Fuko() => _fuko ??= GetActor(savage ? (uint)OID.SFuko : (uint)OID.NFuko);
 
     protected override void UpdateModule()
     {

@@ -45,7 +45,17 @@ public enum IconID : uint
 }
 
 sealed class Glory(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Glory, new AOEShapeCone(42.7f, 45f.Degrees()));
-sealed class CureIII(BossModule module) : Components.SpreadFromIcon(module, (uint)IconID.CureIII, (uint)AID.CureIII, 10f, 3.5d);
+sealed class CureIII(BossModule module) : Components.SpreadFromIcon(module, (uint)IconID.CureIII, (uint)AID.CureIII, 10f, 3.5d)
+{
+    public override void Update()
+    {
+        base.Update();
+        if (Spreads.Count != 0 && (Module.PrimaryActor.IsDead || WorldState.CurrentTime > Spreads[0].Activation.AddSeconds(2d)))
+        {
+            Spreads.Clear();
+        }
+    }
+}
 sealed class CureIVDark(BossModule module) : Components.ProximityAOEs(module, (uint)AID.CureIVDark, 15f);
 
 sealed class Puttos(BossModule module) : Components.AddsMulti(module, [(uint)OID.HighPutto, (uint)OID.LowPutto], 2)
@@ -87,43 +97,43 @@ sealed class RegenBleed(BossModule module) : Components.VoidzoneAtCastTarget(mod
 
 sealed class RegenHeal(BossModule module) : BossComponent(module)
 {
-    private static readonly uint[] HealZones = [(uint)OID.RegenHeal, (uint)OID.RegenBleed];
+    private CureIVLight? _cureIV;
 
     private bool IsTank(Actor actor) => actor.InstanceID == Module.PrimaryActor.TargetID;
 
+    private bool Relevant(Actor actor)
+    {
+        _cureIV ??= Module.FindComponent<CureIVLight>();
+        return IsTank(actor) && _cureIV is not { Active: true };
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (!IsTank(actor))
+        if (!Relevant(actor))
         {
             return;
         }
-        for (var j = 0; j < HealZones.Length; ++j)
+        var zones = RegenBleed.Active(Module, (uint)OID.RegenHeal);
+        for (var i = 0; i < zones.Length; ++i)
         {
-            var zones = RegenBleed.Active(Module, HealZones[j]);
-            for (var i = 0; i < zones.Length; ++i)
+            if (Module.PrimaryActor.Position.InCircle(zones[i].Position, 8f))
             {
-                if (Module.PrimaryActor.Position.InCircle(zones[i].Position, 8f))
-                {
-                    hints.Add("Pull Kuribu out of the Regen circle!");
-                    return;
-                }
+                hints.Add("Pull Kuribu out of the Regen circle!");
+                return;
             }
         }
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (!IsTank(actor))
+        if (!Relevant(actor))
         {
             return;
         }
-        for (var j = 0; j < HealZones.Length; ++j)
+        var zones = RegenBleed.Active(Module, (uint)OID.RegenHeal);
+        for (var i = 0; i < zones.Length; ++i)
         {
-            var zones = RegenBleed.Active(Module, HealZones[j]);
-            for (var i = 0; i < zones.Length; ++i)
-            {
-                hints.AddForbiddenZone(new SDCircle(zones[i].Position, 12f));
-            }
+            hints.AddForbiddenZone(new SDCircle(zones[i].Position, 12f));
         }
     }
 
@@ -140,6 +150,8 @@ sealed class RegenHeal(BossModule module) : BossComponent(module)
 sealed class CureIVLight(BossModule module) : Components.CastCounter(module, (uint)AID.CureIVLight)
 {
     private Actor? _caster;
+
+    public bool Active => _caster != null;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {

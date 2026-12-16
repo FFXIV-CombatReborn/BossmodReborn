@@ -12,6 +12,12 @@ public enum OID : uint
 public enum AID : uint
 {
     AutoAttack = 33867, // Boss->player, no cast, single-target
+    Teleport = 33976, // Boss->location, no cast, single-target
+    Visual1 = 33870, // Boss->self, no cast, single-target
+    Visual2 = 33909, // Boss->self, no cast, single-target
+    ShadowDragonVisual = 33906, // ShadowDragon->self, 4.0s cast, single-target
+    GaleSphereShadowVisual = 33875, // GolbezShadow->self, no cast, single-target
+    TerrastormVisual = 33891, // Boss->self, 3.0+1.0s cast, single-target
     Terrastorm = 33893, // Helper->self, 8.0s cast, range 16 circle
     CrescentBlade = 33899, // Boss->self, 5.0s cast, range 22 180-degree cone
     ArcticAssault = 33886, // Boss->self, 3.0s cast, single-target, visual
@@ -26,6 +32,8 @@ public enum AID : uint
     AzdajasShadow2 = 33910, // Boss->self, 4.0s cast, single-target, visual
     BlackFang = 33905, // Boss->self, 4.0s cast, single-target, visual
     BlackFangAOE = 33907, // Helper->self, 10.7s cast, range 40 circle, raidwide, after multiple small hits
+    BlackFangHitFirst = 34585, // Helper->self, no cast, range 40 circle
+    BlackFangHitRest = 34511, // Helper->self, no cast, range 40 circle
     ShadowCrescent = 33927, // Boss->self, 5.0s cast, range 22 180-degree cone
     RisingBeaconVisual = 33931, // ShadowDragon->self, 5.0s cast, single-target, visual
     RisingBeacon = 33935, // Helper->self, 7.2s cast, range 10 circle

@@ -87,7 +87,7 @@ public static class UIMisc
         cur.X += size.X;
         ImGui.GetWindowDrawList().PathLineTo(cur);
         ImGui.GetWindowDrawList().PathStroke(ImGui.ColorConvertFloat4ToU32(colour));
-        ImGui.TextColored(colour, text);
+        ImGui.TextColored(M3.TextColor(colour), text);
     }
 
     public static void Image(ISharedImmediateTexture? icon, Vector2 size)

@@ -18,15 +18,18 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
     private const string OverlayAddonName = "BMR_Overlay_Back";
     private const uint ImageNodeId = 100_055_001;
     private const int OverlayObjectListCapacity = 2; // root node + texture image node
-    private static readonly TimeSpan CreateRetryDelay = TimeSpan.FromSeconds(2d);
+    private const long CreateRetryDelayMs = 2000L;
+    private const long NamePlateRetryDelayMs = 500L;
 
     private AtkUnitBase* _addon;
+    private AtkUnitBase* _namePlate;
     private AtkImageNode* _imageNode;
     private AtkUldPartsList* _partsList;
     private AtkUldPart* _part;
     private AtkUldAsset* _asset;
     private Texture* _currentTexture;
-    private DateTime _nextCreateAttempt;
+    private long _nextCreateAttemptMs;
+    private long _nextNamePlateLookupMs;
     private int _screenWidth;
     private int _screenHeight;
     private float _inverseGlobalScale;
@@ -39,6 +42,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
     {
         CreateImageNode();
 
+        Service.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, "NamePlate", OnNamePlatePostSetup);
         Service.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, "NamePlate", OnNamePlatePreFinalize);
         Service.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, OverlayAddonName, OnOverlayAddonPreFinalize);
         Service.Framework.Update += OnFrameworkUpdate;
@@ -76,6 +80,11 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
         _asset->AtkTexture.KernelTexture = texture;
         _asset->AtkTexture.TextureType = texture != null ? TextureType.KernelTexture : 0;
         MarkNodeDirty((AtkResNode*)_imageNode);
+
+        if (texture != null && _addon != null)
+        {
+            UpdateAddonLayout(_addon);
+        }
 
         var previous = _currentTexture;
         _currentTexture = texture;
@@ -122,12 +131,13 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
         _disposed = true;
 
         Service.Framework.Update -= OnFrameworkUpdate;
-        Service.AddonLifecycle.UnregisterListener(OnNamePlatePreFinalize, OnOverlayAddonPreFinalize);
+        Service.AddonLifecycle.UnregisterListener(OnNamePlatePostSetup, OnNamePlatePreFinalize, OnOverlayAddonPreFinalize);
 
         // During process shutdown the game owns teardown order. Avoid touching UI allocations that may already be invalid; ordinary plugin reload/unload still performs the full cleanup
         if (Service.Framework.IsFrameworkUnloading)
         {
             _addon = null;
+            _namePlate = null;
             _imageNode = null;
             _partsList = null;
             _part = null;
@@ -141,6 +151,7 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
         DetachImageNode();
         DestroyImageNode();
         _addon = null;
+        _namePlate = null;
         _lastVisible = null;
     }
 
@@ -157,46 +168,90 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
             return;
         }
 
-        var namePlate = unitManager->GetAddonByName("NamePlate");
-        if (namePlate == null || !namePlate->IsReady)
+        if (_namePlate == null)
+        {
+            var now = Environment.TickCount64;
+            if (now < _nextNamePlateLookupMs)
+            {
+                return;
+            }
+            _nextNamePlateLookupMs = now + NamePlateRetryDelayMs;
+            _namePlate = unitManager->GetAddonByName("NamePlate");
+            if (_namePlate == null)
+            {
+                return;
+            }
+        }
+
+        if (!_namePlate->IsReady)
         {
             return;
         }
 
-        var addon = unitManager->GetAddonByName(OverlayAddonName);
-        if (addon == null && DateTime.UtcNow >= _nextCreateAttempt)
+        if (_addon == null)
         {
-            _nextCreateAttempt = DateTime.UtcNow + CreateRetryDelay;
-            try
+            var addon = unitManager->GetAddonByName(OverlayAddonName);
+            if (addon == null)
             {
-                addon = NativeOverlayAddonFactory.Create(OverlayAddonName);
+                var now = Environment.TickCount64;
+                if (now >= _nextCreateAttemptMs)
+                {
+                    _nextCreateAttemptMs = now + CreateRetryDelayMs;
+                    try
+                    {
+                        addon = NativeOverlayAddonFactory.Create(OverlayAddonName);
+                    }
+                    catch (Exception ex)
+                    {
+                        Service.Logger.Error(ex, "Failed to create the native world-overlay addon");
+                    }
+                }
             }
-            catch (Exception ex)
+
+            if (addon == null || !addon->IsReady)
             {
-                Service.Logger.Error(ex, "Failed to create the native world-overlay addon");
+                return;
             }
-        }
 
-        if (addon == null || !addon->IsReady)
-        {
-            return;
-        }
-
-        if (_addon != addon)
-        {
             DetachImageNode();
             _addon = addon;
             _screenWidth = 0;
             _screenHeight = 0;
             _inverseGlobalScale = 0f;
             _lastVisible = null;
+            UpdateAddonLayout(addon);
+            AttachImageNode(addon);
+
+            if (_currentTexture == null)
+            {
+                ((AtkResNode*)_imageNode)->ToggleVisibility(false);
+                _lastVisible = false;
+                return;
+            }
+        }
+        else
+        {
+            if (!_addon->IsReady)
+            {
+                return;
+            }
+
+            if (_currentTexture == null)
+            {
+                if (_lastVisible != false)
+                {
+                    ((AtkResNode*)_imageNode)->ToggleVisibility(false);
+                    _lastVisible = false;
+                }
+                return;
+            }
+
+            UpdateAddonLayout(_addon);
+            AttachImageNode(_addon);
         }
 
-        UpdateAddonLayout(addon);
-        AttachImageNode(addon);
-
         var uiHidden = (unitManager->Flags & AtkUnitManagerFlags.UiHidden) != 0;
-        var visible = namePlate->IsVisible && !uiHidden;
+        var visible = _namePlate->IsVisible && !uiHidden && !BossModule.WindowConfig.StreamSafeWorldOverlays;
         if (_lastVisible != visible)
         {
             ((AtkResNode*)_imageNode)->ToggleVisibility(visible);
@@ -204,10 +259,16 @@ internal sealed unsafe class WorldOverlayNode : IDisposable
         }
     }
 
+    private void OnNamePlatePostSetup(AddonEvent type, AddonArgs args)
+    {
+        _namePlate = (AtkUnitBase*)args.Addon.Address;
+    }
+
     private void OnNamePlatePreFinalize(AddonEvent type, AddonArgs args)
     {
         DetachImageNode();
         _addon = null;
+        _namePlate = null;
         _lastVisible = null;
     }
 

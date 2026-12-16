@@ -36,6 +36,39 @@ sealed class Hydrostasis(BossModule module) : Components.GenericKnockback(module
         }
     }
 
+    private WPos? NextSpot(int slot)
+    {
+        var count = _sources.Count;
+        if (!Active || count == 0 || IsImmune(slot, _sources[0].Activation))
+        {
+            return null;
+        }
+
+        var origin = _sources[0].Origin;
+        var target = count > 1 ? _sources[1].Origin : Arena.Center;
+        var toTarget = target - origin;
+        var dist = toTarget.Length();
+        var offset = count > 1 ? Math.Clamp(dist - 30f, 1f, 6f) : 3f;
+        return origin + offset * toTarget.Normalized();
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (NextSpot(slot) is { } spot)
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(spot, 2f), _sources[0].Activation);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+        if (NextSpot(pcSlot) is { } spot)
+        {
+            Arena.ZoneCircleOutline(spot, 2f, Colors.Safe);
+        }
+    }
+
     private void AddSource(WPos pos, DateTime activation)
     {
         _sources.Add(new(pos, 28f, activation));

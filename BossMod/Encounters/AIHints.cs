@@ -122,6 +122,8 @@ public sealed class AIHints
     public ArenaBounds PathfindMapBounds = DefaultBounds;
     public int? PathfindMapArenaProjectionLayer;
     public Bitmap.Region PathfindMapObstacles;
+    internal bool AllowDynamicObstacles;
+    internal NavRebornTerrain.Tile? DynamicObstacles;
     private ArenaBoundsCustom? _arenaProjectionLayerClipOwner;
     private WPos _arenaProjectionLayerClipCenter;
     private ShapeDistance?[]? _arenaProjectionLayerClips;
@@ -296,6 +298,8 @@ public sealed class AIHints
         PathfindMapBounds = DefaultBounds;
         PathfindMapArenaProjectionLayer = null;
         PathfindMapObstacles = default;
+        AllowDynamicObstacles = false;
+        DynamicObstacles = null;
         Array.Clear(Enemies);
         PotentialTargets.Clear();
         _forcedTarget = null;
@@ -480,6 +484,8 @@ public sealed class AIHints
         target.PathfindMapBounds = PathfindMapBounds;
         target.PathfindMapArenaProjectionLayer = PathfindMapArenaProjectionLayer;
         target.PathfindMapObstacles = PathfindMapObstacles;
+        target.AllowDynamicObstacles = AllowDynamicObstacles;
+        target.DynamicObstacles = DynamicObstacles;
         target.GoalZonesEnabled = GoalZonesEnabled;
         target.ForbiddenZones.Clear();
         target.ForbiddenZones.AddRange(ForbiddenZones);
@@ -501,14 +507,19 @@ public sealed class AIHints
         {
             PathfindMapBounds.PathfindMap(map, PathfindMapCenter);
         }
-        if (PathfindMapObstacles.Bitmap != null && _config.UseObstacleMaps)
+        var obstacles = PathfindMapObstacles;
+        if (obstacles.Bitmap == null && AllowDynamicObstacles && DynamicObstacles != null)
         {
-            var bitmap = PathfindMapObstacles.Bitmap;
-            var offX = -PathfindMapObstacles.Rect.Left;
-            var offY = -PathfindMapObstacles.Rect.Top;
+            obstacles = DynamicObstacles.Region(map);
+        }
+        if (obstacles.Bitmap != null && _config.UseObstacleMaps)
+        {
+            var bitmap = obstacles.Bitmap;
+            var offX = -obstacles.Rect.Left;
+            var offY = -obstacles.Rect.Top;
             var width = map.Width;
             var height = map.Height;
-            var r = PathfindMapObstacles.Rect.Clamped(bitmap.FullRect).Clamped(new(0, 0, width, height), offX, offY);
+            var r = obstacles.Rect.Clamped(bitmap.FullRect).Clamped(new(0, 0, width, height), offX, offY);
             if (r.Width <= 0 || r.Height <= 0)
             {
                 return;

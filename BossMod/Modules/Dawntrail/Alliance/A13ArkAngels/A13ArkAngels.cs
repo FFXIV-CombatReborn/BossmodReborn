@@ -8,6 +8,8 @@ sealed class TachiGekko(BossModule module) : Components.CastGaze(module, (uint)A
 sealed class TachiKasha(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TachiKasha, 20f);
 sealed class TachiYukikaze(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TachiYukikaze, new AOEShapeRect(50f, 2.5f));
 sealed class Raiton(BossModule module) : Components.RaidwideCast(module, (uint)AID.Raiton);
+sealed class DominionSlashRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.DominionSlash);
+sealed class HolyRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.Holy);
 sealed class MijinGakure(BossModule module) : Components.InvincibleStatus(module, (uint)SID.Invincibility);
 sealed class Utsusemi(BossModule module) : Components.StretchTetherSingle(module, (uint)TetherID.Utsusemi, 10f, needToKite: true);
 

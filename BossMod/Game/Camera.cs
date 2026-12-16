@@ -77,6 +77,10 @@ sealed class Camera
     // Once cleared, stop queueing presents entirely so an unused overlay cannot participate in window-resize churn.
     private bool _worldOverlayHadContent;
     private float _cameraWorldY;
+    private Matrix4x4 _viewMatrix;
+    private Matrix4x4 _projMatrix;
+    private float _nearPlaneOffset;
+    private bool _matricesDirty;
 
     private float _screenRiskOpacity;
     private float _screenRiskPhase;
@@ -119,14 +123,25 @@ sealed class Camera
 
         ref var view = ref renderCamera->ViewMatrix;
         view.M44 = 1f; // for whatever reason, game doesn't initialize it...
-        ref var proj = ref renderCamera->ProjectionMatrix;
-        ViewProj = view * proj;
-        // Game uses reverse-z. Keep the explicit world-space near plane used by the GPU line shader.
-        NearPlane = new(view.M13, view.M23, view.M33, view.M43 + renderCamera->NearPlane);
+        _viewMatrix = view;
+        _projMatrix = renderCamera->ProjectionMatrix;
+        _nearPlaneOffset = renderCamera->NearPlane;
+        _matricesDirty = true;
 
         CameraAzimuth = MathF.Atan2(view.M13, view.M33);
         CameraAltitude = MathF.Asin(view.M23);
-        if (Matrix4x4.Invert(view, out var invView))
+    }
+
+    private void EnsureMatricesUpdated()
+    {
+        if (!_matricesDirty)
+        {
+            return;
+        }
+        _matricesDirty = false;
+        ViewProj = _viewMatrix * _projMatrix;
+        NearPlane = new(_viewMatrix.M13, _viewMatrix.M23, _viewMatrix.M33, _viewMatrix.M43 + _nearPlaneOffset);
+        if (Matrix4x4.Invert(_viewMatrix, out var invView))
         {
             _cameraWorldY = invView.M42;
         }
@@ -231,6 +246,7 @@ sealed class Camera
             return;
         }
 
+        EnsureMatricesUpdated();
         _worldOverlayHadContent = true;
         var batchStarted = false;
         try
