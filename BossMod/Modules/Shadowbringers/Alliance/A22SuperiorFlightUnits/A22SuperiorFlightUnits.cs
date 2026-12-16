@@ -14,7 +14,28 @@ sealed class SurfaceMissileHighOrderExplosiveBlastCircle(BossModule module) : Co
 sealed class AntiPersonnelMissile(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.AntiPersonnelMissile, 6f);
 sealed class PrecisionGuidedMissile(BossModule module) : Components.BaitAwayCast(module, (uint)AID.PrecisionGuidedMissile, 6f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 sealed class ManeuverHighPoweredLaser(BossModule module) : Components.LineStack(module, aidMarker: (uint)AID.ManeuverHighPoweredLaserMarker, (uint)AID.ManeuverHighPoweredLaser, 5.3d, 80f, 7f, 8, 8);
-sealed class ManeuverMissileCommand(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.ManeuverMissileCommand, (uint)AID.BarrageImpact, 2.1d, "Raidwide x3");
+sealed class ManeuverMissileCommand(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.ManeuverMissileCommand, (uint)AID.BarrageImpact, 2.1d, "Raidwide x3")
+{
+    private int remaining;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == ActionVisual)
+        {
+            Activation = Module.CastFinishAt(spell, Delay);
+            remaining = 3;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            Activation = --remaining > 0 ? WorldState.FutureTime(2.05d) : default;
+        }
+    }
+}
 
 [ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus, LTS)", PrimaryActorOID = (uint)OID.FlightUnitALpha, GroupType = BossModuleInfo.GroupType.CFC, GroupID = 736, NameID = 9364, SortOrder = 3)]
 public sealed class A22SuperiorFlightUnits(WorldState ws, Actor primary) : BossModule(ws, primary, ArenaShape.Center, ArenaShape)

@@ -121,7 +121,7 @@ public sealed class UITree
         }
 
         ImGui.PushID((int)id);
-        ImGui.PushStyleColor(ImGuiCol.Text, color);
+        ImGui.PushStyleColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(color));
         var open = ImGui.TreeNodeEx(text, flags);
         ImGui.PopStyleColor();
         if (ImGui.IsItemClicked(ImGuiMouseButton.Left))
@@ -157,7 +157,7 @@ public sealed class UITree
         }
 
         ImGui.PushID((int)id);
-        ImGui.PushStyleColor(ImGuiCol.Text, color == default ? Colors.TextColor1 : color);
+        ImGui.PushStyleColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(color == default ? Colors.TextColor1 : color));
         var open = ImGui.TreeNodeEx(text, flags);
         ImGui.PopStyleColor();
         if (ImGui.IsItemClicked(ImGuiMouseButton.Left))

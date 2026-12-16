@@ -15,6 +15,10 @@ public sealed class InterfaceConfig : ConfigNode, IM3Settings
     [PropertySlider(0.75f, 2f)]
     public float TextScale = 1f;
 
+    [PropertyDisplay("Text contrast", tooltip: "Brightens text and descriptions against the background. 0% is the standard look.", format: "%.0f%", step: 0.05f, factor: 100f)]
+    [PropertySlider(0f, 1f)]
+    public float TextContrast = 0f;
+
     [PropertyDisplay("Control size", tooltip: "Scales buttons, switches, fields and the other controls.", format: "%.2fx", step: 0.05f)]
     [PropertySlider(0.75f, 2f)]
     public float ElementScale = 1f;
@@ -47,12 +51,16 @@ public sealed class InterfaceConfig : ConfigNode, IM3Settings
         ElementScale = ClampScale(ElementScale, 0.75f, 2f);
         PaddingScale = ClampScale(PaddingScale, 0.5f, 2f);
         MotionScale = ClampScale(MotionScale, 0f, 2f);
+        TextContrast = float.IsFinite(TextContrast) ? Math.Clamp(TextContrast, 0f, 1f) : 0f;
         AccentColor = Color.FromFloat4(AccentColor.ToFloat4() with { W = 1f });
     }
 
     internal void RestoreWindowAppearance(M3FoldWindow window)
+        => RestoreWindowAppearance(UIWindow.WindowId(window.WindowName), window);
+
+    internal void RestoreWindowAppearance(string key, M3FoldWindow window)
     {
-        var saved = WindowAppearances.GetValueOrDefault(UIWindow.WindowId(window.WindowName));
+        var saved = WindowAppearances.GetValueOrDefault(key);
         window.WindowOpacity = saved.Opacity is float opacity && float.IsFinite(opacity) && opacity < 0.995f
             ? Math.Clamp(opacity, 0.1f, 1f) : null;
         window.BackgroundBlur = saved.Blur is float blur && float.IsFinite(blur) && blur > 0.005f
@@ -60,8 +68,10 @@ public sealed class InterfaceConfig : ConfigNode, IM3Settings
     }
 
     internal bool SaveWindowAppearance(M3FoldWindow window, bool themeChanged = false, bool notify = true)
+        => SaveWindowAppearance(UIWindow.WindowId(window.WindowName), window, themeChanged, notify);
+
+    internal bool SaveWindowAppearance(string key, M3FoldWindow window, bool themeChanged = false, bool notify = true)
     {
-        var key = UIWindow.WindowId(window.WindowName);
         var next = new WindowAppearance(window.WindowOpacity, window.BackgroundBlur);
         if (WindowAppearances.GetValueOrDefault(key) != next)
         {
@@ -100,6 +110,12 @@ public sealed class InterfaceConfig : ConfigNode, IM3Settings
     {
         get => TextScale;
         set => TextScale = value;
+    }
+
+    float IM3Settings.UiTextContrast
+    {
+        get => TextContrast;
+        set => TextContrast = value;
     }
 
     float IM3Settings.UiElementScale

@@ -115,7 +115,7 @@ public sealed class PlanWindow : UIWindow
         if (anyTransient)
         {
             ImGui.SameLine();
-            using (ImRaii.PushColor(ImGuiCol.Text, 0xff00ff00))
+            using (ImRaii.PushColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(0xff00ff00)))
             {
                 UIMisc.IconText(FontAwesomeIcon.BoltLightning);
             }
@@ -155,7 +155,7 @@ public sealed class PlanWindow : UIWindow
     {
         if (_mgr.PlanSuspended)
         {
-            using (ImRaii.PushColor(ImGuiCol.Text, Colors.TextColor2))
+            using (ImRaii.PushColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(Colors.TextColor2)))
             {
                 ImGui.TextUnformatted(_mgr.SuspendReason.Length > 0 ? _mgr.SuspendReason : "Suspended");
             }

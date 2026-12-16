@@ -287,7 +287,7 @@ sealed class DebugGraphics
     private void DrawHexString(WatchedRenderObject w, ref int start, int end, uint color, StringBuilder sb)
     {
         sb.Clear();
-        ImGui.PushStyleColor(ImGuiCol.Text, color);
+        ImGui.PushStyleColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(color));
         while (start < end)
         {
             if (sb.Length > 0)

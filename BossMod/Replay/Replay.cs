@@ -2,6 +2,7 @@
 
 public sealed class Replay
 {
+    internal ReplaySummary? Summary;
     public sealed class History<T> : IEnumerable<(DateTime Key, T Value)>
     {
         public struct Enumerator(List<(DateTime Key, T Value)> list) : IEnumerator<(DateTime Key, T Value)>

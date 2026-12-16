@@ -167,6 +167,27 @@ public static class ConfigConverter
             ConvertV13InvertAIToggles(j.AsObject());
             return j;
         });
+        res.Converters.Add((j, _, _) =>
+        {
+            if (j[typeof(ReplayManagementConfig).FullName!] is JsonObject replay)
+            {
+                var key = typeof(Pathfinding.DeveloperConfig).FullName!;
+                var developer = (j[key] ??= new JsonObject()).AsObject();
+                ReadOnlySpan<string> fields = [
+                    nameof(Pathfinding.DeveloperConfig.RecordServerPackets),
+                    nameof(Pathfinding.DeveloperConfig.FilterNoisyServerPackets),
+                    nameof(Pathfinding.DeveloperConfig.DumpServerPackets),
+                    nameof(Pathfinding.DeveloperConfig.DumpServerPacketsPlayerOnly),
+                    nameof(Pathfinding.DeveloperConfig.DumpClientPackets)
+                ];
+                foreach (var field in fields)
+                {
+                    if (replay.TryRemoveNode(field, out var value) && value?.GetValueKind() is JsonValueKind.True or JsonValueKind.False)
+                        developer.TryAdd(field, value);
+                }
+            }
+            return j;
+        });
         return res;
     }
 

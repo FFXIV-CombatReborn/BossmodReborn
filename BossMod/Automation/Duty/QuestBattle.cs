@@ -791,7 +791,7 @@ public abstract class QuestBattle : ZoneModule
         {
             var n = Objectives[i];
             var highlight = i == CurrentObjectiveIndex;
-            using var c = ImRaii.PushColor(ImGuiCol.Text, highlight ? ImGuiColors.DalamudWhite : ImGuiColors.DalamudGrey);
+            using var c = ImRaii.PushColor(ImGuiCol.Text, RebornMaterial.M3.TextColor(highlight ? ImGuiColors.DalamudWhite : ImGuiColors.DalamudGrey));
             ImGui.TextUnformatted($"#{i + 1} {n.DisplayName}");
             if (highlight)
             {

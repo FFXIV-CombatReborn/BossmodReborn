@@ -89,7 +89,7 @@ internal sealed class HomePage
         using (ImRaii.Group())
         {
             using (ImRaii.PushFont(M3.TitleLarge))
-            using (ImRaii.PushColor(ImGuiCol.Text, s.Primary))
+            using (ImRaii.PushColor(ImGuiCol.Text, M3.TextColor(s.Primary)))
             {
                 ImGui.TextUnformatted("BossMod Reborn");
             }
@@ -120,7 +120,7 @@ internal sealed class HomePage
     {
         ImGui.Dummy(new(0f, M3.Space1));
         using (ImRaii.PushFont(M3.TitleMedium))
-        using (ImRaii.PushColor(ImGuiCol.Text, M3.Scheme.OnSurface))
+        using (ImRaii.PushColor(ImGuiCol.Text, M3.TextColor(M3.Scheme.OnSurface)))
         {
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() + M3.Space1);
             ImGui.TextUnformatted(title);

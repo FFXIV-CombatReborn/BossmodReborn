@@ -25,6 +25,7 @@ public enum AID : uint
     BitterEndP1 = 3382, // Boss->self, no cast, range 8+R ?-degree cone
     BitterEndCast = 3476, // Boss->self, 3.0s cast, range 8+R 90.000-degree cone
     GigaJumpP1 = 3477, // Boss->players, no cast, range 8 circle
+    Pradamante = 3383, // Boss->location, 2.5s cast, range 6 circle
     Web = 3313, // Enkidu->self, 2.5s cast, single-target
     WebHelper = 3314, // EnkiduHelper->player, 3.0s cast, single-target
     AeroII = 3315, // Enkidu->self, no cast, single-target
@@ -88,6 +89,7 @@ sealed class WhirlwindSlashP1(BossModule module) : Components.SimpleAOEs(module,
 sealed class AeroII(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.AeroIIHelper, 4f);
 sealed class Missile(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.Missile, 6f);
 sealed class EerieSoundwave(BossModule module) : Components.SimpleAOEs(module, (uint)AID.EerieSoundwave, new AOEShapeCone(41.5f, 45f.Degrees()));
+sealed class Pradamante(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Pradamante, 6f);
 
 sealed class MinimumTethers(BossModule module) : BossComponent(module)
 {
@@ -254,6 +256,7 @@ sealed class T17GilgameshEnkiduStates : StateMachineBuilder
             .ActivateOnEnter<AeroII>()
             .ActivateOnEnter<Missile>()
             .ActivateOnEnter<EerieSoundwave>()
+            .ActivateOnEnter<Pradamante>()
             .ActivateOnEnter<MinimumTethers>()
             .ActivateOnEnter<WokenWind>()
             .Raw.Update = () => module.PrimaryActor.IsDeadOrDestroyed || EnkiduDead(module);

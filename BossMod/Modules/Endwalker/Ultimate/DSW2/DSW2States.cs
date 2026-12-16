@@ -125,10 +125,12 @@ sealed class DSW2States : StateMachineBuilder
         CastStart(id + 0x20u, AID.LightningStorm, 3.6f)
             .ActivateOnEnter<P2StrengthOfTheWard1LightningStorm>()
             .ActivateOnEnter<P2StrengthOfTheWard1SpiralThrust>()
+            .ActivateOnEnter<P2StrengthOfTheWard1Spots>()
             .ActivateOnEnter<P2StrengthOfTheWard1HeavyImpact>();
         CastEnd(id + 0x21u, 5.7f);
         ComponentCondition<P2StrengthOfTheWard1HeavyImpact>(id + 0x30u, 0.3f, static comp => comp.NumCasts > 0, "Charges + Ring 1")
-            .DeactivateOnExit<P2StrengthOfTheWard1SpiralThrust>();
+            .DeactivateOnExit<P2StrengthOfTheWard1SpiralThrust>()
+            .DeactivateOnExit<P2StrengthOfTheWard1Spots>();
         ComponentCondition<P2StrengthOfTheWard1HeavyImpact>(id + 0x40u, 1.9f, static comp => comp.NumCasts > 1, "Ring 2")
             .DeactivateOnExit<P2StrengthOfTheWard1LightningStorm>(); // event happens ~0.2s after previous state
         ComponentCondition<P2StrengthOfTheWard1HeavyImpact>(id + 0x60u, 1.9f, static comp => comp.NumCasts > 2, "Ring 3");

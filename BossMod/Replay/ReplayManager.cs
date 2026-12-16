@@ -19,22 +19,25 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
         public Task<Replay> Replay;
         public Replays.Visualization.ReplayDetailsWindow? Window;
         public bool AutoShowWindow;
+        public Action<string?>? Opened;
+        public string? ParseError;
         public bool Selected;
         public bool Disposed;
         public bool Disposing;
         public DateTime? InitialTime;
 
-        public ReplayEntry(string path, bool autoShow, SemaphoreSlim parseThrottle, DateTime? initialTime = null)
+        public ReplayEntry(string path, bool autoShow, SemaphoreSlim parseThrottle, DateTime? initialTime = null, Action<string?>? opened = null)
         {
             Path = path;
             AutoShowWindow = autoShow;
             InitialTime = initialTime;
+            Opened = opened;
 
             var tcs = new TaskCompletionSource<Replay>(TaskCreationOptions.RunContinuationsAsynchronously);
             Replay = tcs.Task;
             _ = parseThrottle.WaitAsync(Cancel.Token).ContinueWith(t =>
             {
-                if (t.IsCanceled || Cancel.IsCancellationRequested)
+                if (!t.IsCompletedSuccessfully)
                 {
                     tcs.TrySetResult(new());
                     return;
@@ -43,7 +46,10 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
                 var result = new Replay();
                 try
                 {
-                    result = ReplayParserLog.Parse(path, ref Progress, Cancel.Token);
+                    if (!Cancel.IsCancellationRequested)
+                    {
+                        result = ReplayParserLog.Parse(path, ref Progress, Cancel.Token, out ParseError, opened != null);
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -70,6 +76,8 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
                 return;
             }
             Disposing = true;
+            Opened?.Invoke("Opening this replay was cancelled.");
+            Opened = null;
             Window?.Dispose();
             Cancel.Cancel();
             Disposed = true;
@@ -124,7 +132,7 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
 
     private readonly List<ReplayEntry> _replayEntries = [];
     private readonly List<AnalysisEntry> _analysisEntries = [];
-    private readonly SemaphoreSlim _parseThrottle = new(Math.Max(1, Environment.ProcessorCount / 2));
+    private readonly SemaphoreSlim _parseThrottle = new(Math.Clamp(Environment.ProcessorCount / 2, 1, 2));
     private int _nextAnalysisId;
     private int _activeConversions;
     private string _path = "";
@@ -134,6 +142,34 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
     private readonly PlanDatabase _plans = plans;
 
     public void SetLogDirectory(string logDirectory) => _logDirectory = logDirectory;
+
+    public void Open(string path, Action<string?> opened)
+    {
+        foreach (var entry in _replayEntries)
+        {
+            if (entry.Disposed || !string.Equals(entry.Path, path, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+            if (entry.Replay.IsCompletedSuccessfully && entry.Replay.Result.Ops.Count > 0)
+            {
+                entry.Show(_plans);
+                opened(null);
+            }
+            else if (!entry.Replay.IsCompleted)
+            {
+                entry.AutoShowWindow = true;
+                entry.Opened += opened;
+            }
+            else
+            {
+                entry.Dispose();
+                break;
+            }
+            return;
+        }
+        _replayEntries.Add(new(path, true, _parseThrottle, opened: opened));
+    }
 
     public void Dispose()
     {
@@ -170,6 +206,11 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
 
     public void Update()
     {
+        if (_replayEntries.Count == 0 && _analysisEntries.Count == 0)
+        {
+            return;
+        }
+
         // remove disposed entries
         _replayEntries.RemoveAll(static e => e.Disposed);
         _analysisEntries.RemoveAll(static e => e.Disposed);
@@ -178,9 +219,19 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
         for (var i = 0; i < _replayEntries.Count; ++i)
         {
             var e = _replayEntries[i];
-            if (e.AutoShowWindow && e.Window == null && e.Replay.IsCompletedSuccessfully && e.Replay.Result.Ops.Count > 0)
+            if (e.AutoShowWindow && e.Window == null && e.Replay.IsCompleted)
             {
-                e.Show(_plans);
+                e.AutoShowWindow = false;
+                if (e.Replay.IsCompletedSuccessfully && e.Replay.Result.Ops.Count > 0)
+                {
+                    e.Show(_plans);
+                    e.Opened?.Invoke(null);
+                }
+                else
+                {
+                    e.Opened?.Invoke(e.ParseError ?? "No readable entries in this replay.");
+                }
+                e.Opened = null;
             }
         }
         // auto-show analysis windows that are now ready, auto dispose entries that had their windows closed
@@ -562,6 +613,8 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
                 player.WorldState.Frame.Timestamp = r.Ops[0].Timestamp; // so that we get correct name etc.
                 using var relogger = new ReplayRecorder(player.WorldState, format, false, outDir, format.ToString(), anonymize);
                 player.AdvanceTo(DateTime.MaxValue, static () => { });
+                if (r.Summary != null)
+                    relogger.WriteSummary(r.Summary with { Converted = true });
             }
             catch (Exception ex)
             {

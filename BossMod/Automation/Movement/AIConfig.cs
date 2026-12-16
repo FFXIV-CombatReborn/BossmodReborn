@@ -14,7 +14,7 @@ public enum AIMovementMode
 readonly record struct TargetDistanceRange(float Minimum, float Maximum)
 {
     public const float Limit = 30f;
-    public static readonly TargetDistanceRange MeleeDefault = new(0f, 2.6f);
+    public static readonly TargetDistanceRange MeleeDefault = new(0f, 2.5f);
     public static readonly TargetDistanceRange RangedDefault = new(0f, 15f);
 
     public static TargetDistanceRange DefaultFor(Role role) => role is Role.Healer or Role.Ranged ? RangedDefault : MeleeDefault;
@@ -76,7 +76,7 @@ sealed class AIConfig : ConfigNode
     [PropertyDisplay("Follow your target", tooltip: "When you have a target, stay near it instead of near the followed party member. The follow switches above still decide when this happens.")]
     public bool FollowTarget = true;
 
-    [PropertyDisplay("Distance thresholds", tooltip: "Minimum and maximum distance from the edge of the target's hitbox, based on your role. A minimum of 0 turns off the minimum distance.", depends: nameof(FollowTarget), tags: ["Tank", "Healer", "Melee DPS", "Ranged DPS"], renderer: typeof(AIDistanceThresholdsRenderer))]
+    [PropertyDisplay("Distance thresholds", tooltip: "Minimum and maximum gap between your hitbox and the target's hitbox, based on your role. A minimum of 0 turns off the minimum distance.", depends: nameof(FollowTarget), tags: ["Tank", "Healer", "Melee DPS", "Ranged DPS"], renderer: typeof(AIDistanceThresholdsRenderer))]
     public RoleDistanceThresholds DistanceThresholds = new(TargetDistanceRange.MeleeDefault, TargetDistanceRange.RangedDefault, TargetDistanceRange.MeleeDefault, TargetDistanceRange.RangedDefault);
 
     [SectionStart("Positionals", icon: FontAwesomeIcon.Crosshairs)]
@@ -99,6 +99,13 @@ sealed class AIConfig : ConfigNode
 
     [PropertyDisplay("Use obstacle maps", tooltip: "Obstacle maps tell pathfinding where walls and ledges are. Only turn this off if movement gets stuck, e.g. in some deep dungeons.")]
     public bool UseObstacleMaps = true;
+
+#if DEBUG
+    [PropertyDisplay("Use NavReborn for dynamic obstacle avoidance", tooltip: "When no module or obstacle map covers the area, use NavReborn's walkable terrain to plan around walls and ledges. Requires NavReborn to be loaded.", depends: nameof(UseObstacleMaps))]
+    public bool UseNavReborn = true;
+#else
+    public bool UseNavReborn => false;
+#endif
 
     [PropertyDisplay("Broadcast keypresses to other game windows", tooltip: "Only useful for multiboxing. Can cause hitching on some computers, so leave it off unless you need it.")]
     public bool BroadcastToSlaves = false;

@@ -49,7 +49,21 @@ public static class PlanFactory
         }
     }
 
-    public static bool IsReadableByRotationSolver(StrategyConfigTrack config) => config.AssociatedActions.Count > 0 && config.AssociatedActions.Count == config.Options.Count - 1;
+    public static bool IsReadableByRotationSolver(StrategyConfigTrack config) => config.Options.Count > 1 && (config.AssociatedActions.Count == 1 || config.AssociatedActions.Count == config.Options.Count - 1);
+
+    public static ActionID OptionAction(StrategyConfigTrack config, int option)
+    {
+        var actions = config.AssociatedActions;
+        if (option <= 0 || option >= config.Options.Count)
+        {
+            return default;
+        }
+        if (actions.Count == config.Options.Count - 1)
+        {
+            return actions[option - 1];
+        }
+        return actions.Count == 1 ? actions[0] : default;
+    }
 
     public static bool IsActionModule(RotationModuleDefinition definition)
     {
@@ -79,7 +93,7 @@ public static class PlanFactory
                 {
                     foreach (var e in track)
                     {
-                        if (!e.Disabled && e.Value is StrategyValueTrack { Option: > 0 })
+                        if (!e.Disabled && e.Value is StrategyValueTrack value && OptionAction(config, value.Option) != default)
                         {
                             ++readable;
                         }

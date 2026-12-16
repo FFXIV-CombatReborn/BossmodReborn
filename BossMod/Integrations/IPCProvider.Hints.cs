@@ -9,7 +9,7 @@ sealed partial class IPCProvider
         Register("Hints.NextDamageIn", () =>
         {
             var predicted = hints.PredictedDamage;
-            return predicted.Count == 0 ? float.MaxValue : (float)(predicted[0].Activation - DateTime.Now).TotalSeconds;
+            return predicted.Count == 0 ? float.MaxValue : (float)(predicted[0].Activation - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Hints.NextDamageType", () =>
@@ -24,7 +24,7 @@ sealed partial class IPCProvider
         Register("Hints.ForceCancelCastOther", () => hints.ForceCancelCastOther);
 
         Register("Hints.ForbiddenZonesCount", () => hints.ForbiddenZones.Count);
-        Register("Hints.ForbiddenZonesNextActivation", () => hints.ForbiddenZones.Count == 0 ? float.MaxValue : (float)(hints.ForbiddenZones[0].activation - DateTime.Now).TotalSeconds);
+        Register("Hints.ForbiddenZonesNextActivation", () => hints.ForbiddenZones.Count == 0 ? float.MaxValue : (float)(hints.ForbiddenZones[0].activation - bossmod.WorldState.CurrentTime).TotalSeconds);
         Register("Hints.ArenaCenter", () => new Vector2(hints.PathfindMapCenter.X, hints.PathfindMapCenter.Z));
         Register("Hints.ArenaRadius", () => hints.PathfindMapBounds.Radius);
         Register("Hints.PredictedDamagePlayers", () => hints.PredictedDamage.Count == 0 ? 0ul : hints.PredictedDamage[0].Players.Raw);
@@ -36,7 +36,7 @@ sealed partial class IPCProvider
         Register("Hints.NextRaidwideDamageIn", () =>
         {
             var predicted = hints.PredictedDamage;
-            var now = DateTime.Now;
+            var now = bossmod.WorldState.CurrentTime;
             for (var i = 0; i < predicted.Count; ++i)
             {
                 if (predicted[i].Type == AIHints.PredictedDamageType.Raidwide)
@@ -50,7 +50,7 @@ sealed partial class IPCProvider
         Register("Hints.NextTankbusterDamageIn", () =>
         {
             var predicted = hints.PredictedDamage;
-            var now = DateTime.Now;
+            var now = bossmod.WorldState.CurrentTime;
             for (var i = 0; i < predicted.Count; ++i)
             {
                 if (predicted[i].Type == AIHints.PredictedDamageType.Tankbuster)
@@ -65,7 +65,7 @@ sealed partial class IPCProvider
         {
             return hints.ImminentSpecialMode == default
                 ? float.MaxValue
-                : (float)(hints.ImminentSpecialMode.activation - DateTime.Now).TotalSeconds;
+                : (float)(hints.ImminentSpecialMode.activation - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Hints.SpecialModeType", () =>

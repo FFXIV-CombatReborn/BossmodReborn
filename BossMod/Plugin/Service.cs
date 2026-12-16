@@ -18,6 +18,7 @@ public sealed class Service
     [PluginService] public static IGameConfig GameConfig { get; private set; }
     [PluginService] public static IGameInteropProvider Hook { get; private set; }
     [PluginService] public static ISigScanner SigScanner { get; private set; }
+    [PluginService] public static IDutyState DutyState { get; private set; }
     [PluginService] public static ICondition Condition { get; private set; }
     [PluginService] public static IFramework Framework { get; private set; }
     [PluginService] public static ITextureProvider Texture { get; private set; }
@@ -40,7 +41,7 @@ public sealed class Service
     public static void LogVerbose(string msg) => LogHandlerVerbose?.Invoke(msg);
 
     public static Lumina.GameData LuminaGameData = null!;
-    public static Lumina.Excel.ExcelSheet<T>? LuminaSheet<T>() where T : struct, Lumina.Excel.IExcelRow<T> => LuminaGameData?.GetExcelSheet<T>(Lumina.Data.Language.English);
+    public static Lumina.Excel.ExcelSheet<T>? LuminaSheet<T>() where T : struct, Lumina.Excel.IExcelRow<T> => LuminaGameData?.GetExcelSheet<T>(Lumina.Data.Language.English) ?? LuminaGameData?.GetExcelSheet<T>();
     public static T? LuminaRow<T>(uint row) where T : struct, Lumina.Excel.IExcelRow<T> => LuminaSheet<T>()?.GetRowOrDefault(row);
     public static ConcurrentDictionary<Lumina.Text.ReadOnly.ReadOnlySeString, Lumina.Text.ReadOnly.ReadOnlySeString> LuminaRSV = []; // TODO: reconsider
 
@@ -48,9 +49,11 @@ public sealed class Service
 
     public static ImFontPtr IconFont => UiBuilder.IconFont;
 
-#pragma warning restore CA2211
-
     public static readonly ConfigRoot Config = new();
 
     public static BossModuleMainWindow? BossModWindow;
+    public static ReplayUploader? ReplayUploader;
+    public static ReplayLibrary? ReplayLibrary;
+
+#pragma warning restore CA2211
 }

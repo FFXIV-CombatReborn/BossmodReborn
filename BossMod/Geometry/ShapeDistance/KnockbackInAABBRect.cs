@@ -62,7 +62,7 @@ public sealed class SDKnockbackInAABBRectLeftRightAlongZAxis(WPos Center, float 
 public sealed class SDKnockbackInAABBRectLeftRightAlongXAxis(WPos Center, float Distance, float HalfWidth, float HalfHeight) : ShapeDistance
 {
     private readonly WPos center = Center;
-    private readonly float originZ = Center.Z;
+    private readonly float originX = Center.X;
     private readonly WDir dir1 = new(Distance, default);
     private readonly WDir dir2 = new(-Distance, default);
     private readonly float halfWidth = HalfWidth;
@@ -71,7 +71,7 @@ public sealed class SDKnockbackInAABBRectLeftRightAlongXAxis(WPos Center, float 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p)
     {
-        if (!(p + (p.Z > originZ ? dir1 : dir2)).InRect(center, halfWidth, halfHeight))
+        if (!(p + (p.X > originX ? dir1 : dir2)).InRect(center, halfWidth, halfHeight))
         {
             return true;
         }

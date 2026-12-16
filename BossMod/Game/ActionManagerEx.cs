@@ -74,7 +74,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
 
     private delegate void ExecuteCommandGTDelegate(uint commandId, Vector3* position, uint param1, uint param2, uint param3, uint param4);
     private readonly ExecuteCommandGTDelegate _executeCommandGT;
-    private DateTime _nextAllowedExecuteCommand;
+    private long _nextAllowedExecuteCommandMs;
     private const uint InvalidEntityId = 0xE0000000;
 
     private readonly delegate* unmanaged<TargetSystem*, TargetSystem*> _autoSelectTarget;
@@ -405,13 +405,13 @@ public sealed unsafe class ActionManagerEx : IDisposable
                 if (action.ID == 3)
                 {
                     // pet action "Place" - uses location targeting but doesn't interact with UseActionLocation at all, meaning it requires its own send-packet function
-                    var now = DateTime.Now;
-                    if (_nextAllowedExecuteCommand > now)
+                    var now = Environment.TickCount64;
+                    if (_nextAllowedExecuteCommandMs > now)
                     {
                         return false;
                     }
 
-                    _nextAllowedExecuteCommand = now.AddMilliseconds(100);
+                    _nextAllowedExecuteCommandMs = now + 100;
                     _executeCommandGT(1800, &targetPos, action.ID, 0, 0, 0);
                     return true;
                 }

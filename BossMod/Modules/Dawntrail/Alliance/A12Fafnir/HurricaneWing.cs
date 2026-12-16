@@ -158,7 +158,7 @@ sealed class Whirlwinds(BossModule module) : Components.GenericAOEs(module)
         }
         var forbiddenNearFuture = WorldState.FutureTime(1.1d);
         var forbiddenSoon = WorldState.FutureTime(3d);
-        var forbiddenFarFuture = DateTime.MaxValue;
+        var forbiddenFarFuture = WorldState.FutureTime(5d);
         var center = Arena.Center;
         var a15 = 15f.Degrees();
         var a25 = 25f.Degrees();
@@ -176,6 +176,10 @@ sealed class Whirlwinds(BossModule module) : Components.GenericAOEs(module)
                 hints.AddForbiddenZone(new SDArcCapsule(pos, center, mult * a15, 9f), forbiddenNearFuture);
                 hints.AddForbiddenZone(new SDArcCapsule(pos, center, mult * a25, 9f), forbiddenSoon);
                 hints.AddForbiddenZone(new SDArcCapsule(pos, center, mult * a40, 9f), forbiddenFarFuture);
+            }
+            else
+            {
+                hints.AddForbiddenZone(new SDCircle(pos, 10f));
             }
             hints.TemporaryObstacles.Add(new SDCircle(pos, 10f));
         }

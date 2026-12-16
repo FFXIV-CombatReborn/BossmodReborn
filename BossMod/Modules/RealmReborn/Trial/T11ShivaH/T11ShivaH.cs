@@ -50,6 +50,7 @@ sealed class IcicleImpact(BossModule module) : Components.SimpleAOEs(module, (ui
 sealed class Hailstorm(BossModule module) : Components.SpreadFromIcon(module, (uint)IconID.Hailstorm, (uint)AID.Hailstorm, 6f, 3.1d);
 sealed class GlacierBash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GlacierBash, new AOEShapeCone(10f, 60f.Degrees()));
 sealed class DiamondDust(BossModule module) : Components.RaidwideCast(module, (uint)AID.DiamondDust);
+sealed class DiamondDustFreeze(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.DiamondDust, (uint)AID.DiamondDustFreeze, 4.9d);
 
 sealed class Icebrand(BossModule module) : Components.Cleave(module, (uint)AID.Icebrand, new AOEShapeCone(14f, 60f.Degrees()))
 {
@@ -134,6 +135,7 @@ sealed class T11ShivaHStates : StateMachineBuilder
             .ActivateOnEnter<Hailstorm>()
             .ActivateOnEnter<GlacierBash>()
             .ActivateOnEnter<DiamondDust>()
+            .ActivateOnEnter<DiamondDustFreeze>()
             .ActivateOnEnter<Icebrand>()
             .ActivateOnEnter<Permafrost>()
             .ActivateOnEnter<ArenaChange>();

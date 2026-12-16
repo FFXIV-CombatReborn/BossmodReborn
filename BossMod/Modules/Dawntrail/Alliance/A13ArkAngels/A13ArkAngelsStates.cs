@@ -27,6 +27,8 @@ sealed class A13ArkAngelsStates : StateMachineBuilder
             .ActivateOnEnter<CrossReaver>()
             .ActivateOnEnter<Rampage>()
             .ActivateOnEnter<Raiton>()
+            .ActivateOnEnter<DominionSlashRaidwide>()
+            .ActivateOnEnter<HolyRaidwide>()
             .ActivateOnEnter<ArroganceIncarnate>()
             .Raw.Update = () => AllDeadOrDestroyed(A13ArkAngels.Bosses);
     }

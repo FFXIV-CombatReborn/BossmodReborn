@@ -81,7 +81,7 @@ sealed partial class IPCProvider
             }
 
             var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.Raidwide);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - DateTime.Now).TotalSeconds;
+            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Timeline.NextTankbusterIn", () =>
@@ -93,7 +93,7 @@ sealed partial class IPCProvider
             }
 
             var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.Tankbuster);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - DateTime.Now).TotalSeconds;
+            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Timeline.NextKnockbackIn", () =>
@@ -105,7 +105,7 @@ sealed partial class IPCProvider
             }
 
             var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.Knockback);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - DateTime.Now).TotalSeconds;
+            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Timeline.NextDowntimeIn", () =>
@@ -117,7 +117,7 @@ sealed partial class IPCProvider
             }
 
             var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.DowntimeStart);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - DateTime.Now).TotalSeconds;
+            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Timeline.NextDowntimeEndIn", () =>
@@ -129,7 +129,7 @@ sealed partial class IPCProvider
             }
 
             var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.DowntimeEnd);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - DateTime.Now).TotalSeconds;
+            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Timeline.NextVulnerableIn", () =>
@@ -141,7 +141,7 @@ sealed partial class IPCProvider
             }
 
             var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.VulnerableStart);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - DateTime.Now).TotalSeconds;
+            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
 
         Register("Timeline.NextVulnerableEndIn", () =>
@@ -153,7 +153,7 @@ sealed partial class IPCProvider
             }
 
             var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.VulnerableEnd);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - DateTime.Now).TotalSeconds;
+            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
         });
     }
 }

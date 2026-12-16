@@ -108,27 +108,31 @@ sealed partial class WorldStateGameSync
             _ws.Execute(new ClientState.OpDutyActionsChange(dutyActions.ToArray()));
         }
 
-        Span<byte> bozjaHolster = stackalloc byte[_ws.Client.BozjaHolster.Length];
-        bozjaHolster.Clear();
         var bozjaState = PublicContentBozja.GetState();
         if (bozjaState != null)
         {
+            Span<byte> bozjaHolster = stackalloc byte[_ws.Client.BozjaHolster.Length];
+            bozjaHolster.Clear();
             var actions = bozjaState->HolsterActions;
             var len = actions.Length;
             for (var i = 0; i < len; ++i)
             {
                 var action = actions[i];
+                if (action != 0)
                 {
-                    if (action != 0)
-                    {
-                        ++bozjaHolster[action];
-                    }
+                    ++bozjaHolster[action];
                 }
             }
+            if (!MemoryExtensions.SequenceEqual(_ws.Client.BozjaHolster.AsSpan(), bozjaHolster))
+            {
+                _ws.Execute(new ClientState.OpBozjaHolsterChange(CalcBozjaHolster(bozjaHolster)));
+            }
+            _hadBozjaHolster = true;
         }
-        if (!MemoryExtensions.SequenceEqual(_ws.Client.BozjaHolster.AsSpan(), bozjaHolster))
+        else if (_hadBozjaHolster)
         {
-            _ws.Execute(new ClientState.OpBozjaHolsterChange(CalcBozjaHolster(bozjaHolster)));
+            _ws.Execute(new ClientState.OpBozjaHolsterChange([]));
+            _hadBozjaHolster = false;
         }
         if (!MemoryExtensions.SequenceEqual(_ws.Client.BlueMageSpells.AsSpan(), actionManager->BlueMageActions))
         {
@@ -196,18 +200,22 @@ sealed partial class WorldStateGameSync
 
         ref var hate = ref uiState->Hate;
         var hatePrimary = hate.HateTargetId;
-        Span<ClientState.Hate> hateTargets = stackalloc ClientState.Hate[32];
-        hateTargets.Clear();
-        var hateCount = Math.Clamp(hate.HateArrayLength, 0, hateTargets.Length);
-        for (var i = 0; i < hateCount; ++i)
+        ref readonly var previousHate = ref _ws.Client.CurrentTargetHate;
+        if (hatePrimary != 0 || hate.HateArrayLength != 0 || previousHate.InstanceID != 0 || previousHate.Targets[0] != default)
         {
-            ref var h = ref hate.HateInfo[i];
-            hateTargets[i] = new(h.EntityId, h.Enmity);
-        }
+            Span<ClientState.Hate> hateTargets = stackalloc ClientState.Hate[32];
+            hateTargets.Clear();
+            var hateCount = Math.Clamp(hate.HateArrayLength, 0, hateTargets.Length);
+            for (var i = 0; i < hateCount; ++i)
+            {
+                ref var h = ref hate.HateInfo[i];
+                hateTargets[i] = new(h.EntityId, h.Enmity);
+            }
 
-        if (hatePrimary != _ws.Client.CurrentTargetHate.InstanceID || !hateTargets.SequenceEqual(_ws.Client.CurrentTargetHate.Targets))
-        {
-            _ws.Execute(new ClientState.OpHateChange(hatePrimary, hateTargets.ToArray()));
+            if (hatePrimary != previousHate.InstanceID || !hateTargets.SequenceEqual(previousHate.Targets))
+            {
+                _ws.Execute(new ClientState.OpHateChange(hatePrimary, hateTargets.ToArray()));
+            }
         }
 
         var timers = actionManager->ProcTimers[1..];

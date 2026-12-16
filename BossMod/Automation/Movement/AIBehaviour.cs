@@ -23,6 +23,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
     private NavigationDecision.Context _buildCtx = new();
     private NavigationDecision.Context _readyCtx = new();
     private readonly AIHints _buildHints = new();
+    private readonly NavRebornTerrain _terrain = new();
     private Task<NavigationDecision>? _pathfind;
     private int _pathfindGeneration;
     private int _pathfindTaskGeneration;
@@ -34,7 +35,11 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
     private DateTime _masterLastMoved;
     private DateTime _navStartTime; // if current time is < this, navigation won't start
 
-    public void Dispose() => ++_pathfindGeneration;
+    public void Dispose()
+    {
+        ++_pathfindGeneration;
+        _terrain.Dispose();
+    }
 
     public void Execute(Actor player, Actor master, bool hasPreset, PresetMovement presetMovement)
     {
@@ -102,13 +107,30 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
             if (immediate is { } decision)
             {
                 ++_pathfindGeneration;
+                _terrain.Reset();
                 ApplyDecision(decision, player, primaryTarget);
             }
             else
             {
+                var previous = _terrain.Current;
+                if (hints.AllowDynamicObstacles && hints.PathfindMapObstacles.Bitmap == null && _config.UseObstacleMaps && _config.UseNavReborn)
+                    _terrain.Update(ws, hints, player.PosRot.XYZ());
+                else
+                    _terrain.Reset();
+                if (!ReferenceEquals(previous, _terrain.Current))
+                {
+                    ++_pathfindGeneration;
+                    if (_terrain.Current == null)
+                        _naviDecision = new() { LeewaySeconds = float.MaxValue };
+                }
                 if (TakePathfindResult(out var result))
                 {
                     ApplyDecision(result, player, primaryTarget);
+                }
+                else if (_terrain.Current != null && _naviDecision.Destination is { } waypoint && !_terrain.CanWalk(player.PosRot.XYZ(), waypoint, true))
+                {
+                    _naviDecision.Destination = null;
+                    ++_pathfindGeneration;
                 }
                 StartPathfind(player);
             }
@@ -137,7 +159,20 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
     {
         _naviDecision = decision;
         _naviDecision.LeewaySeconds = Math.Max(0f, _naviDecision.LeewaySeconds - 0.1f);
+        var original = _naviDecision;
         AdjustForRange(player, primaryTarget);
+        if (_terrain.Current != null && _naviDecision.Destination is { } waypoint)
+        {
+            var start = player.PosRot.XYZ();
+            if (waypoint != original.Destination)
+            {
+                if (_terrain.CanWalk(start, waypoint, false))
+                    return;
+                _naviDecision = original;
+            }
+            if (_naviDecision.Destination is { } planned && !_terrain.CanWalk(start, planned, true))
+                _naviDecision.Destination = null;
+        }
     }
 
     private void StartPathfind(Actor player)
@@ -148,6 +183,9 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
         }
 
         hints.CopyPathfindingStateTo(_buildHints);
+        _buildHints.DynamicObstacles = _terrain.Current;
+        if (_terrain.Blocked is { } obstacle)
+            _buildHints.TemporaryObstacles.Add(obstacle);
         var ctx = _buildCtx;
         var snapshot = _buildHints;
         var now = ws.CurrentTime;
@@ -351,11 +389,11 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
                     positional = Positional.Any;
                 }
 
-                hints.GoalZones.Add(AIHints.GoalSingleTarget(master, positional, positional != Positional.Any ? 2.6f : maxdist));
+                hints.GoalZones.Add(AIHints.GoalSingleTarget(target, positional, positional != Positional.Any ? 2.6f : maxdist + player.HitboxRadius));
 
                 if (mindist != default && target.InstanceID != player.InstanceID && interactTarget == null)
                 {
-                    var hitboxradius = target.HitboxRadius;
+                    var hitboxradius = target.HitboxRadius + player.HitboxRadius;
                     var maxAdj = hitboxradius + maxdist;
                     var min = hitboxradius + mindist;
                     var max = maxAdj > min ? maxAdj : min + 1f;

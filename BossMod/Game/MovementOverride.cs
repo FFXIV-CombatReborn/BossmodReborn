@@ -40,6 +40,7 @@ public sealed unsafe class MovementOverride : IDisposable
     private bool? _forcedControlState;
     public bool LegacyMode;
     private bool[]? _navmeshPathIsRunning;
+    private bool[]? _navRebornPathIsRunning;
     private long _nextNavmeshCheckMs;
     public static MovementOverride? Instance;
 
@@ -98,7 +99,10 @@ public sealed unsafe class MovementOverride : IDisposable
 
     public void Dispose()
     {
-        _dalamud.RelinquishData("vnav.PathIsRunning");
+        if (_navmeshPathIsRunning != null)
+            _dalamud.RelinquishData("vnav.PathIsRunning");
+        if (_navRebornPathIsRunning != null)
+            _dalamud.RelinquishData("NavReborn.PathIsRunning");
         Service.GameConfig.UiControlChanged -= OnConfigChanged;
         MovementBlocked = false;
         _mcIsInputActiveHook.Dispose();
@@ -109,20 +113,20 @@ public sealed unsafe class MovementOverride : IDisposable
 
     public bool FollowPathActive()
     {
-        if (_navmeshPathIsRunning == null)
+        if (_navmeshPathIsRunning == null || _navRebornPathIsRunning == null)
         {
             var now = Environment.TickCount64;
             if (now >= _nextNavmeshCheckMs)
             {
-                _nextNavmeshCheckMs = now + 1000;
-                if (_dalamud.TryGetData<bool[]>("vnav.PathIsRunning", out var data))
-                {
-                    _navmeshPathIsRunning = data;
-                }
+                _nextNavmeshCheckMs = now + 5000;
+                if (_navmeshPathIsRunning == null)
+                    _dalamud.TryGetData("vnav.PathIsRunning", out _navmeshPathIsRunning);
+                if (_navRebornPathIsRunning == null)
+                    _dalamud.TryGetData("NavReborn.PathIsRunning", out _navRebornPathIsRunning);
             }
         }
 
-        return _navmeshPathIsRunning != null && _navmeshPathIsRunning[0];
+        return _navmeshPathIsRunning is [true, ..] || _navRebornPathIsRunning is [true, ..];
     }
 
     private void RMIWalkDetour(MoveControllerSubMemberForMine* self, float* sumLeft, float* sumForward, float* sumTurnLeft, byte* haveBackwardOrStrafe, byte* a6, byte bAdditiveUnk)

@@ -8,7 +8,7 @@ namespace BossMod;
 
 public sealed class ReplayRecorder : IDisposable
 {
-    public const int Version = 32;
+    public const int Version = 33;
 
     // approach copied from https://stackoverflow.com/a/2565861
     // we don't care about reversing this "encryption" step; all we care about is that each unique ContentID is mapped to a unique "random" ContentID
@@ -50,6 +50,14 @@ public sealed class ReplayRecorder : IDisposable
         public bool Anonymous { get; set; }
         private readonly IdAnonymizer _anonymizer = new();
         private readonly Dictionary<ulong, string> _anonPlayerNames = [];
+        private Dictionary<ulong, ulong>? _uploadIds;
+        private ulong _uploadBase;
+
+        internal void SetUploadIds(ulong seed)
+        {
+            _uploadIds = [];
+            _uploadBase = seed | (1UL << 63);
+        }
 
         public void Dispose()
         {
@@ -118,7 +126,19 @@ public sealed class ReplayRecorder : IDisposable
 
         public Output EmitContentID(ulong contentID)
         {
-            if (Anonymous)
+            if (_uploadIds != null && Anonymous)
+            {
+                if (contentID != 0)
+                {
+                    if (!_uploadIds.TryGetValue(contentID, out var mapped))
+                    {
+                        mapped = _uploadBase ^ (ulong)_uploadIds.Count;
+                        _uploadIds.Add(contentID, mapped);
+                    }
+                    contentID = mapped;
+                }
+            }
+            else if (Anonymous)
             {
                 contentID = _anonymizer.Hide(contentID);
             }
@@ -1071,7 +1091,9 @@ public sealed class ReplayRecorder : IDisposable
         BrotliStream? brotli = null;
         try
         {
-            rawFile = new FileStream(LogPath, FileMode.Create, FileAccess.Write, FileShare.Read);
+            if (File.Exists(LogPath))
+                LogPath = Path.Combine(targetDirectory.FullName, $"{Guid.NewGuid():N}_{Path.GetFileName(LogPath)}");
+            rawFile = new FileStream(LogPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read);
             switch (format)
             {
                 case ReplayLogFormat.BinaryCompressed:
@@ -1136,11 +1158,23 @@ public sealed class ReplayRecorder : IDisposable
         }
     }
 
+    internal void WriteSummary(ReplaySummary summary)
+    {
+        _logger.FlushPending();
+        _logger.StartEntry(_ws.CurrentTime);
+        _logger.EmitFourCC("META"u8).Emit(System.Text.Json.JsonSerializer.Serialize(summary));
+        _logger.EndEntry();
+    }
+
+    internal void Flush() => _logger.Flush();
+
+    internal void SetUploadIds(ulong seed) => _logger.SetUploadIds(seed);
+
     public void Dispose()
     {
         _subscription.Dispose();
-        _logger.FlushPending();
-        _logger.Dispose();
+        try { _logger.FlushPending(); }
+        finally { _logger.Dispose(); }
     }
 
     private unsafe void WriteHeader(Stream stream, FourCC magic)

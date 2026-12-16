@@ -9,6 +9,7 @@ sealed class A22AlthykNymeiaStates : StateMachineBuilder
         _module = module;
         SimplePhase(0u, SinglePhase, "Single phase")
             .ActivateOnEnter<Axioma>()
+            .ActivateOnEnter<AxiomaRaidwide>()
             .Raw.Update = () => (_module.Althyk()?.IsDeadOrDestroyed ?? true) || (_module.Nymeia()?.IsDeadOrDestroyed ?? true);
         SimplePhase(1u, CleanupPhase, "Cleanup")
             .Raw.Update = () => (_module.Althyk()?.IsDeadOrDestroyed ?? true) && (_module.Nymeia()?.IsDeadOrDestroyed ?? true);
@@ -18,6 +19,7 @@ sealed class A22AlthykNymeiaStates : StateMachineBuilder
     {
         SimpleState(id, 10000f, "Enrage")
             .ActivateOnEnter<Axioma>()
+            .ActivateOnEnter<AxiomaRaidwide>()
             .ActivateOnEnter<MythrilGreataxe>()
             .ActivateOnEnter<Hydroptosis>()
             .ActivateOnEnter<Hydrorythmos>()

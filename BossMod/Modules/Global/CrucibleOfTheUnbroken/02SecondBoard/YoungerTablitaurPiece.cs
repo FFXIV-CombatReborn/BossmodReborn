@@ -148,9 +148,10 @@ sealed class EndlessSwing(BossModule module) : Components.GenericAOEs(module)
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID is (uint)AID.EndlessSwipes1 or (uint)AID.EndlessSwipes3)
+        if (spell.Action.ID is (uint)AID.EndlessSwingFirst or (uint)AID.EndlessSwingRest)
         {
-            if (++NumCasts == 13)
+            activation = WorldState.FutureTime(1.1d);
+            if (++NumCasts == 23)
             {
                 source = null;
                 NumCasts = 0;
@@ -160,9 +161,10 @@ sealed class EndlessSwing(BossModule module) : Components.GenericAOEs(module)
 
     public override void OnActorDeath(Actor actor)
     {
-        if (actor.OID is (uint)OID.YoungerTablitaurPiece or (uint)OID.ElderTablitaurPiece)
+        if (actor == source)
         {
             source = null;
+            NumCasts = 0;
         }
     }
 }

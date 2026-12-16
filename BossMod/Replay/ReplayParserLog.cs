@@ -7,6 +7,44 @@ namespace BossMod;
 
 public sealed class ReplayParserLog : IDisposable
 {
+    private sealed class ReplayLimitException(string message) : IOException(message);
+
+    private static int CheckedCount(ulong count, int max = 4096)
+        => count <= (ulong)max ? (int)count : throw new ReplayLimitException("Replay field exceeds the size limit.");
+
+    private sealed class LibraryStream(Stream source, int limitMiB) : Stream
+    {
+        private long _remaining = (long)limitMiB * 1024 * 1024;
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+        public override int Read(Span<byte> buffer)
+        {
+            var read = source.Read(buffer[..(int)Math.Min(buffer.Length, _remaining + 1)]);
+            if ((_remaining -= read) < 0)
+            {
+                throw new ReplayLimitException($"Replay exceeds the {limitMiB} MiB decompression limit.");
+            }
+            return read;
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                source.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+    }
+
     abstract class Input : IDisposable
     {
         public void Dispose()
@@ -278,7 +316,17 @@ public sealed class ReplayParserLog : IDisposable
 
         public override bool CanRead() => true;
         public override void ReadVoid() { }
-        public override string ReadString() => _input.ReadString();
+        public override string ReadString()
+        {
+            var length = CheckedCount((ulong)_input.Read7BitEncodedInt(), 1024 * 1024);
+            if (length == 0)
+            {
+                return "";
+            }
+            var bytes = length <= 256 ? stackalloc byte[length] : new byte[length];
+            _input.BaseStream.ReadExactly(bytes);
+            return Encoding.UTF8.GetString(bytes);
+        }
         public override float ReadFloat() => _input.ReadSingle();
         public override double ReadDouble() => _input.ReadDouble();
         public override Vector3 ReadVec3() => new(_input.ReadSingle(), _input.ReadSingle(), _input.ReadSingle());
@@ -292,7 +340,12 @@ public sealed class ReplayParserLog : IDisposable
         public override ushort ReadUShort(bool hex) => _input.ReadUInt16();
         public override uint ReadUInt(bool hex) => _input.ReadUInt32();
         public override ulong ReadULong(bool hex) => _input.ReadUInt64();
-        public override byte[] ReadBytes() => _input.ReadBytes(_input.ReadInt32());
+        public override byte[] ReadBytes()
+        {
+            var bytes = new byte[CheckedCount((ulong)_input.ReadInt32(), 1024 * 1024)];
+            _input.BaseStream.ReadExactly(bytes);
+            return bytes;
+        }
         public override ActionID ReadAction() => new(_input.ReadUInt32());
         public override Class ReadClass() => (Class)_input.ReadByte();
         public override ActorStatus ReadStatus()
@@ -325,7 +378,7 @@ public sealed class ReplayParserLog : IDisposable
         }
         public override void ReadTargets(List<ActorCastEvent.Target> list)
         {
-            var count = CompactV32Mode ? (int)ReplayBinaryCodec.ReadVarUInt(_input) : _input.ReadInt32();
+            var count = CheckedCount(CompactV32Mode ? ReplayBinaryCodec.ReadVarUInt(_input) : (ulong)_input.ReadInt32());
             list.Capacity = count;
             for (var i = 0; i < count; ++i)
             {
@@ -337,79 +390,153 @@ public sealed class ReplayParserLog : IDisposable
         public override ulong ReadActorID() => CompactV32Mode ? ReplayBinaryCodec.ReadCompactActorId(_input) : _input.ReadUInt64();
     }
 
-    public static Replay Parse(string path, ref float progress, CancellationToken cancel)
+    public sealed record class LogInfo(int Version, string GameVersion, DateTime Start, ushort Zone, ushort CFCID);
+
+    public static Replay Parse(string path, ref float progress, CancellationToken cancel) => Parse(path, ref progress, cancel, out _);
+
+    public static Replay Parse(string path, ref float progress, CancellationToken cancel, out string? error, bool library = false)
     {
+        error = null;
         try
         {
             var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-            Input? input = null;
-            var inputOwnsStream = false;
+            using var input = OpenInput(fileStream, library);
+            using ReplayBuilder builder = new(path);
+            using ReplayParserLog parser = new(input, builder);
+            var streamInvLength = fileStream.Length > 0 ? 1.0f / fileStream.Length : 0f;
+            var curOp = 0;
+            var allocated = GC.GetAllocatedBytesForCurrentThread();
             try
             {
-                Span<byte> header = stackalloc byte[4];
-                if (fileStream.Read(header) == header.Length)
+                while (parser.ParseLine())
                 {
-                    var headerMagic = new FourCC(header);
-                    if (headerMagic == ReplayLogFormatMagic.CompressedBinary)
+                    if (library && (curOp >= 5_000_000 || GC.GetAllocatedBytesForCurrentThread() - allocated > 1536L * 1024 * 1024))
                     {
-                        var decompressStream = new BrotliStream(fileStream, CompressionMode.Decompress, false);
-                        input = new BinaryInput(new BufferedStream(decompressStream, 65536));
+                        throw new ReplayLimitException("Replay exceeds the processing limit.");
                     }
-                    else if (headerMagic == ReplayLogFormatMagic.RawBinary)
+                    if ((++curOp & 0x3ff) == 0)
                     {
-                        input = new BinaryInput(new BufferedStream(fileStream, 65536));
-                    }
-                }
-                if (input == null)
-                {
-                    fileStream.Seek(0, SeekOrigin.Begin);
-                    input = new TextInput(fileStream);
-                }
-                inputOwnsStream = true;
-            }
-            finally
-            {
-                if (!inputOwnsStream)
-                {
-                    fileStream.Dispose();
-                }
-            }
-
-            using (input)
-            using (ReplayBuilder builder = new(path))
-            using (ReplayParserLog parser = new(input, builder))
-            {
-                var streamInvLength = fileStream.Length > 0 ? 1.0f / fileStream.Length : 0f;
-                var curOp = 0;
-                try
-                {
-                    while (parser.ParseLine())
-                    {
-                        if ((++curOp & 0x3ff) == 0)
+                        progress = fileStream.Position * streamInvLength;
+                        if (cancel.IsCancellationRequested)
                         {
-                            progress = fileStream.Position * streamInvLength;
-                            if (cancel.IsCancellationRequested)
-                            {
-                                break;
-                            }
+                            break;
                         }
                     }
                 }
-                catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException)
-                {
-                    Service.Log($"Replay {path} truncated near EOF ({ex.Message}); returning partial replay");
-                }
-                catch (Exception ex) when (ex is not OperationCanceledException)
-                {
-                    Service.Log($"Replay {path} could not be fully read after {curOp} entries ({ex.Message}); returning partial replay");
-                }
-                return cancel.IsCancellationRequested ? new() : builder.Finish();
             }
+            catch (Exception ex) when (ex is EndOfStreamException or InvalidDataException)
+            {
+                error = $"truncated near the end ({ex.Message})";
+                Service.Log($"Replay {path} truncated near EOF ({ex.Message}); returning partial replay");
+            }
+            catch (Exception ex) when (ex is not (OperationCanceledException or ReplayLimitException))
+            {
+                error = $"could not be read after {curOp} entries ({ex.Message})";
+                Service.Log($"Replay {path} could not be fully read after {curOp} entries ({ex.Message}); returning partial replay");
+            }
+            if (cancel.IsCancellationRequested)
+            {
+                error ??= "cancelled";
+                return new();
+            }
+            return builder.Finish();
         }
         catch (Exception e)
         {
+            error = e.Message;
             Service.Log($"Failed to read {path}: {e}");
             return new();
+        }
+    }
+
+    private static readonly Lock InfoLock = new();
+
+    public static LogInfo? ReadInfo(string path, int maxEntries)
+    {
+        lock (InfoLock)
+        {
+            return ReadInfoCore(path, Math.Min(maxEntries, 20000));
+        }
+    }
+
+    private static LogInfo? ReadInfoCore(string path, int maxEntries)
+    {
+        try
+        {
+            var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var input = OpenInput(fileStream, metadataOnly: true);
+            var allocated = GC.GetAllocatedBytesForCurrentThread();
+            using ReplayBuilder builder = new(path);
+            using ReplayParserLog parser = new(input, builder);
+            var entries = 0;
+            try
+            {
+                while (parser._firstDutyZone == null && entries < maxEntries && parser.ParseLine())
+                {
+                    if (GC.GetAllocatedBytesForCurrentThread() - allocated > 128L * 1024 * 1024)
+                    {
+                        throw new ReplayLimitException("Replay metadata exceeds the processing limit.");
+                    }
+                    ++entries;
+                }
+            }
+            catch (Exception e) when (parser._version > 0 && e is not ReplayLimitException)
+            {
+                Service.Log($"Replay {path} is damaged after {entries} entries ({e.Message}); using the header only");
+            }
+            if (parser._version < 2 || parser._tsStart == default)
+            {
+                return null;
+            }
+            var zone = parser._firstDutyZone ?? parser._firstZone;
+            return new(parser._version, parser._gameVersion, parser._tsStart, zone?.Zone ?? 0, zone?.CFCID ?? 0);
+        }
+        catch (Exception e)
+        {
+            Service.Log($"Failed to read replay info from {path}: {e.Message}");
+            return null;
+        }
+    }
+
+    private static Input OpenInput(FileStream fileStream, bool library = false, bool metadataOnly = false)
+    {
+        Input? input = null;
+        var inputOwnsStream = false;
+        try
+        {
+            Span<byte> header = stackalloc byte[4];
+            if (fileStream.Read(header) == header.Length)
+            {
+                var headerMagic = new FourCC(header);
+                if (headerMagic == ReplayLogFormatMagic.CompressedBinary)
+                {
+                    var decompressStream = new BrotliStream(fileStream, CompressionMode.Decompress, false);
+                    Stream source = library || metadataOnly ? new LibraryStream(decompressStream, metadataOnly ? 64 : 512) : decompressStream;
+                    input = new BinaryInput(new BufferedStream(source, 65536));
+                }
+                else if (library)
+                {
+                    throw new InvalidDataException("Expected a compressed library replay.");
+                }
+                else if (headerMagic == ReplayLogFormatMagic.RawBinary)
+                {
+                    input = new BinaryInput(new BufferedStream(fileStream, 65536));
+                }
+            }
+            if (input == null)
+            {
+                fileStream.Seek(0, SeekOrigin.Begin);
+                input = new TextInput(fileStream);
+            }
+            inputOwnsStream = true;
+            return input;
+        }
+        finally
+        {
+            if (!inputOwnsStream)
+            {
+                fileStream.Dispose();
+            }
         }
     }
 
@@ -417,6 +544,9 @@ public sealed class ReplayParserLog : IDisposable
     private readonly ReplayBuilder _builder;
     private readonly Dictionary<FourCC, Func<WorldState.Operation?>> _dispatch;
     private int _version;
+    private string _gameVersion = "";
+    private WorldState.OpZoneChange? _firstZone;
+    private WorldState.OpZoneChange? _firstDutyZone;
     private DateTime _tsStart;
     private ulong _qpcStart;
     private uint _legacyFrameIndex;
@@ -429,6 +559,7 @@ public sealed class ReplayParserLog : IDisposable
         _builder = builder;
         _dispatch = new()
         {
+            [new("META"u8)] = ParseSummary,
             [new("VER "u8)] = ParseVersion,
             [new("FRAM"u8)] = ParseFrameStart,
             [new("UMRK"u8)] = ParseUserMarker,
@@ -554,12 +685,38 @@ public sealed class ReplayParserLog : IDisposable
         var op = parse();
         if (op != null)
         {
+            if (_visit != null)
+                return _visit(op);
             _builder.AddOp(op);
         }
 
         return true;
     }
 
+    private WorldState.Operation? ParseSummary()
+    {
+        _builder.SetSummary(ReplaySummary.Read(_input.ReadString()));
+        return null;
+    }
+
+    private Func<WorldState.Operation, bool>? _visit;
+
+    internal static void StreamRecording(string path, Func<WorldState, WorldState.Operation, bool> visit, CancellationToken cancel)
+    {
+        using var input = OpenInput(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read));
+        using ReplayBuilder builder = new(path);
+        using ReplayParserLog parser = new(input, builder);
+        WorldState? state = null;
+        parser._visit = op =>
+        {
+            state ??= new(parser._qpf, parser._gameVersion) { UpdateGlobalRSV = false };
+            return visit(state, op);
+        };
+        while (parser.ParseLine())
+            cancel.ThrowIfCancellationRequested();
+    }
+
+    private ulong _qpf;
     private WorldState.Operation? ParseVersion()
     {
         _version = _input.ReadInt();
@@ -568,8 +725,9 @@ public sealed class ReplayParserLog : IDisposable
             throw new InvalidOperationException($"Version {_version} is too old and is no longer supported, sorry");
         }
 
-        var qpf = _version >= 10 ? _input.ReadULong(false) : (ulong)TimeSpan.TicksPerSecond; // newer windows versions have 10mhz qpc frequency
+        var qpf = _version >= 10 ? _input.ReadULong(false) : TimeSpan.TicksPerSecond; // newer windows versions have 10mhz qpc frequency
         var gameVersion = _version >= 11 ? _input.ReadString() : "old";
+        _gameVersion = gameVersion;
         _tsStart = _input is TextInput ti ? ti.Timestamp : new(_input.ReadLong());
         _invQPF = 1.0 / (qpf != 0 ? qpf : TimeSpan.TicksPerSecond);
         if (_version >= 32)
@@ -584,6 +742,7 @@ public sealed class ReplayParserLog : IDisposable
                 tiEsc.EscapedStrings = true;
             }
         }
+        _qpf = qpf;
         _builder.Start(qpf, gameVersion);
         return null;
     }
@@ -594,9 +753,11 @@ public sealed class ReplayParserLog : IDisposable
         {
             var r = bi.RawReader;
             var flags = r.ReadByte();
-            var frame = new FrameState();
-            frame.QPC = (flags & (1 << 6)) != 0 ? r.ReadUInt64() : bi.LastQpc + ReplayBinaryCodec.ReadVarUInt(r);
-            frame.Duration = r.ReadSingle();
+            var frame = new FrameState
+            {
+                QPC = (flags & (1 << 6)) != 0 ? r.ReadUInt64() : bi.LastQpc + ReplayBinaryCodec.ReadVarUInt(r),
+                Duration = r.ReadSingle()
+            };
             var gLo = (flags & (1 << 0)) != 0 ? r.ReadUInt64() : bi.LastGauge.Low;
             var gHi = (flags & (1 << 1)) != 0 ? r.ReadUInt64() : bi.LastGauge.High;
             frame.Index = (flags & (1 << 2)) != 0 ? (uint)ReplayBinaryCodec.ReadVarUInt(r) : bi.LastFrameIndex + 1;
@@ -687,7 +848,16 @@ public sealed class ReplayParserLog : IDisposable
 
     private WorldState.OpUserMarker ParseUserMarker() => new(_input.ReadString());
     private WorldState.OpRSVData ParseRSVData() => new(_input.ReadString(), _input.ReadString());
-    private WorldState.OpZoneChange ParseZoneChange() => new(_input.ReadUShort(false), _version >= 13 ? _input.ReadUShort(false) : (ushort)0);
+    private WorldState.OpZoneChange ParseZoneChange()
+    {
+        var op = new WorldState.OpZoneChange(_input.ReadUShort(false), _version >= 13 ? _input.ReadUShort(false) : (ushort)0);
+        _firstZone ??= op;
+        if (op.CFCID != 0)
+        {
+            _firstDutyZone ??= op;
+        }
+        return op;
+    }
     private WorldState.OpDirectorUpdate ParseDirectorUpdate()
         => new(_input.ReadUInt(true), _input.ReadUInt(true), _input.ReadUInt(true), _input.ReadUInt(true), _input.ReadUInt(true), _input.ReadUInt(true));
 
@@ -707,7 +877,7 @@ public sealed class ReplayParserLog : IDisposable
     private WorldState.OpSystemLogMessage ParseSystemLog()
     {
         var id = _input.ReadUInt(false);
-        var argCount = _input.ReadInt();
+        var argCount = CheckedCount((ulong)_input.ReadInt());
         var args = new int[argCount];
         for (var i = 0; i < argCount; ++i)
         {
@@ -723,7 +893,7 @@ public sealed class ReplayParserLog : IDisposable
     {
         var primary = _input.ReadActorID();
         var targets = new ClientState.Hate[ClientState.NumHateTargets];
-        var haterCount = _input.ReadInt();
+        var haterCount = CheckedCount((ulong)_input.ReadInt());
         for (var i = 0; i < haterCount; ++i)
         {
             var id = _input.ReadActorID();
@@ -1067,7 +1237,7 @@ public sealed class ReplayParserLog : IDisposable
     private ActorState.OpPlayActionTimelineSync ParseActorPlayActionTimelineSync()
     {
         var owner = _input.ReadActorID();
-        var count = _input.ReadInt();
+        var count = CheckedCount((ulong)_input.ReadInt());
         List<(ulong, ushort)> actions = [];
         for (var i = 0; i < count; ++i)
         {

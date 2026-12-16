@@ -164,6 +164,27 @@ sealed class FaultZoneKnockback(BossModule module) : Components.GenericKnockback
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
         => _activation == default ? [] : _oneKnockback.Single(new(NearestOnSegment(actor.Position, _from, _to), 15f, _activation));
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default && !IsImmune(slot, _activation))
+        {
+            hints.AddForbiddenZone(new SDKnockbackAwayFromSegmentInAABBRect(_from, _to, 15f, Arena.Center, 19.5f, 19.5f), _activation);
+        }
+    }
+
+    private sealed class SDKnockbackAwayFromSegmentInAABBRect(WPos from, WPos to, float distance, WPos center, float halfWidth, float halfHeight) : ShapeDistance
+    {
+        public override bool Contains(in WPos p)
+        {
+            var nearest = NearestOnSegment(p, from, to);
+            return p == nearest || !(p + distance * (p - nearest).Normalized()).InRect(center, halfWidth, halfHeight);
+        }
+
+        public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
+
+        public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
+    }
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         switch (spell.Action.ID)

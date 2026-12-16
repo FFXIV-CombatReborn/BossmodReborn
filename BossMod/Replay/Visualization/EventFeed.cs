@@ -181,7 +181,7 @@ sealed class EventFeed(Replay replay) : IDisposable
                 }
 
                 ImGui.TableNextColumn();
-                using (ImRaii.PushColor(ImGuiCol.Text, KindColor(row.Kind)))
+                using (ImRaii.PushColor(ImGuiCol.Text, M3.TextColor(KindColor(row.Kind))))
                 {
                     ImGui.TextUnformatted(KindLabel(row.Kind));
                 }
@@ -191,7 +191,7 @@ sealed class EventFeed(Replay replay) : IDisposable
                 if (row.Detail.Length > 0)
                 {
                     ImGui.SameLine(0f, M3.Space2);
-                    using var muted = ImRaii.PushColor(ImGuiCol.Text, s.OnSurfaceVariant);
+                    using var muted = ImRaii.PushColor(ImGuiCol.Text, M3.TextColor(s.OnSurfaceVariant));
                     ImGui.TextUnformatted(row.Detail);
                 }
             }

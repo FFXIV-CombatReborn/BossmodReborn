@@ -46,7 +46,7 @@ public static class MitigationCatalog
     public static Kind Classify(ActionID action) => _kinds.GetValueOrDefault(action);
 
     public static Kind Classify(StrategyConfigTrack config, int option)
-        => option > 0 && PlanFactory.IsReadableByRotationSolver(config) ? Classify(config.AssociatedActions[option - 1]) : Kind.None;
+        => PlanFactory.OptionAction(config, option) is var action && action != default ? Classify(action) : Kind.None;
 
     public static bool Covers(Kind kind, StateMachine.StateHint hint, Class cls)
     {

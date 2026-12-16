@@ -16,6 +16,7 @@ internal sealed class DTRProvider : IDisposable
     private readonly IDtrBarEntry _aiEntry = Service.DtrBar.Get("bmr-ai");
     private static readonly AIConfig _aiConfig = Service.Config.Get<AIConfig>();
     private bool _wantOpenPopup;
+    private bool _popupOpen;
     private bool _autoInitialized;
     private bool _lastAutoShown;
     private PlannerConfig.DtrStatus _lastDtrMode;
@@ -85,14 +86,23 @@ internal sealed class DTRProvider : IDisposable
         {
             ImGui.OpenPopup("bmr_dtr_menu");
             _wantOpenPopup = false;
+            _popupOpen = true;
         }
 
-        using var popup = ImRaii.Popup("bmr_dtr_menu");
-        if (popup)
+        if (_popupOpen)
         {
-            if (PlanWindow.DrawRotationSelector(_mgr, _ai))
+            using var popup = ImRaii.Popup("bmr_dtr_menu");
+            if (popup)
             {
-                ImGui.CloseCurrentPopup();
+                if (PlanWindow.DrawRotationSelector(_mgr, _ai))
+                {
+                    ImGui.CloseCurrentPopup();
+                    _popupOpen = false;
+                }
+            }
+            else
+            {
+                _popupOpen = false;
             }
         }
     }

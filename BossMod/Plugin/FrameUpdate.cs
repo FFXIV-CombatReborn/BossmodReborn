@@ -1,5 +1,6 @@
 using BossMod.Autorotation;
 using Dalamud.Game.ClientState.Conditions;
+using System.Diagnostics;
 
 namespace BossMod;
 
@@ -10,7 +11,7 @@ sealed class FrameUpdate(WorldState ws, AIHints hints, WorldStateGameSync wsSync
 
     public void Run()
     {
-        var tsStart = DateTime.Now;
+        var tsStart = Stopwatch.GetTimestamp();
         SyncWorld();
         UpdateEncounters();
         BuildEncounterHints();
@@ -20,7 +21,7 @@ sealed class FrameUpdate(WorldState ws, AIHints hints, WorldStateGameSync wsSync
         DrawInterface();
         hintExecutor.Execute();
         Camera.Instance?.DrawWorldPrimitives();
-        _prevUpdateTime = DateTime.Now - tsStart;
+        _prevUpdateTime = Stopwatch.GetElapsedTime(tsStart);
     }
 
     private void SyncWorld()
