@@ -29,7 +29,7 @@ public enum SID : uint
 
 sealed class RotGas(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RotGas, 6f);
 sealed class TyrannicBlare(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TyrannicBlare, new AOEShapeCone(42.2f, 60f.Degrees()));
-sealed class SoulDouse(BossModule module) : Components.CastHint(module, (uint)AID.SoulDouse, "Applies doom");
+sealed class SoulDouse(BossModule module) : Components.CastGaze(module, (uint)AID.SoulDouse);
 sealed class RottingLungs(BossModule module) : Components.GenericStackSpread(module)
 {
     public override void OnStatusGain(Actor actor, ref ActorStatus status)

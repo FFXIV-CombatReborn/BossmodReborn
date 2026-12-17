@@ -106,13 +106,13 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        if (aoesLocked || currentBait == BaitType.None || dmuConfig.P2Forsaken == DMUConfig.P2ForsakenStrategy.ForsakenNone)
+        if (aoesLocked || currentBait == BaitType.None || dmuConfig.Forsaken == DMUConfig.P2ForsakenStrategy.ForsakenNone)
         {
             return;
         }
 
-        if (shapes?.currentTowerSet == 9 && (dmuConfig.P2Forsaken != DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex ||
-            dmuConfig.P2ForsakenFinalBait == DMUConfig.P2ForsakenFinalBaitStrategy.AtWaymarkA))
+        if (shapes?.currentTowerSet == 9 && (dmuConfig.Forsaken != DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex ||
+            dmuConfig.ForsakenFinalBait == DMUConfig.P2ForsakenFinalBaitStrategy.AtWaymarkA))
         {
             hints.Add(currentBait == BaitType.Close
                 ? "Past's End: Bait CLOSE at A (stay)"
@@ -129,7 +129,7 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
     {
         base.DrawArenaForeground(pcSlot, pc);
 
-        if (aoesLocked || dmuConfig.P2Forsaken == DMUConfig.P2ForsakenStrategy.ForsakenNone)
+        if (aoesLocked || dmuConfig.Forsaken == DMUConfig.P2ForsakenStrategy.ForsakenNone)
         {
             return;
         }
@@ -147,8 +147,8 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
         // Final set displays safe spots differently compared to every other tower set
         if (shapes.currentTowerSet == 9)
         {
-            if (dmuConfig.P2Forsaken is DMUConfig.P2ForsakenStrategy.Meow_Markerless or DMUConfig.P2ForsakenStrategy.Meow_DN_ZENITH_Markers ||
-                dmuConfig.P2ForsakenFinalBait == DMUConfig.P2ForsakenFinalBaitStrategy.AtWaymarkA)
+            if (dmuConfig.Forsaken != DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex ||
+                dmuConfig.ForsakenFinalBait == DMUConfig.P2ForsakenFinalBaitStrategy.AtWaymarkA)
             {
                 var waymark = WorldState.Waymarks.GetFieldMark((int)Waymark.A);
                 if (waymark is Vector3 way)
@@ -158,7 +158,7 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
                 }
             }
 
-            if (dmuConfig.P2Forsaken == DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex && lastKnownTowerMidPoint != null)
+            if (dmuConfig.Forsaken == DMUConfig.P2ForsakenStrategy.Kroxy_Rinon_Melee_Flex && lastKnownTowerMidPoint != null)
             {
                 BaitSafeSpot(lastKnownTowerMidPoint.Value);
             }

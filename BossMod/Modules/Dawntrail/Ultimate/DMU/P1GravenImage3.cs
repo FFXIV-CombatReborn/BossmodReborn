@@ -26,7 +26,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
     {
         if (mechanic == SpreadStack.Stack)
         {
-            hints.Add(dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin
+            hints.Add(dmuConfig.GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin
                 ? "Fire: Stack (Supports SE / DPS NW)"
                 : "Fire: Stack (Supports S / DPS N)");
         }
@@ -38,7 +38,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
 
     protected override void drawSafeSpots(int pcSlot, Actor pc)
     {
-        if (dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3None)
+        if (dmuConfig.GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3None)
         {
             return;
         }
@@ -51,9 +51,9 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
         var assignment = partyConfig[Raid.Members[pcSlot].ContentId];
 
         // LPDU has no fixed spread spots for ranged players
-        var hasKefkaBinRange = dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
+        var hasKefkaBinRange = dmuConfig.GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
                                P1GravenImage3Data.TryGetKefkaBinRangeSpot(assignment, out _);
-        if (!P1GravenImage3Data.TryGetPrePosition(dmuConfig.P1GravenImage3, assignment, out _) && !hasKefkaBinRange && mechanic != SpreadStack.Stack)
+        if (!P1GravenImage3Data.TryGetPrePosition(dmuConfig.GravenImage3, assignment, out _) && !hasKefkaBinRange && mechanic != SpreadStack.Stack)
         {
             return;
         }
@@ -69,7 +69,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
 
     protected override void addAIHintSafeSpots(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3None)
+        if (dmuConfig.GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3None)
         {
             return;
         }
@@ -117,7 +117,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
 
     private WPos SafeSpot(Actor actor, PartyRolesConfig.Assignment assignment)
     {
-        if (dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3None)
+        if (dmuConfig.GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3None)
         {
             return default;
         }
@@ -132,7 +132,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
         if (mechanic == SpreadStack.Stack)
         {
             // TODO used for the LPDU spot, considering moving into the data instead (refer to comment in P1Data.P1GravenImage3Data class)
-            if (!P1GravenImage3Data.TryGetStackSpot(dmuConfig.P1GravenImage3, actor.Class.IsSupport(), out var safeSpot))
+            if (!P1GravenImage3Data.TryGetStackSpot(dmuConfig.GravenImage3, actor.Class.IsSupport(), out var safeSpot))
             {
                 var boss = Module.PrimaryActor;
                 var lightningDirection = cacheLightning[0].Rotation.ToDirection();
@@ -167,7 +167,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
         if (mechanic == SpreadStack.Spread)
         {
             // Kefkabin Ranged/Healer static cardinals (A/B/C/D) sidestepping out of diagonal lightning
-            if (dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
+            if (dmuConfig.GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
                 P1GravenImage3Data.TryGetKefkaBinRangeSpot(assignment, out var rangeSpot))
             {
                 foreach (var aoe in cacheLightning)
@@ -201,7 +201,7 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
             }
 
             // If the player is assigned a range role under LPDU they spread freely
-            if (!P1GravenImage3Data.TryGetPrePosition(dmuConfig.P1GravenImage3, assignment, out var prePosition))
+            if (!P1GravenImage3Data.TryGetPrePosition(dmuConfig.GravenImage3, assignment, out var prePosition))
             {
                 return default;
             }
@@ -244,12 +244,12 @@ sealed class GravenImage3FlagrantFire(BossModule module) : FlagrantFire(module)
     private WPos PrePositionSpot(PartyRolesConfig.Assignment assignment)
     {
         // Case: melee pre-position spot
-        if (P1GravenImage3Data.TryGetPrePosition(dmuConfig.P1GravenImage3, assignment, out var meleePrePosition))
+        if (P1GravenImage3Data.TryGetPrePosition(dmuConfig.GravenImage3, assignment, out var meleePrePosition))
         {
             return meleePrePosition;
         }
 
-        if (dmuConfig.P1GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
+        if (dmuConfig.GravenImage3 == DMUConfig.P1GravenImage3Strategy.GravenImage3KefkaBin &&
             P1GravenImage3Data.TryGetKefkaBinRangeSpot(assignment, out var rangeSpot))
         {
             return rangeSpot;

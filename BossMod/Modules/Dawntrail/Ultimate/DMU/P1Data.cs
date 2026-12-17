@@ -81,6 +81,24 @@ public class P1DoubleTroubleKnockBackData
 {
     public static IReadOnlyDictionary<Role, (WPos stackDebuff, WPos stackHelper)> StackSafeSpots => stackSafeSpots;
     public static IReadOnlyDictionary<Role, (WPos stackDebuff, WPos stackHelper)> TeleTrouncingDoubleTroubleSpots => teleTrouncingDoubleTroubleSpots;
+    public static IReadOnlyDictionary<Role, (WPos stackDebuff, WPos stackHelper)> StaticFreakyDoubleTroubleSpots => staticFreakyDoubleTroubleSpots;
+    public static IReadOnlyDictionary<Role, (WPos stackDebuff, WPos stackHelper)> FilipinoBoxDoubleTroubleSpots => filipinoBoxDoubleTroubleSpots;
+
+    private static readonly Dictionary<Role, (WPos stackDebuff, WPos stackHelper)> staticFreakyDoubleTroubleSpots = new()
+    {
+        [Role.Melee] = (new WPos(105.000f, 105.000f), new WPos(104.000f, 104.000f)),
+        [Role.Ranged] = (new WPos(105.000f, 105.000f), new WPos(104.000f, 104.000f)),
+        [Role.Healer] = (new WPos(95.000f, 95.000f), new WPos(96.000f, 96.000f)),
+        [Role.Tank] = (new WPos(95.000f, 95.000f), new WPos(96.000f, 96.000f)),
+    };
+
+    private static readonly Dictionary<Role, (WPos stackDebuff, WPos stackHelper)> filipinoBoxDoubleTroubleSpots = new()
+    {
+        [Role.Melee] = (new WPos(100.000f, 107.500f), new WPos(100.000f, 104.500f)),
+        [Role.Ranged] = (new WPos(100.000f, 107.500f), new WPos(100.000f, 104.500f)),
+        [Role.Healer] = (new WPos(100.000f, 92.500f), new WPos(100.000f, 95.500f)),
+        [Role.Tank] = (new WPos(100.000f, 92.500f), new WPos(100.000f, 95.500f)),
+    };
 
     private static readonly Dictionary<Role, (WPos stackDebuff, WPos stackHelper)> stackSafeSpots = new()
     {
@@ -160,8 +178,9 @@ public class P1TeleTrouncingData
     {
         var strategyPicked = strategy switch
         {
-            DMUConfig.P1TeleTrouncingStrategy.Freaky_Arrow => freakyArrowSafeSpots,
+            DMUConfig.P1TeleTrouncingStrategy.Freaky_Arrow or DMUConfig.P1TeleTrouncingStrategy.Static_Freaky => freakyArrowSafeSpots,
             DMUConfig.P1TeleTrouncingStrategy.Modified_Xolo => modifiedXoloSafeSpots,
+            DMUConfig.P1TeleTrouncingStrategy.Filipino_Box => filipinoBoxSafeSpots,
             _ => null
         };
 
@@ -186,6 +205,18 @@ public class P1TeleTrouncingData
         [Normalize(Direction.DOWN, Direction.LEFT)] = new(new(Direction.DOWN, new WPos(112.000f, 106.000f)), new(Direction.LEFT, new WPos(112.000f, 112.000f))),
     };
 
+    private static readonly Dictionary<(Direction, Direction), ArrowPair> filipinoBoxSafeSpots = new()
+    {
+        [Normalize(Direction.DOWN, Direction.DOWN)] = new(new(Direction.DOWN, new WPos(88.000f, 88.000f)), new(Direction.DOWN, new WPos(88.000f, 94.000f))),
+        [Normalize(Direction.LEFT, Direction.LEFT)] = new(new(Direction.LEFT, new WPos(112.000f, 88.000f)), new(Direction.LEFT, new WPos(106.000f, 88.000f))),
+        [Normalize(Direction.UP, Direction.UP)] = new(new(Direction.UP, new WPos(112.000f, 112.000f)), new(Direction.UP, new WPos(112.000f, 106.000f))),
+        [Normalize(Direction.RIGHT, Direction.RIGHT)] = new(new(Direction.RIGHT, new WPos(88.000f, 112.000f)), new(Direction.RIGHT, new WPos(94.000f, 112.000f))),
+        [Normalize(Direction.UP, Direction.LEFT)] = new(new(Direction.UP, new WPos(94.000f, 94.000f)), new(Direction.LEFT, new WPos(94.000f, 88.000f))),
+        [Normalize(Direction.UP, Direction.RIGHT)] = new(new(Direction.UP, new WPos(112.000f, 94.000f)), new(Direction.RIGHT, new WPos(106.000f, 94.000f))),
+        [Normalize(Direction.DOWN, Direction.RIGHT)] = new(new(Direction.DOWN, new WPos(106.000f, 106.000f)), new(Direction.RIGHT, new WPos(106.000f, 112.000f))),
+        [Normalize(Direction.DOWN, Direction.LEFT)] = new(new(Direction.DOWN, new WPos(88.000f, 106.000f)), new(Direction.LEFT, new WPos(94.000f, 106.000f))),
+    };
+
     private static readonly Dictionary<(Direction, Direction), ArrowPair> modifiedXoloSafeSpots = new()
     {
         [Normalize(Direction.DOWN, Direction.DOWN)] = new(new(Direction.DOWN, new WPos(87.750f, 88.030f)), new(Direction.DOWN, new WPos(87.750f, 93.570f))),
@@ -205,8 +236,9 @@ public class P1TeleTrouncingTethersData
     {
         var strategyPicked = strategy switch
         {
-            DMUConfig.P1TeleTrouncingStrategy.Freaky_Arrow => freakyArrowSafeSpots,
+            DMUConfig.P1TeleTrouncingStrategy.Freaky_Arrow or DMUConfig.P1TeleTrouncingStrategy.Static_Freaky => freakyArrowSafeSpots,
             DMUConfig.P1TeleTrouncingStrategy.Modified_Xolo => modifiedXoloSafeSpots,
+            DMUConfig.P1TeleTrouncingStrategy.Filipino_Box => filipinoBoxSafeSpots,
             _ => null
         };
 
@@ -255,6 +287,18 @@ public class P1TeleTrouncingTethersData
         [PartyRolesConfig.Assignment.M1] = (new WPos(100.000f, 108.000f), new WPos(100.000f, 116.000f)),
         [PartyRolesConfig.Assignment.H2] = (new WPos(108.000f, 100.000f), new WPos(116.000f, 100.000f)),
         [PartyRolesConfig.Assignment.M2] = (new WPos(108.000f, 100.000f), new WPos(116.000f, 100.000f)),
+    };
+
+    private static readonly Dictionary<PartyRolesConfig.Assignment, (WPos sleepPosition, WPos confusionPosition)> filipinoBoxSafeSpots = new()
+    {
+        [PartyRolesConfig.Assignment.MT] = (new WPos(96.000f, 96.000f), new WPos(96.000f, 96.000f)),
+        [PartyRolesConfig.Assignment.OT] = (new WPos(104.000f, 96.000f), new WPos(104.000f, 96.000f)),
+        [PartyRolesConfig.Assignment.M1] = (new WPos(96.000f, 104.000f), new WPos(96.000f, 104.000f)),
+        [PartyRolesConfig.Assignment.M2] = (new WPos(104.000f, 104.000f), new WPos(104.000f, 104.000f)),
+        [PartyRolesConfig.Assignment.R1] = (new WPos(92.000f, 92.000f), new WPos(92.000f, 92.000f)),
+        [PartyRolesConfig.Assignment.R2] = (new WPos(108.000f, 92.000f), new WPos(108.000f, 92.000f)),
+        [PartyRolesConfig.Assignment.H1] = (new WPos(92.000f, 108.000f), new WPos(92.000f, 108.000f)),
+        [PartyRolesConfig.Assignment.H2] = (new WPos(108.000f, 108.000f), new WPos(108.000f, 108.000f)),
     };
 
     private static readonly Dictionary<PartyRolesConfig.Assignment, (WPos sleepPosition, WPos confusionPosition)> modifiedXoloSafeSpots = new()

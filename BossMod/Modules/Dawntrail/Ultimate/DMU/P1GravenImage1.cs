@@ -266,7 +266,7 @@ class FlagrantFire(BossModule module) : Components.UniformStackSpread(module, 6.
     // Pulls the data spot for the player
     private WPos SafeSpot(int pcSlot, Actor pc)
     {
-        if (dmuConfig.P1GravenImage1 == DMUConfig.P1GravenImage1Strategy.GravenImage1None)
+        if (dmuConfig.GravenImage1 == DMUConfig.P1GravenImage1Strategy.GravenImage1None)
         {
             return default;
         }

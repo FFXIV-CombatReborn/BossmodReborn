@@ -46,7 +46,7 @@ sealed class P5AkhMorn(BossModule module) : Components.UniformStackSpread(module
         if (Source != null && _leftSoakers.Any() && _fulgent?.NumCasts > 6)
         {
             var dir = Source.Rotation + (_leftSoakers[slot] ? -45f : 45f).Degrees(); // note that left group go to boss right!
-            hints.AddForbiddenZone(new SDInvertedCircle(Source.Position + 5f * dir.ToDirection(), 1f), _activation);
+            hints.AddForbiddenZone(new SDInvertedCircle(Source.Position + 7f * dir.ToDirection(), 1f), _activation);
         }
     }
 
