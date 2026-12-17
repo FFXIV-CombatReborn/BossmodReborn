@@ -10,6 +10,7 @@ public enum OID : uint
 public enum AID : uint
 {
     AutoAttack = 682, // Boss->player, no cast, range 6+R cone, auto-attack
+    AutoAttackWyvern = 870, // Wyvern->player, no cast, single-target
 
     WhiteBreath = 683, // Boss->self, 2.5s cast, range 10+R 120-degree cone, infirmity
     BallOfFire = 685, // Boss->location, 3.0s cast, range 6 circle, burns, leaves a fire patch
@@ -36,6 +37,8 @@ sealed class Balls(BossModule module) : Components.SimpleAOEGroups(module, [(uin
 sealed class RadiantBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RadiantBreath, new AOEShapeDonut(6f, 20f));
 sealed class FearItself(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FearItself, new AOEShapeDonut(6f, 58f));
 sealed class Bravery(BossModule module) : Components.CastInterruptHint(module, (uint)AID.Bravery);
+sealed class Triumvirate(BossModule module) : Components.Cleave(module, (uint)AID.Triumvirate, new AOEShapeCone(13f, 50f.Degrees()));
+sealed class BlazingTrail(BossModule module) : Components.Cleave(module, (uint)AID.BlazingTrail, new AOEShapeRect(17.88f, 5.5f), [(uint)OID.Wyvern]);
 
 sealed class T15HydraStates : StateMachineBuilder
 {
@@ -48,7 +51,9 @@ sealed class T15HydraStates : StateMachineBuilder
             .ActivateOnEnter<Balls>()
             .ActivateOnEnter<RadiantBreath>()
             .ActivateOnEnter<FearItself>()
-            .ActivateOnEnter<Bravery>();
+            .ActivateOnEnter<Bravery>()
+            .ActivateOnEnter<Triumvirate>()
+            .ActivateOnEnter<BlazingTrail>();
     }
 }
 

@@ -64,7 +64,7 @@ sealed class TeleTrouncing : Components.GenericAOEs
             return;
         }
 
-        if (!P1TeleTrouncingData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, firstArrow.Direction, secondArrow.Direction, out var safeSpots))
+        if (!P1TeleTrouncingData.TryGetSafeSpots(dmuConfig.TeleTrouncing, firstArrow.Direction, secondArrow.Direction, out var safeSpots))
         {
             return;
         }
@@ -147,7 +147,7 @@ sealed class TeleTrouncing : Components.GenericAOEs
     {
         base.AddHints(slot, actor, hints);
 
-        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone || arrowHints[slot].Count == 0)
+        if (dmuConfig.TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone || arrowHints[slot].Count == 0)
         {
             return;
         }
@@ -157,7 +157,7 @@ sealed class TeleTrouncing : Components.GenericAOEs
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
+        if (dmuConfig.TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
         {
             return;
         }
@@ -199,7 +199,7 @@ sealed class TeleTrouncing : Components.GenericAOEs
     {
         base.AddAIHints(slot, actor, assignment, hints);
 
-        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
+        if (dmuConfig.TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
         {
             return;
         }
@@ -276,7 +276,7 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
     {
         base.AddHints(slot, actor, hints);
 
-        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone || debuffPlayers[slot])
+        if (dmuConfig.TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone || debuffPlayers[slot])
         {
             return;
         }
@@ -286,12 +286,14 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
             return;
         }
 
-        if (!dmuConfig.P1TeleTrouncingStaticSpots && supportHasSleep == null)
+        if (!dmuConfig.TeleTrouncingStaticSpots && supportHasSleep == null)
         {
             return;
         }
 
-        hints.Add(dmuConfig.P1TeleTrouncingStaticSpots
+        hints.Add(dmuConfig.TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.Filipino_Box
+            ? "Go to static spot (G1 West, G2 East; Tank/Ranged North, Healer/Melee South)"
+            : dmuConfig.TeleTrouncingStaticSpots
             ? "Go to static tether spot (Tank/Melee inside, Healer/Ranged outside)"
             : "Go to tether spot", false);
     }
@@ -300,7 +302,7 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
     {
         base.DrawArenaForeground(pcSlot, pc);
 
-        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
+        if (dmuConfig.TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
         {
             return;
         }
@@ -310,7 +312,7 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
             return;
         }
 
-        if (!dmuConfig.P1TeleTrouncingStaticSpots && supportHasSleep == null)
+        if (!dmuConfig.TeleTrouncingStaticSpots && supportHasSleep == null)
         {
             return;
         }
@@ -322,7 +324,7 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
         }
         var assignment = partyConfig[Raid.Members[pcSlot].ContentId];
 
-        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, assignment, dmuConfig.P1TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out var safeSpot);
+        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.TeleTrouncing, assignment, dmuConfig.TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out var safeSpot);
         if (safeSpot == default)
         {
             return;
@@ -338,13 +340,13 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (dmuConfig.P1TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
+        if (dmuConfig.TeleTrouncing == DMUConfig.P1TeleTrouncingStrategy.TeleTrouncingNone)
         {
             base.AddAIHints(slot, actor, assignment, hints);
             return;
         }
 
-        if (!dmuConfig.P1TeleTrouncingStaticSpots && supportHasSleep == null)
+        if (!dmuConfig.TeleTrouncingStaticSpots && supportHasSleep == null)
         {
             return;
         }
@@ -355,7 +357,7 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
             return;
         }
 
-        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.P1TeleTrouncing, assignment, dmuConfig.P1TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out var safeSpot);
+        P1TeleTrouncingTethersData.TryGetSafeSpots(dmuConfig.TeleTrouncing, assignment, dmuConfig.TeleTrouncingStaticSpots, supportHasSleep.GetValueOrDefault(), out var safeSpot);
         if (safeSpot == default)
         {
             return;
@@ -376,9 +378,11 @@ sealed class DoubleTroubleTrapStacksTeleTrouncing(BossModule module) : DoubleTro
 {
     private WPos GetSafeSpot(Actor actor)
     {
-        var spots = dmuConfig.P1TeleTrouncing switch
+        var spots = dmuConfig.TeleTrouncing switch
         {
             DMUConfig.P1TeleTrouncingStrategy.Freaky_Arrow => P1DoubleTroubleKnockBackData.TeleTrouncingDoubleTroubleSpots,
+            DMUConfig.P1TeleTrouncingStrategy.Static_Freaky => P1DoubleTroubleKnockBackData.StaticFreakyDoubleTroubleSpots,
+            DMUConfig.P1TeleTrouncingStrategy.Filipino_Box => P1DoubleTroubleKnockBackData.FilipinoBoxDoubleTroubleSpots,
             DMUConfig.P1TeleTrouncingStrategy.Modified_Xolo => P1DoubleTroubleKnockBackData.StackSafeSpots,
             _ => null
         };
@@ -397,7 +401,7 @@ sealed class DoubleTroubleTrapStacksTeleTrouncing(BossModule module) : DoubleTro
             return;
         }
 
-        if (dmuConfig.P1DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
+        if (dmuConfig.DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
         {
             return;
         }
