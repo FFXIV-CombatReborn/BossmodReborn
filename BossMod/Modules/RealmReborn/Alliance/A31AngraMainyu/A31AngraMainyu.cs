@@ -183,6 +183,12 @@ sealed class Roulette(BossModule module) : Components.GenericAOEs(module, (uint)
 
     public override void OnActorCreated(Actor actor)
     {
+        if (actor.OID == (uint)OID.GrimReaper && _active)
+        {
+            Resolve();
+            return;
+        }
+
         if (actor.OID != (uint)OID.FinalHourglass || _active)
         {
             return;
@@ -208,12 +214,28 @@ sealed class Roulette(BossModule module) : Components.GenericAOEs(module, (uint)
         }
     }
 
+    public override void OnActorEAnim(Actor actor, uint state)
+    {
+        if (state == 0x00010010u && _active && _dir != null && PointerDir(actor.OID) != null)
+        {
+            Resolve();
+        }
+    }
+
     public override void OnActorDeath(Actor actor)
     {
         if (actor.OID == (uint)OID.FinalHourglass)
         {
             LockIfStopped();
         }
+    }
+
+    private void Resolve()
+    {
+        _active = false;
+        _dir = null;
+        _lit = null;
+        _litAt = _until = default;
     }
 
     public override void OnActorDestroyed(Actor actor)

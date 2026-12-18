@@ -121,7 +121,8 @@ sealed class TOPStates : StateMachineBuilder
     {
         ComponentCondition<P1DiffuseWaveCannonKyrios>(id, delay, static comp => comp.NumCasts > 0, "Tankbusters (1) + spreads (1)")
             .ActivateOnEnter<P1DiffuseWaveCannonKyrios>()
-            .ActivateOnEnter<P1WaveCannonKyrios>();
+            .ActivateOnEnter<P1WaveCannonKyrios>()
+            .ActivateOnEnter<P1WaveCannonKyriosSpots>();
         // +2.1s: 2nd tankbuster (diffuse) hit
         // +3.9s: 2nd set of icons
         // +4.1s: 3rd tankbuster hit
@@ -129,7 +130,8 @@ sealed class TOPStates : StateMachineBuilder
         ComponentCondition<P1DiffuseWaveCannonKyrios>(id + 0x10u, 8.3f, static comp => comp.NumCasts >= 10, "Tankbusters resolve (5)")
             .DeactivateOnExit<P1DiffuseWaveCannonKyrios>();
         ComponentCondition<P1WaveCannonKyrios>(id + 0x20u, 0.7f, static comp => comp.CurrentBaits.Count == 0, "Spreads (2)")
-            .DeactivateOnExit<P1WaveCannonKyrios>();
+            .DeactivateOnExit<P1WaveCannonKyrios>()
+            .DeactivateOnExit<P1WaveCannonKyriosSpots>();
     }
 
     private void P2FirewallSolarRay(uint id, float delay)
@@ -192,9 +194,11 @@ sealed class TOPStates : StateMachineBuilder
             .ActivateOnEnter<P2OptimizedPassageOfArms>();
         ComponentCondition<P2OptimizedBladedance>(id + 0x30u, 8.4f, static comp => comp.NumCasts > 0, "Baited rect + Tankbusters")
             .ActivateOnEnter<P2OptimizedBladedance>()
+            .ActivateOnEnter<P2NaurBladedanceTanks>()
             .ActivateOnEnter<P2OptimizedSagittariusArrow>()
             .ActivateOnEnter<P2BeyondDefense>()
             .DeactivateOnExit<P2OptimizedBladedance>()
+            .DeactivateOnExit<P2NaurBladedanceTanks>()
             .DeactivateOnExit<P2OptimizedSagittariusArrow>() // resolves right before tethers
             .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<P2BeyondDefense>(id + 0x40u, 6.0f, static comp => comp.CurMechanic == P2BeyondDefense.Mechanic.Spread);

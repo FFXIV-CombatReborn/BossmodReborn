@@ -13,7 +13,7 @@ sealed class P1ProgramLoop(BossModule module) : P1CommonAssignments(module)
     protected override (GroupAssignmentUnique assignment, bool global) Assignments()
     {
         var config = Service.Config.Get<TOPConfig>();
-        return (config.P1ProgramLoopAssignments, config.P1ProgramLoopGlobalPriority);
+        return (config.ProgramLoopAssignments, config.ProgramLoopGlobalPriority);
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)

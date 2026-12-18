@@ -11,7 +11,7 @@ sealed class P2PartySynergy(BossModule module) : CommonAssignments(module)
     protected override (GroupAssignmentUnique assignment, bool global) Assignments()
     {
         var config = Service.Config.Get<TOPConfig>();
-        return (config.P2PartySynergyAssignments, config.P2PartySynergyGlobalPriority);
+        return (config.PartySynergyAssignments, config.PartySynergyGlobalPriority);
     }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
@@ -108,8 +108,8 @@ sealed class P2PartySynergy(BossModule module) : CommonAssignments(module)
         return st.Order switch
         {
             1 => 4,
-            2 => _config.P2PartySynergyG2ReverseAll ? 3 : 2,
-            3 => _config.P2PartySynergyG2ReverseAll ? 2 : 3,
+            2 => _config.PartySynergyG2ReverseAll ? 3 : 2,
+            3 => _config.PartySynergyG2ReverseAll ? 2 : 3,
             4 => 1,
             _ => 0
         };
@@ -353,7 +353,7 @@ class P2PartySynergyEfficientBladework : Components.GenericAOEs
                     // need adjust
                     var s1Order = _synergy.GetNorthSouthOrder(s1);
                     var s2Order = _synergy.GetNorthSouthOrder(s2);
-                    var adjustOrder = _config.P2PartySynergyStackSwapSouth
+                    var adjustOrder = _config.PartySynergyStackSwapSouth
                         ? s1Order > s2Order ? s1.Order : s2.Order // south = higher order will swap
                         : s1Order > s2Order ? s2.Order : s1.Order; // north = lower
 

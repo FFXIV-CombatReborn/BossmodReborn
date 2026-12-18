@@ -60,7 +60,7 @@ sealed class P3OversampledWaveCannon(BossModule module) : BossComponent(module)
 
         var safeCW = _bossAngle.Rad > 0;
 
-        var targetCW = (_config.P3LastMonitorSouth, _playerOrder[slot]) switch
+        var targetCW = (_config.LastMonitorSouth, _playerOrder[slot]) switch
         {
             (_, 1) => safeCW,
             (_, 3) => !safeCW,
@@ -139,7 +139,7 @@ sealed class P3OversampledWaveCannon(BossModule module) : BossComponent(module)
             if (++_numPlayerAngles == 3)
             {
                 int n = 0, m = 0;
-                var assignments = Service.Config.Get<TOPConfig>().P3MonitorsAssignments.Resolve(Raid);
+                var assignments = Service.Config.Get<TOPConfig>().MonitorsAssignments.Resolve(Raid);
                 for (var i = 1; i < assignments.Count; ++i)
                 {
                     var cur = assignments[i];
@@ -193,14 +193,14 @@ sealed class P3OversampledWaveCannon(BossModule module) : BossComponent(module)
         if (IsMonitor(slot))
         {
             var nextSlot = 0;
-            if (!_config.P3LastMonitorSouth)
+            if (!_config.LastMonitorSouth)
             {
                 safespots.Add((adjust(10f, -11f), _playerOrder[slot] == ++nextSlot));
             }
 
             safespots.Add((adjust(-11f, -9f), _playerOrder[slot] == ++nextSlot));
             safespots.Add((adjust(-11f, +9f), _playerOrder[slot] == ++nextSlot));
-            if (_config.P3LastMonitorSouth)
+            if (_config.LastMonitorSouth)
             {
                 safespots.Add((adjust(10f, 11f), _playerOrder[slot] == ++nextSlot));
             }
@@ -208,20 +208,21 @@ sealed class P3OversampledWaveCannon(BossModule module) : BossComponent(module)
         else
         {
             var nextSlot = 0;
-            safespots.Add((adjust(1f, -15f), _playerOrder[slot] == ++nextSlot));
-            if (_config.P3LastMonitorSouth)
+            var wall = _config.UseNAUR;
+            safespots.Add((adjust(1f, wall ? -19f : -15f), _playerOrder[slot] == ++nextSlot));
+            if (_config.LastMonitorSouth)
             {
                 safespots.Add((adjust(10f, -11f), _playerOrder[slot] == ++nextSlot));
             }
 
-            safespots.Add((adjust(15f, -4f), _playerOrder[slot] == ++nextSlot));
-            safespots.Add((adjust(15f, +4f), _playerOrder[slot] == ++nextSlot));
-            if (!_config.P3LastMonitorSouth)
+            safespots.Add((adjust(wall ? 18f : 15f, wall ? -6f : -4f), _playerOrder[slot] == ++nextSlot));
+            safespots.Add((adjust(wall ? 18f : 15f, wall ? 6f : 4f), _playerOrder[slot] == ++nextSlot));
+            if (!_config.LastMonitorSouth)
             {
                 safespots.Add((adjust(10f, 11f), _playerOrder[slot] == ++nextSlot));
             }
 
-            safespots.Add((adjust(1f, 15f), _playerOrder[slot] == ++nextSlot));
+            safespots.Add((adjust(1f, wall ? 19f : 15f), _playerOrder[slot] == ++nextSlot));
         }
         return safespots;
     }
@@ -230,7 +231,7 @@ sealed class P3OversampledWaveCannon(BossModule module) : BossComponent(module)
     {
         var isMonitor = IsMonitor(slot);
         int order;
-        if (_config.P3LastMonitorSouth)
+        if (_config.LastMonitorSouth)
         {
             // NA strat, M3 is SE/SW
             order = (isMonitor, _playerOrder[slot]) switch
