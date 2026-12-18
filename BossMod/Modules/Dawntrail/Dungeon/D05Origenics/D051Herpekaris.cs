@@ -74,7 +74,29 @@ sealed class PoisonHeartVoidzone(BossModule module) : Components.VoidzoneAtCastT
     }
 }
 
-sealed class PodBurst(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.PodBurst1, (uint)AID.PodBurst2], 6f);
+sealed class PodBurst(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.PodBurst1, (uint)AID.PodBurst2], 6f)
+{
+    private float sideX;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        base.OnCastStarted(caster, spell);
+        var id = spell.Action.ID;
+        if (id is (uint)AID.PodBurst1 or (uint)AID.PodBurst2)
+        {
+            sideX = caster.Position.X > Arena.Center.X ? 1f : -1f;
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (Casters.Count != 0 && sideX != default)
+        {
+            hints.AddForbiddenZone(new SDRect(Arena.Center, new WDir(sideX, default), 20f, default, 20f), Casters.Ref(0).Activation);
+        }
+    }
+}
 
 sealed class WrithingRiot(BossModule module) : Components.GenericAOEs(module)
 {

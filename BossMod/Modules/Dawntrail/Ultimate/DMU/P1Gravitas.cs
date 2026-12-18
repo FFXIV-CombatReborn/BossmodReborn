@@ -254,17 +254,12 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
     }
 }
 
-sealed class GravitasPuddles : Components.PersistentInvertibleVoidzone
+sealed class GravitasPuddles(BossModule module) : Components.PersistentInvertibleVoidzone(module, 5.0f, GetVoidzones)
 {
-    private static List<Actor> puddles = [];
+    private readonly List<Actor> puddles = [];
     public IReadOnlyList<Actor> Puddles => puddles;
     private BitMask doubleTroublePlayers = default;
     private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
-
-    public GravitasPuddles(BossModule module) : base(module, 5.0f, GetVoidzones)
-    {
-        puddles = []; // To ensure no puddles exist upon loading the module
-    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -421,7 +416,7 @@ sealed class GravitasPuddles : Components.PersistentInvertibleVoidzone
         (true, true) => true, // SUPPORT with debuff -> takes north puddles
     };
 
-    private static List<Actor> GetVoidzones(BossModule module) => puddles;
+    private static List<Actor> GetVoidzones(BossModule module) => module.FindComponent<GravitasPuddles>()?.puddles ?? [];
     private readonly List<ShapeDistance> _puddleGroups = [];
 }
 

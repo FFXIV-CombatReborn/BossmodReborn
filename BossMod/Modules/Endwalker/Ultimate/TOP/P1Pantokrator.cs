@@ -44,7 +44,7 @@ sealed class P1FlameThrower(BossModule module) : Components.GenericAOEs(module)
         {
             var flame1Dir = AOEs.Ref(0).Rotation - Module.PrimaryActor.Rotation;
             // if ne/sw, set of safe cones is offset by 1 rotation
-            if (_config.P1PantokratorNESW)
+            if (_config.PantokratorNESW)
             {
                 flame1Dir += 60f.Degrees();
             }
@@ -59,7 +59,7 @@ sealed class P1FlameThrower(BossModule module) : Components.GenericAOEs(module)
                 _ => -90f.Degrees(), // assume groups go CW
             };
             // undo direction adjustment to correct target safe spot
-            if (_config.P1PantokratorNESW)
+            if (_config.PantokratorNESW)
             {
                 dir -= 60f.Degrees();
             }
@@ -102,7 +102,7 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
     protected override (GroupAssignmentUnique assignment, bool global) Assignments()
     {
         var config = Service.Config.Get<TOPConfig>();
-        return (config.P1PantokratorAssignments, config.P1PantokratorGlobalPriority);
+        return (config.PantokratorAssignments, config.PantokratorGlobalPriority);
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -178,11 +178,52 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
 
 sealed class P1DiffuseWaveCannonKyrios : Components.GenericBaitAway
 {
+    private readonly TOPConfig _config = Service.Config.Get<TOPConfig>();
     private readonly AOEShape _shape = new AOEShapeCone(60f, 60f.Degrees()); // TODO: verify angle
 
     public P1DiffuseWaveCannonKyrios(BossModule module) : base(module, (uint)AID.DiffuseWaveCannonKyrios)
     {
         ForbiddenPlayers = Raid.WithSlot(false, true, true).WhereActor(a => a.Role != Role.Tank).Mask();
+    }
+
+    private bool Stacking(Actor actor) => _config.UseNAUR && actor.Role == Role.Tank;
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!Stacking(actor))
+        {
+            base.AddHints(slot, actor, hints);
+            return;
+        }
+
+        hints.Add("Stack with the other tank and use invulnerability!", !IsBaitTarget(actor));
+        foreach (ref var bait in CollectionsMarshal.AsSpan(CurrentBaits))
+        {
+            if (bait.Target == actor && PlayersClippedBy(ref bait).Exists(p => p.Role != Role.Tank))
+                hints.Add(BaitAwayHint);
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!Stacking(actor))
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+            return;
+        }
+
+        var boss = Module.PrimaryActor;
+        foreach (var p in Raid.WithoutSlot(false, true, true))
+        {
+            if (p.Role != Role.Tank)
+                hints.AddForbiddenZone(_shape, boss.Position, boss.AngleTo(p));
+        }
+    }
+
+    public override void DrawArenaBackground(int pcSlot, Actor pc)
+    {
+        if (!Stacking(pc))
+            base.DrawArenaBackground(pcSlot, pc);
     }
 
     public override void Update()
@@ -222,6 +263,97 @@ sealed class P1WaveCannonKyrios(BossModule module) : Components.GenericBaitAway(
         if (iconID == (uint)IconID.WaveCannonKyrios)
         {
             CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape));
+        }
+    }
+}
+
+sealed class P1WaveCannonKyriosSpots(BossModule module) : BossComponent(module)
+{
+    private readonly TOPConfig _config = Service.Config.Get<TOPConfig>();
+    private const float TankDistance = 14f;
+    private const float ArcRadius = 10.5f;
+    private Angle? _tankDir;
+
+    private Angle TankDir()
+    {
+        if (_tankDir is { } dir)
+        {
+            return dir;
+        }
+
+        var center = Arena.Center;
+        var sum = new WDir();
+        var count = 0;
+        foreach (var p in Raid.WithoutSlot(false, true, true))
+        {
+            if (p.Role == Role.Tank && (p.Position - center).LengthSq() > 64f)
+            {
+                sum += (p.Position - center).Normalized();
+                ++count;
+            }
+        }
+        return count > 0 ? Angle.FromDirection(sum) : 180f.Degrees();
+    }
+
+    private WPos? Spot(Actor actor)
+    {
+        if (!_config.UseNAUR)
+            return null;
+
+        var center = Arena.Center;
+        var tankDir = TankDir();
+        if (actor.Role == Role.Tank)
+        {
+            return center + TankDistance * tankDir.ToDirection();
+        }
+
+        var away = tankDir + 180f.Degrees();
+        var others = new List<(Actor actor, float rel)>();
+        foreach (var p in Raid.WithoutSlot(false, true, true))
+        {
+            if (p.Role != Role.Tank)
+            {
+                others.Add((p, (Angle.FromDirection(p.Position - center) - away).Normalized().Deg));
+            }
+        }
+        if (others.Count == 0)
+        {
+            return null;
+        }
+
+        others.Sort((a, b) => a.rel.CompareTo(b.rel));
+        var index = others.FindIndex(o => o.actor == actor);
+        if (index < 0)
+        {
+            return null;
+        }
+
+        var step = others.Count > 1 ? 180f / (others.Count - 1) : 0f;
+        var offset = others.Count > 1 ? -90f + step * index : 0f;
+        return center + ArcRadius * (away + offset.Degrees()).ToDirection();
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Spot(actor) is { } spot)
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(spot, 1.5f));
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (Spot(pc) is { } spot)
+        {
+            Arena.ZoneCircleOutline(spot, 1.5f, Colors.Safe);
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.DiffuseWaveCannonKyrios && _tankDir == null)
+        {
+            _tankDir = TankDir();
         }
     }
 }

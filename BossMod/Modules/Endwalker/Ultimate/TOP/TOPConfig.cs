@@ -3,6 +3,9 @@
 [ConfigDisplay(Order = 0x210, Parent = typeof(EndwalkerConfig))]
 public sealed class TOPConfig() : ConfigNode()
 {
+    [PropertyDisplay("Use NAUR strats (naurffxiv.com/ultimate/top)", tooltip: "Overrides the settings below with NAUR (conga H1-R1-M1-T1 | T2-M2-R2-H2, G1 = left half, flex within your own half, T > M > R > H): snake Program Loop and Pantokrator, HRMT Party Synergy with GPOB and northmost stack flex, HRMT intermission and monitors, TRHM wave cannon with southmost stack flex. Needs party roles to be assigned.")]
+    public bool UseNAUR;
+
     [PropertyDisplay("P1 Program Loop: assignments (G1 CW from NW, G2 CCW by default, in case of conflict 'lower' number flexes)")]
     [GroupDetails(["G1 prio1", "G1 prio2", "G1 prio3", "G1 prio4", "G2 prio1", "G2 prio2", "G2 prio3", "G2 prio4"])]
     [GroupPreset("LPDU (global): M1>M2>MT>OT>R1>R2>H1>H2", [5, 4, 1, 0, 7, 6, 3, 2])]
@@ -69,4 +72,27 @@ public sealed class TOPConfig() : ConfigNode()
     [GroupDetails(["W1", "E1", "W2", "E2", "W3", "E3", "W4", "E4"])]
     [GroupPreset("LPDU (TRHM)", [0, 1, 4, 5, 6, 7, 2, 3])]
     public GroupAssignmentUnique P4WaveCannonAssignments = new() { Assignments = [0, 1, 4, 5, 6, 7, 2, 3] };
+
+    public GroupAssignmentUnique ProgramLoopAssignments => UseNAUR ? TOPNaur.Snake : P1ProgramLoopAssignments;
+    public bool ProgramLoopGlobalPriority => !UseNAUR && P1ProgramLoopGlobalPriority;
+    public GroupAssignmentUnique PantokratorAssignments => UseNAUR ? TOPNaur.Snake : P1PantokratorAssignments;
+    public bool PantokratorNESW => UseNAUR ? TOPNaur.PantokratorNESW : P1PantokratorNESW;
+    public bool PantokratorGlobalPriority => !UseNAUR && P1PantokratorGlobalPriority;
+    public GroupAssignmentUnique PartySynergyAssignments => UseNAUR ? TOPNaur.HRMTConga : P2PartySynergyAssignments;
+    public bool PartySynergyGlobalPriority => !UseNAUR && P2PartySynergyGlobalPriority;
+    public bool PartySynergyG2ReverseAll => !UseNAUR && P2PartySynergyG2ReverseAll;
+    public bool PartySynergyStackSwapSouth => !UseNAUR && P2PartySynergyStackSwapSouth;
+    public GroupAssignmentUnique IntermissionAssignments => UseNAUR ? TOPNaur.HRMTLine : P3IntermissionAssignments;
+    public bool IntermissionStacksNorth => UseNAUR ? TOPNaur.IntermissionStacksNorth : P3IntermissionStacksNorth;
+    public GroupAssignmentUnique MonitorsAssignments => UseNAUR ? TOPNaur.HRMTLine : P3MonitorsAssignments;
+    public bool LastMonitorSouth => UseNAUR ? TOPNaur.LastMonitorSouth : P3LastMonitorSouth;
+    public GroupAssignmentUnique WaveCannonAssignments => UseNAUR ? TOPNaur.WaveCannon : P4WaveCannonAssignments;
+
+    public override bool IsFieldEnabled(string fieldName) => !UseNAUR || fieldName switch
+    {
+        nameof(P1ProgramLoopAssignments) or nameof(P1ProgramLoopGlobalPriority) or nameof(P1PantokratorAssignments) or nameof(P1PantokratorNESW) or nameof(P1PantokratorGlobalPriority)
+            or nameof(P2PartySynergyAssignments) or nameof(P2PartySynergyGlobalPriority) or nameof(P2PartySynergyG2ReverseAll) or nameof(P2PartySynergyStackSwapSouth)
+            or nameof(P3IntermissionAssignments) or nameof(P3IntermissionStacksNorth) or nameof(P3MonitorsAssignments) or nameof(P3LastMonitorSouth) or nameof(P4WaveCannonAssignments) => false,
+        _ => true
+    };
 }

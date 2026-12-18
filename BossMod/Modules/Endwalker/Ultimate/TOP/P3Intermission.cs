@@ -69,7 +69,7 @@ sealed class P3SniperCannon(BossModule module) : Components.UniformStackSpread(m
         _haveSafeSpots = true;
 
         var slotsInPriorityOrder = Utils.MakeArray(PartyState.MaxPartySize, -1);
-        foreach (var a in _config.P3IntermissionAssignments.Resolve(Raid))
+        foreach (var a in _config.IntermissionAssignments.Resolve(Raid))
         {
             slotsInPriorityOrder[a.group] = a.slot;
         }
@@ -130,7 +130,7 @@ sealed class P3SniperCannon(BossModule module) : Components.UniformStackSpread(m
         return safespots;
     }
 
-    private WPos SafeSpotAt(Angle dirIfStacksNorth) => Arena.Center + 19f * (_config.P3IntermissionStacksNorth ? dirIfStacksNorth : 180f.Degrees() - dirIfStacksNorth).ToDirection();
+    private WPos SafeSpotAt(Angle dirIfStacksNorth) => Arena.Center + 19f * (_config.IntermissionStacksNorth ? dirIfStacksNorth : 180f.Degrees() - dirIfStacksNorth).ToDirection();
 }
 
 sealed class P3WaveRepeater(BossModule module) : Components.ConcentricAOEs(module, _shapes)
