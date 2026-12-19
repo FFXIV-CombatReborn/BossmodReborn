@@ -99,7 +99,7 @@ sealed class P5Aetheroplasm(BossModule module) : Components.CastCounter(module, 
     private Quadrant[] Quadrants(Actor actor, PartyRolesConfig.Assignment assignment)
     {
         var isTank = assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT || assignment == PartyRolesConfig.Assignment.Unassigned && actor.Role == Role.Tank;
-        if (_config.P5AethericBoom == UWUConfig.AethericBoomOrbs.Standard)
+        if (_config.AethericBoom == UWUConfig.AethericBoomOrbs.Standard)
         {
             return isTank ? _tanks : _party;
         }

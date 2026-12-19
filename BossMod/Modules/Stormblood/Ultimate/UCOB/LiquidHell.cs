@@ -71,13 +71,24 @@ sealed class P3LiquidHell(BossModule module) : LiquidHellBase(module)
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (assignment == PartyRolesConfig.Assignment.R1 && _twintania.Count != 0 && NumCasts < 5)
+        if (assignment == BaiterRole() && _twintania.Count != 0 && NumCasts < 5)
         {
             hints.AddForbiddenZone(new SDPrecisePosition(_fixedBaits[NumCasts], new(0f, 1f), 0.5f, actor.Position, 0.1f), _nextCast);
             return;
         }
 
         base.AddAIHints(slot, actor, assignment, hints);
+    }
+
+    private PartyRolesConfig.Assignment BaiterRole()
+    {
+        if (!Service.Config.Get<UCOBConfig>().UseNAUR)
+        {
+            return PartyRolesConfig.Assignment.R1;
+        }
+
+        var roles = Service.Config.Get<PartyRolesConfig>().AssignmentsPerSlot(Raid);
+        return roles.Length == 0 ? PartyRolesConfig.Assignment.R1 : UCOBNaur.PhysRangedAssignment(Raid, roles);
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

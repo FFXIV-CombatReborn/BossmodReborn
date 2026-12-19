@@ -15,7 +15,7 @@ sealed class BeyondLimits : Components.GenericAOEs
     public BeyondLimits(BossModule module) : base(module)
     {
         KeepOnPhaseChange = true;
-        var assignments = Service.Config.Get<UWUConfig>().BeyondLimits.Resolve(Raid);
+        var assignments = Service.Config.Get<UWUConfig>().BeyondLimitsAssignment(Raid).Resolve(Raid);
         var count = assignments.Count;
         for (var i = 0; i < count; ++i)
         {

@@ -3,7 +3,10 @@
 [ConfigDisplay(Order = 0x210, Parent = typeof(StormbloodConfig))]
 public sealed class UWUConfig() : ConfigNode()
 {
-    [PropertyDisplay("Beyond Limits puddle assignments")]
+    [PropertyDisplay("Use NAUR strats (naurffxiv.com/ultimate/uwu)", tooltip: "Overrides the strategy and assignment settings below with NAUR: Beyond Limits H1 (Garuda) > Caster (Ifrit) > M1 (Titan), Caster takes the east Mesohigh tether, M1 -> M2 -> OT Thermal Low cleanses, NA Mistral Song 2, Z nails, automarker gaols, R1 + R2 Ultima eruptions, 2-2-1-1 Annihilation orbs, standard Aetheric Boom orbs. The caster is whichever of R1/R2 plays a caster job. Needs party roles to be assigned.")]
+    public bool UseNAUR;
+
+    [PropertyDisplay("Beyond Limits puddle assignments", separator: true)]
     [GroupDetails(["Garuda", "Ifrit", "Titan"])]
     [GroupPreset("H1 -> R2 -> M1", [-1, -1, 0, -1, 2, -1, -1, 1])]
     public GroupAssignment3 BeyondLimits = new() { Assignments = [-1, -1, 0, -1, 2, -1, -1, 1] };
@@ -91,6 +94,25 @@ public sealed class UWUConfig() : ConfigNode()
 
     [PropertyDisplay("AI: use limit breaks", tooltip: "Caster, healer and melee LB3 in the intermission by the Beyond Limits holders, tank LB3 on Ultima")]
     public bool AutoLimitBreaks = false;
+
+    public GroupAssignment3 BeyondLimitsAssignment(PartyState party) => UseNAUR ? UWUNaur.BeyondLimits(party) : BeyondLimits;
+    public PartyRolesConfig.Assignment MesohighEast(PartyState party) => UseNAUR ? UWUNaur.CasterAssignment(party) : P1MesohighEast;
+    public GroupAssignment3 FrictionAssignment => UseNAUR ? UWUNaur.Friction : P1Friction;
+    public bool FastAwaken => !UseNAUR && P1FastAwaken;
+    public bool MistralSongFixedLocation => UseNAUR || P1MistralSongFixedLocation;
+    public MistralSong2Strategy MistralSong2 => UseNAUR ? MistralSong2Strategy.NA : P1MistralSong2;
+    public NailKillOrder NailOrder => UseNAUR ? NailKillOrder.ZNails : P2NailOrder;
+    public bool GaolsUseSigns => UseNAUR || P3GaolsUseSigns;
+    public EruptionBaiters UltimaEruptionBaiters => UseNAUR ? EruptionBaiters.R1R2 : P4EruptionBaiters;
+    public AnnihilationOrbs AnnihilationOrbSoaks => UseNAUR ? AnnihilationOrbs.Orbs2211 : P4AnnihilationOrbs;
+    public AethericBoomOrbs AethericBoom => UseNAUR ? AethericBoomOrbs.Standard : P5AethericBoom;
+
+    public override bool IsFieldEnabled(string fieldName) => !UseNAUR || fieldName switch
+    {
+        nameof(BeyondLimits) or nameof(P1Friction) or nameof(P1FastAwaken) or nameof(P1MistralSongFixedLocation) or nameof(P1MistralSong2) or nameof(P1MesohighEast)
+            or nameof(P2NailOrder) or nameof(P3GaolsUseSigns) or nameof(P4EruptionBaiters) or nameof(P4AnnihilationOrbs) or nameof(P5AethericBoom) => false,
+        _ => true
+    };
 }
 
 // exactly one role assigned to each of three groups, everyone else unassigned

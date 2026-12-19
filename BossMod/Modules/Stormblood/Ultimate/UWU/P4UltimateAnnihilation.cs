@@ -67,7 +67,7 @@ sealed class P4UltimateAnnihilation(BossModule module) : BossComponent(module)
             return;
         }
 
-        var soaking = assignment == PartyRolesConfig.Assignment.MT || (_explosions < 2 || _config.P4AnnihilationOrbs == UWUConfig.AnnihilationOrbs.Orbs2222) && assignment == PartyRolesConfig.Assignment.OT;
+        var soaking = assignment == PartyRolesConfig.Assignment.MT || (_explosions < 2 || _config.AnnihilationOrbSoaks == UWUConfig.AnnihilationOrbs.Orbs2222) && assignment == PartyRolesConfig.Assignment.OT;
 
         var orb = _lastOrb;
         var count = _orbs.Count;

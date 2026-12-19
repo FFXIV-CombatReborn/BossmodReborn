@@ -97,7 +97,7 @@ sealed class P2Nails(BossModule module) : BossComponent(module)
         }
 
         _killOrder.Clear();
-        if (_config.P2NailOrder == UWUConfig.NailKillOrder.ZNails)
+        if (_config.NailOrder == UWUConfig.NailKillOrder.ZNails)
         {
             for (var pass = 0; pass < 2; ++pass)
             {

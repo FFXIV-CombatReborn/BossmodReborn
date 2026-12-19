@@ -152,7 +152,8 @@ sealed class QuoteThermionicBeam(UCOB module) : Components.UniformStackSpread(mo
     {
         if (Stacks.Count > 0)
         {
-            hints.AddForbiddenZone(new SDInvertedCircle(_nael.Position, 2f), Stacks.Ref(0).Activation);
+            var naur = Service.Config.Get<UCOBConfig>().UseNAUR;
+            hints.AddForbiddenZone(new SDInvertedCircle(naur ? Arena.Center : _nael.Position, naur ? 3f : 2f), Stacks.Ref(0).Activation);
         }
     }
 }
@@ -180,6 +181,12 @@ sealed class QuoteRavenDive(UCOB module) : Components.UniformStackSpread(module,
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         //base.AddAIHints(slot, actor, assignment, hints);
+
+        if (Service.Config.Get<UCOBConfig>().UseNAUR)
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+            return;
+        }
 
         if (IsSpreadTarget(actor))
         {

@@ -153,7 +153,7 @@ sealed class P1SpinyShield : BossComponent
 
     public P1SpinyShield(BossModule module) : base(module)
     {
-        var assignments = _config.P1Friction.Resolve(Raid);
+        var assignments = _config.FrictionAssignment.Resolve(Raid);
         var count = assignments.Count;
         for (var i = 0; i < count; ++i)
         {
@@ -246,7 +246,7 @@ sealed class P1SpinyShield : BossComponent
                         }
                     }
                 }
-                else if (_numStorm2s < 3 || _config.P1FastAwaken)
+                else if (_numStorm2s < 3 || _config.FastAwaken)
                 {
                     _nextCleanse = WorldState.FutureTime(2d);
                     var ix = _numStorm2s - 1;

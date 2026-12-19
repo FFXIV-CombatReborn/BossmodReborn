@@ -96,9 +96,10 @@ sealed class P1Mesohigh(BossModule module) : Mesohigh(module)
     private Actor? DpsInterceptor()
     {
         var assignments = _roles.AssignmentsPerSlot(WorldState.Party);
+        var east = _config.MesohighEast(WorldState.Party);
         for (var i = 0; i < assignments.Length; ++i)
         {
-            if (assignments[i] == _config.P1MesohighEast && Raid[i] is { } preferred && ThermalLowStacks(preferred) == 1)
+            if (assignments[i] == east && Raid[i] is { } preferred && ThermalLowStacks(preferred) == 1)
             {
                 return preferred;
             }

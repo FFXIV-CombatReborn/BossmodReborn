@@ -17,10 +17,20 @@ public sealed class ReplayUploader : IDisposable
 {
     public const string ServiceUrl = "https://bmr-replay-upload.bmr-replay-uploader.workers.dev";
     public const string UploadEndpoint = ServiceUrl + "/upload";
+    private const string StatusEndpoint = ServiceUrl + "/status";
+    private const string FormUrl = "https://forms.gle/azKuE9mfbz9qG8EBA";
     public const long MaxUploadBytes = 95L * 1024 * 1024;
     private const int RecentCount = 5;
     private const int InfoMaxEntries = 20000;
     private const int MaxNameLength = 150;
+
+    private enum ConnectionState
+    {
+        Disconnected,
+        Connecting,
+        Connected,
+        Unavailable
+    }
 
     private enum UploadState
     {
@@ -110,6 +120,7 @@ public sealed class ReplayUploader : IDisposable
     private readonly CancellationTokenSource _cancel = new();
     private readonly SemaphoreSlim _uploadThrottle = new(1);
     private readonly List<Entry> _entries = [];
+    private volatile ConnectionState _connection;
     private string? _scanDirectory;
     private string? _scanTarget;
     private bool _scanAll;
@@ -161,6 +172,12 @@ public sealed class ReplayUploader : IDisposable
         else
         {
             M3Text.Draw(Loc.T("Uploads are not anonymized, so they include player names. They are only visible to the project maintainer, not to other module developers."), M3TextStyle.Warning, wrap: true);
+        }
+
+        if (_connection != ConnectionState.Connected)
+        {
+            DrawConnection();
+            return;
         }
 
         var flow = new M3Flow();
@@ -220,6 +237,61 @@ public sealed class ReplayUploader : IDisposable
         }
         if (_section == 0 ? _recent.Count == 0 : _groups.Count == 0)
             M3Text.Draw(_scan != null || _indexing ? Loc.T("Checking recordings…") : Loc.T("No recordings in this section."), M3TextStyle.Muted);
+    }
+
+    private void DrawConnection()
+    {
+        var connection = _connection;
+        var connecting = connection == ConnectionState.Connecting;
+        if (connection == ConnectionState.Unavailable)
+        {
+            M3Text.Draw(Loc.T("Uploader not currently available due to maintenance"), M3TextStyle.Warning, wrap: true);
+            if (M3Widgets.Button("##form", Loc.T("Open the Google Form uploader"), M3ButtonStyle.Tonal, FontAwesomeIcon.ExternalLinkAlt, tooltip: FormUrl))
+            {
+                var error = RebornUI.HomePage.OpenLink(FormUrl);
+                if (error.Length > 0)
+                {
+                    M3Snackbar.Show(error, severity: M3Severity.Error);
+                }
+            }
+        }
+        if (M3Widgets.Button("##connect", connecting ? Loc.T("Connecting…") : Loc.T("Connect to uploader"), M3ButtonStyle.Tonal, FontAwesomeIcon.Plug, enabled: !connecting,
+            tooltip: Loc.T("Check that BossMod Reborn can reach the upload server.")))
+        {
+            _connection = ConnectionState.Connecting;
+            var cancel = _cancel.Token;
+            _ = Task.Run(async () => _connection = await TestConnection(cancel).ConfigureAwait(false) ? ConnectionState.Connected : ConnectionState.Unavailable, cancel);
+        }
+    }
+
+    private async Task<bool> TestConnection(CancellationToken cancel)
+    {
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+            timeout.CancelAfter(TimeSpan.FromSeconds(15));
+            using var response = await _http.GetAsync(StatusEndpoint, timeout.Token).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                Service.Log($"[ReplayUploader] Connection check returned {(int)response.StatusCode}.");
+                return false;
+            }
+            using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false));
+            var available = doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("uploads", out var uploads) && uploads.ValueKind == JsonValueKind.True;
+            if (!available)
+            {
+                Service.Log("[ReplayUploader] The server is not accepting uploads.");
+            }
+            return available;
+        }
+        catch (Exception ex)
+        {
+            if (!cancel.IsCancellationRequested)
+            {
+                Service.Log($"[ReplayUploader] Connection check failed: {ex.Message}");
+            }
+            return false;
+        }
     }
 
     private void DrawEntry(Entry entry)
@@ -702,6 +774,10 @@ public sealed class ReplayUploader : IDisposable
                     break;
                 case >= HttpStatusCode.BadRequest and < HttpStatusCode.InternalServerError:
                     entry.Set(UploadState.Rejected, Loc.F("The server refused the replay: {0}.", ServerError(body) ?? response.ReasonPhrase ?? Loc.T("unknown reason")));
+                    break;
+                case HttpStatusCode.ServiceUnavailable when ServerError(body) == "maintenance":
+                    entry.Set(UploadState.Failed, Loc.T("Uploader not currently available due to maintenance"));
+                    _connection = ConnectionState.Unavailable;
                     break;
                 default:
                     entry.Set(UploadState.Failed, Loc.F("The upload server is unavailable ({0}). Try again later.", (int)response.StatusCode));

@@ -259,7 +259,7 @@ sealed class P4Eruption(BossModule module) : P2Eruption(module, 2)
         }
 
         // baiters take the eruptions south
-        var baiter = _config.P4EruptionBaiters == UWUConfig.EruptionBaiters.R1R2
+        var baiter = _config.UltimaEruptionBaiters == UWUConfig.EruptionBaiters.R1R2
             ? assignment is PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2
             : assignment is PartyRolesConfig.Assignment.H2 or PartyRolesConfig.Assignment.R1;
         if (baiter)

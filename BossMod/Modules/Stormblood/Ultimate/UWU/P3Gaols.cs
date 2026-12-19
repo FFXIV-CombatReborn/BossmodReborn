@@ -160,7 +160,7 @@ sealed class P3Gaols(BossModule module) : Components.GenericAOEs(module)
 
     public override void Update()
     {
-        if (!_config.P3GaolsUseSigns || CurState != State.TargetSelection || _targets.NumSetBits() != 3)
+        if (!_config.GaolsUseSigns || CurState != State.TargetSelection || _targets.NumSetBits() != 3)
         {
             return;
         }

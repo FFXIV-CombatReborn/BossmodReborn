@@ -131,7 +131,7 @@ sealed class P3HeavensfallTrio(BossModule module) : BossComponent(module)
             ? (default, _offsetsNaelCenter)
             : ((twinRel + bahaRel) * 0.5f, _offsetsNaelSide);
         var dirSymmetry = dirToNael + offsetSymmetry;
-        var assignments = _config.P3QuickmarchTrioAssignments.Resolve(Raid);
+        var assignments = _config.QuickmarchTrioAssignments.Resolve(Raid);
         var count = assignments.Count;
         for (var i = 0; i < count; ++i)
         {
@@ -179,7 +179,7 @@ sealed class P3HeavensfallTowers(UCOB module) : Components.CastTowers(module, (u
             var towers = CollectionsMarshal.AsSpan(Towers);
             RefSort.Sort(towers, new TowerComparer(dirToNael, center));
 
-            var assignments = _config.P3HeavensfallTrioTowers.Resolve(Raid);
+            var assignments = _config.HeavensfallTrioTowers.Resolve(Raid);
             var count = assignments.Count;
             for (var i = 0; i < count; ++i)
             {
