@@ -148,7 +148,7 @@ sealed class LimitBreaks : BossComponent
             }
         }
 
-        var assignments = _config.BeyondLimits.Resolve(Raid);
+        var assignments = _config.BeyondLimitsAssignment(Raid).Resolve(Raid);
         for (var i = 0; i < assignments.Count; ++i)
         {
             if (assignments[i].group == puddle)

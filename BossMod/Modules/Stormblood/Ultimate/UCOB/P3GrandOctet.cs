@@ -330,7 +330,7 @@ sealed class P3GrandOctetTower : Components.CastTowers
     {
         EnableHints = false;
         _octet = module.FindComponent<P3GrandOctet>();
-        var assignments = Service.Config.Get<UCOBConfig>().P3QuickmarchTrioAssignments.Resolve(Raid);
+        var assignments = Service.Config.Get<UCOBConfig>().QuickmarchTrioAssignments.Resolve(Raid);
         var count = assignments.Count;
         for (var i = 0; i < count; ++i)
         {

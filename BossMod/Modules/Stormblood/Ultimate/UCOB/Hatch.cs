@@ -451,6 +451,7 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
             links[index] = n;
         }
 
+        var westRole = Service.Config.Get<UCOBConfig>().UseNAUR ? UCOBNaur.PhysRangedAssignment(Raid, roles) : PartyRolesConfig.Assignment.R1;
         var toAssign = _targets;
         var raid = Raid.WithSlot();
         var len = raid.Length;
@@ -461,13 +462,8 @@ sealed class Hatch(BossModule module) : Components.CastCounter(module, (uint)AID
             {
                 continue;
             }
-            var index = roles[slot] switch
-            {
-                PartyRolesConfig.Assignment.M1 => 0,
-                PartyRolesConfig.Assignment.M2 => 1,
-                PartyRolesConfig.Assignment.R1 => 2,
-                _ => -1
-            };
+            var role = roles[slot];
+            var index = role == PartyRolesConfig.Assignment.M1 ? 0 : role == PartyRolesConfig.Assignment.M2 ? 1 : role == westRole ? 2 : -1;
             if (index < 0)
             {
                 continue;

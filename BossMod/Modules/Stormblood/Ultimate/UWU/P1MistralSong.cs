@@ -100,7 +100,7 @@ sealed class P1MistralSongAdds : Components.CastCounter
             }
         }
 
-        if (_config.P1MistralSongFixedLocation && pc.Role != Role.Tank)
+        if (_config.MistralSongFixedLocation && pc.Role != Role.Tank)
         {
             var loc = new WPos(107f, 107f);
             Arena.AddCircleUnfilled(loc, 2f, pc.Position.InCircle(loc, 2f) ? Colors.Safe : Colors.Danger);
@@ -128,7 +128,7 @@ sealed class P1MistralSongAdds : Components.CastCounter
                 hints.AddForbiddenZone(new SDInvertedRect(mine.Position, toCenter.Normalized(), Math.Min(6f, toCenter.Length()), default, 2f), _activation);
             }
         }
-        else if (_config.P1MistralSong2 == UWUConfig.MistralSong2Strategy.NA)
+        else if (_config.MistralSong2 == UWUConfig.MistralSong2Strategy.NA)
         {
             hints.AddForbiddenZone(new SDInvertedCircle(new(107f, 107f), 1.5f), _activation);
         }

@@ -103,7 +103,7 @@ sealed class P2MeteorStream : MeteorStream
 
     public override void AddAIHints(int slot, Actor actor, Assignment assignment, AIHints hints)
     {
-        if (Spreads.Count == 8)
+        if (Spreads.Count == 8 && !Service.Config.Get<UCOBConfig>().UseNAUR)
         {
             var (dist, angle) = assignment switch
             {
