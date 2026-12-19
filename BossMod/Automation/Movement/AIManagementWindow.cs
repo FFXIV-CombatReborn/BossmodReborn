@@ -7,11 +7,11 @@ sealed class AIManagementWindow : UIWindow
 {
     private static readonly AIConfig _config = Service.Config.Get<AIConfig>();
     private const string _windowID = "###AI debug window";
-    private static readonly M3Segment[] _positionalSegments = [new("Any"), new("Flank"), new("Rear"), new("Front")];
-    private static readonly M3Segment[] _modeSegments =
+    private static M3Segment[] PositionalSegments => [new(Loc.T("Any")), new(Loc.T("Flank")), new(Loc.T("Rear")), new(Loc.T("Front"))];
+    private static M3Segment[] ModeSegments =>
     [
-        new("Full", FontAwesomeIcon.Running, "Dodges mechanics, follows and goes to positionals."),
-        new("Positional only", FontAwesomeIcon.Crosshairs, "Only moves you to your target's flank or rear while you're in melee range. Never dodges mechanics or follows."),
+        new(Loc.T("Full"), FontAwesomeIcon.Running, Loc.T("Dodges mechanics, follows and goes to positionals.")),
+        new(Loc.T("Positional only"), FontAwesomeIcon.Crosshairs, Loc.T("Only moves you to your target's flank or rear while you're in melee range. Never dodges mechanics or follows.")),
     ];
 
     private readonly AIManager _manager;
@@ -66,7 +66,7 @@ sealed class AIManagementWindow : UIWindow
         modified |= AIControls.FollowRow(AIControls.Label(nameof(AIConfig.FollowSlot)), null, _config, _manager.WorldState);
 
         var mode = (int)_config.MovementMode;
-        if (M3Widgets.RowSegmented($"{AIControls.Label(nameof(AIConfig.MovementMode))}###ai_mode", ref mode, _modeSegments) && mode != (int)_config.MovementMode)
+        if (M3Widgets.RowSegmented($"{AIControls.Label(nameof(AIConfig.MovementMode))}###ai_mode", ref mode, ModeSegments) && mode != (int)_config.MovementMode)
         {
             _config.MovementMode = (AIMovementMode)mode;
             modified = true;
@@ -74,24 +74,24 @@ sealed class AIManagementWindow : UIWindow
 
         AIControls.PresetRow(_manager, null);
 
-        M3Widgets.SectionLabel("Quick toggles");
+        M3Widgets.SectionLabel(Loc.T("Quick toggles"));
         var flow = new M3Flow();
-        modified |= ToggleChip(ref flow, "##ai_pause", "Pause movement", FontAwesomeIcon.Pause, ref _config.ForbidMovement, nameof(AIConfig.ForbidMovement));
-        modified |= ToggleChip(ref flow, "##ai_follow_target", "Follow target", FontAwesomeIcon.Crosshairs, ref _config.FollowTarget, nameof(AIConfig.FollowTarget), full);
-        modified |= ToggleChip(ref flow, "##ai_mounted", "Idle while mounted", FontAwesomeIcon.Horse, ref _config.ForbidAIMovementMounted, nameof(AIConfig.ForbidAIMovementMounted));
-        modified |= ToggleChip(ref flow, "##ai_actions", "Use actions", FontAwesomeIcon.Bolt, ref _config.AllowActions, nameof(AIConfig.AllowActions));
-        modified |= ToggleChip(ref flow, "##ai_manual_target", "Manual targeting", FontAwesomeIcon.MousePointer, ref _config.ManualTarget2, nameof(AIConfig.ManualTarget2));
+        modified |= ToggleChip(ref flow, "##ai_pause", Loc.T("Pause movement"), FontAwesomeIcon.Pause, ref _config.ForbidMovement, nameof(AIConfig.ForbidMovement));
+        modified |= ToggleChip(ref flow, "##ai_follow_target", Loc.T("Follow target"), FontAwesomeIcon.Crosshairs, ref _config.FollowTarget, nameof(AIConfig.FollowTarget), full);
+        modified |= ToggleChip(ref flow, "##ai_mounted", Loc.T("Idle while mounted"), FontAwesomeIcon.Horse, ref _config.ForbidAIMovementMounted, nameof(AIConfig.ForbidAIMovementMounted));
+        modified |= ToggleChip(ref flow, "##ai_actions", Loc.T("Use actions"), FontAwesomeIcon.Bolt, ref _config.AllowActions, nameof(AIConfig.AllowActions));
+        modified |= ToggleChip(ref flow, "##ai_manual_target", Loc.T("Manual targeting"), FontAwesomeIcon.MousePointer, ref _config.ManualTarget2, nameof(AIConfig.ManualTarget2));
 
-        M3Widgets.SectionLabel("Positional");
+        M3Widgets.SectionLabel(Loc.T("Positional"));
         var positional = (int)_config.DesiredPositional;
-        if (M3Widgets.RowSegmented($"{AIControls.Label(nameof(AIConfig.DesiredPositional))}###ai_positional", ref positional, _positionalSegments, enabled: positionalsUsed) && positional != (int)_config.DesiredPositional)
+        if (M3Widgets.RowSegmented($"{AIControls.Label(nameof(AIConfig.DesiredPositional))}###ai_positional", ref positional, PositionalSegments, enabled: positionalsUsed) && positional != (int)_config.DesiredPositional)
         {
             _config.DesiredPositional = (Positional)positional;
             modified = true;
         }
         modified |= M3Widgets.RowSwitch($"{AIControls.Label(nameof(AIConfig.FollowRSRDesiredPositional))}###ai_rsr", ref _config.FollowRSRDesiredPositional, enabled: positionalsUsed);
 
-        using (var card = M3ExpandableCard.Begin("ai_distances", "Distances and timing", ref _distancesExpanded, FontAwesomeIcon.RulerHorizontal))
+        using (var card = M3ExpandableCard.Begin("ai_distances", Loc.T("Distances and timing"), ref _distancesExpanded, FontAwesomeIcon.RulerHorizontal))
         {
             if (card.Expanded)
             {
@@ -139,12 +139,12 @@ sealed class AIManagementWindow : UIWindow
     {
         if (_manager.Controller.NaviTargetPos is not { } destination)
         {
-            return "Not moving";
+            return Loc.T("Not moving");
         }
 
         var player = _manager.WorldState.Party.Player();
         return player != null
-            ? $"Moving to {destination.X:f1}, {destination.Z:f1} ({(destination - player.Position).Length():f1} y away)"
-            : $"Moving to {destination.X:f1}, {destination.Z:f1}";
+            ? Loc.F("Moving to {0:f1}, {1:f1} ({2:f1} y away)", destination.X, destination.Z, (destination - player.Position).Length())
+            : Loc.F("Moving to {0:f1}, {1:f1}", destination.X, destination.Z);
     }
 }

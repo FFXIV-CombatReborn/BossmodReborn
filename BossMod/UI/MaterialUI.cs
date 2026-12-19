@@ -47,25 +47,26 @@ internal static class MaterialUI
         M3Brand.FallbackIcon = FontAwesomeIcon.Dragon;
         M3Brand.SetLogoResource(typeof(MaterialUI).Assembly, "BossMod.RebornUI.Images.Logo.png");
         ApplyDensityIfNeeded();
+        Loc.Update(dalamud, _interfaceConfig.Language);
         _dalamud = dalamud;
 
         dalamud.UiBuilder.Draw += BeginFrame;
 
         _settings = new(Service.Config, ws, replayDir, presets, plans);
 
-        var rotationHost = FoldHost.Wrap<PlanWindow>("Cooldown plan", new(400f, 400f), new() { MinimumSize = new(260f, 140f), MaximumSize = new(5000f, 5000f) },
-            () => RotationStatus(rotation, ai), ["Edit presets"]);
+        var rotationHost = FoldHost.Wrap<PlanWindow>(Loc.N("Cooldown plan"), new(400f, 400f), new() { MinimumSize = new(260f, 140f), MaximumSize = new(5000f, 5000f) },
+            () => RotationStatus(rotation, ai), [Loc.N("Edit presets")]);
         if (rotationHost != null)
         {
             _folds.Add(rotationHost);
         }
 
-        var aiHost = FoldHost.Wrap<AIManagementWindow>("Automovement", new(460f, 540f), new() { MinimumSize = new(300f, 160f), MaximumSize = new(5000f, 5000f) },
-            () => AIStatus(ai), null, new FoldHost.HostAction(FontAwesomeIcon.Cog, "Open the automovement settings", () => OpenSettings(nameof(AIConfig))));
+        var aiHost = FoldHost.Wrap<AIManagementWindow>(Loc.N("Automovement"), new(460f, 540f), new() { MinimumSize = new(300f, 160f), MaximumSize = new(5000f, 5000f) },
+            () => AIStatus(ai), null, new FoldHost.HostAction(FontAwesomeIcon.Cog, Loc.N("Open the automovement settings"), () => OpenSettings(nameof(AIConfig))));
         if (aiHost != null)
         {
             aiHost.FoldedAction = new(() => ai.Beh != null, on => AIControls.SetEnabled(ai, on),
-                FontAwesomeIcon.Pause, "Stop automovement", FontAwesomeIcon.Play, "Start automovement");
+                FontAwesomeIcon.Pause, Loc.N("Stop automovement"), FontAwesomeIcon.Play, Loc.N("Start automovement"));
             _folds.Add(aiHost);
         }
     }
@@ -144,6 +145,7 @@ internal static class MaterialUI
             _settings = null;
         }
         Try(M3.Dispose);
+        Loc.Reset();
         ModuleViewer.ResetIconCache();
         _lastRotationPresetName = null;
         _lastRotationStatus = "";
@@ -175,6 +177,10 @@ internal static class MaterialUI
         try
         {
             ApplyDensityIfNeeded();
+            if (_dalamud is { } dalamud && _interfaceConfig is { } config)
+            {
+                Loc.Update(dalamud, config.Language);
+            }
             M3.BeginFrame();
         }
         catch (Exception ex)
@@ -206,23 +212,25 @@ internal static class MaterialUI
 
     private static string? _lastRotationPresetName;
     private static string _lastRotationStatus = "";
+    private static int _lastRotationVersion;
 
     private static (string, Vector4?) RotationStatus(PlanManager rotation, AIManager ai)
     {
         if (rotation.PlanSuspended)
         {
-            return ("Plan suspended", M3.Scheme.Error);
+            return (Loc.T("Plan suspended"), M3.Scheme.Error);
         }
         var preset = ai.Preset;
         if (preset == null)
         {
-            return ("No preset active", null);
+            return (Loc.T("No preset active"), null);
         }
         var name = preset.Name;
-        if (_lastRotationPresetName != name)
+        if (_lastRotationPresetName != name || _lastRotationVersion != Loc.Version)
         {
             _lastRotationPresetName = name;
-            _lastRotationStatus = $"Running {name}";
+            _lastRotationVersion = Loc.Version;
+            _lastRotationStatus = Loc.F("Running {0}", name);
         }
         return (_lastRotationStatus, M3.Severity(M3Severity.Success));
     }

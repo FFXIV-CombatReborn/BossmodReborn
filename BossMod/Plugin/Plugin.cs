@@ -66,6 +66,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
                 GetMethod("Get")!.Invoke(null, BindingFlags.Default, null, [], null);
         var dalamudStartInfo = dalamudRoot?.GetType().GetProperty("StartInfo", BindingFlags.NonPublic | BindingFlags.Instance)?.GetValue(dalamudRoot) as DalamudStartInfo;
         _gameVersion = dalamudStartInfo?.GameVersion?.ToString() ?? "unknown";
+        Loc.ClientLanguage = dalamudStartInfo?.Language.ToString() ?? "";
 
         InteropGenerator.Runtime.Resolver.GetInstance.Setup(sigScanner.SearchBase, _gameVersion, new(dalamud.ConfigDirectory.FullName + "/cs.json"));
         FFXIVClientStructs.Interop.Generated.Addresses.Register();

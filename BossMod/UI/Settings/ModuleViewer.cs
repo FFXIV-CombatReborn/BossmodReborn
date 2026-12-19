@@ -16,7 +16,7 @@ public sealed partial class ModuleViewer(PlanDatabase? planDB, WorldState ws) : 
         public readonly string ConfigID;
         public readonly string PlansID;
         public readonly string PopupID;
-        public readonly string HelpText;
+        public string HelpText => BuildModuleHelpText(Info);
 
         public ModuleInfo(BossModuleRegistry.Info info, string name, int sortOrder)
         {
@@ -29,7 +29,6 @@ public sealed partial class ModuleViewer(PlanDatabase? planDB, WorldState ws) : 
             ConfigID = $"{typeName}_cfg";
             PlansID = $"{typeName}_plans";
             PopupID = $"{typeName}_popup";
-            HelpText = BuildModuleHelpText(info);
         }
     }
 
@@ -436,9 +435,9 @@ public sealed partial class ModuleViewer(PlanDatabase? planDB, WorldState ws) : 
 
     private static string BuildModuleHelpText(BossModuleRegistry.Info info)
     {
-        var planning = info.PlanLevel > 0 ? $"L{info.PlanLevel}" : "not supported";
+        var planning = info.PlanLevel > 0 ? $"L{info.PlanLevel}" : Loc.T("not supported");
         return info.Contributors.Length > 0
-            ? $"Cooldown planning: {planning}\nContributors: {info.Contributors}\n"
-            : $"Cooldown planning: {planning}\n";
+            ? Loc.F("Cooldown planning: {0}\nContributors: {1}", planning, info.Contributors)
+            : Loc.F("Cooldown planning: {0}", planning);
     }
 }

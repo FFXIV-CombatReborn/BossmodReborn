@@ -141,18 +141,18 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
 
     public override void PreOpenCheck() => _manager.Update();
 
-    protected override string Title => "Replay Management";
+    protected override string Title => Loc.T("Replay Management");
 
     protected override (string Text, Vector4? Color) Status
-        => IsRecording() ? ("Recording", M3.Scheme.Error) : ("Idle", null);
+        => IsRecording() ? (Loc.T("Recording"), M3.Scheme.Error) : (Loc.T("Idle"), null);
 
     protected override void DrawContents()
     {
-        using (M3Card.Begin("replay_recording", "Recording", FontAwesomeIcon.Video))
+        using (M3Card.Begin("replay_recording", Loc.T("Recording"), FontAwesomeIcon.Video))
         {
             var recording = IsRecording();
             var flow = new M3Flow();
-            if (ReplayManager.ActionButton(ref flow, "##record", recording ? "Stop recording" : "Start recording",
+            if (ReplayManager.ActionButton(ref flow, "##record", recording ? Loc.T("Stop recording") : Loc.T("Start recording"),
                     recording ? M3ButtonStyle.Tonal : M3ButtonStyle.Filled, recording ? FontAwesomeIcon.Stop : FontAwesomeIcon.Circle))
             {
                 if (recording)
@@ -162,13 +162,13 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
                 else
                 {
                     StartRecording("", true);
-                    _lastErrorMessage = IsRecording() ? "" : "Could not start recording. Check the replay folder and try again.";
+                    _lastErrorMessage = IsRecording() ? "" : Loc.T("Could not start recording. Check the replay folder and try again.");
                 }
             }
 
-            if (ReplayManager.ActionButton(ref flow, "##select_replay_folder", "Select folder", M3ButtonStyle.Outlined, FontAwesomeIcon.Folder))
+            if (ReplayManager.ActionButton(ref flow, "##select_replay_folder", Loc.T("Select folder"), M3ButtonStyle.Outlined, FontAwesomeIcon.Folder))
             {
-                _folderDialog.OpenFolderDialog("Select replay folder", (success, path) =>
+                _folderDialog.OpenFolderDialog(Loc.T("Select replay folder"), (success, path) =>
                 {
                     if (success)
                     {
@@ -179,7 +179,7 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
                 }, _logDir.FullName);
             }
 
-            if (ReplayManager.ActionButton(ref flow, "##open_replay_folder", "Open folder", M3ButtonStyle.Text, FontAwesomeIcon.FolderOpen))
+            if (ReplayManager.ActionButton(ref flow, "##open_replay_folder", Loc.T("Open folder"), M3ButtonStyle.Text, FontAwesomeIcon.FolderOpen))
             {
                 _lastErrorMessage = OpenDirectory(_logDir);
             }
@@ -190,8 +190,8 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
             {
                 M3Widgets.Divider();
                 var width = MathF.Max(1f, ImGui.GetContentRegionAvail().X - M3Card.RightInset);
-                M3Widgets.TextField("##log_marker", "Log marker", ref _message, width, 1024);
-                if (M3Widgets.Button("##add_log_marker", "Add marker", M3ButtonStyle.Tonal, FontAwesomeIcon.Tag, enabled: _message.Length > 0))
+                M3Widgets.TextField("##log_marker", Loc.T("Log marker"), ref _message, width, 1024);
+                if (M3Widgets.Button("##add_log_marker", Loc.T("Add marker"), M3ButtonStyle.Tonal, FontAwesomeIcon.Tag, enabled: _message.Length > 0))
                 {
                     _ws.Execute(new WorldState.OpUserMarker(_message));
                     _message = "";
@@ -544,7 +544,7 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
     {
         if (!dir.Exists)
         {
-            return $"Directory '{dir}' not found.";
+            return Loc.F("Directory '{0}' not found.", dir);
         }
 
         try
@@ -555,7 +555,7 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
         catch (Exception e)
         {
             Service.Log($"Error opening directory {dir}: {e}");
-            return $"Failed to open folder '{dir}', open it manually.";
+            return Loc.F("Failed to open folder '{0}', open it manually.", dir);
         }
     }
 }

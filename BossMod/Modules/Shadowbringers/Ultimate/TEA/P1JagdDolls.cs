@@ -9,7 +9,7 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
     private readonly Actor?[] _dollsByAssignment = new Actor?[8];
     private bool _haveDollAssignments;
 
-    private readonly GroupAssignmentFourUnique _assignment = Service.Config.Get<TEAConfig>().P1DollAssignments;
+    private readonly GroupAssignmentFourUnique _assignment = Service.Config.Get<TEAConfig>().DollAssignments;
     private readonly bool _forbidDolls = Service.Config.Get<TEAConfig>().P1DollPullSafety;
 
     private const float _exhaustRadius = 8.8f;

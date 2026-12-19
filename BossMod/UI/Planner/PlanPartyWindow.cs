@@ -68,13 +68,13 @@ public sealed class PlanPartyWindow : RebornWindow
 
     public override void Draw()
     {
-        M3Text.Draw($"Party plans for {_encounterName}", M3TextStyle.Heading);
-        M3Text.Draw("Each job's active plan (or its first plan), using the phase timings of the plan you're editing. Empty tracks are hidden. Read-only.", M3TextStyle.Muted, true);
+        M3Text.Draw(Loc.F("Party plans for {0}", _encounterName), M3TextStyle.Heading);
+        M3Text.Draw(Loc.T("Each job's active plan (or its first plan), using the phase timings of the plan you're editing. Empty tracks are hidden. Read-only."), M3TextStyle.Muted, true);
         ImGui.Dummy(new(0, M3.Space2));
 
         if (_jobs.Count <= 1)
         {
-            M3Widgets.Banner("##alone", "No other job has a plan for this fight yet; create them from the Cooldown plans page.", M3Severity.Info, FontAwesomeIcon.InfoCircle);
+            M3Widgets.Banner("##alone", Loc.T("No other job has a plan for this fight yet; create them from the Cooldown plans page."), M3Severity.Info, FontAwesomeIcon.InfoCircle);
             ImGui.Dummy(new(0, M3.Space1));
         }
 

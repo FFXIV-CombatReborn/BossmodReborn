@@ -76,7 +76,7 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
                 return;
             }
             Disposing = true;
-            Opened?.Invoke("Opening this replay was cancelled.");
+            Opened?.Invoke(Loc.T("Opening this replay was cancelled."));
             Opened = null;
             Window?.Dispose();
             Cancel.Cancel();
@@ -229,7 +229,7 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
                 }
                 else
                 {
-                    e.Opened?.Invoke(e.ParseError ?? "No readable entries in this replay.");
+                    e.Opened?.Invoke(e.ParseError ?? Loc.T("No readable entries in this replay."));
                 }
                 e.Opened = null;
             }
@@ -251,22 +251,22 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
 
     public void Draw()
     {
-        using (M3Card.Begin("replay_import", "Open replays", FontAwesomeIcon.FolderOpen))
+        using (M3Card.Begin("replay_import", Loc.T("Open replays"), FontAwesomeIcon.FolderOpen))
         {
             DrawNewEntry();
             var active = Volatile.Read(ref _activeConversions);
             if (active > 0)
             {
-                M3Text.Draw(active == 1 ? "Converting 1 replay…" : $"Converting {active} replays…", M3TextStyle.Muted);
+                M3Text.Draw(active == 1 ? Loc.T("Converting 1 replay…") : Loc.F("Converting {0} replays…", active), M3TextStyle.Muted);
                 M3Widgets.LinearProgressIndeterminate(new(ContentWidth(), 4f * M3.Scale));
             }
         }
 
-        using (M3Card.Begin("replay_entries", "Loaded replays", FontAwesomeIcon.List))
+        using (M3Card.Begin("replay_entries", Loc.T("Loaded replays"), FontAwesomeIcon.List))
         {
             if (_replayEntries.Count == 0)
             {
-                M3Widgets.EmptyState("##no_replays", "No replays loaded", "Open a replay file or load replays from a folder.", FontAwesomeIcon.FolderOpen);
+                M3Widgets.EmptyState("##no_replays", Loc.T("No replays loaded"), Loc.T("Open a replay file or load replays from a folder."), FontAwesomeIcon.FolderOpen);
             }
             else
             {
@@ -325,21 +325,21 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
             if (loading)
             {
                 var progress = Math.Clamp(Volatile.Read(ref entry.Progress), 0f, 1f);
-                M3Text.Draw($"Loading replay ({progress:P0})", M3TextStyle.Muted);
+                M3Text.Draw(Loc.F("Loading replay ({0:P0})", progress), M3TextStyle.Muted);
                 M3Widgets.LinearProgress(new(ContentWidth(), 4f * M3.Scale), progress);
             }
             else if (!entry.Replay.IsCompletedSuccessfully || entry.Replay.Result.Ops.Count == 0)
             {
-                M3Text.Draw("Could not load this replay.", M3TextStyle.Error);
+                M3Text.Draw(Loc.T("Could not load this replay."), M3TextStyle.Error);
             }
             else
             {
-                if (ActionButton(ref flow, "##show", "Show", M3ButtonStyle.Tonal, FontAwesomeIcon.Play))
+                if (ActionButton(ref flow, "##show", Loc.T("Show"), M3ButtonStyle.Tonal, FontAwesomeIcon.Play))
                 {
                     entry.Show(_plans);
                 }
 
-                if (ActionButton(ref flow, "##convert", "Convert", M3ButtonStyle.Outlined, FontAwesomeIcon.ExchangeAlt))
+                if (ActionButton(ref flow, "##convert", Loc.T("Convert"), M3ButtonStyle.Outlined, FontAwesomeIcon.ExchangeAlt))
                 {
                     M3Menu.Open("##formats");
                 }
@@ -347,7 +347,7 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
                 DrawConversionMenu(entry.Replay.Result);
             }
 
-            if (ActionButton(ref flow, "##unload", loading ? "Cancel loading" : "Unload", M3ButtonStyle.Text, FontAwesomeIcon.Times))
+            if (ActionButton(ref flow, "##unload", loading ? Loc.T("Cancel loading") : Loc.T("Unload"), M3ButtonStyle.Text, FontAwesomeIcon.Times))
             {
                 entry.Dispose();
                 foreach (var analysis in _analysisEntries)
@@ -375,28 +375,28 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
             return;
         }
 
-        if (M3Menu.Item("##verbose", "Verbose text"))
+        if (M3Menu.Item("##verbose", Loc.T("Verbose text")))
         {
             ConvertLog(replay, ReplayLogFormat.TextVerbose, _convertAnonymize);
         }
 
-        if (M3Menu.Item("##short", "Short text"))
+        if (M3Menu.Item("##short", Loc.T("Short text")))
         {
             ConvertLog(replay, ReplayLogFormat.TextCondensed, _convertAnonymize);
         }
 
-        if (M3Menu.Item("##uncompressed", "Uncompressed binary"))
+        if (M3Menu.Item("##uncompressed", Loc.T("Uncompressed binary")))
         {
             ConvertLog(replay, ReplayLogFormat.BinaryUncompressed, _convertAnonymize);
         }
 
-        if (M3Menu.Item("##compressed", "Compressed binary"))
+        if (M3Menu.Item("##compressed", Loc.T("Compressed binary")))
         {
             ConvertLog(replay, ReplayLogFormat.BinaryCompressed, _convertAnonymize);
         }
 
         M3Menu.Divider();
-        M3Widgets.LabeledCheckbox("Anonymize during conversion", ref _convertAnonymize);
+        M3Widgets.LabeledCheckbox(Loc.T("Anonymize during conversion"), ref _convertAnonymize);
     }
 
     private void DrawEntriesOperations()
@@ -415,10 +415,10 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
             }
         }
 
-        M3Text.Draw($"{numSelected} of {numLoaded} selected", M3TextStyle.Muted);
+        M3Text.Draw(Loc.F("{0} of {1} selected", numSelected, numLoaded), M3TextStyle.Muted);
         var flow = new M3Flow();
         var selectAll = numSelected < numLoaded;
-        if (ActionButton(ref flow, "##select_all", selectAll ? "Select all" : "Clear selection", M3ButtonStyle.Text, FontAwesomeIcon.CheckSquare, numLoaded > 0))
+        if (ActionButton(ref flow, "##select_all", selectAll ? Loc.T("Select all") : Loc.T("Clear selection"), M3ButtonStyle.Text, FontAwesomeIcon.CheckSquare, numLoaded > 0))
         {
             foreach (var entry in _replayEntries)
             {
@@ -426,7 +426,7 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
             }
         }
 
-        if (ActionButton(ref flow, "##analyze_selected", "Analyze selected", M3ButtonStyle.Tonal, FontAwesomeIcon.ChartLine, numSelected > 0))
+        if (ActionButton(ref flow, "##analyze_selected", Loc.T("Analyze selected"), M3ButtonStyle.Tonal, FontAwesomeIcon.ChartLine, numSelected > 0))
         {
             var selected = new List<ReplayEntry>(numSelected);
             foreach (var entry in _replayEntries)
@@ -439,12 +439,12 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
             _analysisEntries.Add(new((++_nextAnalysisId).ToString(), selected));
         }
 
-        if (ActionButton(ref flow, "##unload_selected", "Unload selected", M3ButtonStyle.Text, FontAwesomeIcon.Times, numSelected > 0))
+        if (ActionButton(ref flow, "##unload_selected", Loc.T("Unload selected"), M3ButtonStyle.Text, FontAwesomeIcon.Times, numSelected > 0))
         {
             UnloadReplays(onlySelected: true);
         }
 
-        if (ActionButton(ref flow, "##unload_all", "Unload all", M3ButtonStyle.Text, FontAwesomeIcon.Times, numLoaded > 0))
+        if (ActionButton(ref flow, "##unload_all", Loc.T("Unload all"), M3ButtonStyle.Text, FontAwesomeIcon.Times, numLoaded > 0))
         {
             UnloadReplays(onlySelected: false);
         }
@@ -482,9 +482,9 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
 
     private void DrawNewEntry()
     {
-        M3Widgets.TextField("##replay_path", "File or folder path", ref _path, ContentWidth(), 500);
+        M3Widgets.TextField("##replay_path", Loc.T("File or folder path"), ref _path, ContentWidth(), 500);
         var flow = new M3Flow();
-        if (ActionButton(ref flow, "##browse", "Browse", M3ButtonStyle.Outlined, FontAwesomeIcon.FolderOpen))
+        if (ActionButton(ref flow, "##browse", Loc.T("Browse"), M3ButtonStyle.Outlined, FontAwesomeIcon.FolderOpen))
         {
             if (_fileDialog == null)
             {
@@ -496,19 +496,19 @@ public sealed class ReplayManager(PlanDatabase plans, string logDirectory) : IDi
 
         var cleanPath = GetCleanPath();
         var hasPath = cleanPath.Length > 0;
-        if (ActionButton(ref flow, "##open", "Open", M3ButtonStyle.Filled, FontAwesomeIcon.Play, hasPath && !HasReplayEntry(cleanPath)))
+        if (ActionButton(ref flow, "##open", Loc.T("Open"), M3ButtonStyle.Filled, FontAwesomeIcon.Play, hasPath && !HasReplayEntry(cleanPath)))
         {
             _path = cleanPath;
             _replayEntries.Add(new(cleanPath, true, _parseThrottle));
         }
 
-        if (ActionButton(ref flow, "##load_all", "Load all", M3ButtonStyle.Tonal, FontAwesomeIcon.FileImport, hasPath))
+        if (ActionButton(ref flow, "##load_all", Loc.T("Load all"), M3ButtonStyle.Tonal, FontAwesomeIcon.FileImport, hasPath))
         {
             _path = cleanPath;
             LoadAll(cleanPath);
         }
 
-        if (ActionButton(ref flow, "##analyze_all", "Analyze all", M3ButtonStyle.Text, FontAwesomeIcon.ChartLine, hasPath && !HasAnalysisEntry(cleanPath)))
+        if (ActionButton(ref flow, "##analyze_all", Loc.T("Analyze all"), M3ButtonStyle.Text, FontAwesomeIcon.ChartLine, hasPath && !HasAnalysisEntry(cleanPath)))
         {
             _path = cleanPath;
             var replays = LoadAll(cleanPath);

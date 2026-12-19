@@ -79,7 +79,7 @@ public sealed class UIPresetEditor
     {
         using (ImRaii.Disabled(_sourcePresetDefault))
         {
-            if (M3Widgets.TextField("##preset_name", "Name", ref Preset.Name, 250 * ImGuiHelpers.GlobalScale, 256))
+            if (M3Widgets.TextField("##preset_name", Loc.T("Name"), ref Preset.Name, 250 * ImGuiHelpers.GlobalScale, 256))
             {
                 Modified = true;
                 NameConflict = CheckNameConflict();
@@ -92,8 +92,8 @@ public sealed class UIPresetEditor
             return;
         }
 
-        ImGui.TableSetupColumn("Modules", ImGuiTableColumnFlags.WidthFixed, 200 * ImGuiHelpers.GlobalScale);
-        ImGui.TableSetupColumn("Strategies");
+        ImGui.TableSetupColumn(Loc.T("Modules"), ImGuiTableColumnFlags.WidthFixed, 200 * ImGuiHelpers.GlobalScale);
+        ImGui.TableSetupColumn(Loc.T("Strategies"));
         ImGui.TableNextColumn();
         DrawModulesList();
         ImGui.TableNextColumn();
@@ -176,12 +176,12 @@ public sealed class UIPresetEditor
 
         using var d = ImRaii.Disabled(_sourcePresetDefault);
 
-        if (UIMisc.M3Button("Add##module", width.X))
+        if (UIMisc.M3Button($"{Loc.T("Add")}##module", width.X))
         {
             ImGui.OpenPopup("add_module");
         }
 
-        if (UIMisc.Button("Remove##module", width.X, (_selectedModuleIndex < 0, "Select any module to remove"), (!ImGui.GetIO().KeyShift, "Hold shift")))
+        if (UIMisc.Button($"{Loc.T("Remove")}##module", width.X, (_selectedModuleIndex < 0, Loc.T("Select any module to remove")), (!ImGui.GetIO().KeyShift, Loc.T("Hold shift"))))
         {
             var m = Preset.Modules[_selectedModuleIndex];
             AddAvailableModule(m.Type, m.Definition, m.Builder, _availableModules);
@@ -232,7 +232,7 @@ public sealed class UIPresetEditor
     {
         if (_selectedModuleIndex < 0)
         {
-            ImGui.TextUnformatted("Add or select rotation module to configure its strategies");
+            ImGui.TextUnformatted(Loc.T("Add or select rotation module to configure its strategies"));
             return;
         }
 
@@ -241,7 +241,7 @@ public sealed class UIPresetEditor
         var width = new Vector2(ImGui.GetContentRegionAvail().X, 0);
         var ms = Preset.Modules[_selectedModuleIndex];
 
-        UIMisc.Checkbox("Show hidden tracks", ref _showHiddenTracks);
+        UIMisc.Checkbox(Loc.T("Show hidden tracks"), ref _showHiddenTracks);
 
         using var _ = ImRaii.PushStyle(ImGuiStyleVar.CellPadding, new Vector2(5, 5));
         using var table = ImRaii.Table("preset_options", 2, ImGuiTableFlags.BordersInnerH);
@@ -307,10 +307,10 @@ public sealed class UIPresetEditor
         ImGui.TableNextRow();
         ImGui.TableNextColumn();
         ImGui.Dummy(new(1, 27));
-        ImGui.Text("Hotkey overrides");
+        ImGui.Text(Loc.T("Hotkey overrides"));
         ImGui.TableNextColumn();
         ImGui.Dummy(new(1, 24));
-        using (var combo = M3Widgets.BeginCombo("###selectover", "Add new...", 200 * ImGuiHelpers.GlobalScale, placeholder: true))
+        using (var combo = M3Widgets.BeginCombo("###selectover", Loc.T("Add new..."), 200 * ImGuiHelpers.GlobalScale, placeholder: true))
         {
             if (combo.IsOpen)
             {
@@ -347,7 +347,7 @@ public sealed class UIPresetEditor
             ImGui.SameLine();
             Modified |= DrawModifier(ref val.Mod, Preset.Modifier.Alt, "Alt");
             ImGui.SameLine();
-            if (UIMisc.M3Button("Delete override"))
+            if (UIMisc.M3Button(Loc.T("Delete override")))
             {
                 ms.SerializedSettings.RemoveAt(i);
             }

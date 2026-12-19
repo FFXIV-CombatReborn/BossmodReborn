@@ -46,6 +46,7 @@ sealed class P3Inception4Hints(BossModule module) : BossComponent(module)
 
         var center = Arena.Center;
         var bjDir = Angle.FromDirection(jumpSrc.Position - center).ToDirection();
+        var naur = Service.Config.Get<TEAConfig>().UseNAUR;
 
         var raid = Raid.WithSlot(true, true, true);
         var len = raid.Length;
@@ -67,6 +68,10 @@ sealed class P3Inception4Hints(BossModule module) : BossComponent(module)
                 {
                     _safespots[slot].Add(center - bjDir * 18.5f);
                 }
+            }
+            else if (actor.Role == Role.Healer && naur && TEANaur.Assignment(Module, slot) is var healer && healer is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2)
+            {
+                _safespots[slot].Add(center + new WDir(default, healer == PartyRolesConfig.Assignment.H1 ? 2.5f : -2.5f));
             }
             else if (actor.Role == Role.Healer)
             {

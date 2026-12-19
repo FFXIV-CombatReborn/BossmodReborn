@@ -5,6 +5,7 @@ sealed class P3TemporalStasis(BossModule module) : Components.GenericBaitAway(mo
     public enum Mechanic { None, AvoidDamage, StayClose, StayFar }
 
     public bool Frozen;
+    private readonly TEAConfig _config = Service.Config.Get<TEAConfig>();
     private readonly Mechanic[] _playerMechanics = new Mechanic[PartyState.MaxPartySize];
 
     private readonly AOEShapeCone _shapeBJ = new(100f, 45f.Degrees()); // TODO: verify angle
@@ -137,9 +138,22 @@ sealed class P3TemporalStasis(BossModule module) : Components.GenericBaitAway(mo
         {
             Mechanic.AvoidDamage => new WDir(bjLeft ? -20f : +20f, default),
             Mechanic.StayClose => new WDir(6f, actor.Class.IsSupport() ? -2f : +2f),
-            Mechanic.StayFar => new WDir(actor.Class.IsSupport() ? (bjLeft ? 15f : 20f) : (bjLeft ? -20f : -15f), default),
+            Mechanic.StayFar => _config.UseNAUR ? NaurStayFarOffset(slot, actor, bjLeft) : new WDir(actor.Class.IsSupport() ? (bjLeft ? 15f : 20f) : (bjLeft ? -20f : -15f), default),
             _ => new WDir(-6f, actor.Class.IsSupport() ? -2f : +2f)
         };
+    }
+
+    private WDir NaurStayFarOffset(int slot, Actor actor, bool bjLeft)
+    {
+        var bjSign = bjLeft ? -1f : 1f;
+        var partner = FindPartner(slot);
+        var takesBJSide = true;
+        if (partner != null)
+        {
+            var delta = (actor.Position.X - partner.Position.X) * bjSign;
+            takesBJSide = delta > 0f || delta == 0f && slot < Raid.FindSlot(partner.InstanceID);
+        }
+        return new(takesBJSide ? 20f * bjSign : -13.75f * bjSign, default);
     }
 
     private void AssignMechanic(Actor actor, Mechanic mechanic)

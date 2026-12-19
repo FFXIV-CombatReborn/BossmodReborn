@@ -16,11 +16,11 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
     public const string PresetsPage = "presets";
     public const string CooldownPlansPage = "cdplans";
 
-    private const string SectionGeneral = "General";
-    private const string SectionBossModules = "Boss modules";
-    private const string SectionAutomation = "Automation";
-    private const string SectionTools = "Tools";
-    private const string SectionOther = "Other";
+    private static readonly string SectionGeneral = Loc.N("General");
+    private static readonly string SectionBossModules = Loc.N("Boss modules");
+    private static readonly string SectionAutomation = Loc.N("Automation");
+    private static readonly string SectionTools = Loc.N("Tools");
+    private static readonly string SectionOther = Loc.N("Other");
 
     private const int MaxSearchResults = 40;
 
@@ -31,11 +31,11 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         MaximumSize = new(5000f, 5000f),
     };
 
-    private static readonly M3WindowAction[] _windowActions =
+    private static M3WindowAction[] LocalizedWindowActions =>
     [
-        new("##window_discord", FontAwesomeIcon.Comments, "Join the Discord"),
+        new("##window_discord", FontAwesomeIcon.Comments, Loc.T("Join the Discord")),
         M3Support.KofiAction,
-        new("##window_github", FontAwesomeIcon.CodeBranch, "BossMod Reborn on GitHub"),
+        new("##window_github", FontAwesomeIcon.CodeBranch, Loc.T("BossMod Reborn on GitHub")),
     ];
 
     private sealed class UINode(ConfigNode? node)
@@ -56,10 +56,10 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
     private sealed class Page(string id, string label, FontAwesomeIcon icon, string section, string? description, Action draw, UINode? node = null, bool scrolls = true)
     {
         public readonly string Id = id;
-        public readonly string Label = label;
+        public string Label => Loc.T(label);
         public readonly FontAwesomeIcon Icon = icon;
         public readonly string Section = section;
-        public readonly string? Description = description;
+        public string? Description => description == null ? null : Loc.T(description);
         public readonly Action Draw = draw;
         public readonly UINode? Node = node;
         public readonly bool Scrolls = scrolls;
@@ -233,7 +233,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         }
     }
 
-    protected override M3WindowAction[] WindowActions => _windowActions;
+    protected override M3WindowAction[] WindowActions => LocalizedWindowActions;
 
     protected override void OnWindowAction(int index)
     {
@@ -252,14 +252,14 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
     private void BuildPages()
     {
-        AddPage(new(HomePageId, "Home", FontAwesomeIcon.Home, SectionGeneral, "What BossMod Reborn does, and where to get help", _home.Draw));
+        AddPage(new(HomePageId, Loc.N("Home"), FontAwesomeIcon.Home, SectionGeneral, Loc.N("What BossMod Reborn does, and where to get help"), _home.Draw));
         AddNodePage(typeof(InterfaceConfig), SectionGeneral);
         AddNodePage(typeof(ActionTweaksConfig), SectionGeneral);
-        AddPage(new(CommandsPage, "Slash commands", FontAwesomeIcon.Terminal, SectionGeneral, "Chat commands for controlling BossMod Reborn", DrawCommands));
+        AddPage(new(CommandsPage, Loc.N("Slash commands"), FontAwesomeIcon.Terminal, SectionGeneral, Loc.N("Chat commands for controlling BossMod Reborn"), DrawCommands));
 
         AddNodePage(typeof(BossModuleConfig), SectionBossModules);
-        AddPage(new(FightsPage, "Supported fights", FontAwesomeIcon.Dungeon, SectionBossModules, "Every encounter with a module; turn modules on or off, open their settings and cooldown plans", () => _mv.DrawMaterial(_ws), scrolls: false));
-        AddPage(new(CooldownPlansPage, "Cooldown plans", FontAwesomeIcon.CalendarAlt, SectionBossModules, "Cooldown plans for every fight that supports them: create, activate, share and edit", _plansPage.Draw, scrolls: false));
+        AddPage(new(FightsPage, Loc.N("Supported fights"), FontAwesomeIcon.Dungeon, SectionBossModules, Loc.N("Every encounter with a module; turn modules on or off, open their settings and cooldown plans"), () => _mv.DrawMaterial(_ws), scrolls: false));
+        AddPage(new(CooldownPlansPage, Loc.N("Cooldown plans"), FontAwesomeIcon.CalendarAlt, SectionBossModules, Loc.N("Cooldown plans for every fight that supports them: create, activate, share and edit"), _plansPage.Draw, scrolls: false));
         AddNodePage(typeof(ModuleConfig), SectionBossModules);
         AddNodePage(typeof(PartyRolesConfig), SectionBossModules);
         AddNodePage(typeof(ColorConfig), SectionBossModules);
@@ -267,7 +267,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         AddNodePage(typeof(AI.AIConfig), SectionAutomation);
         if (_presets != null)
         {
-            AddPage(new(PresetsPage, "Presets", FontAwesomeIcon.LayerGroup, SectionAutomation, "Presets choose automovement's movement and targeting modules and configure their strategies", _presets.Draw));
+            AddPage(new(PresetsPage, Loc.N("Presets"), FontAwesomeIcon.LayerGroup, SectionAutomation, Loc.N("Presets choose automovement's movement and targeting modules and configure their strategies"), _presets.Draw));
         }
         AddNodePage(typeof(PlannerConfig), SectionAutomation);
         AddNodePage(typeof(ZoneModuleConfig), SectionAutomation);
@@ -287,7 +287,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
     private void AddPage(Page page)
     {
         _pages.Add(page);
-        _navItems.Add(new(page.Id, page.Label, page.Icon, false, page.Description, Section: page.Section));
+        _navItems.Add(new(page.Id, page.Label, page.Icon, false, page.Description, Section: Loc.T(page.Section)));
     }
 
     private void AddNodePage(Type type, string section)
@@ -367,7 +367,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
             var button = M3Widgets.IconButtonSize;
             ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, (inner - button) * 0.5f));
             var open = RailSearchOpen;
-            if (M3Widgets.IconToggle("##bmr_search_toggle", FontAwesomeIcon.Search, ref open, open ? "Close search" : "Search settings"))
+            if (M3Widgets.IconToggle("##bmr_search_toggle", FontAwesomeIcon.Search, ref open, open ? Loc.T("Close search") : Loc.T("Search settings")))
             {
                 if (open)
                 {
@@ -390,7 +390,8 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         var tools = M3.Scheme.Tertiary;
         for (var i = 0; i < _navItems.Count; ++i)
         {
-            _navItems[i] = _navItems[i] with { Selected = !Searching && _pages[i] == _page, Accent = _pages[i].Section == SectionTools ? tools : null };
+            var page = _pages[i];
+            _navItems[i] = _navItems[i] with { Label = page.Label, Tooltip = page.Description, Section = Loc.T(page.Section), Selected = !Searching && page == _page, Accent = page.Section == SectionTools ? tools : null };
         }
 
         if (M3Navigation.Draw("bmr_nav", _navItems, expanded, iconsOnly) is { } clicked)
@@ -413,7 +414,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         {
             drawList.AddRectFilled(origin, origin + new Vector2(width, height), M3.U32(s.OnSurface, M3.StateHover), M3.ShapeMedium);
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-            M3Tooltip.Show("Home");
+            M3Tooltip.Show(Loc.T("Home"));
         }
 
         M3Draw.FocusRing(origin, origin + new Vector2(width, height), M3.ShapeMedium);
@@ -457,7 +458,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
     private void DrawSearchField(float width)
     {
-        if (M3Widgets.SearchField("##bmr_search", "Search settings", ref _searchText, width, busy: Searching))
+        if (M3Widgets.SearchField("##bmr_search", Loc.T("Search settings"), ref _searchText, width, busy: Searching))
         {
             UpdateSearch();
         }
@@ -512,15 +513,15 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
                 _loggedPageError = error;
                 Service.Logger.Error(ex, $"[RebornUI] Exception while drawing page {name}");
             }
-            M3Widgets.Banner("##bmr_page_error", $"Something went wrong while drawing this page: {ex.Message}", M3Severity.Error, FontAwesomeIcon.Bug);
+            M3Widgets.Banner("##bmr_page_error", Loc.F("Something went wrong while drawing this page: {0}", ex.Message), M3Severity.Error, FontAwesomeIcon.Bug);
         }
     }
 
     private void DrawTopAppBar()
     {
-        var title = Searching ? "Search results" : _page.Label;
+        var title = Searching ? Loc.T("Search results") : _page.Label;
         var subtitle = Searching
-            ? _searchResults.Count == 1 ? "1 matching group of settings" : $"{_searchResults.Count} matching groups of settings"
+            ? _searchResults.Count == 1 ? Loc.T("1 matching group of settings") : Loc.F("{0} matching groups of settings", _searchResults.Count)
             : _page.Description;
 
         var clearSize = M3Widgets.IconButtonSize;
@@ -531,7 +532,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         if (Searching)
         {
             ImGui.SetCursorScreenPos(bar.TrailingPosition(clearSize));
-            if (M3Widgets.IconButton("##bmr_clear_search", FontAwesomeIcon.Times, "Clear search"))
+            if (M3Widgets.IconButton("##bmr_clear_search", FontAwesomeIcon.Times, Loc.T("Clear search")))
             {
                 ClearSearch();
             }
@@ -548,7 +549,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
         if (n.Node != null && SettingsLayout.For(n.Node.GetType())?.Notice is { } notice)
         {
-            M3Widgets.Banner($"##notice_{n.PathText}", notice.Text, notice.Severity, notice.Icon);
+            M3Widgets.Banner($"##notice_{n.PathText}", Loc.T(notice.Text), notice.Severity, notice.Icon);
             ImGui.Dummy(new(0f, M3.Space2));
         }
 
@@ -562,44 +563,52 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
     private void DrawAppearancePage(InterfaceConfig config)
     {
-        using (M3Card.Begin("appearance_theme", "Theme", FontAwesomeIcon.Palette,
-            subtitle: "Applies to every BossMod Reborn window."))
+        using (M3Card.Begin("appearance_theme", Loc.T("Theme"), FontAwesomeIcon.Palette,
+            subtitle: Loc.T("Applies to every BossMod Reborn window.")))
         {
+            var language = (int)config.Language;
+            if (M3Widgets.RowCombo($"{Loc.T("Language")}###Language", ref language, SettingsRenderer.EnumLabels(typeof(UILanguage)),
+                Loc.T("Language of the settings and other windows. Text without a translation stays in English.")))
+            {
+                config.Language = (UILanguage)language;
+                _appearanceSavePending = true;
+            }
+
             var accent = config.AccentColor.ToFloat4();
-            if (M3Widgets.RowColorChoices("Accent color", ref accent, SettingsLayout.AccentChoices,
-                "The whole color scheme is built from this one color. Pick a preset, or the last swatch for your own color."))
+            if (M3Widgets.RowColorChoices($"{Loc.T("Accent color")}###Accent color", ref accent, SettingsLayout.AccentChoices,
+                Loc.T("The whole color scheme is built from this one color. Pick a preset, or the last swatch for your own color.")))
             {
                 config.AccentColor = Color.FromFloat4(accent with { W = 1f });
                 _appearanceSavePending = true;
             }
 
             var text = config.TextScale;
-            if (M3Widgets.RowDragFloat("Text size", ref text, 0.75f, 2f, "%.2fx",
-                "Scales the text, on top of Dalamud's own font size.", step: 0.05f))
+            if (M3Widgets.RowDragFloat($"{Loc.T("Text size")}###Text size", ref text, 0.75f, 2f, "%.2fx",
+                Loc.T("Scales the text, on top of Dalamud's own font size."), step: 0.05f))
             {
                 config.TextScale = MathF.Round(text, 2);
                 _appearanceSavePending = true;
             }
 
             var contrast = config.TextContrast * 100f;
-            if (M3Widgets.RowDragFloat("Text contrast", ref contrast, M3.MinTextContrast * 100f, M3.MaxTextContrast * 100f, "%.0f%%",
-                "Brightens text and descriptions against the background. 0% is the standard look.", step: M3Appearance.ContrastStepPercent))
+            if (M3Widgets.RowDragFloat($"{Loc.T("Text contrast")}###Text contrast", ref contrast, M3.MinTextContrast * 100f, M3.MaxTextContrast * 100f, "%.0f%%",
+                Loc.T("Brightens text and descriptions against the background. 0% is the standard look."), step: M3Appearance.ContrastStepPercent))
             {
                 config.TextContrast = MathF.Round(contrast) / 100f;
                 _appearanceSavePending = true;
             }
 
             var element = config.ElementScale;
-            if (M3Widgets.RowDragFloat("Control size", ref element, 0.75f, 2f, "%.2fx",
-                "Scales buttons, switches, fields and the other controls.", step: 0.05f))
+            if (M3Widgets.RowDragFloat($"{Loc.T("Control size")}###Control size", ref element, 0.75f, 2f, "%.2fx",
+                Loc.T("Scales buttons, switches, fields and the other controls."), step: 0.05f))
             {
                 config.ElementScale = MathF.Round(element, 2);
                 _appearanceSavePending = true;
             }
 
             var padding = config.PaddingScale;
-            if (M3Widgets.RowDragFloat("Spacing", ref padding, 0.5f, 2f, "%.2fx",
-                "Scales the space around and between things, without resizing them.", step: 0.05f))
+            if (M3Widgets.RowDragFloat($"{Loc.T("Spacing")}###Spacing", ref padding, 0.5f, 2f, "%.2fx",
+                Loc.T("Scales the space around and between things, without resizing them."), step: 0.05f))
             {
                 config.PaddingScale = MathF.Round(padding, 2);
                 _appearanceSavePending = true;
@@ -607,10 +616,10 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
             var dalamudReducedMotion = MaterialUI.ReducedMotion;
             var motion = config.MotionScale * 100f;
-            if (M3Widgets.RowDragFloat("Animation length", ref motion, 0f, 200f, "%.0f%%",
+            if (M3Widgets.RowDragFloat($"{Loc.T("Animation length")}###Animation length", ref motion, 0f, 200f, "%.0f%%",
                 dalamudReducedMotion
-                    ? "Dalamud's Reduced Motion setting is active, so animations are currently off."
-                    : "How long animations take, such as folding a window or opening a card. 0% turns them off.",
+                    ? Loc.T("Dalamud's Reduced Motion setting is active, so animations are currently off.")
+                    : Loc.T("How long animations take, such as folding a window or opening a card. 0% turns them off."),
                 step: 5f, enabled: !dalamudReducedMotion))
             {
                 config.MotionScale = MathF.Round(motion) / 100f;
@@ -618,31 +627,31 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
             }
 
             var compactLayout = config.CompactSettings;
-            if (M3Widgets.RowSwitch("Compact layout", ref compactLayout,
-                "Tighter padding and shorter rows, so more fits on screen."))
+            if (M3Widgets.RowSwitch($"{Loc.T("Compact layout")}###Compact layout", ref compactLayout,
+                Loc.T("Tighter padding and shorter rows, so more fits on screen.")))
             {
                 config.CompactSettings = compactLayout;
                 _appearanceSavePending = true;
             }
 
             var inlineDescriptions = config.InlineDescriptions;
-            if (M3Widgets.RowSwitch("Inline descriptions", ref inlineDescriptions,
-                "Show each setting's description under its name. Turn it off to show descriptions on hover instead."))
+            if (M3Widgets.RowSwitch($"{Loc.T("Inline descriptions")}###Inline descriptions", ref inlineDescriptions,
+                Loc.T("Show each setting's description under its name. Turn it off to show descriptions on hover instead.")))
             {
                 config.InlineDescriptions = inlineDescriptions;
                 _appearanceSavePending = true;
             }
 
             var iconSidebar = config.IconSidebar;
-            if (M3Widgets.RowSwitch("Icons-only sidebar", ref iconSidebar,
-                "Turn the sidebar into a narrow strip of icons. Hover an icon to see its name."))
+            if (M3Widgets.RowSwitch($"{Loc.T("Icons-only sidebar")}###Icons-only sidebar", ref iconSidebar,
+                Loc.T("Turn the sidebar into a narrow strip of icons. Hover an icon to see its name.")))
             {
                 config.IconSidebar = iconSidebar;
                 _appearanceSavePending = true;
             }
 
             var isDefault = config is { TextScale: 1f, ElementScale: 1f, PaddingScale: 1f, MotionScale: 1f };
-            if (M3Widgets.Button("##appearance_reset_sizes", "Reset sizes", M3ButtonStyle.Text, FontAwesomeIcon.Undo, enabled: !isDefault))
+            if (M3Widgets.Button("##appearance_reset_sizes", Loc.T("Reset sizes"), M3ButtonStyle.Text, FontAwesomeIcon.Undo, enabled: !isDefault))
             {
                 config.TextScale = 1f;
                 config.ElementScale = 1f;
@@ -652,41 +661,41 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
             }
         }
 
-        using (M3Card.Begin("appearance_window", "Window", FontAwesomeIcon.WindowMaximize, M3.Scheme.Secondary,
-            subtitle: "Also available from the window options menu in the top-right bar."))
+        using (M3Card.Begin("appearance_window", Loc.T("Window"), FontAwesomeIcon.WindowMaximize, M3.Scheme.Secondary,
+            subtitle: Loc.T("Also available from the window options menu in the top-right bar.")))
         {
             var pinned = IsPinned;
-            if (AllowPinning && M3Widgets.RowSwitch("Pin window", ref pinned,
-                "Locks the window in place and keeps Escape from closing it."))
+            if (AllowPinning && M3Widgets.RowSwitch($"{Loc.T("Pin window")}###Pin window", ref pinned,
+                Loc.T("Locks the window in place and keeps Escape from closing it.")))
             {
                 IsPinned = pinned;
             }
 
             var clickthrough = IsClickthrough;
-            if (AllowClickthrough && M3Widgets.RowSwitch("Clickthrough", ref clickthrough,
-                "Lets clicks pass through the window. Use the top-right toggle to turn it back off."))
+            if (AllowClickthrough && M3Widgets.RowSwitch($"{Loc.T("Clickthrough")}###Clickthrough", ref clickthrough,
+                Loc.T("Lets clicks pass through the window. Use the top-right toggle to turn it back off.")))
             {
                 IsClickthrough = clickthrough;
             }
 
             var opacity = (WindowOpacity ?? 1f) * 100f;
-            if (M3Widgets.RowDragFloat("Window opacity", ref opacity, 10f, 100f, "%.0f%%",
-                "Fades the window and its controls. Text stays solid so it remains readable.", step: 5f))
+            if (M3Widgets.RowDragFloat($"{Loc.T("Window opacity")}###Window opacity", ref opacity, 10f, 100f, "%.0f%%",
+                Loc.T("Fades the window and its controls. Text stays solid so it remains readable."), step: 5f))
             {
                 var normalized = MathF.Round(opacity) / 100f;
                 WindowOpacity = normalized >= 0.995f ? null : normalized;
             }
 
             var blur = (BackgroundBlur ?? 0f) * 100f;
-            if (AllowBackgroundBlur && M3Widgets.RowDragFloat("Background blur", ref blur, 0f, 100f, "%.0f%%",
-                "Blurs the game world behind the window.", step: 5f))
+            if (AllowBackgroundBlur && M3Widgets.RowDragFloat($"{Loc.T("Background blur")}###Background blur", ref blur, 0f, 100f, "%.0f%%",
+                Loc.T("Blurs the game world behind the window."), step: 5f))
             {
                 var normalized = MathF.Round(blur) / 100f;
                 BackgroundBlur = normalized <= 0.005f ? null : normalized;
             }
 
             var hasWindowOverrides = IsPinned || IsClickthrough || IsTopMost || BgAlpha.HasValue || WindowOpacity.HasValue || BackgroundBlur.HasValue;
-            if (M3Widgets.Button("##appearance_reset_window", "Reset window", M3ButtonStyle.Text, FontAwesomeIcon.Undo, enabled: hasWindowOverrides))
+            if (M3Widgets.Button("##appearance_reset_window", Loc.T("Reset window"), M3ButtonStyle.Text, FontAwesomeIcon.Undo, enabled: hasWindowOverrides))
             {
                 IsPinned = false;
                 IsClickthrough = false;
@@ -708,7 +717,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
             {
                 if (c.Children.Count > 0)
                 {
-                    M3Widgets.SectionLabel(c.Name);
+                    M3Widgets.SectionLabel(Loc.T(c.Name));
                     DrawChildNodes(c.Children);
                 }
                 continue;
@@ -723,7 +732,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
             var expanded = wasExpanded;
             var top = ImGui.GetCursorScreenPos().Y;
-            using (var card = M3ExpandableCard.Begin($"node_{c.PathText}", c.Name, ref expanded, c.Icon, accent))
+            using (var card = M3ExpandableCard.Begin($"node_{c.PathText}", Loc.T(c.Name), ref expanded, c.Icon, accent))
             {
                 if (card.Expanded)
                 {
@@ -797,7 +806,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
     private void Search(UINode n, bool parentMatched)
     {
-        var whole = parentMatched || Utils.TextMatch(n.Name, _searchText) || TagsMatch(n.Tags);
+        var whole = parentMatched || Matches(n.Name) || TagsMatch(n.Tags);
         var hasSettings = n.PrePullHintModules.Count > 0 || n.Node != null && SettingsRenderer.NodeHasSettings(n.Node);
         if (hasSettings)
         {
@@ -815,7 +824,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
             {
                 foreach (var field in SettingsRenderer.View(n.Node.GetType()).Fields)
                 {
-                    if (field.Section.Length > 0 && Utils.TextMatch(field.Section, _searchText) || Utils.TextMatch(field.Label, _searchText) || TagsMatch(field.Display.Tags))
+                    if (field.Section.Length > 0 && Matches(field.Section) || Matches(field.Label) || TagsMatch(field.Display.Tags))
                     {
                         result.Fields.Add(field.Meta.Name);
                     }
@@ -834,6 +843,14 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         }
     }
 
+    private bool Matches(string text)
+    {
+        var translated = Loc.T(text);
+        return Utils.TextMatch(text, _searchText) || !ReferenceEquals(translated, text) && Utils.TextMatch(translated, _searchText);
+    }
+
+    private static string DisplayPath(UINode n) => n.Parent != null ? $"{DisplayPath(n.Parent)} › {Loc.T(n.Name)}" : Loc.T(n.Name);
+
     private bool TagsMatch(string[] tags)
     {
         foreach (var tag in tags)
@@ -850,7 +867,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
     {
         if (_searchResults.Count == 0)
         {
-            M3Widgets.EmptyState("##bmr_search_empty", "No settings found", $"Nothing matches \"{_searchText}\". Try a shorter or different word.", FontAwesomeIcon.Search);
+            M3Widgets.EmptyState("##bmr_search_empty", Loc.T("No settings found"), Loc.F("Nothing matches \"{0}\". Try a shorter or different word.", _searchText), FontAwesomeIcon.Search);
             return;
         }
 
@@ -859,12 +876,12 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         {
             if (++shown > MaxSearchResults)
             {
-                M3Text.Draw($"Showing the first {MaxSearchResults} of {_searchResults.Count} groups. Refine the search to see the rest.", M3TextStyle.Muted, true);
+                M3Text.Draw(Loc.F("Showing the first {0} of {1} groups. Refine the search to see the rest.", MaxSearchResults, _searchResults.Count), M3TextStyle.Muted, true);
                 break;
             }
 
             var root = RootOf(r.Node);
-            using var card = M3Card.Begin($"search_{r.Node.PathText}", r.Node.PathText, root.Icon != FontAwesomeIcon.None ? root.Icon : FontAwesomeIcon.Cog, M3.AccentFor(shown - 1), M3CardStyle.Outlined);
+            using var card = M3Card.Begin($"search_{r.Node.PathText}", DisplayPath(r.Node), root.Icon != FontAwesomeIcon.None ? root.Icon : FontAwesomeIcon.Cog, M3.AccentFor(shown - 1), M3CardStyle.Outlined);
             foreach (var info in r.Hints)
             {
                 SettingsRenderer.DrawPrePullHintSetting(info, PrePullHintSettingLabel(info, r.Node.PrePullHintModules.Count > 1));
@@ -876,7 +893,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
             }
 
             var page = _pages.Find(p => p.Node == root);
-            if (page != null && M3SettingRow.NavigationRow($"##jump_{r.Node.PathText}", $"Open {page.Label}", null, FontAwesomeIcon.ExternalLinkAlt, FontAwesomeIcon.ChevronRight, M3.Scheme.Tertiary))
+            if (page != null && M3SettingRow.NavigationRow($"##jump_{r.Node.PathText}", Loc.F("Open {0}", page.Label), null, FontAwesomeIcon.ExternalLinkAlt, FontAwesomeIcon.ChevronRight, M3.Scheme.Tertiary))
             {
                 for (var n = r.Node; n != root && n != null; n = n.Parent)
                 {
@@ -899,7 +916,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
     }
 
     private static string PrePullHintSettingLabel(BossModuleRegistry.Info info, bool disambiguate)
-        => disambiguate ? $"Show pre-fight hint popup for {GenerateNodeName(info.ModuleType)}" : "Show pre-fight hint popup for this encounter";
+        => disambiguate ? Loc.F("Show pre-fight hint popup for {0}", GenerateNodeName(info.ModuleType)) : Loc.T("Show pre-fight hint popup for this encounter");
 
     private static Type ExpansionConfigType(BossModuleInfo.Expansion expansion) => expansion switch
     {

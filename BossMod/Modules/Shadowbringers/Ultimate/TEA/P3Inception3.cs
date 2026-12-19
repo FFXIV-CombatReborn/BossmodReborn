@@ -161,10 +161,12 @@ sealed class P3Inception3EarlyHints(TEA module) : BossComponent(module)
         _safespots = new WPos[8];
         var center = Arena.Center;
         var relNorth = (heartPosition - center).ToAngle();
+        var naur = Service.Config.Get<TEAConfig>().UseNAUR;
 
         foreach (var (slot, actor) in Raid.WithSlot(true, true, true))
         {
-            var safeSide = actor.Role is Role.Tank || actor.FindStatus((uint)SID.SharedSentence) != null ? -90f.Degrees() : 90f.Degrees();
+            var withTanks = actor.Role is Role.Tank || actor.FindStatus((uint)SID.SharedSentence) != null;
+            var safeSide = withTanks != naur ? -90f.Degrees() : 90f.Degrees();
             _safespots[slot] = center + (relNorth + safeSide).ToDirection() * 18f;
         }
     }
