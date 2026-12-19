@@ -55,7 +55,7 @@ internal sealed class FoldHost : RebornPanelWindow
         for (var i = 0; i < buttons.Count; ++i)
         {
             var button = buttons[i];
-            actions.Add(new($"##host_action{actions.Count}", button.Icon, i < tooltips.Length ? tooltips[i] : "Settings"));
+            actions.Add(new($"##host_action{actions.Count}", button.Icon, i < tooltips.Length ? tooltips[i] : Loc.N("Settings")));
             clicks.Add(() => button.Click?.Invoke(ImGuiMouseButton.Left));
         }
         _actions = [.. actions];
@@ -107,11 +107,13 @@ internal sealed class FoldHost : RebornPanelWindow
         }
     }
 
-    protected override string Title => _title;
+    protected override string Title => Loc.T(_title);
 
-    protected override M3WindowAction[] WindowActions => _actions;
+    protected override M3WindowAction[] WindowActions => Localize(_actions);
 
-    protected override M3WindowAction[] FoldedActions => _folded is not { } f ? [] : f.IsOn() ? _foldedOn : _foldedOff;
+    protected override M3WindowAction[] FoldedActions => _folded is not { } f ? [] : Localize(f.IsOn() ? _foldedOn : _foldedOff);
+
+    private static M3WindowAction[] Localize(M3WindowAction[] actions) => Array.ConvertAll(actions, static a => a with { Tooltip = Loc.T(a.Tooltip) });
 
     protected override int MinimumActions => _actions.Length;
 

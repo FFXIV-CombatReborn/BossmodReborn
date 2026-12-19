@@ -6,8 +6,8 @@ namespace BossMod;
 
 public static class UICombo
 {
-    public static string EnumString<T>(T value) where T : struct, Enum => GeneratedEnumMetadata.DisplayName(value);
-    public static string EnumString(Type type, Enum value) => GeneratedEnumMetadata.DisplayName(type, value);
+    public static string EnumString<T>(T value) where T : struct, Enum => Loc.T(GeneratedEnumMetadata.DisplayName(value));
+    public static string EnumString(Type type, Enum value) => Loc.T(GeneratedEnumMetadata.DisplayName(type, value));
 
     public static bool Enum<T>(string label, ref T value, Func<T, string>? print = null, Func<T, bool>? filter = null) where T : struct, Enum
     {

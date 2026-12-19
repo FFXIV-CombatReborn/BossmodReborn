@@ -50,16 +50,16 @@ public static class UIStrategyValue
 
     public static string TargetName(StrategyTarget target) => target switch
     {
-        StrategyTarget.Automatic => "Automatic",
-        StrategyTarget.Self => "Yourself",
-        StrategyTarget.PartyByAssignment => "Party member by role",
-        StrategyTarget.PartyWithLowestHP => "Lowest HP party member",
-        StrategyTarget.PartyByFilter => "Party members matching a filter",
-        StrategyTarget.EnemyWithHighestPriority => "Highest priority enemy",
-        StrategyTarget.EnemyByOID => "Specific enemy",
-        StrategyTarget.PointAbsolute => "Fixed point",
-        StrategyTarget.PointCenter => "Point near the arena center",
-        StrategyTarget.PointWaymark => "Point near a waymark",
+        StrategyTarget.Automatic => Loc.T("Automatic"),
+        StrategyTarget.Self => Loc.T("Yourself"),
+        StrategyTarget.PartyByAssignment => Loc.T("Party member by role"),
+        StrategyTarget.PartyWithLowestHP => Loc.T("Lowest HP party member"),
+        StrategyTarget.PartyByFilter => Loc.T("Party members matching a filter"),
+        StrategyTarget.EnemyWithHighestPriority => Loc.T("Highest priority enemy"),
+        StrategyTarget.EnemyByOID => Loc.T("Specific enemy"),
+        StrategyTarget.PointAbsolute => Loc.T("Fixed point"),
+        StrategyTarget.PointCenter => Loc.T("Point near the arena center"),
+        StrategyTarget.PointWaymark => Loc.T("Point near a waymark"),
         _ => target.ToString()
     };
 
@@ -241,7 +241,7 @@ public sealed class FakeFloatRenderer : TrackRenderer
             value.Option = (int)(cur * 10f - 10f);
             modified = true;
         }
-        if (UIMisc.Checkbox("Stay on edge of hitbox", ref isOnHitbox))
+        if (UIMisc.Checkbox(Loc.T("Stay on edge of hitbox"), ref isOnHitbox))
         {
             value.Option = isOnHitbox ? 0 : 1;
             modified = true;

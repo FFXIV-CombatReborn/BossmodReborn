@@ -11,31 +11,31 @@ internal static class PartyRolesPanel
 
     public static void Draw(PartyRolesConfig config, WorldState ws)
     {
-        if (M3Widgets.RowButton("Auto-assign roles###autoassign", "Auto-assign", "Assigns party roles from each member's job and their order in the party.", M3ButtonStyle.Filled, FontAwesomeIcon.Magic))
+        if (M3Widgets.RowButton($"{Loc.T("Auto-assign roles")}###autoassign", Loc.T("Auto-assign"), Loc.T("Assigns party roles from each member's job and their order in the party."), M3ButtonStyle.Filled, FontAwesomeIcon.Magic))
         {
             config.AutoAssignRoles(ws.Party);
         }
 
-        M3Widgets.SectionLabel("Current party");
+        M3Widgets.SectionLabel(Loc.T("Current party"));
         DrawPartyAssignments(config, ws);
 
-        M3Widgets.SectionLabel("Tank auto-assign priority");
-        M3Text.Draw("Drag to reorder, from highest to lowest priority.", M3TextStyle.Muted, true);
+        M3Widgets.SectionLabel(Loc.T("Tank auto-assign priority"));
+        M3Text.Draw(Loc.T("Drag to reorder, from highest to lowest priority."), M3TextStyle.Muted, true);
         using (var table = ImRaii.Table("tankpriority", 2, ImGuiTableFlags.SizingStretchSame))
         {
             if (table)
             {
                 ImGui.TableNextColumn();
-                M3Text.Draw("Main tank", M3TextStyle.Label);
+                M3Text.Draw(Loc.T("Main tank"), M3TextStyle.Label);
                 DrawTankPriority(config, "mt", config.MainTankPriority);
                 ImGui.TableNextColumn();
-                M3Text.Draw("Off tank", M3TextStyle.Label);
+                M3Text.Draw(Loc.T("Off tank"), M3TextStyle.Label);
                 DrawTankPriority(config, "ot", config.OffTankPriority);
             }
         }
 
         ImGui.Dummy(new(0f, M3.Space1));
-        if (M3Widgets.RowHoldButton("Clear all assignments###clearassignments", "Hold to clear", "Forgets every saved assignment, for example to shrink the config file.",
+        if (M3Widgets.RowHoldButton($"{Loc.T("Clear all assignments")}###clearassignments", Loc.T("Hold to clear"), Loc.T("Forgets every saved assignment, for example to shrink the config file."),
             1f, M3ButtonStyle.Danger, FontAwesomeIcon.TrashAlt, enabled: config.Assignments.Count > 0))
         {
             config.Assignments.Clear();
@@ -70,7 +70,7 @@ internal static class PartyRolesPanel
 
         if (party.Count == 0)
         {
-            M3Text.Draw("Roles can be assigned once you're logged in.", M3TextStyle.Muted, true);
+            M3Text.Draw(Loc.T("Roles can be assigned once you're logged in."), M3TextStyle.Muted, true);
             return;
         }
 
@@ -85,11 +85,11 @@ internal static class PartyRolesPanel
                 var radio = M3Widgets.RadioSize().X;
                 for (var i = 0; i < len; ++i)
                 {
-                    var name = i == (int)PartyRolesConfig.Assignment.Unassigned ? "None" : names[i];
+                    var name = i == (int)PartyRolesConfig.Assignment.Unassigned ? Loc.T("None") : names[i];
                     ImGui.TableSetupColumn(name, ImGuiTableColumnFlags.WidthFixed, MathF.Max(radio, ImGui.CalcTextSize(name).X));
                 }
 
-                ImGui.TableSetupColumn("Name");
+                ImGui.TableSetupColumn(Loc.T("Name"));
                 ImGui.TableHeadersRow();
 
                 party.Sort(static (a, b) =>
@@ -124,7 +124,7 @@ internal static class PartyRolesPanel
                     }
                     ImGui.TableNextColumn();
                     ImGui.AlignTextToFramePadding();
-                    M3Text.Draw(assignable ? $"({RoleLetter(p.role)}) {p.name}" : $"({RoleLetter(p.role)}) {p.name} - NPCs can't be assigned", assignable ? M3TextStyle.Body : M3TextStyle.Muted);
+                    M3Text.Draw(assignable ? $"({RoleLetter(p.role)}) {p.name}" : Loc.F("({0}) {1} - NPCs can't be assigned", RoleLetter(p.role), p.name), assignable ? M3TextStyle.Body : M3TextStyle.Muted);
                 }
             }
         }
@@ -132,11 +132,11 @@ internal static class PartyRolesPanel
         ImGui.Dummy(new(0f, M3.Space1));
         if (config.AssignmentsPerSlot(ws.Party).Length == 0)
         {
-            M3Widgets.Banner("##assignmentstatus", "Invalid assignments: a full party of eight players needs exactly one member per role.", M3Severity.Warning, FontAwesomeIcon.ExclamationTriangle);
+            M3Widgets.Banner("##assignmentstatus", Loc.T("Invalid assignments: a full party of eight players needs exactly one member per role."), M3Severity.Warning, FontAwesomeIcon.ExclamationTriangle);
         }
         else
         {
-            M3Widgets.Banner("##assignmentstatus", "Every role is assigned exactly once.", M3Severity.Success, FontAwesomeIcon.CheckCircle);
+            M3Widgets.Banner("##assignmentstatus", Loc.T("Every role is assigned exactly once."), M3Severity.Success, FontAwesomeIcon.CheckCircle);
         }
     }
 

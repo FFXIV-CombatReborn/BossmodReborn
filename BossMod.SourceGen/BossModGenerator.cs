@@ -14,5 +14,6 @@ public sealed class BossModGenerator : IIncrementalGenerator
         ConfigGenerator.Register(context, declaredTypes);
         EnumMetadataGenerator.Register(context, declaredTypes);
         FactoryGenerator.Register(context, allDeclaredTypes);
+        LocalizationGenerator.Register(context, declaredTypes);
     }
 }

@@ -62,6 +62,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <AdditionalFiles Include="..\BannedSymbols.txt" />
+    <AdditionalFiles Include="..\Localization\en.json" />
     <Reference Include="FFXIVClientStructs">
       <HintPath>$(DalamudLibPath)FFXIVClientStructs.dll</HintPath>
       <Private>false</Private>
@@ -127,6 +128,12 @@
   <ItemGroup>
     <EmbeddedResource Include="UI\Images\*.png">
       <LogicalName>BossMod.RebornUI.Images.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\Localization\*.json" Exclude="..\Localization\en.json" WithCulture="false">
+      <LogicalName>BossMod.Localization.%(Filename)%(Extension)</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
 

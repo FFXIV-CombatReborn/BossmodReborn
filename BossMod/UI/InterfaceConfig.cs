@@ -8,6 +8,9 @@ namespace BossMod.RebornUI;
 public sealed class InterfaceConfig : ConfigNode, IM3Settings
 {
     [SectionStart("Theme", icon: FontAwesomeIcon.Palette)]
+    [PropertyDisplay("Language", tooltip: "Language of the settings and other windows. Text without a translation stays in English.")]
+    public UILanguage Language = UILanguage.Auto;
+
     [PropertyDisplay("Accent color", tooltip: "The whole color scheme is built from this one color. Pick a preset, or the last swatch for your own color.")]
     public Color AccentColor = Color.FromRGBA(0x5BA7B7FF);
 

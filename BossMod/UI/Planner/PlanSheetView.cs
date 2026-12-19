@@ -31,7 +31,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         public readonly List<Use> Uses = [];
     }
 
-    private static readonly M3Segment[] _modes = [new("My plan", FontAwesomeIcon.User, "Edit this plan, one column per cooldown"), new("Whole party", FontAwesomeIcon.Users, "Every job's active plan (or its first plan) for this fight, read-only")];
+    private static M3Segment[] Modes => [new(Loc.T("My plan"), FontAwesomeIcon.User, Loc.T("Edit this plan, one column per cooldown")), new(Loc.T("Whole party"), FontAwesomeIcon.Users, Loc.T("Every job's active plan (or its first plan) for this fight, read-only"))];
 
     private static uint PartyColor => M3.U32(M3.Scheme.Primary);
     private static uint PersonalColor => M3.U32(M3.Scheme.Tertiary);
@@ -64,7 +64,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         var rows = _rows = BuildRows();
         if (rows.Count == 0)
         {
-            M3Widgets.EmptyState("##nomechanics", "No mechanics to list", _allMechanics ? "The selected branches have no named mechanics." : "The selected branches have no raid-wides, tank-busters or knockbacks. Tick 'All mechanics' to list every named mechanic.", FontAwesomeIcon.Table);
+            M3Widgets.EmptyState("##nomechanics", Loc.T("No mechanics to list"), _allMechanics ? Loc.T("The selected branches have no named mechanics.") : Loc.T("The selected branches have no raid-wides, tank-busters or knockbacks. Tick 'All mechanics' to list every named mechanic."), FontAwesomeIcon.Table);
             return;
         }
 
@@ -85,34 +85,34 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
 
     private void DrawControls()
     {
-        var mode = M3Widgets.SegmentedButtons("##sheetmode", _modes, _party ? 1 : 0);
+        var mode = M3Widgets.SegmentedButtons("##sheetmode", Modes, _party ? 1 : 0);
         if (mode >= 0)
         {
             _party = mode == 1;
         }
         ImGui.SameLine(0, M3.Space3);
-        M3Widgets.LabeledCheckbox("All mechanics", ref _allMechanics, tooltip: "Lists every named mechanic instead of only raid-wides, tank-busters and knockbacks");
+        M3Widgets.LabeledCheckbox(Loc.T("All mechanics"), ref _allMechanics, tooltip: Loc.T("Lists every named mechanic instead of only raid-wides, tank-busters and knockbacks"));
         if (!_party)
         {
             ImGui.SameLine(0, M3.Space3);
-            M3Widgets.LabeledCheckbox("All tracks", ref _allTracks, tooltip: "Shows every track with a usable option instead of only mitigation and tracks with entries");
+            M3Widgets.LabeledCheckbox(Loc.T("All tracks"), ref _allTracks, tooltip: Loc.T("Shows every track with a usable option instead of only mitigation and tracks with entries"));
         }
         ImGui.SameLine(0, M3.Space3);
-        M3Widgets.LabeledCheckbox("Color by type", ref _tintRows, tooltip: "Tints each row by mechanic type: tank-busters, raid-wides and knockbacks. A mechanic with several types uses the first of those three.");
+        M3Widgets.LabeledCheckbox(Loc.T("Color by type"), ref _tintRows, tooltip: Loc.T("Tints each row by mechanic type: tank-busters, raid-wides and knockbacks. A mechanic with several types uses the first of those three."));
 
-        LegendItem(PartyColor, "party mitigation");
+        LegendItem(PartyColor, Loc.T("party mitigation"));
         ImGui.SameLine(0, M3.Space2);
-        LegendItem(PersonalColor, "personal mitigation");
+        LegendItem(PersonalColor, Loc.T("personal mitigation"));
         ImGui.SameLine(0, M3.Space2);
-        LegendItem(OtherColor, "other");
+        LegendItem(OtherColor, Loc.T("other"));
         if (_tintRows)
         {
             ImGui.SameLine(0, M3.Space3);
-            LegendItem(TankbusterRowColor, "tank-buster", true);
+            LegendItem(TankbusterRowColor, Loc.T("tank-buster"), true);
             ImGui.SameLine(0, M3.Space2);
-            LegendItem(RaidwideRowColor, "raid-wide", true);
+            LegendItem(RaidwideRowColor, Loc.T("raid-wide"), true);
             ImGui.SameLine(0, M3.Space2);
-            LegendItem(KnockbackRowColor, "knockback", true);
+            LegendItem(KnockbackRowColor, Loc.T("knockback"), true);
         }
         ImGui.Dummy(new(0, M3.Space1));
     }
@@ -297,12 +297,12 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
                 }
                 if (start <= press && press < start + e.CooldownLength)
                 {
-                    col.CooldownConflict[r] = $"On cooldown until {start + e.CooldownLength:f1}s (used at {start:f1}s)";
+                    col.CooldownConflict[r] = Loc.F("On cooldown until {0:f1}s (used at {1:f1}s)", start + e.CooldownLength, start);
                     break;
                 }
                 if (press < start && start < press + cooldown)
                 {
-                    col.CooldownConflict[r] = $"Pressing here would leave it on cooldown for the use at {start:f1}s";
+                    col.CooldownConflict[r] = Loc.F("Pressing here would leave it on cooldown for the use at {0:f1}s", start);
                     break;
                 }
             }
@@ -316,7 +316,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         return $"{sign}{s / 60}:{s % 60:00}";
     }
 
-    private static string MechanicName(StateMachineTree.Node node) => node.State.Name.Length > 0 ? node.State.Name : $"state {node.State.ID:X}";
+    private static string MechanicName(StateMachineTree.Node node) => node.State.Name.Length > 0 ? node.State.Name : Loc.F("state {0:X}", node.State.ID);
 
     private static float ColumnWidth(string name)
     {
@@ -328,8 +328,8 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
     {
         var s = ImGuiHelpers.GlobalScale;
         ImGui.TableSetupScrollFreeze(3, 1);
-        ImGui.TableSetupColumn("Time", ImGuiTableColumnFlags.WidthFixed, 46 * s);
-        ImGui.TableSetupColumn("Mechanic", ImGuiTableColumnFlags.WidthFixed, 230 * s);
+        ImGui.TableSetupColumn(Loc.T("Time"), ImGuiTableColumnFlags.WidthFixed, 46 * s);
+        ImGui.TableSetupColumn(Loc.T("Mechanic"), ImGuiTableColumnFlags.WidthFixed, 230 * s);
         ImGui.TableSetupColumn(coverageHeader, ImGuiTableColumnFlags.WidthFixed, 120 * s);
     }
 
@@ -337,9 +337,9 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
     {
         ImGui.TableNextRow(ImGuiTableRowFlags.Headers);
         ImGui.TableSetColumnIndex(0);
-        M3Table.Header("Time", center: false);
+        M3Table.Header(Loc.T("Time"), center: false);
         ImGui.TableSetColumnIndex(1);
-        M3Table.Header("Mechanic", "Click a mechanic for the full list of cooldowns you can add before it", false);
+        M3Table.Header(Loc.T("Mechanic"), Loc.T("Click a mechanic for the full list of cooldowns you can add before it"), false);
         ImGui.TableSetColumnIndex(2);
         M3Table.Header(coverageHeader, coverageTooltip, false);
     }
@@ -356,7 +356,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         ImGui.TextUnformatted(FormatTime(planner.Tree.Phases[row.Node.PhaseID].StartTime));
         ImGui.TableSetColumnIndex(1);
         var phase = planner.Tree.Phases[row.Node.PhaseID];
-        M3Text.Draw(phase.Name.Length > 0 ? phase.Name : $"Phase {row.Node.PhaseID + 1}", M3TextStyle.Label);
+        M3Text.Draw(phase.Name.Length > 0 ? phase.Name : Loc.F("Phase {0}", row.Node.PhaseID + 1), M3TextStyle.Label);
     }
 
     private void DrawTimeAndMechanic(Row row, bool clickable)
@@ -367,7 +367,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         if (ImGui.IsItemHovered())
         {
             var phase = planner.Tree.Phases[row.Node.PhaseID];
-            M3Tooltip.Show($"{row.Time:f1}s after the pull, {row.Time - phase.StartTime:f1}s into {(phase.Name.Length > 0 ? phase.Name : $"phase {row.Node.PhaseID + 1}")}");
+            M3Tooltip.Show(Loc.F("{0:f1}s after the pull, {1:f1}s into {2}", row.Time, row.Time - phase.StartTime, phase.Name.Length > 0 ? phase.Name : Loc.F("phase {0}", row.Node.PhaseID + 1)));
         }
 
         ImGui.TableSetColumnIndex(1);
@@ -381,7 +381,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             if (ImGui.IsItemHovered())
             {
                 HoveredPressTime = planner.PressTimeFor(row.Node);
-                M3Tooltip.Show("Click for the full list of cooldowns you can add before this mechanic");
+                M3Tooltip.Show(Loc.T("Click for the full list of cooldowns you can add before this mechanic"));
             }
         }
         else
@@ -406,9 +406,9 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         }
         if (personal == 0)
         {
-            return $"{party} party";
+            return Loc.F("{0} party", party);
         }
-        return party == 0 ? $"{personal} personal" : $"{party} party, {personal} personal";
+        return party == 0 ? Loc.F("{0} personal", personal) : Loc.F("{0} party, {1} personal", party, personal);
     }
 
     private void DrawMine(List<Row> rows)
@@ -416,7 +416,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         var columns = BuildColumns(rows);
         if (columns.Count == 0)
         {
-            M3Widgets.EmptyState("##notracks", "No mitigation tracks", "This plan has no mitigation tracks for the job. Tick 'All tracks' to see the rest, or add modules with the Tracks button.", FontAwesomeIcon.Columns);
+            M3Widgets.EmptyState("##notracks", Loc.T("No mitigation tracks"), Loc.T("This plan has no mitigation tracks for the job. Tick 'All tracks' to see the rest, or add modules with the Tracks button."), FontAwesomeIcon.Columns);
             return;
         }
 
@@ -427,13 +427,13 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         {
             return;
         }
-        SetupFixedColumns("Coverage");
+        SetupFixedColumns(Loc.T("Coverage"));
         foreach (var col in columns)
         {
             ImGui.TableSetupColumn(col.Track.Config.UIName, ImGuiTableColumnFlags.WidthFixed, ColumnWidth(col.Track.Config.UIName));
         }
 
-        DrawFixedHeaders("Coverage", "Mitigation from this plan that is active when the mechanic hits; 'none' marks a raid-wide (or a tank-buster for tanks) with nothing planned");
+        DrawFixedHeaders(Loc.T("Coverage"), Loc.T("Mitigation from this plan that is active when the mechanic hits; 'none' marks a raid-wide (or a tank-buster for tanks) with nothing planned"));
         for (var ci = 0; ci < columns.Count; ++ci)
         {
             var col = columns[ci];
@@ -445,12 +445,12 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
                 var opt = col.Track.Config.Options[col.Option];
                 var kind = col.Kind switch
                 {
-                    MitigationCatalog.Kind.Party => "party mitigation",
-                    MitigationCatalog.Kind.Personal => "personal mitigation",
-                    _ => "not mitigation"
+                    MitigationCatalog.Kind.Party => Loc.T("party mitigation"),
+                    MitigationCatalog.Kind.Personal => Loc.T("personal mitigation"),
+                    _ => Loc.T("not mitigation")
                 };
-                var rsr = col.Track.ReadableByRotationSolver ? "" : "\nRotation Solver Reborn can't read this track; it is only pressed while BossMod presses planned actions";
-                M3Tooltip.Show($"{col.Track.Config.UIName} ({planner.ModuleName(col.Module)})\nClicking a cell adds '{opt.UIName}', {kind}\nCooldown {opt.Cooldown:f0}s, effect {opt.Effect:f0}s{rsr}");
+                var rsr = col.Track.ReadableByRotationSolver ? "" : "\n" + Loc.T("Rotation Solver Reborn can't read this track; it is only pressed while BossMod presses planned actions");
+                M3Tooltip.Show(Loc.F("{0} ({1})\nClicking a cell adds '{2}', {3}\nCooldown {4:f0}s, effect {5:f0}s{6}", col.Track.Config.UIName, planner.ModuleName(col.Module), opt.UIName, kind, opt.Cooldown, opt.Effect, rsr));
             }
         }
 
@@ -467,7 +467,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             ImGui.TableSetColumnIndex(2);
             if (planner.NodeIssue(row.Node) != null)
             {
-                DrawColoredText("none", M3.Scheme.Error);
+                DrawColoredText(Loc.T("none"), M3.Scheme.Error);
             }
             else
             {
@@ -606,18 +606,18 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             foreach (var e in anchored)
             {
                 var press = e.Window.TimeSinceGlobalStart(col.Track.Tree);
-                lines.Add($"{col.Track.Describe(e)}{(e.Disabled ? " (disabled)" : "")}, pressed at {press:f1}s");
+                lines.Add(Loc.F("{0}{1}, pressed at {2:f1}s", col.Track.Describe(e), e.Disabled ? Loc.T(" (disabled)") : "", press));
                 lines.Add($"  {col.Track.TimingSummary(e)}");
                 if (e.Issue != null)
                 {
-                    lines.Add($"  Warning: {e.Issue}");
+                    lines.Add(Loc.F("  Warning: {0}", e.Issue));
                 }
             }
         }
         if (earlier != null)
         {
             var press = earlier.Window.TimeSinceGlobalStart(col.Track.Tree);
-            lines.Add($"Still active from {col.Track.Describe(earlier)} pressed at {press:f1}s");
+            lines.Add(Loc.F("Still active from {0} pressed at {1:f1}s", col.Track.Describe(earlier), press));
         }
         if (conflict != null && anchored == null)
         {
@@ -630,8 +630,8 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
                 lines.Add("");
             }
             lines.Add(anchored != null
-                ? "Click to remove, Ctrl+click to select it for the inspector, right-click for more"
-                : $"Click to press '{col.Track.Config.Options[col.Option].UIName}' {PlanTemplates.LeadTime:f0}s before {MechanicName(row.Node)}, right-click for other options");
+                ? Loc.T("Click to remove, Ctrl+click to select it for the inspector, right-click for more")
+                : Loc.F("Click to press '{0}' {1:f0}s before {2}, right-click for other options", col.Track.Config.Options[col.Option].UIName, PlanTemplates.LeadTime, MechanicName(row.Node)));
         }
         return string.Join("\n", lines);
     }
@@ -660,7 +660,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
                 anchored.Add(e);
             }
         }
-        M3Menu.Heading($"{track.Config.UIName} before {MechanicName(node)}");
+        M3Menu.Heading(Loc.F("{0} before {1}", track.Config.UIName, MechanicName(node)));
 
         for (var oi = 1; oi < track.Config.Options.Count; ++oi)
         {
@@ -670,13 +670,13 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
                 continue;
             }
             var option = oi;
-            if (M3Menu.Item($"##add{oi}", $"Add '{opt.UIName}'", FontAwesomeIcon.Plus))
+            if (M3Menu.Item($"##add{oi}", Loc.F("Add '{0}'", opt.UIName), FontAwesomeIcon.Plus))
             {
                 _pending = () => planner.AddForMechanic(track, option, node);
             }
             foreach (var e in anchored)
             {
-                if (e.Value is StrategyValueTrack t && t.Option != oi && M3Menu.Item($"##chg{oi}_{e.GetHashCode()}", $"Change to '{opt.UIName}'", FontAwesomeIcon.ExchangeAlt))
+                if (e.Value is StrategyValueTrack t && t.Option != oi && M3Menu.Item($"##chg{oi}_{e.GetHashCode()}", Loc.F("Change to '{0}'", opt.UIName), FontAwesomeIcon.ExchangeAlt))
                 {
                     _pending = () =>
                     {
@@ -695,11 +695,11 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             {
                 var label = track.Describe(e);
                 var key = e.GetHashCode();
-                if (M3Menu.Item($"##sel{key}", $"Select {label}", FontAwesomeIcon.MousePointer))
+                if (M3Menu.Item($"##sel{key}", Loc.F("Select {0}", label), FontAwesomeIcon.MousePointer))
                 {
                     _pending = () => planner.SelectElement(track, e, false);
                 }
-                if (M3Menu.Item($"##dis{key}", $"{(e.Disabled ? "Enable" : "Disable")} {label}", e.Disabled ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
+                if (M3Menu.Item($"##dis{key}", e.Disabled ? Loc.F("Enable {0}", label) : Loc.F("Disable {0}", label), e.Disabled ? FontAwesomeIcon.Eye : FontAwesomeIcon.EyeSlash))
                 {
                     _pending = () =>
                     {
@@ -708,7 +708,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
                         track.Commit();
                     };
                 }
-                if (M3Menu.Item($"##rem{key}", $"Remove {label}", FontAwesomeIcon.Trash))
+                if (M3Menu.Item($"##rem{key}", Loc.F("Remove {0}", label), FontAwesomeIcon.Trash))
                 {
                     _pending = () => planner.RemoveElement(track, e);
                 }
@@ -792,7 +792,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         var columns = BuildParty();
         if (columns.Count <= 1)
         {
-            M3Text.Draw("No other job has a plan for this fight yet.", M3TextStyle.Muted);
+            M3Text.Draw(Loc.T("No other job has a plan for this fight yet."), M3TextStyle.Muted);
         }
 
         var flags = ImGuiTableFlags.ScrollX | ImGuiTableFlags.ScrollY | ImGuiTableFlags.BordersInner | ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingFixedFit;
@@ -802,18 +802,18 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
         {
             return;
         }
-        SetupFixedColumns("Party coverage");
+        SetupFixedColumns(Loc.T("Party coverage"));
         foreach (var col in columns)
         {
             ImGui.TableSetupColumn(col.Job.ToString(), ImGuiTableColumnFlags.WidthFixed, 150 * ImGuiHelpers.GlobalScale);
         }
 
-        DrawFixedHeaders("Party coverage", "Mitigation from every job's plan that is active when the mechanic hits; 'none' marks a raid-wide without party mitigation or a tank-buster without any tank cooldown");
+        DrawFixedHeaders(Loc.T("Party coverage"), Loc.T("Mitigation from every job's plan that is active when the mechanic hits; 'none' marks a raid-wide without party mitigation or a tank-buster without any tank cooldown"));
         for (var ci = 0; ci < columns.Count; ++ci)
         {
             var col = columns[ci];
             ImGui.TableSetColumnIndex(3 + ci);
-            M3Table.Header($"{col.Job}{(col.Editing ? " (editing)" : "")}", col.Editing ? $"{col.PlanName}: the plan open in this editor, including unsaved changes" : $"{col.PlanName}: open that job's plan to change it", false);
+            M3Table.Header(col.Editing ? Loc.F("{0} (editing)", col.Job) : col.Job.ToString(), col.Editing ? Loc.F("{0}: the plan open in this editor, including unsaved changes", col.PlanName) : Loc.F("{0}: open that job's plan to change it", col.PlanName), false);
         }
 
         var rowHeight = ImGui.GetFrameHeight();
@@ -847,7 +847,7 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             ImGui.TableSetColumnIndex(2);
             if (missing)
             {
-                DrawColoredText("none", M3.Scheme.Error);
+                DrawColoredText(Loc.T("none"), M3.Scheme.Error);
             }
             else
             {
@@ -891,11 +891,11 @@ public sealed class PlanSheetView(PlanDatabase db, CooldownPlannerColumns planne
             List<string> lines = [];
             foreach (var u in pressed)
             {
-                lines.Add($"{u.Name}: pressed at {u.Start:f1}s, active until {u.End:f1}s");
+                lines.Add(Loc.F("{0}: pressed at {1:f1}s, active until {2:f1}s", u.Name, u.Start, u.End));
             }
             foreach (var u in active)
             {
-                lines.Add($"{u.Name}: still active from {u.Start:f1}s until {u.End:f1}s");
+                lines.Add(Loc.F("{0}: still active from {1:f1}s until {2:f1}s", u.Name, u.Start, u.End));
             }
             M3Tooltip.Show(string.Join("\n", lines));
         }

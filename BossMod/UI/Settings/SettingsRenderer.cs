@@ -78,7 +78,7 @@ internal static class SettingsRenderer
 
             if (group.Label is { Length: > 0 } label)
             {
-                M3Widgets.SectionLabel(label);
+                M3Widgets.SectionLabel(Loc.T(label));
             }
 
             if (fields == null)
@@ -123,7 +123,7 @@ internal static class SettingsRenderer
             return;
         }
 
-        title ??= last > 0 ? "General" : null;
+        title ??= last > 0 ? Loc.T("General") : null;
         var shown = 0;
         for (var i = 0; i <= last; ++i)
         {
@@ -134,7 +134,7 @@ internal static class SettingsRenderer
             }
 
             var named = group.Label is { Length: > 0 };
-            var cardTitle = named ? group.Label : shown == 0 ? title : null;
+            var cardTitle = named ? Loc.T(group.Label!) : shown == 0 ? title : null;
             var cardIcon = named ? group.Icon : shown == 0 ? icon : FontAwesomeIcon.None;
             using (M3Card.Begin($"{typeName}#{i}", cardTitle, cardIcon, M3.AccentFor(shown + accentOffset)))
             {
@@ -325,7 +325,8 @@ internal static class SettingsRenderer
         }
         else
         {
-            var row = new RowText(field.Label, field.Meta.Name, transient ? TransientTooltip(field.Tooltip) : field.Tooltip, enabled, transient ? M3.Scheme.Tertiary : null);
+            var tooltip = Loc.T(field.Tooltip);
+            var row = new RowText(Loc.T(field.Label), field.Meta.Name, transient ? TransientTooltip(tooltip) : tooltip, enabled, transient ? M3.Scheme.Tertiary : null);
             modified = DrawProperty(row, node, field, value, root, ws);
         }
 
@@ -337,7 +338,7 @@ internal static class SettingsRenderer
 
     private static string TransientTooltip(string tooltip)
     {
-        const string note = "Temporarily changed by another plugin (e.g. AutoDuty). Your own value is kept in the config file and restored when that plugin is done; changing it here keeps your new value.";
+        var note = Loc.T("Temporarily changed by another plugin (e.g. AutoDuty). Your own value is kept in the config file and restored when that plugin is done; changing it here keeps your new value.");
         return tooltip.Length > 0 ? $"{tooltip}\n{note}" : note;
     }
 
@@ -388,10 +389,11 @@ internal static class SettingsRenderer
         return _defaults.TryGetValue(node.GetType(), out var defaults) ? field.Getter(defaults) : null;
     }
 
-    public static void DrawPrePullHintSetting(BossModuleRegistry.Info info, string label = "Show pre-fight hint popup for this encounter")
+    public static void DrawPrePullHintSetting(BossModuleRegistry.Info info, string? label = null)
     {
+        label ??= Loc.T("Show pre-fight hint popup for this encounter");
         var show = BossModuleManager.Config.ShowPrePullHintsFor(info.PrimaryActorOID);
-        var supporting = BossModuleManager.Config.ShowPrePullHints ? null : "Pre-fight hint popups are turned off for every encounter in Radar and hints.";
+        var supporting = BossModuleManager.Config.ShowPrePullHints ? null : Loc.T("Pre-fight hint popups are turned off for every encounter in Radar and hints.");
         if (M3Widgets.RowSwitch($"{label}###PrePullHints{info.PrimaryActorOID:X8}", ref show, supporting))
         {
             BossModuleManager.Config.SetShowPrePullHintsFor(info.PrimaryActorOID, show);
@@ -426,7 +428,7 @@ internal static class SettingsRenderer
         if (field.Options is { Length: >= 2 } options)
         {
             var index = v ? 1 : 0;
-            if (DrawComboRow(row, ref index, options))
+            if (DrawComboRow(row, ref index, Loc.T(options)))
             {
                 field.Meta.Setter(node, index != 0);
                 return true;
@@ -451,7 +453,7 @@ internal static class SettingsRenderer
         var labels = EnumLabels(type);
         if (field.Options is { } options && options.Length == labels.Length)
         {
-            labels = options;
+            labels = Loc.T(options);
         }
 
         var index = GeneratedEnumMetadata.IndexOf(type, v);
@@ -620,14 +622,14 @@ internal static class SettingsRenderer
         var controls = new Vector2(button * (hasPresets ? 2 : 1) + (hasPresets ? M3.Space1 : 0), button);
 
         var valid = v.IsValid();
-        var text = valid ? row : row with { LabelColor = M3.Scheme.Error, Supporting = row.Supporting.Length > 0 ? $"{row.Supporting}\nEvery role needs a valid, unique group." : "Every role needs a valid, unique group." };
+        var text = valid ? row : row with { LabelColor = M3.Scheme.Error, Supporting = row.Supporting.Length > 0 ? $"{row.Supporting}\n{Loc.T("Every role needs a valid, unique group.")}" : Loc.T("Every role needs a valid, unique group.") };
         var info = BeginRow(text, controls);
 
         var modified = false;
         if (hasPresets)
         {
             var popup = $"##{row.Id}presets";
-            if (M3Widgets.IconButton($"##{row.Id}preset", FontAwesomeIcon.ListUl, "Apply a preset", enabled: row.Enabled))
+            if (M3Widgets.IconButton($"##{row.Id}preset", FontAwesomeIcon.ListUl, Loc.T("Apply a preset"), enabled: row.Enabled))
             {
                 M3Menu.Open(popup);
             }
@@ -638,7 +640,7 @@ internal static class SettingsRenderer
                 {
                     foreach (var preset in presets)
                     {
-                        if (M3Menu.Item($"##{preset.Name}", preset.Name))
+                        if (M3Menu.Item($"##{preset.Name}", Loc.T(preset.Name)))
                         {
                             var len = Math.Min(preset.Preset.Length, v.Assignments.Length);
                             for (var j = 0; j < len; ++j)
@@ -654,7 +656,7 @@ internal static class SettingsRenderer
             ImGui.SameLine(0f, M3.Space1);
         }
 
-        if (M3Widgets.IconButton($"##{row.Id}expand", expanded ? FontAwesomeIcon.ChevronUp : FontAwesomeIcon.ChevronDown, expanded ? "Hide assignments" : "Edit assignments"))
+        if (M3Widgets.IconButton($"##{row.Id}expand", expanded ? FontAwesomeIcon.ChevronUp : FontAwesomeIcon.ChevronDown, expanded ? Loc.T("Hide assignments") : Loc.T("Edit assignments")))
         {
             _expandedGroups[key] = expanded = !expanded;
         }
@@ -679,7 +681,7 @@ internal static class SettingsRenderer
     private static bool DrawGroupAssignmentTable(in RowText row, GroupAssignment v, GroupDetailsAttribute group, ConfigRoot root, WorldState ws)
     {
         var modified = false;
-        var names = group.Names;
+        var names = Loc.T(group.Names);
         var columns = names.Length;
         using var table = ImRaii.Table($"##{row.Id}table", columns + 2, ImGuiTableFlags.SizingFixedFit | ImGuiTableFlags.RowBg);
         if (!table)
@@ -692,8 +694,8 @@ internal static class SettingsRenderer
         {
             ImGui.TableSetupColumn(names[i], ImGuiTableColumnFlags.WidthFixed, MathF.Max(radioWidth, ImGui.CalcTextSize(names[i]).X));
         }
-        ImGui.TableSetupColumn("None", ImGuiTableColumnFlags.WidthFixed, MathF.Max(radioWidth, ImGui.CalcTextSize("None").X));
-        ImGui.TableSetupColumn("Role");
+        ImGui.TableSetupColumn(Loc.T("None"), ImGuiTableColumnFlags.WidthFixed, MathF.Max(radioWidth, ImGui.CalcTextSize(Loc.T("None")).X));
+        ImGui.TableSetupColumn(Loc.T("Role"));
         ImGui.TableHeadersRow();
 
         var assignments = root.Get<PartyRolesConfig>().SlotsPerAssignment(ws.Party);
@@ -792,7 +794,7 @@ internal static class SettingsRenderer
         if (canReset)
         {
             ImGui.SetCursorScreenPos(origin + new Vector2(swatch + M3.Space1, (size.Y - reset) * 0.5f));
-            if (M3Widgets.IconButton($"##{row.Id}reset", FontAwesomeIcon.Undo, "Reset to default", diameter: reset, enabled: row.Enabled))
+            if (M3Widgets.IconButton($"##{row.Id}reset", FontAwesomeIcon.Undo, Loc.T("Reset to default"), diameter: reset, enabled: row.Enabled))
             {
                 color = fallback!.Value;
                 changed = true;
@@ -820,11 +822,11 @@ internal static class SettingsRenderer
         return string.Concat(format.AsSpan(0, start), value.ToString($"F{digits}"), format.AsSpan(end + 1));
     }
 
-    private static string[] EnumLabels(Type type)
+    public static string[] EnumLabels(Type type)
     {
         if (_enumLabels.TryGetValue(type, out var labels))
         {
-            return labels;
+            return Loc.T(labels);
         }
 
         var values = GeneratedEnumMetadata.Values(type);
@@ -833,6 +835,6 @@ internal static class SettingsRenderer
         {
             labels[i] = GeneratedEnumMetadata.DisplayName(type, (Enum)values.GetValue(i)!);
         }
-        return _enumLabels[type] = labels;
+        return Loc.T(_enumLabels[type] = labels);
     }
 }

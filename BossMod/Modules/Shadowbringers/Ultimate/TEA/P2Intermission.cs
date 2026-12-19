@@ -142,7 +142,7 @@ sealed class P2IntermissionHawkBlaster(BossModule module) : Components.GenericAO
             return null;
         }
 
-        var strategy = _config.P2IntermissionHints;
+        var strategy = _config.IntermissionHints;
         if (strategy == TEAConfig.P2Intermission.None)
         {
             return null;

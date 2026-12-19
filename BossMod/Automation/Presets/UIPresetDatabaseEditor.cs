@@ -36,7 +36,7 @@ public sealed class UIPresetDatabaseEditor(PresetDatabase presets, PlanDatabase 
         }
         else
         {
-            ImGui.TextUnformatted("Select preset to edit or create a new one.");
+            ImGui.TextUnformatted(Loc.T("Select preset to edit or create a new one."));
         }
     }
 
@@ -53,35 +53,35 @@ public sealed class UIPresetDatabaseEditor(PresetDatabase presets, PlanDatabase 
             return;
         }
 
-        ImGui.OpenPopup("Unsaved modifications"); // TODO: why do i have to do it every frame???
+        ImGui.OpenPopup($"{Loc.T("Unsaved modifications")}###unsaved_modifications"); // TODO: why do i have to do it every frame???
         var modalOpen = true;
-        using var modal = ImRaii.PopupModal("Unsaved modifications", ref modalOpen, ImGuiWindowFlags.AlwaysAutoResize);
+        using var modal = ImRaii.PopupModal($"{Loc.T("Unsaved modifications")}###unsaved_modifications", ref modalOpen, ImGuiWindowFlags.AlwaysAutoResize);
         if (!modal)
         {
             return;
         }
 
-        ImGui.TextUnformatted($"Currently opened preset {_selectedPreset?.Preset.Name} has unsaved modifications.");
-        ImGui.TextUnformatted("To select a new preset, you need to either save or discard them.");
-        ImGui.TextUnformatted("How do you want to proceed?");
+        ImGui.TextUnformatted(Loc.F("Currently opened preset {0} has unsaved modifications.", _selectedPreset?.Preset.Name));
+        ImGui.TextUnformatted(Loc.T("To select a new preset, you need to either save or discard them."));
+        ImGui.TextUnformatted(Loc.T("How do you want to proceed?"));
         if (DrawSaveCurrentPresetButton())
         {
             SaveCurrentPreset();
             CompleteChangeCurrentPreset();
         }
         ImGui.SameLine();
-        if (UIMisc.Button("Save as copy", _selectedPresetIndex < 0, "Can't save new preset as copy"))
+        if (UIMisc.Button(Loc.T("Save as copy"), _selectedPresetIndex < 0, Loc.T("Can't save new preset as copy")))
         {
             SaveCurrentPresetAsCopy();
             CompleteChangeCurrentPreset();
         }
         ImGui.SameLine();
-        if (UIMisc.M3Button("Discard"))
+        if (UIMisc.M3Button(Loc.T("Discard")))
         {
             CompleteChangeCurrentPreset();
         }
         ImGui.SameLine();
-        if (UIMisc.M3Button("Cancel") || !modalOpen)
+        if (UIMisc.M3Button(Loc.T("Cancel")) || !modalOpen)
         {
             _pendingSelectPresetIndex = -1;
         }
@@ -93,16 +93,14 @@ public sealed class UIPresetDatabaseEditor(PresetDatabase presets, PlanDatabase 
 
     private void DrawPresetSelector()
     {
-        UIMisc.HelpMarker("""
-            To start using autorotation, create a *preset*.
-            Preset configures rotation *modules* and their *strategies*.
-            Module is a piece of code that evaluates game state and fills prioritized list of candidate actions.
-            The autorotation framework selects the highest priority action from the list to execute on next opportunity.
-            Each module can be further configured by a set of *strategies*, which customize different aspects of its behaviour.
-            For example, you might want to create a 'single target' and 'aoe' presets, which would use the same modules, but would configure their strategies differently.
-            You could optionally assign keyboard modifiers to each strategy value; such value would only be applied if modifier is held.
-            This allows you, for example, to set up preset so that it delays 2-minute burst if shift is held.
-            """);
+        UIMisc.HelpMarker(Loc.T("To start using autorotation, create a *preset*.\n"
+            + "Preset configures rotation *modules* and their *strategies*.\n"
+            + "Module is a piece of code that evaluates game state and fills prioritized list of candidate actions.\n"
+            + "The autorotation framework selects the highest priority action from the list to execute on next opportunity.\n"
+            + "Each module can be further configured by a set of *strategies*, which customize different aspects of its behaviour.\n"
+            + "For example, you might want to create a 'single target' and 'aoe' presets, which would use the same modules, but would configure their strategies differently.\n"
+            + "You could optionally assign keyboard modifiers to each strategy value; such value would only be applied if modifier is held.\n"
+            + "This allows you, for example, to set up preset so that it delays 2-minute burst if shift is held."));
         ImGui.SameLine();
 
         var selectedPresetList = _selectedPresetDefault ? PresetDB.DefaultPresets : PresetDB.UserPresets;
@@ -112,7 +110,7 @@ public sealed class UIPresetDatabaseEditor(PresetDatabase presets, PlanDatabase 
             _selectedPreset = null;
         }
 
-        using (var combo = M3Widgets.BeginCombo("##preset_select", _selectedPreset == null ? "" : _selectedPresetIndex < 0 ? "<new>" : selectedPresetList[_selectedPresetIndex].Name, 200 * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale))
+        using (var combo = M3Widgets.BeginCombo("##preset_select", _selectedPreset == null ? "" : _selectedPresetIndex < 0 ? Loc.T("<new>") : selectedPresetList[_selectedPresetIndex].Name, 200 * Dalamud.Interface.Utility.ImGuiHelpers.GlobalScale))
         {
             if (combo.IsOpen)
             {
@@ -122,7 +120,7 @@ public sealed class UIPresetDatabaseEditor(PresetDatabase presets, PlanDatabase 
         }
 
         ImGui.SameLine();
-        ImGui.TextUnformatted("Preset");
+        ImGui.TextUnformatted(Loc.T("Preset"));
 
         ImGui.SameLine();
         if (DrawSaveCurrentPresetButton())
@@ -131,43 +129,43 @@ public sealed class UIPresetDatabaseEditor(PresetDatabase presets, PlanDatabase 
         }
 
         ImGui.SameLine();
-        if (UIMisc.Button("Save as copy", _selectedPresetIndex < 0, "Can't save new preset as copy"))
+        if (UIMisc.Button(Loc.T("Save as copy"), _selectedPresetIndex < 0, Loc.T("Can't save new preset as copy")))
         {
             SaveCurrentPresetAsCopy();
         }
 
         ImGui.SameLine();
-        if (UIMisc.Button("Revert", 0, (!HaveUnsavedModifications, "Current preset is not modified"), (_selectedPresetIndex < 0, "No preset is selected")))
+        if (UIMisc.Button(Loc.T("Revert"), 0, (!HaveUnsavedModifications, Loc.T("Current preset is not modified")), (_selectedPresetIndex < 0, Loc.T("No preset is selected"))))
         {
             RevertCurrentPreset();
         }
 
         ImGui.SameLine();
-        if (UIMisc.Button("New", HaveUnsavedModifications, "Current preset is modified, save or discard changes"))
+        if (UIMisc.Button(Loc.T("New"), HaveUnsavedModifications, Loc.T("Current preset is modified, save or discard changes")))
         {
             CreateNewPreset(-1, false);
         }
 
         ImGui.SameLine();
-        if (UIMisc.Button("Copy", 0, (HaveUnsavedModifications, "Current preset is modified, save or discard changes"), (_selectedPresetIndex < 0, "No preset is selected")))
+        if (UIMisc.Button(Loc.T("Copy"), 0, (HaveUnsavedModifications, Loc.T("Current preset is modified, save or discard changes")), (_selectedPresetIndex < 0, Loc.T("No preset is selected"))))
         {
             CreateNewPreset(_selectedPresetIndex, _selectedPresetDefault);
         }
 
         ImGui.SameLine();
-        if (UIMisc.Button("Delete", 0, (_selectedPresetDefault, "Default presets can't be deleted."), (!ImGui.GetIO().KeyShift, "Hold shift to delete"), (_selectedPresetIndex < 0, "No preset is selected")))
+        if (UIMisc.Button(Loc.T("Delete"), 0, (_selectedPresetDefault, Loc.T("Default presets can't be deleted.")), (!ImGui.GetIO().KeyShift, Loc.T("Hold shift to delete")), (_selectedPresetIndex < 0, Loc.T("No preset is selected"))))
         {
             DeleteCurrentPreset();
         }
 
         ImGui.SameLine();
-        if (UIMisc.Button("Export", _selectedPreset == null, "No preset is selected"))
+        if (UIMisc.Button(Loc.T("Export"), _selectedPreset == null, Loc.T("No preset is selected")))
         {
             ExportToClipboard();
         }
 
         ImGui.SameLine();
-        if (UIMisc.Button("Import", HaveUnsavedModifications, "Current preset is modified, save or discard changes"))
+        if (UIMisc.Button(Loc.T("Import"), HaveUnsavedModifications, Loc.T("Current preset is modified, save or discard changes")))
         {
             ImportNewPresetFromClipboard();
         }
@@ -207,7 +205,7 @@ public sealed class UIPresetDatabaseEditor(PresetDatabase presets, PlanDatabase 
         }
     }
 
-    private bool DrawSaveCurrentPresetButton() => UIMisc.Button("Save", 0, (!HaveUnsavedModifications, "Current preset is not modified"), (_selectedPreset?.NameConflict ?? false, "Current preset name is empty or duplicates name of other existing preset"));
+    private bool DrawSaveCurrentPresetButton() => UIMisc.Button(Loc.T("Save"), 0, (!HaveUnsavedModifications, Loc.T("Current preset is not modified")), (_selectedPreset?.NameConflict ?? false, Loc.T("Current preset name is empty or duplicates name of other existing preset")));
 
     private void RevertCurrentPreset() => _selectedPreset = new(PresetDB, _selectedPresetIndex, _selectedPresetDefault, _selectedModuleType);
 

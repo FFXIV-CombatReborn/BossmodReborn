@@ -6,6 +6,8 @@
 ![Github License](https://img.shields.io/github/license/FFXIV-CombatReborn/BossmodReborn.svg?label=License&style=for-the-badge)
 [![](https://dcbadge.limes.pink/api/server/p54TZMPnC9)](https://discord.gg/p54TZMPnC9)
 
+[![Crowdin](https://badges.crowdin.net/bossmod-reborn/localized.svg)](https://crowdin.com/project/bossmod-reborn/)
+
 BossmodReborn is a community-driven fork of the original Bossmod plugin for Final Fantasy XIV. It shows boss mechanics as they happen and how to deal with them, on a radar of the arena and in text hints next to it.
 
 ## Features

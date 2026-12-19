@@ -15,7 +15,7 @@ sealed class P2Nisi : BossComponent
     public P2Nisi(BossModule module) : base(module)
     {
         int[] firstMembersOfGroup = [-1, -1, -1, -1];
-        foreach (var p in _config.P2NisiPairs.Resolve(Raid))
+        foreach (var p in _config.NisiPairs.Resolve(Raid))
         {
             ref var partner = ref firstMembersOfGroup[p.group];
             if (partner < 0)

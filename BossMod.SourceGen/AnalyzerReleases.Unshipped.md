@@ -20,3 +20,5 @@ BMSG201 | BossMod.SourceGen | Error | InvalidConfig
 BMSG300 | BossMod.SourceGen | Error | MissingEnumSymbol
 BMSG400 | BossMod.SourceGen | Error | MissingFactorySymbol
 BMSG401 | BossMod.SourceGen | Error | InvalidFactory
+BMSG500 | BossMod.SourceGen | Warning | LocalizationSourceOutOfDate
+BMSG501 | BossMod.SourceGen | Warning | InvalidLocalizationSource
