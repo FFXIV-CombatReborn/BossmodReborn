@@ -4,147 +4,214 @@ sealed class T07DoomtrainStates : StateMachineBuilder
 {
     public T07DoomtrainStates(T07Doomtrain module) : base(module)
     {
+        var aether = module.Enemies((uint)OID.AetherIntermission);
         SimplePhase(0u, P1, "P1")
             .ActivateOnEnter<CarGeometry>()
-            .Raw.Update = () => module.AetherIntermission?.IsDead ?? false;
+            .Raw.Update = () =>
+            {
+                var count = aether.Count;
+                for (var i = 0; i < count; ++i)
+                {
+                    if (aether[i].IsDead)
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            };
         DeathPhase(1u, P2);
     }
 
-    void P1(uint id)
+    private void P1(uint id)
     {
-        Car1(id, 8.2f);
-        Car2(id + 0x10000u, 40000);
-        Car3(id + 0x20000u, 50000f);
-        Car4_1(id + 0x30000u, 60000f);
-        Intermission(id + 0x40000u, 70000);
+        Car1(id);
+        Car2(id + 0x10000u);
+        Car3(id + 0x20000u);
+        Car4p1(id + 0x30000u);
+        Intermission(id + 0x40000u, 101.5f);
     }
 
-    void P2(uint id)
+    private void P2(uint id)
     {
-        ComponentCondition<RunawayTrain>(id, 4.3f, static comp => comp.WatchedAction != default)
-            .ActivateOnEnter<RunawayTrain>()
+        ComponentCondition<RunawayTrainRaidwide>(id, 4.3f, static comp => comp.Activation != default)
+            .ActivateOnEnter<RunawayTrainRaidwide>()
             .SetHint(StateMachine.StateHint.DowntimeStart);
-
-        ComponentCondition<RunawayTrain>(id + 1u, 15.2f, static comp => comp.NumCasts > 0, "Raidwide")
-            .DeactivateOnExit<RunawayTrain>()
+        ComponentCondition<RunawayTrainRaidwide>(id + 0x1u, 15.2f, static comp => comp.NumCasts != 0, "Raidwide")
+            .DeactivateOnExit<RunawayTrainRaidwide>()
+            .ExecOnExit<CarGeometry>(static comp => comp.Car = 4)
             .SetHint(StateMachine.StateHint.Raidwide);
 
-        Car4_2(id + 0x50000u, 80000f);
-        Car5(id + 0x60000u, 90000f);
+        Car4p2(id + 0x10000u, 1.4f);
+        Car5(id + 0x20000u, 5.2f);
     }
 
-    void Car1(uint id, float delay)
+    private void Car1(uint id)
     {
-        CastStart(id + 0x100u, AID.UnlimitedExpressVisual, 1.9f)
-            .ActivateOnEnter<LightningBurstTankBuster>()
-            .ActivateOnEnter<LevinSignal>()
-            .ActivateOnEnter<LightningExpress>()
-            .ActivateOnEnter<WindpipeDrawIn>()
-            .ActivateOnEnter<Blastpipe>()
-            .ActivateOnEnter<UnlimitedExpress>();
-        ComponentCondition<UnlimitedExpress>(id + 0x101, 5.9f, static comp => comp.NumCasts > 0)
-            .DeactivateOnExit<UnlimitedExpress>();
-        Targetable(id + 0x110u, false, 0.2f, "Car 2 start");
-
+        Tankbusters(id, 13.8f);
+        Knockback(id + 0x10u, 8.6f)
+            .ActivateOnEnter<LevinSignal>();
+        PlasmaBeams(id + 0x20u)
+            .DeactivateOnExit<LevinSignal>();
+        Windpipe(id + 0x30u, 10f);
+        Raidwide(id + 0x40u, 9.8f);
+        NextCar(id + 0x50u);
     }
 
-    void Car2(uint id, float delay)
+    private void Car2(uint id)
     {
-        Timeout(id, 0f).ExecOnEnter<CarGeometry>(static comp => ++comp.Car)
+        ComponentCondition<ElectrayLong>(id, 18.4f, static comp => comp.NumCasts != 0, "Line AOEs 1")
             .ActivateOnEnter<ElectrayShort>()
             .ActivateOnEnter<ElectrayMedium>()
             .ActivateOnEnter<ElectrayLong>()
-            .ActivateOnEnter<LevinSignal>()
-            .ActivateOnEnter<WindpipeDrawIn>();
-        CastStart(id + 0x100u, AID.UnlimitedExpressVisual, 1.9f)
-            .ActivateOnEnter<UnlimitedExpress>();
-        ComponentCondition<UnlimitedExpress>(id + 0x101, 5.9f, static comp => comp.NumCasts > 0)
-            .DeactivateOnExit<UnlimitedExpress>();
-        Targetable(id + 0x110u, false, 0.2f, "Car 3 start");
+            .ExecOnExit<ElectrayLong>(static comp => comp.NumCasts = 0);
+        Knockback(id + 0x10u, 8.9f)
+            .ActivateOnEnter<LevinSignal>();
+        PlasmaBeams(id + 0x20u)
+            .DeactivateOnExit<LevinSignal>();
+        ComponentCondition<ElectrayLong>(id + 0x30u, 3.1f, static comp => comp.NumCasts != 0, "Line AOEs 2")
+            .ExecOnExit<ElectrayLong>(static comp => comp.NumCasts = 0);
+        Windpipe(id + 0x40u, 9.9f);
+        ComponentCondition<ElectrayLong>(id + 0x50u, 2.1f, static comp => comp.NumCasts != 0, "Line AOEs 3")
+            .DeactivateOnExit<ElectrayShort>()
+            .DeactivateOnExit<ElectrayMedium>()
+            .DeactivateOnExit<ElectrayLong>();
+        Tankbusters(id + 0x60u, 7.4f);
+        Raidwide(id + 0x70u, 9.5f);
+        NextCar(id + 0x80u);
     }
 
-    void Car3(uint id, float delay)
+    private void Car3(uint id)
     {
-        Timeout(id, 0f).ExecOnEnter<CarGeometry>(static comp => ++comp.Car)
-            .ActivateOnEnter<ElectrayShort>()
-            .ActivateOnEnter<ElectrayMedium>()
-            .ActivateOnEnter<ElectrayLong>()
-            .ActivateOnEnter<LevinSignal>()
-            .ActivateOnEnter<HeadOnEmission>();
-
-        CastStart(id + 0x100u, AID.UnlimitedExpressVisual, 1.9f)
-            .ActivateOnEnter<UnlimitedExpress>();
-        ComponentCondition<UnlimitedExpress>(id + 0x101, 5.9f, static comp => comp.NumCasts > 0)
-            .DeactivateOnExit<UnlimitedExpress>();
-        Targetable(id + 0x110u, false, 0.2f, "Car 4 start");
+        Headlights(id, 13.1f, 10f);
+        Knockback(id + 0x10u, 9.1f)
+            .ActivateOnEnter<LevinSignal>();
+        PlasmaBeams(id + 0x20u)
+            .DeactivateOnExit<LevinSignal>();
+        Tankbusters(id + 0x30u, 8.6f);
+        Raidwide(id + 0x40u, 9.5f);
+        NextCar(id + 0x50u);
     }
 
-    void Car4_1(uint id, float delay)
+    private void Car4p1(uint id)
     {
-        Timeout(id, 0f).ExecOnEnter<CarGeometry>(static comp => ++comp.Car)
-            .ActivateOnEnter<HeadOnEmission>();
-        CastStart(id + 0x100u, AID.RunawayTrain, 1.9f)
-            .ActivateOnEnter<RunawayTrain>();
-        ComponentCondition<RunawayTrain>(id + 0x101, 5.9f, static comp => comp.NumCasts > 0)
-            .DeactivateOnExit<RunawayTrain>();
-        Targetable(id + 0x110u, false, 0.2f, "Intermission start");
+        Cast(id, AID.RunawayTrain, 4.2f, 5f, "Runaway Train phase transition");
+        Targetable(id + 0x10u, false, 3.7f, "Boss untargetable");
     }
 
-    // move to circle arena with ghost train
-    void Intermission(uint id, float delay)
+    private void Intermission(uint id, float delay)
     {
-        Timeout(id, delay, "Boss reappears")
-            .SetHint(StateMachine.StateHint.DowntimeEnd)
+        Timeout(id, delay, "Orb enrage")
             .OnEnter(() =>
             {
-                // Added the outer donut for railroad tracks and to improve how
-                // aetherial ray cone aoe presents on the radar.
-                var center = new WPos(-400, -400);
+                var center = new WPos(-400f, -400f);
                 Module.Arena.Center = center;
-                Shape[] intermissionCircles = [new Circle(center, 14.5f), new Donut(center, 22.4f, 27.5f)];
-                ArenaBoundsCustom intermissionArena = new(intermissionCircles);
-                Module.Arena.Bounds = intermissionArena;
+                Module.Arena.Bounds = new ArenaBoundsCustom([new Circle(center, 14.5f), new Donut(center, 22.4f, 27.5f)]);
             })
             .ActivateOnEnter<AetherSurge>()
-            .ActivateOnEnter<AetherialRay>()
-            .ActivateOnEnter<Shockwave>()
-            .ActivateOnEnter<RunawayTrainRaidwide>()
-            .ActivateOnEnter<RunawayTrain>();
-
-        CastStart(id + 0x100, AID.RunawayTrain, 1.9f)
-            .ActivateOnEnter<RunawayTrain>();
-        ComponentCondition<RunawayTrain>(id + 0x101, 5.9f, static comp => comp.NumCasts > 0)
-            .DeactivateOnExit<RunawayTrain>();
-        Targetable(id + 0x110, false, 0.2f, "Return to car 4");
+            .ActivateOnEnter<AetherialRay>();
     }
 
-    // Return to car 4 after intermission with ghost train
-    void Car4_2(uint id, float delay)
+    private void Car4p2(uint id, float delay)
     {
-        //Reset the arena back to car 4
-        Timeout(id, 0).ExecOnEnter<CarGeometry>(static comp => comp.Car = 4)
-            .ActivateOnEnter<ArenaChangeCar4>()
-            .ActivateOnEnter<HailOfThunder>()
-            .ActivateOnEnter<ArcaneRevelation>()
-            .ActivateOnEnter<DerailmentSiegeCircle>()
-            .ActivateOnEnter<Derail>();
-
-        Targetable(id + 0x260, false, 0.2f, "Moves to car 5");
+        Targetable(id, true, delay, "Boss reappears")
+            .ActivateOnEnter<Shockwave>();
+        ComponentCondition<Shockwave>(id + 0x10u, 17.9f, static comp => comp.NumCasts != 0, "Raidwide")
+            .DeactivateOnExit<Shockwave>()
+            .SetHint(StateMachine.StateHint.Raidwide);
+        ArcaneRevelation(id + 0x20u, 5.4f);
+        ComponentCondition<DerailmentSiege>(id + 0x30u, 10.2f, static comp => comp.NumCasts != 0, "Tower hit 1")
+            .ActivateOnEnter<DerailmentSiege>();
+        ComponentCondition<DerailmentSiege>(id + 0x31u, 2.9f, static comp => comp.Towers.Count == 0, "Tower resolves")
+            .DeactivateOnExit<DerailmentSiege>();
+        ComponentCondition<Derail>(id + 0x40u, 10.1f, static comp => comp.NumCasts != 0, "Derail + next car")
+            .ActivateOnEnter<Derail>()
+            .DeactivateOnExit<Derail>()
+            .ExecOnExit<CarGeometry>(static comp => comp.Car = 5);
     }
 
-    void Car5(uint id, float delay)
+    private void Car5(uint id, float delay)
     {
-        Targetable(id + 0x110, true, 0.2f, "On car 5")
-            .ActivateOnEnter<HeadOnEmission>()
-            .ActivateOnEnter<ElectrayLong>()
-            .ActivateOnEnter<ElectrayMedium>()
-            .ActivateOnEnter<ElectrayShort>()
-            .ActivateOnEnter<ElectrayUpper>()
-            .ActivateOnEnter<LevinSignal>()
+        ComponentCondition<ZoomCounter>(id, delay, static comp => comp.NumCasts != 0)
+            .ActivateOnEnter<ZoomCounter>()
+            .DeactivateOnExit<ZoomCounter>();
+        ArcaneRevelation(id + 0x10u, 6.1f);
+        Headlights(id + 0x20u, 16.1f, 13f)
+            .ActivateOnEnter<LightningBurstTankBuster>()
             .ActivateOnEnter<LightningExpress>()
-            .ActivateOnEnter<Electray3>()
-            .ActivateOnEnter<WindpipeDrawIn>()
+            .ActivateOnEnter<LevinSignal>()
             .ActivateOnEnter<Blastpipe>()
-            .ActivateOnEnter<LightningBurstTankBuster>();
+            .ActivateOnEnter<WindpipeDrawIn>()
+            .ActivateOnEnter<UnlimitedExpress>()
+            .ActivateOnEnter<DerailmentSiege>()
+            .ActivateOnEnter<ElectrayShort>()
+            .ActivateOnEnter<ElectrayMedium>()
+            .ActivateOnEnter<ElectrayLong>()
+            .ActivateOnEnter<Electray3>()
+            .ActivateOnEnter<ElectrayUpper>();
+        SimpleState(id + 0xFF00u, 10000f, "???")
+            .ActivateOnEnter<HeadOnEmission>()
+            .ActivateOnEnter<HailOfThunder>();
+    }
+
+    private State Tankbusters(uint id, float delay)
+    {
+        return ComponentCondition<LightningBurstTankBuster>(id, delay, static comp => comp.NumCasts != 0, "Tankbusters")
+            .ActivateOnEnter<LightningBurstTankBuster>()
+            .DeactivateOnExit<LightningBurstTankBuster>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
+    }
+
+    private State Knockback(uint id, float delay)
+    {
+        return ComponentCondition<LightningExpress>(id, delay, static comp => comp.NumCasts != 0, "Knockback")
+            .ActivateOnEnter<LightningExpress>()
+            .DeactivateOnExit<LightningExpress>()
+            .SetHint(StateMachine.StateHint.Knockback);
+    }
+
+    private State PlasmaBeams(uint id) => ComponentCondition<LevinSignal>(id, 2.1f, static comp => comp.NumCasts != 0, "Line AOEs");
+
+    private void Windpipe(uint id, float delay)
+    {
+        ComponentCondition<WindpipeDrawIn>(id, delay, static comp => comp.NumCasts != 0, "Pull")
+            .ActivateOnEnter<Blastpipe>()
+            .ActivateOnEnter<WindpipeDrawIn>()
+            .DeactivateOnExit<WindpipeDrawIn>()
+            .SetHint(StateMachine.StateHint.Knockback);
+        ComponentCondition<Blastpipe>(id + 0x1u, 2.1f, static comp => comp.NumCasts != 0, "Rect AOE")
+            .DeactivateOnExit<Blastpipe>();
+    }
+
+    private State Raidwide(uint id, float delay)
+    {
+        return ComponentCondition<UnlimitedExpress>(id, delay, static comp => comp.NumCasts != 0, "Raidwide")
+            .ActivateOnEnter<UnlimitedExpress>()
+            .DeactivateOnExit<UnlimitedExpress>()
+            .SetHint(StateMachine.StateHint.Raidwide);
+    }
+
+    private void NextCar(uint id)
+    {
+        Targetable(id, false, 0.2f, "Boss untargetable")
+            .ExecOnExit<CarGeometry>(static comp => ++comp.Car);
+        Targetable(id + 0x1u, true, 5.8f, "Boss targetable");
+    }
+
+    private State Headlights(uint id, float delay1, float delay2)
+    {
+        var state = ComponentCondition<HeadOnEmission>(id, delay1, static comp => comp.NumCasts != 0, "Headlight/breath 1")
+            .ActivateOnEnter<HeadOnEmission>();
+        ComponentCondition<HeadOnEmission>(id + 0x1u, delay2, static comp => comp.NumCasts > 1, "Headlight/breath 2")
+            .DeactivateOnExit<HeadOnEmission>();
+        return state;
+    }
+
+    private void ArcaneRevelation(uint id, float delay)
+    {
+        Cast(id, AID.ArcaneRevelationVisual, delay, 2f, "Arcane Revelation")
+            .ActivateOnEnter<HailOfThunder>();
+        ComponentCondition<HailOfThunder>(id + 0x2u, 14.1f, static comp => comp.NumCasts != 0, "Circle AOE 1");
+        ComponentCondition<HailOfThunder>(id + 0x3u, 14f, static comp => comp.NumCasts > 1, "Circle AOE 2")
+            .DeactivateOnExit<HailOfThunder>();
     }
 }

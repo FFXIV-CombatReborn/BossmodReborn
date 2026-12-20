@@ -55,8 +55,8 @@ public enum AID : uint
     ShockwaveVisual = 45646, // 4A30->self, no cast, single-target
     Shockwave = 45647, // 233C->self, no cast, range 50 circle
     ArcaneRevelationVisual = 47527, // 4A30->self, 2.0+1.0s cast, single-target
-    _Ability_HailOfThunder = 45656, // 4A30->self, no cast, single-target - indicator moves 2
-    _Ability_HailOfThunder2 = 45657, // 4A30->self, no cast, single-target - indicator moves 3
+    HailOfThunderVisual2 = 45656, // 4A30->self, no cast, single-target - indicator moves 2
+    HailOfThunderVisual3 = 45657, // 4A30->self, no cast, single-target - indicator moves 3
     HailOfThunder = 45659, // 233C->location, 3.2s cast, range 16 circle
     DerailmentSiege = 45648, // 4A30->self, 6.0+1.0s cast, single-target
     DerailmentSiegeStack = 45650, // 233C->self, no cast, range 5 circle
@@ -64,7 +64,7 @@ public enum AID : uint
     DerailmentSiegeCircle = 45649, // 233C->self, 10.0s cast, range 5 circle
     Derail = 45654, // 233C->self, 10.0s cast, range 30 width 20 rect
     DerailVisual = 45653, // 4A30->self, 10.1s cast, single-target
-    _Ability_2 = 45655, // 4A30->location, no cast, single-target
+    Zoom = 45655, // 4A30->location, no cast, single-target
     _Ability_BatteringArms = 47529, // 4A30->self, 6.0+1.0s cast, single-target
     _Ability_BatteringArms1 = 47236, // 233C->self, no cast, range 5 circle
     _Ability_BatteringArms2 = 47237, // 233C->self, 0.5s cast, range 5 circle

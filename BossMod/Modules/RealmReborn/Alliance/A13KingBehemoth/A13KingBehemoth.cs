@@ -3,6 +3,17 @@
 class EclipticMeteor(BossModule module) : Components.CastLineOfSightAOE(module, (uint)AID.EclipticMeteor, 60f)
 {
     private readonly List<Actor> _actorsBuffer = [];
+
+    public override void Update()
+    {
+        if (ActiveCaster?.CastInfo is ActorCastInfo cast && BlockerActors().Length != Blockers.Count)
+        {
+            Refresh();
+            Safezones.Clear();
+            AddSafezone(NextExplosion, cast.Rotation);
+        }
+    }
+
     public override ReadOnlySpan<Actor> BlockerActors()
     {
         var boulders = Module.Enemies((uint)OID.Comet);

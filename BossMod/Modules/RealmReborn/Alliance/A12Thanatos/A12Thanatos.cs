@@ -43,8 +43,10 @@ sealed class AstralRealignment(BossModule module) : Components.GenericInvincible
 }
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 92, NameID = 710)]
-public class A12Thanatos(WorldState ws, Actor primary) : BossModule(ws, primary, new(440, 280), new ArenaBoundsCircle(30))
+public class A12Thanatos(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
 {
+    private static readonly ArenaBoundsCustom arena = new([new Circle(new(440f, 280f), 30f), new Rectangle(new(470f, 280f), 15f, 6.5f)]);
+
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
         Arena.Actor(PrimaryActor);

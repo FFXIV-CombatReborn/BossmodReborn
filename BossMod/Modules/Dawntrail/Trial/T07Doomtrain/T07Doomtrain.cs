@@ -5,8 +5,7 @@ sealed class ElectrayMedium(BossModule module) : Components.SimpleAOEs(module, (
 sealed class ElectrayLong(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ElectrayLong, new AOEShapeRect(25f, 2.5f));
 sealed class LightningBurstTankBuster(BossModule module) : Components.BaitAwayIcon(module, 5f, (uint)IconID.LightningBurstIcon, (uint)AID.LightningBurst, 5f, centerAtTarget: true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 
-// For first pass the knockback distance is estimated.
-sealed class LightningExpress(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.LightningExpress, 16f, kind: Kind.DirForward);
+sealed class LightningExpress(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.LightningExpress, 30f, kind: Kind.DirForward, stopAtWall: true);
 
 /**
  * Plasma beams have a cast of 0.7 seconds. The Levin signal actors spawn about 7 seconds earlier.
@@ -151,6 +150,10 @@ sealed class WindpipeDrawIn(BossModule module) : Components.SimpleKnockbacks(mod
     private static readonly SafeWall[] safeWalls2 = [new(new(100.1f, 150.1f), new(104.9f, 150.1f)), new(new(95.1f, 160.1f), new(99.9f, 160.1f))];
     private static readonly SafeWall[] safeWalls5 = [new(new(105.1f, 305.1f), new(109.9f, 305.1f))];
 
+    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => CollectionsMarshal.AsSpan(_kb);
+
+    public override bool DestinationUnsafe(int slot, Actor actor, WPos pos) => _car.Car is 2 or 5 && pos.Z < Arena.Center.Z - 5f;
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.WindpipeDrawIn)
@@ -162,6 +165,9 @@ sealed class WindpipeDrawIn(BossModule module) : Components.SimpleKnockbacks(mod
                     break;
                 case 5:
                     _kb = [new(spell.LocXZ, 20f, Module.CastFinishAt(spell), safeWalls: safeWalls5, kind: Kind.DirBackward, ignoreImmunes: true)];
+                    break;
+                default:
+                    _kb = [new(spell.LocXZ, 20f, Module.CastFinishAt(spell), kind: Kind.DirBackward, ignoreImmunes: true)];
                     break;
             }
         }
@@ -180,7 +186,11 @@ sealed class WindpipeDrawIn(BossModule module) : Components.SimpleKnockbacks(mod
         if (_kb.Count != 0)
         {
             var kb = _kb[0]; // single knockback source, not indexed by player slot
-            if (!IsImmune(slot, WorldState.CurrentTime))
+            if (_car.Car is not (2 or 5))
+            {
+                hints.AddForbiddenZone(new SDRect(Arena.Center, default(Angle), 9f, 15f, 10f), kb.Activation);
+            }
+            else if (!IsImmune(slot, WorldState.CurrentTime))
             {
                 // It is a draw in, we use mirrorZ to make safe zones to keep us from moving towards boss.
                 var dir = kb.Direction.ToDirection().MirrorZ();
@@ -210,11 +220,11 @@ sealed class HeadOnEmission(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID is var id && id == (uint)AID.ThunderousBreathLowerDeck)
         {
-            _aoes.Add(new(_car.GroundShape, Module.Arena.Center));
+            _aoes.Add(new(_car.GroundShape, Module.Arena.Center, default, Module.CastFinishAt(spell)));
         }
         else if (id == (uint)AID.HeadlightUpperDeck)
         {
-            _aoes.Add(new(_car.AirShape, Module.Arena.Center));
+            _aoes.Add(new(_car.AirShape, Module.Arena.Center, default, Module.CastFinishAt(spell)));
         }
     }
 
@@ -222,6 +232,7 @@ sealed class HeadOnEmission(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID is (uint)AID.ThunderousBreathLowerDeck or (uint)AID.HeadlightUpperDeck)
         {
+            ++NumCasts;
             _aoes.Clear();
         }
     }
@@ -307,46 +318,102 @@ sealed class RunawayTrainRaidwide(BossModule module) : Components.RaidwideInstan
     }
 }
 
-// arcane revelation. This is the spell with the diamond pattern on the floor and the lightning
-// traverses n points to cast Hail of thunder.  Use the actor OID.ArcaneRevelation to mark the indicator for hail of thunder.
-// The circle is so big that pc gets trapped in a corner pocket on the wrong end
-// Would be good to have some logic that can avoid the center radius of aoe and be +/- range of
-// middle of car to more easily avoid pathing into crush zone.
-// like if bait.center.z is > arena.center.z: path to safezones north, else path safezone south
-// if bait.center.x > arena.center.x: path to safezones.west, else path safezone east
-sealed class ArcaneRevelation(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true)
+sealed class HailOfThunder(BossModule module) : Components.GenericAOEs(module, (uint)AID.HailOfThunder)
 {
-    //when arcane revelation mob created, add bait.
+    private static readonly AOEShapeCircle circle = new(16f);
+    private static readonly WDir[] sources = [new(default, -10f), new(-4.8f, default), new(default, 10f), new(4.8f, default)];
+    private readonly List<Actor> _indicators = module.Enemies((uint)OID.ArcaneRevelation);
+    private AOEInstance[] _aoe = [];
+    private DateTime _nextActivation;
+    private DateTime _stationaryAfter;
+    private int _advance;
+    private int _lastPos;
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
+
     public override void OnActorCreated(Actor actor)
     {
         if (actor.OID == (uint)OID.ArcaneRevelation)
         {
-            CurrentBaits.Add(new(Module.PrimaryActor, actor, new AOEShapeCircle(16f)));
+            _lastPos = 0;
         }
     }
-    //when arcane revelation mob is gone, remove it.
+
     public override void Update()
     {
-        if (CurrentBaits.Count == 0)
+        if (_advance == 0)
         {
             return;
         }
-        var adds = Module.Enemies((uint)OID.ArcaneRevelation);
-        var count = adds.Count;
+        Actor? indicator = null;
+        var count = _indicators.Count;
         for (var i = 0; i < count; ++i)
         {
-            if (!adds[i].IsDead)
+            if (!_indicators[i].IsDeadOrDestroyed)
             {
-                return;
+                indicator = _indicators[i];
+                break;
             }
         }
-        CurrentBaits.Clear(); // if adds die baits get cancelled
+        if (indicator == null)
+        {
+            _advance = 0;
+            return;
+        }
+        var center = Arena.Center;
+        var movement = indicator.LastFrameMovement;
+        if (movement != default)
+        {
+            var sign = MathF.Sign(movement.OrthoL().Dot(indicator.DirectionTo(center)));
+            _lastPos = ((_lastPos + _advance * sign) % 4 + 4) % 4;
+        }
+        else if (WorldState.CurrentTime < _stationaryAfter)
+        {
+            return;
+        }
+        SetAOE(center + sources[_lastPos], _nextActivation);
+        _advance = 0;
+    }
+
+    private void SetAOE(WPos origin, DateTime activation)
+    {
+        var pos = origin.Quantized();
+        _aoe = [new(circle, pos, default, activation, shapeDistance: circle.Distance(pos, default))];
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            _advance = 0;
+            SetAOE(spell.LocXZ, Module.CastFinishAt(spell));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        switch (spell.Action.ID)
+        {
+            case (uint)AID.HailOfThunderVisual2:
+                Predict(2, 8d);
+                break;
+            case (uint)AID.HailOfThunderVisual3:
+                Predict(3, 10.9d);
+                break;
+            case (uint)AID.HailOfThunder:
+                _advance = 0;
+                _aoe = [];
+                ++NumCasts;
+                break;
+        }
+        void Predict(int steps, double delay)
+        {
+            _advance = steps;
+            _nextActivation = WorldState.FutureTime(delay);
+            _stationaryAfter = WorldState.FutureTime(1d);
+        }
     }
 }
-
-// HailOfThunder, kept this separate because it highlights the difference between the arcane revelation
-// bait indicator and the HailOfThunder cast.
-sealed class HailOfThunder(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HailOfThunder, new AOEShapeCircle(16f), riskyWithSecondsLeft: 3.2d);
 
 sealed class Electray3(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Electray3, new AOEShapeRect(20f, 2.5f), riskyWithSecondsLeft: 5d);
 
@@ -374,7 +441,7 @@ sealed class ElectrayUpper(BossModule module) : Components.GenericAOEs(module)
     }
 }
 
-sealed class RunawayTrain(BossModule module) : Components.RaidwideCast(module, (uint)AID.RunawayTrain);
+
 
 sealed class Shockwave(BossModule module) : Components.RaidwideInstant(module, (uint)AID.Shockwave, 5.8d)
 {
@@ -408,28 +475,37 @@ sealed class Derail(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.Derail)
         {
+            ++NumCasts;
             _aoes.Clear();
         }
     }
 }
 
-// Derailment Siege stack
-sealed class DerailmentSiegeCircle(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.DerailmentSiegeCircle, 5, 8);
-
-// Would be cleaner probably to have all arena changes tied to a ENVC state switch.
-// TODO should probably move this over to geometry with the rest of the arena changes.
-sealed class ArenaChangeCar4(BossModule module) : BossComponent(module)
+sealed class DerailmentSiege(BossModule module) : Components.GenericTowers(module)
 {
-    private readonly CarGeometry _car = module.FindComponent<CarGeometry>()!;
-
-    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID == (uint)AID.Derail)
+        if (spell.Action.ID == (uint)AID.DerailmentSiegeCircle)
         {
-            _car.Car = 5;
+            Towers.Add(new(spell.LocXZ, 5f, 1, PartyState.MaxPartySize, activation: WorldState.FutureTime(7.1d)));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        switch (spell.Action.ID)
+        {
+            case (uint)AID.DerailmentSiegeCircle:
+                Towers.Clear();
+                break;
+            case (uint)AID.DerailmentSiegeStack:
+                ++NumCasts;
+                break;
         }
     }
 }
+
+sealed class ZoomCounter(BossModule module) : Components.CastCounter(module, (uint)AID.Zoom);
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed, PrimaryActorOID = (uint)OID.Doomtrain, Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - wen, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 1076u, NameID = 14284u)]
 public class T07Doomtrain(WorldState ws, Actor primary) : BossModule(ws, primary, new(100f, 100f), new ArenaBoundsRect(10f, 15f))
@@ -439,7 +515,19 @@ public class T07Doomtrain(WorldState ws, Actor primary) : BossModule(ws, primary
 
     protected override void UpdateModule()
     {
-        AetherIntermission ??= GetActor((uint)OID.AetherIntermission);
+        if (AetherIntermission == null)
+        {
+            var aether = Enemies((uint)OID.AetherIntermission);
+            var count = aether.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                if (aether[i].IsTargetable)
+                {
+                    AetherIntermission = aether[i];
+                    break;
+                }
+            }
+        }
         ghostTrain ??= GetActor((uint)OID.GhostTrain);
     }
 

@@ -18,7 +18,7 @@ sealed class DerailmentSiege(BossModule module) : Components.GenericTowers(modul
     {
         if (spell.Action.ID is (uint)AID.DerailmentSiegeVisual5 or (uint)AID.DerailmentSiegeVisual6 or (uint)AID.DerailmentSiegeVisual7 or (uint)AID.DerailmentSiegeVisual8)
         {
-            Towers.Add(new(spell.LocXZ, 5f, 1, PartyState.MaxPartySize, activation: Module.CastFinishAt(spell)));
+            Towers.Add(new(spell.LocXZ, 5f, 1, PartyState.MaxPartySize, activation: WorldState.FutureTime(7.1d)));
         }
     }
 
@@ -45,6 +45,7 @@ sealed class Derail(BossModule module) : Components.CastCounter(module, (uint)AI
 sealed class Launchpad(BossModule module) : BossComponent(module)
 {
     private WPos? _pad;
+    private DateTime _activation;
     private const float Radius = 2f;
 
     public override void OnMapEffect(byte index, uint state)
@@ -52,6 +53,7 @@ sealed class Launchpad(BossModule module) : BossComponent(module)
         if (state == 0x00020001u && index is >= 0x0A and <= 0x0C)
         {
             _pad = new(100f, 212.5f + 50f * (index - 0x0A));
+            _activation = WorldState.FutureTime(5.1d);
         }
     }
 
@@ -77,7 +79,7 @@ sealed class Launchpad(BossModule module) : BossComponent(module)
     {
         if (Relevant(actor))
         {
-            hints.AddForbiddenZone(new SDInvertedCircle(_pad!.Value, Radius), DateTime.MaxValue);
+            hints.AddForbiddenZone(new SDInvertedCircle(_pad!.Value, Radius), _activation);
         }
     }
 }
@@ -184,8 +186,8 @@ sealed class Breathlight(BossModule module) : Components.GenericAOEs(module)
         }
         void AddCasts(bool airFirst)
         {
-            _casts.Add((airFirst, Module.CastFinishAt(spell)));
-            _casts.Add((!airFirst, Module.CastFinishAt(spell, 2.5d)));
+            _casts.Add((airFirst, Module.CastFinishAt(spell, 1.1d)));
+            _casts.Add((!airFirst, Module.CastFinishAt(spell, 3.6d)));
             UpdateAOE();
         }
     }
@@ -227,7 +229,21 @@ sealed class Breathlight(BossModule module) : Components.GenericAOEs(module)
     }
 }
 
-sealed class Plummet(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.Plummet, 8f);
+sealed class Plummet(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.Plummet, 8f)
+{
+    public int NumWaves;
+    private DateTime _lastWave;
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == (uint)AID.Plummet && WorldState.CurrentTime > _lastWave.AddSeconds(1d))
+        {
+            _lastWave = WorldState.CurrentTime;
+            ++NumWaves;
+        }
+    }
+}
 
 sealed class HailOfThunder(BossModule module) : Components.GenericAOEs(module)
 {
