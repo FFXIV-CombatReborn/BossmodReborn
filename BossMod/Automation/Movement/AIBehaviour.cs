@@ -95,7 +95,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
         }
 
         var followTarget = _config.FollowTarget;
-        _followMaster = master != player && _config.MovementMode == AIMovementMode.Full;
+        _followMaster = master != player && _config.EffectiveMovementMode == AIMovementMode.Full;
         var primaryTarget = hints.ForcedTarget ?? playerTarget;
 
         // note: if there are pending knockbacks, don't update navigation decision to avoid fucking up positioning
@@ -327,7 +327,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
             return new() { LeewaySeconds = float.MaxValue };
         }
 
-        if (_config.MovementMode == AIMovementMode.PositionalOnly)
+        if (_config.EffectiveMovementMode == AIMovementMode.PositionalOnly)
         {
             return PlanPositional(player, playerTarget);
         }

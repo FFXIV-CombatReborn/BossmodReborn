@@ -50,6 +50,10 @@ sealed class AIConfig : ConfigNode
     [PropertyRadio]
     public AIMovementMode MovementMode = AIMovementMode.Full;
 
+    public AIMovementMode? MovementModeOverride { get; set; }
+
+    public AIMovementMode EffectiveMovementMode => MovementModeOverride ?? MovementMode;
+
     [PropertyDisplay("Pause movement", tooltip: "Stops all automovement. Targeting and the preset keep working. Other plugins can turn this on for a while.")]
     public bool ForbidMovement = false;
 

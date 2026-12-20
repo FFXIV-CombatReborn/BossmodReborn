@@ -48,7 +48,7 @@ internal static class AIControls
             return (Loc.T("On, movement paused"), M3Severity.Warning);
         }
 
-        if (_config.MovementMode == AIMovementMode.PositionalOnly)
+        if (_config.EffectiveMovementMode == AIMovementMode.PositionalOnly)
         {
             return (Loc.T("On, positional only"), M3Severity.Success);
         }
@@ -63,7 +63,7 @@ internal static class AIControls
     }
 
     public static string ShortStatus(AIManager ai)
-        => ai.Beh == null ? "Off" : _config.ForbidMovement ? "Paused" : _config.MovementMode == AIMovementMode.PositionalOnly ? "Positional" : "On";
+        => ai.Beh == null ? "Off" : _config.ForbidMovement ? "Paused" : _config.EffectiveMovementMode == AIMovementMode.PositionalOnly ? "Positional" : "On";
 
     public static void SetEnabled(AIManager ai, bool enabled)
     {

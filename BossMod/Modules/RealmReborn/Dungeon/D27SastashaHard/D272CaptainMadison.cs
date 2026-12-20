@@ -16,7 +16,7 @@ public enum AID : uint
     AutoAttack = 870, // CBD/Boss/CBC->player, no cast, single-target
     Hornswaggle = 3062, // Boss->self, no cast, range 5+R ?-degree cone
     Scuttle = 3063, // Boss->location, no cast, single-target
-    Keelhaul = 3064, // Boss->self, no cast, range 12+R ?-degree cone
+    Keelhaul = 3064, // Boss->self, no cast, range 12+R 120-degree cone, knockback 10
     Aim = 3065, // Boss->self, no cast, single-target
     Musket = 3066, // Boss->player, no cast, single-target
     Rive = 1299, // CBD->self, 2.5s cast, range 30+R width 2 rect
@@ -36,6 +36,8 @@ class Bloodstain(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Bl
 // instant frontal cone, so show it as an ongoing cleave instead of waiting on a cast that never happens
 class Hornswaggle(BossModule module) : Components.Cleave(module, (uint)AID.Hornswaggle, new AOEShapeCone(7f, 45f.Degrees()));
 
+sealed class Keelhaul(BossModule module) : Components.Cleave(module, (uint)AID.Keelhaul, new AOEShapeCone(14f, 60f.Degrees()));
+
 class Rive(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Rive, new AOEShapeRect(30.5f, 1f));
 
 class Water(BossModule module) : Components.SingleTargetInstant(module, (uint)AID.Water, 1f);
@@ -49,6 +51,7 @@ class D272CaptainMadisonStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<CaptainMadisonAdds>()
             .ActivateOnEnter<Hornswaggle>()
+            .ActivateOnEnter<Keelhaul>()
             .ActivateOnEnter<Rive>()
             .ActivateOnEnter<Water>()
             .ActivateOnEnter<Bloodstain>();
