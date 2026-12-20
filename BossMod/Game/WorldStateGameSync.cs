@@ -1,5 +1,4 @@
-﻿using Dalamud.Hooking;
-using FFXIVClientStructs.FFXIV.Client.Game;
+﻿using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Character;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.Game.InstanceContent;
@@ -50,50 +49,50 @@ sealed partial class WorldStateGameSync : IDisposable
 
     private delegate void ProcessPacketActorCastDelegate(uint casterId, Network.ServerIPC.ActorCast* packet);
 
-    private readonly Hook<ProcessPacketActorCastDelegate> _processPacketActorCastHook;
+    private readonly HookAddress<ProcessPacketActorCastDelegate> _processPacketActorCastHook;
 
     private delegate void ProcessPacketEffectResultDelegate(uint targetID, byte* packet, byte replaying);
-    private readonly Hook<ProcessPacketEffectResultDelegate> _processPacketEffectResultHook;
-    private readonly Hook<ProcessPacketEffectResultDelegate> _processPacketEffectResultBasicHook;
+    private readonly HookAddress<ProcessPacketEffectResultDelegate> _processPacketEffectResultHook;
+    private readonly HookAddress<ProcessPacketEffectResultDelegate> _processPacketEffectResultBasicHook;
 
     // FIXME: use the CS version instead of manually hooking once it's released
     private delegate void ProcessPacketActorControlDelegate(uint actorID, uint category, uint p1, uint p2, uint p3, uint p4, uint p5, uint p6, uint p7, uint p8, ulong targetID, byte replaying);
-    private readonly Hook<ProcessPacketActorControlDelegate> _processPacketActorControlHook;
+    private readonly HookAddress<ProcessPacketActorControlDelegate> _processPacketActorControlHook;
 
     private delegate void ProcessPacketNpcYellDelegate(Network.ServerIPC.NpcYell* packet);
-    private readonly Hook<ProcessPacketNpcYellDelegate> _processPacketNpcYellHook;
+    private readonly HookAddress<ProcessPacketNpcYellDelegate> _processPacketNpcYellHook;
 
     public delegate void ProcessMapEffectDelegate(void* self, uint index, ushort s1, ushort s2);
-    private readonly Hook<ProcessMapEffectDelegate> _processMapEffectHook;
+    private readonly HookAddress<ProcessMapEffectDelegate> _processMapEffectHook;
 
     private delegate void ProcessMapEffectNDelegate(ContentDirector* director, byte* packet);
-    private readonly Hook<ProcessMapEffectNDelegate> _processMapEffect1Hook;
-    private readonly Hook<ProcessMapEffectNDelegate> _processMapEffect2Hook;
-    private readonly Hook<ProcessMapEffectNDelegate> _processMapEffect3Hook;
+    private readonly HookAddress<ProcessMapEffectNDelegate> _processMapEffect1Hook;
+    private readonly HookAddress<ProcessMapEffectNDelegate> _processMapEffect2Hook;
+    private readonly HookAddress<ProcessMapEffectNDelegate> _processMapEffect3Hook;
 
-    private readonly Hook<EventFramework.Delegates.SetDirectorData>? _processLegacyMapEffectHook;
+    private readonly HookAddress<EventFramework.Delegates.SetDirectorData>? _processLegacyMapEffectHook;
 
     private delegate void ProcessPacketRSVDataDelegate(byte* packet);
-    private readonly Hook<ProcessPacketRSVDataDelegate> _processPacketRSVDataHook;
+    private readonly HookAddress<ProcessPacketRSVDataDelegate> _processPacketRSVDataHook;
 
     private delegate void* ProcessSystemLogMessageDelegate(uint entityId, uint logMessageId, int* args, byte argCount);
-    private readonly Hook<ProcessSystemLogMessageDelegate> _processSystemLogMessageHook;
+    private readonly HookAddress<ProcessSystemLogMessageDelegate> _processSystemLogMessageHook;
 
     private delegate void* ProcessPacketFateInfoDelegate(ulong fateId, long startTimestamp, ulong durationSecs);
-    private readonly Hook<ProcessPacketFateInfoDelegate> _processPacketFateInfoHook;
+    private readonly HookAddress<ProcessPacketFateInfoDelegate> _processPacketFateInfoHook;
 
     private delegate void ProcessPacketFateTradeDelegate(void* a1, ulong a2);
-    private readonly Hook<ProcessPacketFateTradeDelegate> _processPacketFateTradeHook;
+    private readonly HookAddress<ProcessPacketFateTradeDelegate> _processPacketFateTradeHook;
 
     private readonly delegate* unmanaged<ContainerInterface*, float> _calculateMoveSpeedMulti;
 
     private delegate void InventoryAckDelegate(InventoryManager* mgr, uint a1, void* a2);
-    private readonly Hook<InventoryAckDelegate> _inventoryAckHook;
+    private readonly HookAddress<InventoryAckDelegate> _inventoryAckHook;
 
     private delegate void ProcessPacketPlayActionTimelineSync(Network.ServerIPC.PlayActionTimelineSync* data);
-    private readonly Hook<ProcessPacketPlayActionTimelineSync> _processPlayActionTimelineSyncHook;
+    private readonly HookAddress<ProcessPacketPlayActionTimelineSync> _processPlayActionTimelineSyncHook;
 
-    private readonly Hook<ActionManager.Delegates.GetActionInRangeOrLoS>? _getActionInRangeOrLoSHook;
+    private readonly HookAddress<ActionManager.Delegates.GetActionInRangeOrLoS>? _getActionInRangeOrLoSHook;
 
     public unsafe WorldStateGameSync(WorldState ws, ActionManagerEx amex)
     {
@@ -115,29 +114,29 @@ sealed partial class WorldStateGameSync : IDisposable
             amex.ActionEffectReceived.Subscribe(OnActionEffect)
         );
 
-        _processPacketActorCastHook = Service.Hook.HookFromSignature<ProcessPacketActorCastDelegate>("40 53 57 48 81 EC ?? ?? ?? ?? 48 8B FA 8B D1", ProcessPacketActorCastDetour);
-        _processPacketActorCastHook.Enable();
+        _processPacketActorCastHook = new("40 53 57 48 81 EC ?? ?? ?? ?? 48 8B FA 8B D1", ProcessPacketActorCastDetour, false);
+        _processPacketActorCastHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketActorCast address = 0x{_processPacketActorCastHook.Address:X}");
 
-        _processPacketEffectResultHook = Service.Hook.HookFromSignature<ProcessPacketEffectResultDelegate>("48 8B C4 44 88 40 18 89 48 08", ProcessPacketEffectResultDetour);
-        _processPacketEffectResultHook.Enable();
+        _processPacketEffectResultHook = new("48 8B C4 44 88 40 18 89 48 08", ProcessPacketEffectResultDetour, false);
+        _processPacketEffectResultHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketEffectResult address = 0x{_processPacketEffectResultHook.Address:X}");
 
-        _processPacketEffectResultBasicHook = Service.Hook.HookFromSignature<ProcessPacketEffectResultDelegate>("40 53 41 54 41 55 48 83 EC 40 83 3D ?? ?? ?? ?? ??", ProcessPacketEffectResultBasicDetour);
-        _processPacketEffectResultBasicHook.Enable();
+        _processPacketEffectResultBasicHook = new("40 53 41 54 41 55 48 83 EC 40 83 3D ?? ?? ?? ?? ??", ProcessPacketEffectResultBasicDetour, false);
+        _processPacketEffectResultBasicHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketEffectResultBasic address = 0x{_processPacketEffectResultBasicHook.Address:X}");
 
-        _processPacketActorControlHook = Service.Hook.HookFromSignature<ProcessPacketActorControlDelegate>("E8 ?? ?? ?? ?? 0F B7 0B 83 E9 64", ProcessPacketActorControlDetour);
-        _processPacketActorControlHook.Enable();
+        _processPacketActorControlHook = new("E8 ?? ?? ?? ?? 0F B7 0B 83 E9 64", ProcessPacketActorControlDetour, false);
+        _processPacketActorControlHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketActorControl address = 0x{_processPacketActorControlHook.Address:X}");
 
         // alt sig - impl: "45 33 D2 48 8D 41 48"
-        _processPacketNpcYellHook = Service.Hook.HookFromSignature<ProcessPacketNpcYellDelegate>("48 83 EC 68 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 0F 10 41 10", ProcessPacketNpcYellDetour);
-        _processPacketNpcYellHook.Enable();
+        _processPacketNpcYellHook = new("48 83 EC 68 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 0F 10 41 10", ProcessPacketNpcYellDetour, false);
+        _processPacketNpcYellHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketNpcYell address = 0x{_processPacketNpcYellHook.Address:X}");
 
-        _processMapEffectHook = Service.Hook.HookFromSignature<ProcessMapEffectDelegate>("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC 20 8B FA 41 0F B7 E8", ProcessMapEffectDetour);
-        _processMapEffectHook.Enable();
+        _processMapEffectHook = new("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 83 EC 20 8B FA 41 0F B7 E8", ProcessMapEffectDetour, false);
+        _processMapEffectHook.Enabled = true;
         Service.Log($"[WSG] ProcessMapEffect address = 0x{_processMapEffectHook.Address:X}");
 
         var mapEffectAddrs = Service.SigScanner.ScanAllText("40 55 41 57 48 83 EC ?? 48 83 B9");
@@ -146,28 +145,28 @@ sealed partial class WorldStateGameSync : IDisposable
             throw new InvalidOperationException($"expected 3 matches for multi-MapEffect handlers, but got {mapEffectAddrs.Length}");
         }
 
-        _processMapEffect1Hook = Service.Hook.HookFromAddress<ProcessMapEffectNDelegate>(mapEffectAddrs[0], ProcessMapEffect1Detour);
-        _processMapEffect1Hook.Enable();
-        _processMapEffect2Hook = Service.Hook.HookFromAddress<ProcessMapEffectNDelegate>(mapEffectAddrs[1], ProcessMapEffect2Detour);
-        _processMapEffect2Hook.Enable();
-        _processMapEffect3Hook = Service.Hook.HookFromAddress<ProcessMapEffectNDelegate>(mapEffectAddrs[2], ProcessMapEffect3Detour);
-        _processMapEffect3Hook.Enable();
+        _processMapEffect1Hook = new(mapEffectAddrs[0], ProcessMapEffect1Detour, false);
+        _processMapEffect1Hook.Enabled = true;
+        _processMapEffect2Hook = new(mapEffectAddrs[1], ProcessMapEffect2Detour, false);
+        _processMapEffect2Hook.Enabled = true;
+        _processMapEffect3Hook = new(mapEffectAddrs[2], ProcessMapEffect3Detour, false);
+        _processMapEffect3Hook.Enabled = true;
         Service.Log($"[WSG] ProcessMapEffectN addresses = 0x{_processMapEffect1Hook.Address:X}, 0x{_processMapEffect2Hook.Address:X}, 0x{_processMapEffect3Hook.Address:X}");
 
-        _processPacketRSVDataHook = Service.Hook.HookFromSignature<ProcessPacketRSVDataDelegate>("44 8B 09 4C 8D 41 34", ProcessPacketRSVDataDetour);
-        _processPacketRSVDataHook.Enable();
+        _processPacketRSVDataHook = new("44 8B 09 4C 8D 41 34", ProcessPacketRSVDataDetour, false);
+        _processPacketRSVDataHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketRSVData address = 0x{_processPacketRSVDataHook.Address:X}");
 
-        _processSystemLogMessageHook = Service.Hook.HookFromSignature<ProcessSystemLogMessageDelegate>("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 0F B6 47 28", ProcessSystemLogMessageDetour);
-        _processSystemLogMessageHook.Enable();
+        _processSystemLogMessageHook = new("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 0F B6 47 28", ProcessSystemLogMessageDetour, false);
+        _processSystemLogMessageHook.Enabled = true;
         Service.Log($"[WSG] ProcessSystemLogMessage address = 0x{_processSystemLogMessageHook.Address:X}");
 
-        _processPacketFateInfoHook = Service.Hook.HookFromSignature<ProcessPacketFateInfoDelegate>("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 0F B7 4F 10 48 8D 57 12 41 B8", ProcessPacketFateInfoDetour);
-        _processPacketFateInfoHook.Enable();
+        _processPacketFateInfoHook = new("E8 ?? ?? ?? ?? E9 ?? ?? ?? ?? 0F B7 4F 10 48 8D 57 12 41 B8", ProcessPacketFateInfoDetour, false);
+        _processPacketFateInfoHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketFateInfo address = 0x{_processPacketFateInfoHook.Address:X}");
 
-        _processPacketFateTradeHook = Service.Hook.HookFromSignature<ProcessPacketFateTradeDelegate>("48 89 5C 24 ?? 57 48 83 EC 20 48 8B DA 0F B7 F9", ProcessPacketFateTradeDetour);
-        _processPacketFateTradeHook.Enable();
+        _processPacketFateTradeHook = new("48 89 5C 24 ?? 57 48 83 EC 20 48 8B DA 0F B7 F9", ProcessPacketFateTradeDetour, false);
+        _processPacketFateTradeHook.Enabled = true;
         Service.Log($"[WSG] ProcessPacketFateTrade address = 0x{_processPacketFateTradeHook.Address:X}");
 
         _calculateMoveSpeedMulti = (delegate* unmanaged<ContainerInterface*, float>)Service.SigScanner.ScanText("E8 ?? ?? ?? ?? 44 0F 28 D8 45 0F 57 D2");
@@ -176,8 +175,8 @@ sealed partial class WorldStateGameSync : IDisposable
         var legacyMapEffectAddr = EventFramework.Addresses.SetDirectorData.Value;
         if (legacyMapEffectAddr != 0)
         {
-            _processLegacyMapEffectHook = Service.Hook.HookFromAddress<EventFramework.Delegates.SetDirectorData>(legacyMapEffectAddr, ProcessLegacyMapEffectDetour);
-            _processLegacyMapEffectHook.Enable();
+            _processLegacyMapEffectHook = new(legacyMapEffectAddr, ProcessLegacyMapEffectDetour, false);
+            _processLegacyMapEffectHook.Enabled = true;
             Service.Log($"[WSG] LegacyMapEffect address = {_processLegacyMapEffectHook.Address:X}");
         }
         else
@@ -185,19 +184,19 @@ sealed partial class WorldStateGameSync : IDisposable
             Service.Log("[WSG] LegacyMapEffect address is null — hook skipped (CS may need updating for this client)");
         }
 
-        _inventoryAckHook = Service.Hook.HookFromSignature<InventoryAckDelegate>("48 89 5C 24 ?? 57 48 83 EC 30 48 8B 05 ?? ?? ?? ?? 48 8B D9 41 0F B6 50 ??", InventoryAckDetour);
-        _inventoryAckHook.Enable();
+        _inventoryAckHook = new("48 89 5C 24 ?? 57 48 83 EC 30 48 8B 05 ?? ?? ?? ?? 48 8B D9 41 0F B6 50 ??", InventoryAckDetour, false);
+        _inventoryAckHook.Enabled = true;
         Service.Log($"[WSG] InventoryAck address = {_inventoryAckHook.Address:X}");
 
-        _processPlayActionTimelineSyncHook = Service.Hook.HookFromSignature<ProcessPacketPlayActionTimelineSync>("48 8B D1 48 8D 0D ?? ?? ?? ?? E9 ?? ?? ?? ?? CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 40 53 56", ProcessPlayActionTimelineSyncDetour);
-        _processPlayActionTimelineSyncHook.Enable();
+        _processPlayActionTimelineSyncHook = new("48 8B D1 48 8D 0D ?? ?? ?? ?? E9 ?? ?? ?? ?? CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC CC 40 53 56", ProcessPlayActionTimelineSyncDetour, false);
+        _processPlayActionTimelineSyncHook.Enabled = true;
         Service.Log($"[WSG] ProcessPlayActionTimelineSync address = {_processPlayActionTimelineSyncHook.Address:X}");
 
         var getActionInRangeOrLoSAddr = (nint)ActionManager.MemberFunctionPointers.GetActionInRangeOrLoS;
         if (getActionInRangeOrLoSAddr != 0)
         {
-            _getActionInRangeOrLoSHook = Service.Hook.HookFromAddress<ActionManager.Delegates.GetActionInRangeOrLoS>(getActionInRangeOrLoSAddr, GetActionInRangeOrLoSDetour);
-            _getActionInRangeOrLoSHook.Enable();
+            _getActionInRangeOrLoSHook = new(getActionInRangeOrLoSAddr, GetActionInRangeOrLoSDetour, false);
+            _getActionInRangeOrLoSHook.Enabled = true;
             Service.Log($"[WSG] GetActionInRangeOrLoS address = 0x{_getActionInRangeOrLoSHook.Address:X}");
         }
         else

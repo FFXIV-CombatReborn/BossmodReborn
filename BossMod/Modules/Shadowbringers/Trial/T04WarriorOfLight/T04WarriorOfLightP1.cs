@@ -443,20 +443,25 @@ sealed class RadiantDesperado(BossModule module) : Components.LineStack(module, 
         }
         else if (id is (uint)AID.RadiantDesperado1 or (uint)AID.RadiantDesperado2)
         {
-            if (CurrentBaits.Count != 0)
+            var count = CurrentBaits.Count;
+            if (count != 0)
             {
-                if (CurrentBaits.Count == 1)
+                var closest = 0;
+                var minAngle = float.MaxValue;
+                var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+                for (var i = 0; i < count; ++i)
                 {
-                    CurrentBaits.Clear();
-                }
-                // was comparing the bait target's own target (TargetID) instead of the bait target itself
-                var targetID = spell.MainTargetID;
-                for (var i = CurrentBaits.Count - 1; i >= 0; --i)
-                {
-                    if (CurrentBaits[i].Target.InstanceID == targetID)
+                    var angle = Math.Abs((baits[i].Rotation - spell.Rotation).Normalized().Rad);
+                    if (angle < minAngle)
                     {
-                        CurrentBaits.RemoveAt(i);
+                        minAngle = angle;
+                        closest = i;
                     }
+                }
+                CurrentBaits.RemoveAt(closest);
+                if (CurrentBaits.Count != 0)
+                {
+                    CurrentBaits.Ref(0).Activation = WorldState.FutureTime(4.1d);
                 }
                 ++NumCasts;
             }
@@ -598,8 +603,7 @@ sealed class SwordOfLight(BossModule module)
             };
             if (pos != default)
             {
-                // sword of light cast time is approx 2.7 seconds, might need to extend this because aoe clears later.
-                var _activation = WorldState.FutureTime(2.7d);
+                var _activation = WorldState.FutureTime(15.1d);
                 Casters.Add(new(Shape, pos.Quantized(), rot, _activation));
             }
         }
@@ -608,17 +612,14 @@ sealed class SwordOfLight(BossModule module)
     // Clear the casts on ShiningWave instant cast event.
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID is (uint)AID.ShiningWave && Casters.Count != 0)
+        if (spell.Action.ID == (uint)AID.ShiningWave)
         {
+            var pos = caster.Position;
+            for (var i = Casters.Count - 1; i >= 0; --i)
             {
-                var now = WorldState.CurrentTime;
-                for (var i = Casters.Count - 1; i >= 0; --i)
+                if (Casters[i].Origin.AlmostEqual(pos, 1f))
                 {
-                    var c = Casters[i];
-                    if (c.Activation <= now && c.Shape is AOEShapeCone)
-                    {
-                        Casters.RemoveAt(i);
-                    }
+                    Casters.RemoveAt(i);
                 }
             }
         }

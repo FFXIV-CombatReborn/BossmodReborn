@@ -112,7 +112,7 @@ sealed class Shockwave(BossModule module) : Components.SimpleKnockbacks(module, 
 
 sealed class ShockwaveHint(BossModule module) : Components.CastHint(module, (uint)AID.Shockwave, "Knockback - stay under boss!");
 
-sealed class BlackHole(BossModule module) : Components.Cleave(module, (uint)AID.BlackHole, new AOEShapeCone(19f, 45f.Degrees()), activeWhileCasting: false)
+sealed class BlackHole(BossModule module) : Components.Cleave(module, (uint)AID.BlackHole, new AOEShapeCone(19f, 60f.Degrees()), activeWhileCasting: false)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {

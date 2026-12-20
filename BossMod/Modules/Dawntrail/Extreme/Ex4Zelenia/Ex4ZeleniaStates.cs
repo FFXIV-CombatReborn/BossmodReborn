@@ -254,8 +254,8 @@ sealed class Ex4ZeleniaStates : StateMachineBuilder
             var offset = id + extra + (uint)((i - 1) * 0x10u);
             var time = i == 1 ? delay1 : 3.1f;
             var desc = $"Baits {i}";
-            var casts = i * 4;
-            var cond = ComponentCondition<EscelonsFall>(offset, time, comp => comp.NumCasts == casts, desc);
+            var wave = i;
+            var cond = ComponentCondition<EscelonsFall>(offset, time, comp => comp.NumWaves >= wave, desc);
             if (i == 4)
             {
                 cond.DeactivateOnExit<EscelonsFall>();
