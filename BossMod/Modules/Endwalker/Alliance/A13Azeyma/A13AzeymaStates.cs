@@ -6,6 +6,7 @@ public sealed class A13AzeymaStates : StateMachineBuilder
     {
         DeathPhase(0, SinglePhase)
             .ActivateOnEnter<ArenaChanges>()
+            .ActivateOnEnter<WardensProminence>()
             .ActivateOnEnter<WardensWarmth>()
             .ActivateOnEnter<SolarWingsL>()
             .ActivateOnEnter<SolarWingsR>()

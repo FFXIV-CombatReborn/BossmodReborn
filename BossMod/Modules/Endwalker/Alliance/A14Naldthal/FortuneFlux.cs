@@ -10,6 +10,15 @@ sealed class FortuneFluxOrder(BossModule module) : BossComponent(module)
     private Mechanic _currentMechanic;
     private DateTime activation;
 
+    public void Reset()
+    {
+        Mechanics.Clear();
+        NumComplete = 0;
+        _currentTethered = null;
+        _currentMechanic = Mechanic.None;
+        activation = default;
+    }
+
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         var orderBuilder = new StringBuilder();
@@ -44,12 +53,20 @@ sealed class FortuneFluxOrder(BossModule module) : BossComponent(module)
         switch (spell.Action.ID)
         {
             case (uint)AID.FiredUp1AOE:
+                ResetIfResolved();
+                _currentMechanic = Mechanic.AOE;
+                TryAdd();
+                break;
             case (uint)AID.FiredUp2AOE:
             case (uint)AID.FiredUp3AOE:
                 _currentMechanic = Mechanic.AOE;
                 TryAdd();
                 break;
             case (uint)AID.FiredUp1Knockback:
+                ResetIfResolved();
+                _currentMechanic = Mechanic.Knockback;
+                TryAdd();
+                break;
             case (uint)AID.FiredUp2Knockback:
             case (uint)AID.FiredUp3Knockback:
                 _currentMechanic = Mechanic.Knockback;
@@ -82,6 +99,16 @@ sealed class FortuneFluxOrder(BossModule module) : BossComponent(module)
             or (uint)AID.FortuneFluxKnockback2 or (uint)AID.FortuneFluxKnockback3)
         {
             ++NumComplete;
+        }
+    }
+
+    private void ResetIfResolved()
+    {
+        if (NumComplete != 0 && NumComplete >= Mechanics.Count)
+        {
+            var tethered = _currentTethered;
+            Reset();
+            _currentTethered = tethered;
         }
     }
 

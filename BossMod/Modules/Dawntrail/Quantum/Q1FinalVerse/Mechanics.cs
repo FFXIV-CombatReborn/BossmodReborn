@@ -3,6 +3,7 @@
 sealed class BladeOfFirstLight(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.BladeOfFirstLight1, (uint)AID.BladeOfFirstLight2], new AOEShapeRect(30f, 7.5f));
 sealed class Eruption(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Eruption, 6f);
 sealed class UnholyDarkness(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.UnholyDarkness1, (uint)AID.UnholyDarkness2]);
+sealed class ChainsOfCondemnationDamage(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.ChainsOfCondemnation1, (uint)AID.ChainsOfCondemnation2], "Raidwide + stay still");
 sealed class SelfDestruct(BossModule module) : Components.RaidwideCast(module, (uint)AID.SelfDestruct);
 sealed class ManifoldLashingsTail(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ManifoldLashingsEnd, new AOEShapeRect(42f, 4.5f));
 sealed class Vodoriga(BossModule module) : Components.Adds(module, (uint)OID.VodorigaMinion);
@@ -78,22 +79,30 @@ sealed class SearingChainCross(BossModule module) : Components.GenericBaitAway(m
         }
 
         var activation = CurrentBaits[0].Activation;
-        var party = Raid.WithoutSlot();
-        for (var i = 0; i < party.Length; ++i)
+        BitMask targets = default;
+        for (var i = 0; i < CurrentBaits.Count; ++i)
         {
-            var p = party[i];
-            if (p != actor)
+            var target = CurrentBaits[i].Target;
+            if (Raid.FindSlot(target.InstanceID) is var targetSlot && targetSlot >= 0)
             {
-                hints.AddForbiddenZone(new SDCross(p.Position, default, 50f, 3f), activation);
+                targets.Set(targetSlot);
+            }
+            if (target != actor)
+            {
+                hints.AddForbiddenZone(new SDCross(target.Position, default, 50f, 3f), activation);
             }
         }
-        hints.AddPredictedDamage(Raid.WithSlot().Mask(), activation.AddSeconds(1.1d));
+        hints.AddPredictedDamage(targets, activation);
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.SearingChains)
         {
+            if (CurrentBaits.Count == 0)
+            {
+                NumCasts = 0;
+            }
             CurrentBaits.Add(new(Module.PrimaryActor, actor, _cross, WorldState.FutureTime(5.6d), customRotation: default(Angle)));
         }
     }
@@ -103,7 +112,34 @@ sealed class SearingChainCross(BossModule module) : Components.GenericBaitAway(m
         if (spell.Action.ID == WatchedAction)
         {
             ++NumCasts;
-            CurrentBaits.Clear();
+            var pos = caster.Position;
+            var closest = -1;
+            var minDistSq = float.MaxValue;
+            for (var i = 0; i < CurrentBaits.Count; ++i)
+            {
+                var distSq = (CurrentBaits[i].Target.Position - pos).LengthSq();
+                if (distSq < minDistSq)
+                {
+                    minDistSq = distSq;
+                    closest = i;
+                }
+            }
+            if (closest >= 0)
+            {
+                CurrentBaits.RemoveAt(closest);
+            }
+        }
+    }
+
+    public override void OnActorDeath(Actor actor)
+    {
+        var count = CurrentBaits.Count - 1;
+        for (var i = count; i >= 0; --i)
+        {
+            if (CurrentBaits[i].Target == actor)
+            {
+                CurrentBaits.RemoveAt(i);
+            }
         }
     }
 }
@@ -118,6 +154,15 @@ sealed class Spinelash(BossModule module) : Components.GenericAOEs(module)
     private int _intactWindows = 0b111;
 
     private static float WindowCenterX(int window) => -614f + window * 14f;
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (_target != null)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), _activation, AIHints.PredictedDamageType.Shared);
+        }
+    }
 
     private bool AimedAtWindow(WPos pos)
     {
@@ -335,6 +380,14 @@ sealed class HellishEarthPull(BossModule module) : Components.GenericKnockback(m
 
         var distance = actor == _target ? 60f : 10f;
         return _kb.Single(new(_caster.Position, distance, Module.CastFinishAt(cast), kind: Kind.TowardsOrigin, ignoreImmunes: true));
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_caster?.CastInfo is ActorCastInfo cast)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), Module.CastFinishAt(cast));
+        }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)

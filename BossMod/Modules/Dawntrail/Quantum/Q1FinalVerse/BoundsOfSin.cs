@@ -8,7 +8,7 @@ sealed class BoundsOfSinSmallAOE : Components.SimpleAOEs
     }
 }
 
-sealed class BoundsOfSinPull(BossModule module) : Components.CastCounter(module, (uint)AID.BoundsOfSinPull);
+sealed class BoundsOfSinPull(BossModule module) : Components.RaidwideCast(module, (uint)AID.BoundsOfSinPull, "Raidwide + pull into mid");
 
 sealed class BoundsOfSinEnd(BossModule module) : Components.GenericAOEs(module)
 {

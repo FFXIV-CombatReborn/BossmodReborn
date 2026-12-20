@@ -9,7 +9,10 @@ public enum OID : uint
 
 public enum AID : uint
 {
+    AutoAttack = 21264, // Daguza/RedCometII/RedChocobo->player, no cast, single-target
+
     Lunge = 24765, // Daguza->self, 3.0s cast, range 4 width 3 rect
+    ChocoKick = 24767, // RedCometII->player, 4.0s cast, single-target
     ChocoMeteorStorm = 24763, // RedCometII->self, 5.0s cast, single-target
     ChocoMeteor = 24769, // RedCometII->location, 7.0s cast, range 60 circle, proximity
     ChocoComet1 = 24768, // RedChocobo->location, 3.0s cast, range 5 circle

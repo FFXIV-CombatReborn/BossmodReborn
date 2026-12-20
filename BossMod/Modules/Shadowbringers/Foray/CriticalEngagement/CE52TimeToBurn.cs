@@ -184,7 +184,7 @@ sealed class TimeEruptionBombReproduce(BossModule module) : Components.GenericAO
 
 sealed class Eruption(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Eruption, 8f);
 sealed class FireTankbuster(BossModule module) : Components.SingleTargetCast(module, (uint)AID.FireTankbuster);
-sealed class FireRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.FireRaidwide);
+sealed class FireRaidwide(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.FireRaidwide, (uint)AID.FireRaidwideAOE, 0.7d);
 
 sealed class CE52TimeToBurnStates : StateMachineBuilder
 {

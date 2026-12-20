@@ -6,6 +6,7 @@ sealed class A11ByregotStates : StateMachineBuilder
     {
         DeathPhase(0u, SinglePhase)
             .ActivateOnEnter<ArenaChanges>()
+            .ActivateOnEnter<OrdealOfThunder>()
             .ActivateOnEnter<ByregotWard>()
             .ActivateOnEnter<ByregotStrikeJump>()
             .ActivateOnEnter<ByregotStrikeKnockback>()

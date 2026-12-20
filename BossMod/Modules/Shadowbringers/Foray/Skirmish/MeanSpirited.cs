@@ -10,18 +10,26 @@ public enum OID : uint
 
 public enum AID : uint
 {
+    AutoAttack = 21264, // ShikigamiYoki/ShikigamiKoja->player, no cast, single-target
+
+    LunarMansion = 24677, // ShikigamiYoki->self, 4.0s cast, range 12 circle
     Kanabo = 24678, // ShikigamiYoki->self, 3.0s cast, range 40 60-degree cone
-    Illumination = 24680 // Boss/FourthLegionMystic->player, 3.0s cast, single-target
+    Illumination = 24680, // Boss/FourthLegionMystic->player, 3.0s cast, single-target
+    LobeRunner = 24682 // ShikigamiKoja->self, 3.0s cast, range 5 120-degree cone
 }
 
+sealed class LunarMansion(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LunarMansion, 12f);
 sealed class Kanabo(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Kanabo, new AOEShapeCone(40f, 30f.Degrees()));
+sealed class LobeRunner(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LobeRunner, new AOEShapeCone(5f, 60f.Degrees()));
 
 sealed class MeanSpiritedStates : StateMachineBuilder
 {
     public MeanSpiritedStates(BossModule module) : base(module)
     {
         TrivialPhase()
-            .ActivateOnEnter<Kanabo>();
+            .ActivateOnEnter<LunarMansion>()
+            .ActivateOnEnter<Kanabo>()
+            .ActivateOnEnter<LobeRunner>();
     }
 }
 

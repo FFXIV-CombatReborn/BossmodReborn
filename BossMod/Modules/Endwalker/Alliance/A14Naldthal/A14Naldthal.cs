@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Endwalker.Alliance.A14Naldthal;
 
+sealed class AsAboveSoBelow(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.AsAboveSoBelowNald, (uint)AID.AsAboveSoBelowThal, (uint)AID.HellsTrial]);
 sealed class GoldenTenet(BossModule module) : Components.CastSharedTankbuster(module, (uint)AID.GoldenTenetAOE, 6f);
 sealed class StygianTenet(BossModule module) : Components.BaitAwayCast(module, (uint)AID.StygianTenetAOE, 3f, true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 

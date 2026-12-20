@@ -6,20 +6,16 @@ sealed class ScourgingBlaze(BossModule module) : Components.Exaflare(module, 5f)
     private WDir next;
     public int Direction;
     private AOEShapeCustom? shape;
-    public bool Show;
+    private bool show;
 
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => Show ? _aoes : [];
-
-    public void ShowAOEs()
-    {
-        Show = true;
-        shape = null;
-    }
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => show ? _aoes : [];
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ScourgingBlazeFirst)
         {
+            show = true;
+            shape = null;
             var count = crystals.Count;
             var pos = caster.Position;
             var crys = CollectionsMarshal.AsSpan(crystals);

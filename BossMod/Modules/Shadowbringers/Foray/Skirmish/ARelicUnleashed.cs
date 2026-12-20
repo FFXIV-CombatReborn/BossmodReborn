@@ -12,18 +12,36 @@ public enum OID : uint
 public enum AID : uint
 {
     AutoAttack = 24788, // Boss->player, no cast, single-target
+    AutoAttackAdd = 21264, // Archaeodemon->player, no cast, single-target
     Fire = 21587, // Gilbrisbert->player, 1.0s cast, single-target
 
-    TsunamiVisual = 24779, // Boss->location, 3.5s cast, single-target
+    TsunamiVisual1 = 24777, // Boss->location, 3.5s cast, single-target
+    TsunamiVisual2 = 24778, // Boss->location, 3.5s cast, single-target
+    TsunamiVisual3 = 24779, // Boss->location, 3.5s cast, single-target
+    TsunamiVisual4 = 24780, // Boss->location, 3.5s cast, single-target
     TsunamiKnockback = 24888, // Helper->self, no cast, range 30 circle, knockback 15, away from source
-    Tsunami1 = 24781, // Helper->self, no cast, range 36 cone
-    Tsunami2 = 24782, // Helper->self, no cast, range 36 cone
+    TsunamiFirst = 24781, // Helper->self, no cast, range 36 ?-degree cone
+    TsunamiRest = 24782, // Helper->self, no cast, range 36 ?-degree cone
+
+    DarkRainVisual = 24829, // Boss->self, 4.0s cast, single-target
+    DarkRain = 24830, // Helper->location, 4.0s cast, range 8 circle
+    TideShellVisual = 24838, // Boss->self, 5.0s cast, single-target
+    TideShell = 24839, // Helper->player, 5.0s cast, range 6 circle
+    BrinyTideVisual = 24840, // Boss->self, 5.0s cast, single-target
+    BrinyTide = 24841, // Helper->self, 5.0s cast, range 30 circle
 
     Summon = 24835, // Boss->self, 3.0s cast, single-target
-    ProteanWave = 24836 // DarkCurrent->self, 4.0s cast, range 40 30-degree cone
+    ProteanWave = 24836, // DarkCurrent->self, 4.0s cast, range 40 30-degree cone
+    Burst = 24837, // DarkCurrent->self, 4.0s cast, range 20 circle
+    Karma = 24936 // Archaeodemon->self, 5.0s cast, range 30 90-degree cone
 }
 
 sealed class ProteanWave(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ProteanWave, new AOEShapeCone(40f, 15f.Degrees()));
+sealed class Burst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Burst, 20f);
+sealed class Karma(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Karma, new AOEShapeCone(30f, 45f.Degrees()));
+sealed class DarkRain(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DarkRain, 8f);
+sealed class TideShell(BossModule module) : Components.BaitAwayCast(module, (uint)AID.TideShell, 6f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
+sealed class BrinyTide(BossModule module) : Components.RaidwideCast(module, (uint)AID.BrinyTide);
 
 sealed class Tsunami(BossModule module) : Components.GenericKnockback(module, (uint)AID.TsunamiKnockback)
 {
@@ -35,7 +53,7 @@ sealed class Tsunami(BossModule module) : Components.GenericKnockback(module, (u
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID == (uint)AID.TsunamiVisual)
+        if (spell.Action.ID is >= (uint)AID.TsunamiVisual1 and <= (uint)AID.TsunamiVisual4)
         {
             _kb = [new(caster.Position, 15f, Module.CastFinishAt(spell, 2.2d))];
         }
@@ -51,13 +69,53 @@ sealed class Tsunami(BossModule module) : Components.GenericKnockback(module, (u
     }
 }
 
+sealed class TsunamiCone(BossModule module) : Components.GenericAOEs(module)
+{
+    private static readonly AOEShapeCone cone = new(36f, 60f.Degrees());
+    private AOEInstance[] _aoe = [];
+    private int _hits;
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe.Length != 0 && _aoe[0].Activation.AddSeconds(2d) > WorldState.CurrentTime ? _aoe : [];
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID is >= (uint)AID.TsunamiVisual1 and <= (uint)AID.TsunamiVisual4)
+        {
+            _hits = 0;
+            _aoe = [new(cone, caster.Position.Quantized(), Angle.FromDirection(spell.LocXZ - caster.Position), Module.CastFinishAt(spell, 8.2d))];
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (_aoe.Length != 0 && spell.Action.ID is (uint)AID.TsunamiFirst or (uint)AID.TsunamiRest)
+        {
+            ++NumCasts;
+            if (++_hits >= 3)
+            {
+                _aoe = [];
+            }
+            else
+            {
+                _aoe[0].Activation = WorldState.FutureTime(1.1d);
+            }
+        }
+    }
+}
+
 sealed class ARelicUnleashedStates : StateMachineBuilder
 {
     public ARelicUnleashedStates(BossModule module) : base(module)
     {
         TrivialPhase()
             .ActivateOnEnter<ProteanWave>()
-            .ActivateOnEnter<Tsunami>();
+            .ActivateOnEnter<Burst>()
+            .ActivateOnEnter<Karma>()
+            .ActivateOnEnter<DarkRain>()
+            .ActivateOnEnter<TideShell>()
+            .ActivateOnEnter<BrinyTide>()
+            .ActivateOnEnter<Tsunami>()
+            .ActivateOnEnter<TsunamiCone>();
     }
 }
 
