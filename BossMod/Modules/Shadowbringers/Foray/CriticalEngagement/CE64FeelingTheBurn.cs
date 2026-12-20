@@ -83,7 +83,7 @@ sealed class AntiPersonnelMissile(BossModule module) : Components.GenericAOEs(mo
 sealed class ChainCannonEscort(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly List<Actor> _casters = [with(6)];
-    public static readonly AOEShapeRect Rect = new(60f, 2.5f);
+    private static readonly AOEShapeRect Rect = new(60f, 2.5f);
     private readonly List<AOEInstance> _aoes = [with(6)];
     private DateTime activation;
     private readonly List<Actor> participants = [];
@@ -210,6 +210,7 @@ sealed class ChainCannonEscort(BossModule module) : Components.GenericAOEs(modul
 sealed class ChainCannonBoss(BossModule module) : Components.GenericAOEs(module)
 {
     private AOEInstance[] _aoe = [];
+    private static readonly AOEShapeRect _rect = new(60f, 3f);
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
 
@@ -217,7 +218,7 @@ sealed class ChainCannonBoss(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.ChainCannonBoss)
         {
-            _aoe = [new(ChainCannonEscort.Rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 1d))];
+            _aoe = [new(_rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 1d))];
         }
     }
 
@@ -232,14 +233,14 @@ sealed class ChainCannonBoss(BossModule module) : Components.GenericAOEs(module)
             }
             else
             {
-                _aoe = [new(ChainCannonEscort.Rect, caster.Position.Quantized(), caster.Rotation, WorldState.FutureTime(1d))];
+                _aoe = [new(_rect, caster.Position.Quantized(), caster.Rotation, WorldState.FutureTime(1d))];
             }
         }
     }
 }
 
 sealed class SurfaceMissile(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SurfaceMissileAOE, 6f);
-sealed class SuppressiveMagitekRays(BossModule module) : Components.RaidwideCast(module, (uint)AID.SuppressiveMagitekRays);
+sealed class SuppressiveMagitekRays(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.SuppressiveMagitekRays, (uint)AID.SuppressiveMagitekRaysAOE, 0.5d);
 sealed class Analysis(BossModule module) : Components.CastHint(module, (uint)AID.Analysis, "Face open weakpoint to charging adds");
 sealed class PreciseStrike(BossModule module) : Components.CastWeakpoint(module, (uint)AID.PreciseStrike, new AOEShapeRect(60f, 3f), (uint)SID.FrontUnseen, (uint)SID.BackUnseen, default, default);
 

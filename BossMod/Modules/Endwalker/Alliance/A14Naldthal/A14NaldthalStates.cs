@@ -5,6 +5,7 @@ public sealed class A14NaldthalStates : StateMachineBuilder
     public A14NaldthalStates(BossModule module) : base(module)
     {
         DeathPhase(default, SinglePhase)
+            .ActivateOnEnter<AsAboveSoBelow>()
             .ActivateOnEnter<HeavensTrialCone>()
             .ActivateOnEnter<HeavensTrialStack>()
             .ActivateOnEnter<GoldenTenet>()
@@ -201,7 +202,7 @@ public sealed class A14NaldthalStates : StateMachineBuilder
             resolve = ComponentCondition<FortuneFluxOrder>(id + 0x130u, 1.5f, static comp => comp.NumComplete > 2, "AOE/Knockback 3");
         }
         resolve
-            .ExecOnExit<FortuneFluxOrder>(static comp => comp.NumComplete = 0);
+            .ExecOnExit<FortuneFluxOrder>(static comp => comp.Reset());
     }
 
     private void SoulMeasure(uint id, float delay)

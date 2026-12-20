@@ -109,7 +109,39 @@ sealed class RideDownKnockback(BossModule module) : Components.GenericKnockback(
     }
 }
 
-sealed class CallRaze(BossModule module) : Components.RaidwideCast(module, (uint)AID.CallRaze, "Multi raidwide");
+sealed class CallRaze(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.CallRaze, (uint)AID.Raze, 2.1d, "Raidwide x3")
+{
+    private int _remaining;
+    private DateTime _lastHit;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        base.OnCastStarted(caster, spell);
+        if (spell.Action.ID == ActionVisual)
+        {
+            _remaining = 3;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID != WatchedAction || _remaining == 0)
+        {
+            return;
+        }
+
+        if (WorldState.CurrentTime > _lastHit.AddSeconds(1d))
+        {
+            _lastHit = WorldState.CurrentTime;
+            --_remaining;
+        }
+        if (_remaining != 0)
+        {
+            Activation = _lastHit.AddSeconds(2d);
+        }
+    }
+}
 
 // TODO: find out optimal distance, test results so far:
 // - distance ~6.4 (inside hitbox) and 1 vuln stack: 79194 damage

@@ -5,6 +5,7 @@ sealed class A12RhalgrStates : StateMachineBuilder
     public A12RhalgrStates(BossModule module) : base(module)
     {
         DeathPhase(0u, SinglePhase)
+            .ActivateOnEnter<LightningReign>()
             .ActivateOnEnter<DestructiveBolt>()
             .ActivateOnEnter<HandOfTheDestroyer>()
             .ActivateOnEnter<BrokenWorld>()

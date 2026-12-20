@@ -106,7 +106,7 @@ sealed class Stormcall(BossModule module) : Components.GenericAOEs(module, (uint
 }
 
 sealed class BladedBeak(BossModule module) : Components.SingleTargetCast(module, (uint)AID.BladedBeak);
-sealed class NihilitysSong(BossModule module) : Components.RaidwideCast(module, (uint)AID.NihilitysSong);
+sealed class NihilitysSong(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.NihilitysSong, (uint)AID.NihilitysSongAOE, 0.6d);
 sealed class Fantod(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FantodAOE, 3f);
 
 sealed class Foreshadowing(BossModule module) : Components.GenericAOEs(module)

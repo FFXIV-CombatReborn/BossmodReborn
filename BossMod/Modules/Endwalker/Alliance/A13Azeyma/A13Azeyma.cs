@@ -1,10 +1,11 @@
 ﻿namespace BossMod.Endwalker.Alliance.A13Azeyma;
 
+sealed class WardensProminence(BossModule module) : Components.RaidwideCast(module, (uint)AID.WardensProminenceAOE);
 sealed class WardensWarmth(BossModule module) : Components.BaitAwayCast(module, (uint)AID.WardensWarmthAOE, 6f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 sealed class FleetingSpark(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FleetingSpark, new AOEShapeCone(60f, 135f.Degrees()));
 sealed class SolarFold(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SolarFoldAOE, new AOEShapeCross(30f, 5f));
 sealed class Sunbeam(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Sunbeam, 9f, 14);
-sealed class SublimeSunset(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SublimeSunsetAOE, 40f); // TODO: check falloff
+sealed class SublimeSunset(BossModule module) : Components.ProximityAOEs(module, (uint)AID.SublimeSunsetAOE, 40f);
 
 [ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 866u, NameID = 11277u, SortOrder = 5, PlanLevel = 90)]
 public sealed class A13Azeyma : BossModule

@@ -25,7 +25,7 @@ sealed class HandOfTheDestroyer(BossModule module) : Components.GenericAOEs(modu
     }
 }
 
-sealed class BrokenWorld(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BrokenWorldAOE, 30f); // TODO: determine falloff
+sealed class BrokenWorld(BossModule module) : Components.ProximityAOEs(module, (uint)AID.BrokenWorldAOE, 30f);
 
 // this is not an official mechanic name - it refers to broken world + hand of the destroyer combo, which creates multiple small aoes
 sealed class BrokenShards(BossModule module) : Components.GenericAOEs(module)
