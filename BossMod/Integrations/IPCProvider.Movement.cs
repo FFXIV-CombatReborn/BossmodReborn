@@ -19,5 +19,27 @@ sealed partial class IPCProvider
         });
         Register("AI.IsNavigating", () => ai.Controller.NaviTargetPos != null);
         Register("AI.PlayerSpeed", () => ai.WorldState.Client.MoveSpeed);
+        Register("AI.GetMovementMode", () => aiConfig.EffectiveMovementMode.ToString());
+        Register("AI.IsMovementModeOverridden", () => aiConfig.MovementModeOverride != null);
+        Register("AI.SetMovementModeOverride", (string mode) =>
+        {
+            if (!Enum.TryParse<AIMovementMode>(mode, true, out var parsed) || !Enum.IsDefined(parsed))
+            {
+                return false;
+            }
+
+            aiConfig.MovementModeOverride = parsed;
+            return true;
+        });
+        Register("AI.ClearMovementModeOverride", () =>
+        {
+            if (aiConfig.MovementModeOverride == null)
+            {
+                return false;
+            }
+
+            aiConfig.MovementModeOverride = null;
+            return true;
+        });
     }
 }

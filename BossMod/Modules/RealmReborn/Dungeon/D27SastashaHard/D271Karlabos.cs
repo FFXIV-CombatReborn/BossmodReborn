@@ -32,17 +32,17 @@ class MarkOfDeath(BossModule module) : Components.SingleTargetInstant(module, (u
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        if (status.ID == (uint)SID.Prey)
+        if (status.ID == (uint)SID.Prey && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
-            _marked[Raid.FindSlot(actor.InstanceID)] = true;
+            _marked[slot] = true;
         }
     }
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        if (status.ID == (uint)SID.Prey)
+        if (status.ID == (uint)SID.Prey && Raid.FindSlot(actor.InstanceID) is var slot && slot >= 0)
         {
-            _marked[Raid.FindSlot(actor.InstanceID)] = false;
+            _marked[slot] = false;
         }
     }
 
