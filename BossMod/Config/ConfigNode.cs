@@ -70,6 +70,23 @@ public sealed class PropertyStringOrderAttribute(string[] values) : Attribute
     public string[] Values { get; } = values;
 }
 
+[AttributeUsage(AttributeTargets.Class, Inherited = false)]
+public sealed class ConfigKeyAttribute(string key) : Attribute
+{
+    public string Key { get; } = key;
+    public int Version { get; set; } = 1;
+    public string[]? Retired { get; set; }
+}
+
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class FormerKeysAttribute(params string[] keys) : Attribute
+{
+    public string[] Keys { get; } = keys;
+}
+
+[AttributeUsage(AttributeTargets.Class | AttributeTargets.Field)]
+public sealed class AllowTransparencyAttribute : Attribute;
+
 // base class for configuration nodes
 public abstract class ConfigNode
 {
@@ -81,6 +98,8 @@ public abstract class ConfigNode
     public virtual void DrawCustom(UITree tree, WorldState ws) { }
 
     public virtual bool IsFieldEnabled(string fieldName) => true;
+
+    public virtual void ValuesReplaced() { }
 
     // deserialize fields from json; default implementation should work fine for most cases
     public virtual void Deserialize(JsonElement j, JsonSerializerOptions ser)
@@ -113,29 +132,6 @@ public abstract class ConfigNode
         {
             throw new AggregateException(agg);
         }
-    }
-
-    // serialize node to json;
-    public virtual void Serialize(Utf8JsonWriter writer, JsonSerializerOptions options)
-    {
-        writer.WriteStartObject();
-        var fields = GeneratedConfigMetadata.Get(this).SerializableFields;
-        var len = fields.Length;
-        for (var i = 0; i < len; ++i)
-        {
-            var field = fields[i];
-            var fieldValue = field.Getter(this);
-            writer.WritePropertyName(field.Name);
-            if (fieldValue is ConfigNode subNode)
-            {
-                subNode.Serialize(writer, options);
-            }
-            else
-            {
-                JsonSerializer.Serialize(writer, fieldValue, field.FieldType, options);
-            }
-        }
-        writer.WriteEndObject();
     }
 }
 

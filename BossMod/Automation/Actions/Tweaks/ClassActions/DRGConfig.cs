@@ -1,5 +1,6 @@
 ﻿namespace BossMod;
 
+[ConfigKey("actions.drg")]
 [ConfigDisplay(Parent = typeof(ActionTweaksConfig))]
 class DRGConfig : ConfigNode
 {

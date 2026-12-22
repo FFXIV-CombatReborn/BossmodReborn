@@ -1,5 +1,6 @@
 namespace BossMod;
 
+[ConfigKey("actions.gnb")]
 [ConfigDisplay(Parent = typeof(ActionTweaksConfig))]
 class GNBConfig : ConfigNode
 {

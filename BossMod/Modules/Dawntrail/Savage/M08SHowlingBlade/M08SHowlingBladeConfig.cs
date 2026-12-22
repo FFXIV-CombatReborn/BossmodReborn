@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Savage.M08SHowlingBlade;
 
+[ConfigKey("encounter.m08showlingblade")]
 [ConfigDisplay(Order = 0x130, Parent = typeof(DawntrailConfig))]
 public sealed class M08SHowlingBladeConfig() : ConfigNode()
 {
@@ -7,6 +8,7 @@ public sealed class M08SHowlingBladeConfig() : ConfigNode()
     public bool ShowPlatformNumbers = true;
 
     [PropertyDisplay("Platform number colors:")]
+    [AllowTransparency]
     public Color[] PlatformNumberColors = [new(0xffffffff), new(0xffffffff), new(0xffffffff), new(0xffffffff), new(0xffffffff)];
 
     [PropertyDisplay("Platform number font size")]

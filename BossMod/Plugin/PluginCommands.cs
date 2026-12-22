@@ -41,7 +41,11 @@ sealed class PluginCommands : IDisposable
                 debugWindow.BringToFront();
                 break;
             case "CFG":
-                var output = Service.Config.ConsoleCommand(new ArraySegment<string>(split, 1, split.Length - 1));
+                var cfgArgs = args.TrimStart();
+                cfgArgs = cfgArgs.Length > 3 ? cfgArgs[3..].Trim() : "";
+                var output = split.Length > 1 && !ConfigCommand.IsVerb(split[1])
+                    ? Service.Config.ConsoleCommand(new ArraySegment<string>(split, 1, split.Length - 1))
+                    : ConfigCommand.Run(Service.Config, cfgArgs);
                 foreach (var msg in output)
                 {
                     Service.ChatGui.Print(msg);
@@ -98,21 +102,18 @@ sealed class PluginCommands : IDisposable
 
     private static void ResetColors()
     {
-        var defaultConfig = ColorConfig.DefaultConfig;
         var currentConfig = Service.Config.Get<ColorConfig>();
         var fields = GeneratedConfigMetadata.Get<ColorConfig>().Fields;
         var len = fields.Length;
         for (var i = 0; i < len; ++i)
         {
             var field = fields[i];
-            var value = field.Getter(defaultConfig);
-            if (value is Color or Color[])
+            if (field.FieldType == typeof(Color) || field.FieldType == typeof(Color[]))
             {
-                field.Setter(currentConfig, value);
+                Service.Config.Reset(currentConfig, field);
             }
         }
 
-        currentConfig.Modified.Fire();
         Service.Log("Colors have been reset to default values.");
     }
 

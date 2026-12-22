@@ -13,6 +13,7 @@ public sealed class NMAttribute(uint nameID, uint prepNameID, uint fateID = 0) :
     public string Label => $"{ModuleViewer.BNpcName(nameID)} ({ModuleViewer.BNpcName(prepNameID)})";
 }
 
+[ConfigKey("foray.eureka")]
 [ConfigDisplay(Name = "Eureka", Parent = typeof(StormbloodConfig))]
 public class EurekaConfig : ConfigNode
 {

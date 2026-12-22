@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Stormblood.Foray.Anemos;
 
+[ConfigKey("foray.anemos")]
 [ConfigDisplay(Name = "Anemos", Parent = typeof(EurekaConfig))]
 public class AnemosConfig : ConfigNode
 {

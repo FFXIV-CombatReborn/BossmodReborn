@@ -5,6 +5,7 @@ using Lumina.Excel.Sheets;
 
 namespace BossMod.Global.DeepDungeon;
 
+[ConfigKey("deepdungeon")]
 [ConfigDisplay(Name = "Auto-DeepDungeon (Experimental)", Parent = typeof(ModuleConfig))]
 public sealed class AutoDDConfig : ConfigNode
 {

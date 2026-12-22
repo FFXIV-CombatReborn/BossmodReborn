@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Endwalker.Savage.P1SErichthonios;
 
+[ConfigKey("encounter.p1s")]
 [ConfigDisplay(Order = 0x110, Parent = typeof(EndwalkerConfig))]
 public sealed class P1SConfig() : ConfigNode()
 {

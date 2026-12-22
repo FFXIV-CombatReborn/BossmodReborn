@@ -20,7 +20,13 @@ internal static class SettingsRenderer
         public readonly float Step = meta.Display!.Step;
         public readonly float Factor = meta.Display!.Factor;
         public readonly (float Min, float Max, bool Logarithmic)? Slider = meta.Slider is { } slider ? (slider.Min, slider.Max, slider.Logarithmic) : null;
+        public readonly string ResetId = $"##reset{meta.Name}";
+        public readonly string OverrideId = $"##override{meta.Name}";
         public string Section = "";
+        public string? ResetTooltip;
+        public (string Owner, string Text) OverrideNote;
+        public (string Source, string Owner, string Text) OverrideText;
+        public (string Source, string Text) DisabledText;
     }
 
     public sealed class NodeView
@@ -48,6 +54,7 @@ internal static class SettingsRenderer
     private static Dictionary<Type, ConfigNode>? _defaults;
 
     private static float Scale => M3.Scale;
+    private static float GutterSize => 22f * M3.Scale;
 
     private static void DrawNodeCustom(ConfigNode node, UITree tree, WorldState ws) => node.DrawCustom(tree, ws);
 
@@ -312,38 +319,130 @@ internal static class SettingsRenderer
     private static void DrawField(ConfigNode node, ConfigRoot root, UITree tree, WorldState ws, NodeView view, FieldView field)
     {
         var value = field.Meta.Getter(node);
-        var enabled = IsEnabled(node, view, field);
-        var transient = root.IsTransient(node, field.Meta);
+        var dependencyOff = field.Depends is { Length: > 0 } depends && IsDependencyEnabled(node, view, depends, view.Metadata.Fields.Length) == false;
+        var enabled = node.IsFieldEnabled(field.Meta.Name) && !dependencyOff;
+        var owner = root.OverrideOwner(node, field.Meta);
 
+        var start = ImGui.GetCursorScreenPos();
         bool modified;
-        if (field.Display.Renderer is { } rendererType)
+        M3SettingRow.ReserveNext(GutterSize);
+        try
         {
-            using (ImRaii.Disabled(!enabled))
+            if (field.Display.Renderer is { } rendererType)
             {
-                modified = GetPropertyRenderer(rendererType).Draw(field.Display, false, node, value!, root, tree, ws);
+                using (ImRaii.Disabled(!enabled))
+                {
+                    modified = GetPropertyRenderer(rendererType).Draw(field.Display, false, node, value!, root, tree, ws);
+                }
+            }
+            else
+            {
+                var tooltip = Loc.T(field.Tooltip);
+                if (dependencyOff)
+                {
+                    tooltip = DisabledTooltip(view, field, tooltip);
+                }
+                if (owner != null)
+                {
+                    tooltip = OverrideTooltip(field, owner, tooltip);
+                }
+                var row = new RowText(Loc.T(field.Label), field.Meta.Name, tooltip, enabled, owner != null ? M3.Scheme.Tertiary : null);
+                modified = DrawProperty(row, node, field, value, root, ws);
             }
         }
-        else
+        finally
         {
-            var tooltip = Loc.T(field.Tooltip);
-            var row = new RowText(Loc.T(field.Label), field.Meta.Name, transient ? TransientTooltip(tooltip) : tooltip, enabled, transient ? M3.Scheme.Tertiary : null);
-            modified = DrawProperty(row, node, field, value, root, ws);
+            M3SettingRow.ReserveNext(0f);
         }
 
         if (modified)
         {
+            root.UserChanged(node, field.Meta, ImGui.IsAnyItemActive());
             node.Modified.Fire();
         }
+
+        DrawGutter(node, root, field, start, owner);
     }
 
-    private static string TransientTooltip(string tooltip)
+    private static void DrawGutter(ConfigNode node, ConfigRoot root, FieldView field, Vector2 start, string? owner)
     {
-        var note = Loc.T("Temporarily changed by another plugin (e.g. AutoDuty). Your own value is kept in the config file and restored when that plugin is done; changing it here keeps your new value.");
-        return tooltip.Length > 0 ? $"{tooltip}\n{note}" : note;
+        if (owner == null && !root.IsStored(node, field.Meta))
+        {
+            return;
+        }
+
+        var row = M3SettingRow.ReservedRow;
+        if (row.AccessorySize <= 0f || row.Min.Y < start.Y - 0.5f)
+        {
+            return;
+        }
+
+        var end = ImGui.GetCursorScreenPos();
+        var size = row.AccessorySize;
+        ImGui.SetCursorScreenPos(row.AccessoryPosition);
+        if (owner != null)
+        {
+            M3Widgets.IconButton(field.OverrideId, FontAwesomeIcon.Plug, OverrideNote(field, owner), tint: M3.Scheme.Tertiary, diameter: size);
+        }
+        else if (M3Widgets.IconButton(field.ResetId, FontAwesomeIcon.Undo, field.ResetTooltip ??= ResetTooltip(node, field), tint: M3.Scheme.Primary, diameter: size))
+        {
+            var previous = field.Meta.Getter(node);
+            root.Reset(node, field.Meta);
+            var label = Loc.T(field.Label);
+            M3Snackbar.Show(Loc.F("Reset '{0}' to its default.", label), Loc.T("Undo"), () =>
+            {
+                if (root.TryGetSetting(node, field.Meta, out var setting))
+                {
+                    root.Set(setting, previous);
+                }
+            });
+        }
+        ImGui.SetCursorScreenPos(end);
     }
 
-    private static bool IsEnabled(ConfigNode node, NodeView view, FieldView field)
-        => node.IsFieldEnabled(field.Meta.Name) && (field.Depends is not { Length: > 0 } depends || (IsDependencyEnabled(node, view, depends, view.Metadata.Fields.Length) ?? true));
+    private static string ResetTooltip(ConfigNode node, FieldView field)
+    {
+        var text = ConfigValues.Format(field.Meta, DefaultValue(node, field.Meta));
+        return text.Length is > 0 and <= 40 ? Loc.F("Reset to the default ({0}).", text) : Loc.T("Reset to the default.");
+    }
+
+    private static string OverrideTooltip(FieldView field, string owner, string tooltip)
+    {
+        var cached = field.OverrideText;
+        if (ReferenceEquals(cached.Source, tooltip) && ReferenceEquals(cached.Owner, owner))
+        {
+            return cached.Text;
+        }
+
+        var note = OverrideNote(field, owner);
+        var text = tooltip.Length > 0 ? $"{note}\n{tooltip}" : note;
+        field.OverrideText = (tooltip, owner, text);
+        return text;
+    }
+
+    private static string OverrideNote(FieldView field, string owner)
+    {
+        if (!ReferenceEquals(field.OverrideNote.Owner, owner))
+        {
+            field.OverrideNote = (owner, Loc.F("Set by {0} for now. Changing it here keeps your value.", owner));
+        }
+        return field.OverrideNote.Text;
+    }
+
+    private static string DisabledTooltip(NodeView view, FieldView field, string tooltip)
+    {
+        var cached = field.DisabledText;
+        if (ReferenceEquals(cached.Source, tooltip))
+        {
+            return cached.Text;
+        }
+
+        var dependency = view.FieldsByName.TryGetValue(field.Depends!, out var parent) ? Loc.T(parent.Label) : field.Depends!;
+        var note = Loc.F("Turn on '{0}' to change this.", dependency.TrimEnd(':'));
+        var text = tooltip.Length > 0 ? $"{tooltip}\n{note}" : note;
+        field.DisabledText = (tooltip, text);
+        return text;
+    }
 
     private static bool? IsDependencyEnabled(ConfigNode node, NodeView view, string fieldName, int remainingDepth)
     {

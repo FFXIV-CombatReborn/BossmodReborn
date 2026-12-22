@@ -1,5 +1,6 @@
 namespace BossMod.Dawntrail.Extreme.Ex6GuardianArkveld;
 
+[ConfigKey("encounter.ex6guardianarkveld")]
 [ConfigDisplay(Order = 0x150, Parent = typeof(DawntrailConfig))]
 public class Ex6GuardianArkveldConfig : ConfigNode
 {

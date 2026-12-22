@@ -1,5 +1,6 @@
 namespace BossMod.Stormblood.Foray.Hydatos;
 
+[ConfigKey("foray.hydatos")]
 [ConfigDisplay(Name = "Hydatos", Parent = typeof(EurekaConfig))]
 public class HydatosConfig : ConfigNode
 {

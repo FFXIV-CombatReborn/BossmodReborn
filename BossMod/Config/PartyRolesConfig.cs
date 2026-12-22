@@ -2,6 +2,7 @@
 
 namespace BossMod;
 
+[ConfigKey("partyroles")]
 [ConfigDisplay(Name = "Party roles assignment", Order = 2)]
 public class PartyRolesConfig : ConfigNode
 {
@@ -365,9 +366,8 @@ public class PartyRolesConfig : ConfigNode
         _ => 99
     };
 
-    public override void Deserialize(JsonElement j, JsonSerializerOptions ser)
+    public override void ValuesReplaced()
     {
-        base.Deserialize(j, ser);
         MainTankPriority = NormalizeTankPriority(MainTankPriority, _defaultMainTankPriority);
         OffTankPriority = NormalizeTankPriority(OffTankPriority, _defaultOffTankPriority);
         Assignments.Remove(0);

@@ -2,6 +2,7 @@
 
 namespace BossMod;
 
+[ConfigKey("zonemodules")]
 [ConfigDisplay(Name = "Full duty automation", Order = 6)]
 public sealed class ZoneModuleConfig : ConfigNode
 {

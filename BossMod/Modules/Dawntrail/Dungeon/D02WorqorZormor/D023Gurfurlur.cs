@@ -301,22 +301,14 @@ sealed class Windswrath2(BossModule module) : Windswrath(module, (uint)AID.Winds
 {
     private enum Pattern { None, EWEW, WEWE }
     private Pattern CurrentPattern;
-    private readonly Angle a15 = 15f.Degrees(), a165 = 165f.Degrees(), a105 = 105f.Degrees(), a75 = 75f.Degrees();
+    private readonly Angle a15 = 15f.Degrees(), a165 = 165f.Degrees(), a105 = 105f.Degrees(), a75 = 75f.Degrees(), a10 = 10f.Degrees();
     private readonly Whirlwind _aoe = module.FindComponent<Whirlwind>()!;
 
     public override void OnActorCreated(Actor actor)
     {
-        if (actor.OID == (uint)OID.BitingWind)
+        if (actor.OID == (uint)OID.BitingWind && Math.Abs(actor.PosRot.Z + 180f) < 1f)
         {
-            var z = actor.PosRot.Z;
-            if (z == -180f)
-            {
-                CurrentPattern = Pattern.EWEW;
-            }
-            else if (z == -210f)
-            {
-                CurrentPattern = Pattern.WEWE;
-            }
+            CurrentPattern = actor.PosRot.X < Arena.Center.X ? Pattern.EWEW : Pattern.WEWE;
         }
     }
 
@@ -352,10 +344,10 @@ sealed class Windswrath2(BossModule module) : Windswrath(module, (uint)AID.Winds
                 var origin = c.Origin;
                 var forbidden = new ShapeDistance[4]
                 {
-                    new SDInvertedCone(origin, 5f, patternWEWE ? a15 : -a15, a15),
-                    new SDInvertedCone(origin, 5f, patternWEWE ? -a165 : a165, a15),
-                    new SDInvertedCone(origin, 5f, patternWEWE ? a105 : -a105, a15),
-                    new SDInvertedCone(origin, 5f, patternWEWE ? -a75 : a75, a15)
+                    new SDInvertedCone(origin, 5f, patternWEWE ? a15 : -a15, a10),
+                    new SDInvertedCone(origin, 5f, patternWEWE ? -a165 : a165, a10),
+                    new SDInvertedCone(origin, 5f, patternWEWE ? a105 : -a105, a10),
+                    new SDInvertedCone(origin, 5f, patternWEWE ? -a75 : a75, a10)
                 };
                 hints.AddForbiddenZone(new SDIntersection(forbidden), act);
             }

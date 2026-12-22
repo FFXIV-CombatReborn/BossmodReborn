@@ -131,7 +131,7 @@ internal static class MaterialUI
 
             if (appearanceChanged)
             {
-                Service.Config.SaveToFile(dalamud.ConfigFile);
+                Service.Config.MarkChanged(Service.Config.Get<InterfaceConfig>());
             }
         });
         foreach (var fold in _folds)

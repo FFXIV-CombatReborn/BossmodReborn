@@ -13,6 +13,7 @@ public sealed class DuelAttribute(uint nameID, uint prepNameID, uint fateID = de
     public string Label => $"{ModuleViewer.BNpcName(nameID)} ({ModuleViewer.BNpcName(prepNameID)})";
 }
 
+[ConfigKey("foray.duelfarm")]
 [ConfigDisplay(Name = "Bozja duel farming", Parent = typeof(ShadowbringersConfig))]
 public class DuelFarmConfig : ConfigNode
 {
@@ -150,6 +151,7 @@ public abstract class DuelFarm<Duel> : ZoneModule where Duel : struct, Enum
     }
 }
 
+[ConfigKey("foray.bozjafarm")]
 [ConfigDisplay(Name = "Bozja", Parent = typeof(DuelFarmConfig))]
 public class BozjaFarmConfig : ConfigNode
 {
@@ -183,6 +185,7 @@ public class Bozja(WorldState ws) : DuelFarm<BozjaDuel>(ws, "Bozja")
     }
 }
 
+[ConfigKey("foray.zadnorfarm")]
 [ConfigDisplay(Name = "Zadnor", Parent = typeof(DuelFarmConfig))]
 public class ZadnorFarmConfig : ConfigNode
 {

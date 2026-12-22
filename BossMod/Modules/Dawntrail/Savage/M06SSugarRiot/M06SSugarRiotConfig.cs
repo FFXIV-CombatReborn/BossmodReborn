@@ -2,6 +2,7 @@ using Dalamud.Bindings.ImGui;
 
 namespace BossMod.Dawntrail.Savage.M06SSugarRiot;
 
+[ConfigKey("encounter.m06ssugarriot")]
 [ConfigDisplay(Order = 0x110, Parent = typeof(DawntrailConfig))]
 public sealed class M06SSugarRiotConfig() : ConfigNode
 {

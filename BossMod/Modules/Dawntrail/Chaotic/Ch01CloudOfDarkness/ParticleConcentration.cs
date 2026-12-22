@@ -158,7 +158,7 @@ sealed class ParticleConcentration(BossModule module) : Components.GenericTowers
             var towers = CollectionsMarshal.AsSpan(Towers);
             for (var i = 0; i < count; ++i)
             {
-                if (towers[i].Position == pos)
+                if (towers[i].Position.AlmostEqual(pos, 1f))
                 {
                     Towers.RemoveAt(i);
                     return;

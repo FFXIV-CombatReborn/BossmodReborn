@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Endwalker.Ultimate.DSW1;
 
+[ConfigKey("encounter.dsw1")]
 [ConfigDisplay(Order = 0x200, Parent = typeof(EndwalkerConfig))]
 public sealed class DSW1Config() : ConfigNode()
 {

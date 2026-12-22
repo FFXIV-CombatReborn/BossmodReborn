@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Endwalker.Savage.P12S1Athena;
 
+[ConfigKey("encounter.p12s1athena")]
 [ConfigDisplay(Order = 0x1C1, Parent = typeof(EndwalkerConfig))]
 public sealed class P12S1AthenaConfig() : ConfigNode()
 {

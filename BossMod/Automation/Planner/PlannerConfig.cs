@@ -2,6 +2,7 @@
 
 namespace BossMod.Autorotation;
 
+[ConfigKey("planner")]
 [ConfigDisplay(Name = "Cooldown planner", Order = 5)]
 public sealed class PlannerConfig : ConfigNode
 {

@@ -33,6 +33,7 @@ public sealed class GroupAssignmentFourUnique : GroupAssignment
     }
 }
 
+[ConfigKey("encounter.tea")]
 [ConfigDisplay(Order = 0x200, Parent = typeof(ShadowbringersConfig))]
 public sealed class TEAConfig() : ConfigNode()
 {

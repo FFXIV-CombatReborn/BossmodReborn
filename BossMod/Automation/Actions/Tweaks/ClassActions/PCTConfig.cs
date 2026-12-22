@@ -1,5 +1,6 @@
 ﻿namespace BossMod;
 
+[ConfigKey("actions.pct")]
 [ConfigDisplay(Parent = typeof(ActionTweaksConfig))]
 class PCTConfig : ConfigNode
 {

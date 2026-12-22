@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Ultimate.FRU;
 
+[ConfigKey("encounter.fru")]
 [ConfigDisplay(Order = 0x200, Parent = typeof(DawntrailConfig))]
 public sealed class FRUConfig() : ConfigNode()
 {

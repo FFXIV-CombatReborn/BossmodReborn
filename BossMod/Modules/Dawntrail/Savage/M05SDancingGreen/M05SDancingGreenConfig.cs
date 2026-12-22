@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Savage.M05SDancingGreen;
 
+[ConfigKey("encounter.m05sdancinggreen")]
 [ConfigDisplay(Order = 0x100, Parent = typeof(DawntrailConfig))]
 public sealed class M05SDancingGreenConfig() : ConfigNode()
 {
