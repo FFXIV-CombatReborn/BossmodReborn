@@ -11,6 +11,7 @@ public enum Strategy
     game8,
 }
 
+[ConfigKey("encounter.m10sthextremes")]
 [ConfigDisplay(Order = 0x150, Parent = typeof(DawntrailConfig))]
 public class M10STheXtremesConfig : ConfigNode
 {

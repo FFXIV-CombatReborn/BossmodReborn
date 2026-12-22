@@ -7,6 +7,8 @@ sealed class GhastlyGloomCross(BossModule module) : Components.SimpleAOEs(module
 sealed class GhastlyGloomDonut(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GhastlyGloomDonutAOE, new AOEShapeDonut(21f, 40f));
 sealed class FloodOfDarknessAdd(BossModule module) : Components.CastInterruptHint(module, (uint)AID.FloodOfDarknessAdd); // TODO: only if add is player's?..
 sealed class Excruciate(BossModule module) : Components.BaitAwayCast(module, (uint)AID.Excruciate, 4f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
+sealed class Raidwides(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.DelugeOfDarkness1, (uint)AID.FloodOfDarkness1, (uint)AID.DelugeOfDarkness2, (uint)AID.DarkDominion,
+(uint)AID.CurseOfDarknessAOE, (uint)AID.LoomingChaosAOE, (uint)AID.FloodOfDarkness2]);
 sealed class LoomingChaos(BossModule module) : Components.CastCounter(module, (uint)AID.LoomingChaosAOE);
 sealed class Phaser(BossModule module) : Components.SimpleAOEGroupsByTimewindow(module, [(uint)AID.Phaser], new AOEShapeCone(23f, 30f.Degrees()));
 sealed class FeintParticleBeam(BossModule module) : Components.StandardChasingAOEs(module, 3f, (uint)AID.FeintParticleBeamAOEFirst, (uint)AID.FeintParticleBeamAOERest, 2.1f, 0.4d, 18, icon: (uint)IconID.FeintParticleBeam);

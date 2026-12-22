@@ -2,6 +2,7 @@
 
 namespace BossMod.ClassShared;
 
+[ConfigKey("actions.shared")]
 [ConfigDisplay(Name = "Cross-class actions", Parent = typeof(ActionTweaksConfig), Order = -5)]
 public sealed class SharedActionsConfig : ConfigNode
 {

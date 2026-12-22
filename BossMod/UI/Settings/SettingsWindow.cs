@@ -8,7 +8,7 @@ using System.IO;
 
 namespace BossMod.RebornUI;
 
-internal sealed partial class SettingsWindow : RebornFoldWindow
+internal sealed partial class SettingsWindow : RebornShellWindow
 {
     public const string HomePageId = "home";
     public const string CommandsPage = "commands";
@@ -53,18 +53,6 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         public string PathText = "";
     }
 
-    private sealed class Page(string id, string label, FontAwesomeIcon icon, string section, string? description, Action draw, UINode? node = null, bool scrolls = true)
-    {
-        public readonly string Id = id;
-        public string Label => Loc.T(label);
-        public readonly FontAwesomeIcon Icon = icon;
-        public readonly string Section = section;
-        public string? Description => description == null ? null : Loc.T(description);
-        public readonly Action Draw = draw;
-        public readonly UINode? Node = node;
-        public readonly bool Scrolls = scrolls;
-    }
-
     private sealed class SearchResult(UINode node, bool wholeNode)
     {
         public readonly UINode Node = node;
@@ -83,31 +71,20 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
     private bool _openPending;
     private readonly WorldState _ws;
     private readonly UIPresetDatabaseEditor? _presets;
-    private readonly List<Page> _pages = [];
-    private readonly List<M3NavItem> _navItems = [];
+    private readonly Dictionary<UINode, M3Page> _nodePages = [];
     private readonly Dictionary<UINode, bool> _expanded = [];
-    private Page _page;
-    private string _loggedPageError = "";
     private float _collapsedCardStep;
 
     private string _searchText = "";
     private readonly List<SearchResult> _searchResults = [];
-    private bool _railSearch;
-    private bool _focusSearch;
 
     private static float Scale => M3.Scale;
 
-    private static float IconStripWidth => MathF.Max(44f * Scale, UiBuilder.IconFont.FontSize * 1.25f + 8f * Scale);
-
-    private bool Searching => _searchText.Length > 0;
-
-    private bool RailSearchOpen => _railSearch || Searching;
-
-    public SettingsWindow(ConfigRoot config, WorldState ws, DirectoryInfo? replayDir, PresetDatabase presets, PlanDatabase plans) : base("BossMod Reborn###BMRConfig", "BMR - Main", DefaultSize, DefaultSizeConstraints)
+    public SettingsWindow(ConfigRoot config, WorldState ws, DirectoryInfo? replayDir, PresetDatabase presets, PlanDatabase plans) : base("BossMod Reborn###BMRConfig", "bmr", "BMR - Main", DefaultSize, DefaultSizeConstraints)
     {
         _root = config;
         _ws = ws;
-        _home = new(replayDir, ShowPage);
+        _home = new(replayDir, id => ShowPage(id));
         _mv = new(plans, ws);
         _presets = new(presets, plans);
         _plansPage = new(plans, ws, _mv.DutyName);
@@ -169,7 +146,6 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         ResolvePaths(_roots, "");
 
         BuildPages();
-        _page = _pages[0];
     }
 
     protected override bool HasPendingAppearanceSave => _appearanceSavePending;
@@ -220,19 +196,6 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         base.PreOpenCheck();
     }
 
-    public void ShowPage(string id)
-    {
-        foreach (var p in _pages)
-        {
-            if (p.Id == id)
-            {
-                _page = p;
-                ClearSearch();
-                return;
-            }
-        }
-    }
-
     protected override M3WindowAction[] WindowActions => LocalizedWindowActions;
 
     protected override void OnWindowAction(int index)
@@ -277,17 +240,11 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
 
         foreach (var n in _roots)
         {
-            if (!_pages.Exists(p => p.Node == n))
+            if (!_nodePages.ContainsKey(n))
             {
                 AddNodePage(n, SectionOther);
             }
         }
-    }
-
-    private void AddPage(Page page)
-    {
-        _pages.Add(page);
-        _navItems.Add(new(page.Id, page.Label, page.Icon, false, page.Description, Section: Loc.T(page.Section)));
     }
 
     private void AddNodePage(Type type, string section)
@@ -300,7 +257,12 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
     }
 
     private void AddNodePage(UINode node, string section)
-        => AddPage(new(node.Node?.GetType().Name ?? node.Name, node.Name, node.Icon != FontAwesomeIcon.None ? node.Icon : FontAwesomeIcon.Cog, section, node.Description, () => DrawNodePage(node), node));
+    {
+        var page = new M3Page(node.Node?.GetType().Name ?? node.Name, node.Name, node.Icon != FontAwesomeIcon.None ? node.Icon : FontAwesomeIcon.Cog, section,
+            node.Description, () => DrawNodePage(node), tool: section == SectionTools);
+        _nodePages[node] = page;
+        AddPage(page);
+    }
 
     private void ResolvePaths(List<UINode> nodes, string parent)
     {
@@ -311,233 +273,20 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         }
     }
 
-    protected override void DrawOpen()
+    protected override bool SupportsSearch => true;
+
+    protected override string SearchHint => Loc.T("Search settings");
+
+    protected override void OnSearchChanged(string text)
     {
-        var available = MathF.Max(1f, ImGui.GetContentRegionAvail().X);
-        var dividerGap = M3Style.Spacing(8f, 6f);
-        var contentGap = M3Style.Spacing(16f, 12f);
-        var spacing = dividerGap + contentGap;
-        var iconsOnly = M3.Settings.UiIconSidebar;
-        var expanded = !iconsOnly && available >= 600f * Scale;
-        var sidebarWidth = iconsOnly ? MathF.Min(IconStripWidth, available * 0.3f)
-            : expanded ? MathF.Min(DrawerWidth(), available * 0.4f)
-            : MathF.Min(84f * Scale, available * 0.3f);
-
-        var origin = ImGui.GetCursorScreenPos();
-        var paneHeight = MathF.Max(1f, ImGui.GetContentRegionAvail().Y);
-        var dividerX = origin.X + sidebarWidth + dividerGap;
-        ImGui.GetWindowDrawList().AddLine(new(dividerX, origin.Y), new(dividerX, origin.Y + paneHeight), M3.U32(M3.Scheme.OutlineVariant, 0.45f), 1f * Scale);
-
-        DrawNavigation(sidebarWidth, expanded, iconsOnly);
-        ImGui.SameLine(0f, spacing);
-        DrawBody(expanded);
-
-        DrawSnackbar(new(origin.X + sidebarWidth + spacing, origin.Y), new(origin.X + available, origin.Y + paneHeight));
+        _searchText = text;
+        UpdateSearch();
     }
 
-    private float DrawerWidth()
-    {
-        var widest = 0f;
-        foreach (var p in _pages)
-        {
-            widest = MathF.Max(widest, ImGui.CalcTextSize(p.Label).X);
-        }
-        return MathF.Max(190f * Scale, widest + 24f * Scale + M3Style.Spacing(16f, 12f) + M3Style.Spacing(14f, 10f) + 20f * Scale);
-    }
+    protected override string SearchSubtitle(string text)
+        => _searchResults.Count == 1 ? Loc.T("1 matching group of settings") : Loc.F("{0} matching groups of settings", _searchResults.Count);
 
-    private void DrawNavigation(float width, bool expanded, bool iconsOnly)
-    {
-        using var child = ImRaii.Child("##bmr_nav", new(width, -1f), false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ClickthroughFlags);
-        if (!child)
-        {
-            return;
-        }
-
-        var inner = ImGui.GetContentRegionAvail().X;
-        DrawBrand(inner, expanded);
-
-        ImGui.Dummy(new(0f, M3.Space1));
-        if (expanded)
-        {
-            DrawSearchField(inner);
-        }
-        else
-        {
-            // The rail is too narrow for the field, so this shows one above the page instead.
-            var button = M3Widgets.IconButtonSize;
-            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, (inner - button) * 0.5f));
-            var open = RailSearchOpen;
-            if (M3Widgets.IconToggle("##bmr_search_toggle", FontAwesomeIcon.Search, ref open, open ? Loc.T("Close search") : Loc.T("Search settings")))
-            {
-                if (open)
-                {
-                    _railSearch = _focusSearch = true;
-                }
-                else
-                {
-                    ClearSearch();
-                }
-            }
-        }
-        ImGui.Dummy(new(0f, M3.Space1));
-
-        using var list = ImRaii.Child("##bmr_nav_list", new(-1f, -1f), false, (iconsOnly ? ImGuiWindowFlags.NoScrollbar : ImGuiWindowFlags.None) | ClickthroughFlags);
-        if (!list)
-        {
-            return;
-        }
-
-        var tools = M3.Scheme.Tertiary;
-        for (var i = 0; i < _navItems.Count; ++i)
-        {
-            var page = _pages[i];
-            _navItems[i] = _navItems[i] with { Label = page.Label, Tooltip = page.Description, Section = Loc.T(page.Section), Selected = !Searching && page == _page, Accent = page.Section == SectionTools ? tools : null };
-        }
-
-        if (M3Navigation.Draw("bmr_nav", _navItems, expanded, iconsOnly) is { } clicked)
-        {
-            ShowPage(clicked);
-        }
-    }
-
-    private void DrawBrand(float width, bool expanded)
-    {
-        var s = M3.Scheme;
-        var size = MathF.Min(40f * Scale, width);
-        var origin = ImGui.GetCursorScreenPos();
-        var height = size + 2f * M3.Space1;
-
-        var pressed = ImGui.InvisibleButton("##bmr_brand", new(width, height));
-        var hovered = ImGui.IsItemHovered();
-        var drawList = ImGui.GetWindowDrawList();
-        if (hovered)
-        {
-            drawList.AddRectFilled(origin, origin + new Vector2(width, height), M3.U32(s.OnSurface, M3.StateHover), M3.ShapeMedium);
-            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-            M3Tooltip.Show(Loc.T("Home"));
-        }
-
-        M3Draw.FocusRing(origin, origin + new Vector2(width, height), M3.ShapeMedium);
-        var tileMin = new Vector2(expanded ? origin.X + M3.Space2 : origin.X + (width - size) * 0.5f, origin.Y + M3.Space1);
-        M3Brand.DrawLogo(drawList, tileMin, size);
-
-        if (expanded)
-        {
-            var textX = tileMin.X + size + M3.Space2;
-            var textWidth = MathF.Max(1f, origin.X + width - textX - M3.Space1);
-            var title = M3Brand.Name;
-            var titleFont = M3.TitleMedium;
-            float titleSize, titleHeight, versionHeight;
-            string version;
-            using (ImRaii.PushFont(titleFont))
-            {
-                var measured = ImGui.CalcTextSize(title);
-                var fit = measured.X > textWidth ? textWidth / measured.X : 1f;
-                titleSize = ImGui.GetFontSize() * fit;
-                titleHeight = measured.Y * fit;
-            }
-            using (ImRaii.PushFont(M3.LabelSmall))
-            {
-                version = M3Navigation.Truncate(M3Brand.Version, textWidth);
-                versionHeight = ImGui.CalcTextSize(version).Y;
-            }
-
-            var top = tileMin.Y + (size - titleHeight - versionHeight - 2f * Scale) * 0.5f;
-            drawList.AddText(titleFont, titleSize, new Vector2(textX, top), M3.TextU32(s.OnSurface), title);
-            using (ImRaii.PushFont(M3.LabelSmall))
-            {
-                drawList.AddText(new(textX, top + titleHeight + 2f * Scale), M3.TextU32(s.OnSurfaceVariant, 0.9f), version);
-            }
-        }
-
-        if (pressed)
-        {
-            ShowPage(HomePageId);
-        }
-    }
-
-    private void DrawSearchField(float width)
-    {
-        if (M3Widgets.SearchField("##bmr_search", Loc.T("Search settings"), ref _searchText, width, busy: Searching))
-        {
-            UpdateSearch();
-        }
-    }
-
-    private void DrawBody(bool expanded)
-    {
-        using var child = ImRaii.Child("##bmr_body", -Vector2.One, false, ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse | ClickthroughFlags);
-        if (!child)
-        {
-            return;
-        }
-
-        DrawTopAppBar();
-        if (!expanded && RailSearchOpen)
-        {
-            _railSearch = true;
-            if (_focusSearch)
-            {
-                _focusSearch = false;
-                ImGui.SetKeyboardFocusHere();
-            }
-            DrawSearchField(ImGui.GetContentRegionAvail().X);
-            ImGui.Dummy(new(0f, M3.Space1));
-        }
-
-        var scrolls = Searching || _page.Scrolls;
-        using var page = ImRaii.Child($"##bmr_page_{(Searching ? "search" : _page.Id)}", -Vector2.One, false,
-            (scrolls ? ImGuiWindowFlags.None : ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse) | ClickthroughFlags);
-        if (!page)
-        {
-            return;
-        }
-
-        try
-        {
-            if (Searching)
-            {
-                DrawSearchResults();
-            }
-            else
-            {
-                _page.Draw();
-            }
-        }
-        catch (Exception ex)
-        {
-            var name = Searching ? "search results" : _page.Id;
-            var error = $"{name}: {ex.Message}";
-            if (error != _loggedPageError)
-            {
-                _loggedPageError = error;
-                Service.Logger.Error(ex, $"[RebornUI] Exception while drawing page {name}");
-            }
-            M3Widgets.Banner("##bmr_page_error", Loc.F("Something went wrong while drawing this page: {0}", ex.Message), M3Severity.Error, FontAwesomeIcon.Bug);
-        }
-    }
-
-    private void DrawTopAppBar()
-    {
-        var title = Searching ? Loc.T("Search results") : _page.Label;
-        var subtitle = Searching
-            ? _searchResults.Count == 1 ? Loc.T("1 matching group of settings") : Loc.F("{0} matching groups of settings", _searchResults.Count)
-            : _page.Description;
-
-        var clearSize = M3Widgets.IconButtonSize;
-        using var bar = M3TopAppBar.Begin(title, subtitle, TotalWindowActionCount, Brand, Searching ? clearSize + 4f * Scale : 0f, showClose: ShowCloseButton, showPinned: IsPinned, showClickthrough: IsClickthrough, showMenu: ShowWindowOptionsMenu);
-        SetActionBar(bar.ShownActions, bar.BarTop);
-        HandleHeaderInteraction(bar.Min, bar.Max);
-
-        if (Searching)
-        {
-            ImGui.SetCursorScreenPos(bar.TrailingPosition(clearSize));
-            if (M3Widgets.IconButton("##bmr_clear_search", FontAwesomeIcon.Times, Loc.T("Clear search")))
-            {
-                ClearSearch();
-            }
-        }
-    }
+    protected override void DrawSearchResults(string text) => DrawSearchResultCards();
 
     private void DrawNodePage(UINode n)
     {
@@ -783,13 +532,6 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         }
     }
 
-    private void ClearSearch()
-    {
-        _searchText = "";
-        _searchResults.Clear();
-        _railSearch = false;
-    }
-
     private void UpdateSearch()
     {
         _searchResults.Clear();
@@ -863,7 +605,7 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
         return false;
     }
 
-    private void DrawSearchResults()
+    private void DrawSearchResultCards()
     {
         if (_searchResults.Count == 0)
         {
@@ -892,15 +634,14 @@ internal sealed partial class SettingsWindow : RebornFoldWindow
                 SettingsRenderer.DrawNode(r.Node.Node, _root, _tree, _ws, r.WholeNode ? null : r.Fields);
             }
 
-            var page = _pages.Find(p => p.Node == root);
+            var page = _nodePages.GetValueOrDefault(root);
             if (page != null && M3SettingRow.NavigationRow($"##jump_{r.Node.PathText}", Loc.F("Open {0}", page.Label), null, FontAwesomeIcon.ExternalLinkAlt, FontAwesomeIcon.ChevronRight, M3.Scheme.Tertiary))
             {
                 for (var n = r.Node; n != root && n != null; n = n.Parent)
                 {
                     _expanded[n] = true;
                 }
-                _page = page;
-                ClearSearch();
+                ShowPage(page.Id);
                 break;
             }
         }

@@ -165,7 +165,25 @@ sealed class SteamBurst(BossModule module) : Components.SimpleAOEs(module, (uint
 // Xtreme Spectacular “no cast” hits (these appear as event casts).
 // Xtreme Spectacular edge - Proximity AOE so set it to 18 to mark the last safe spot in the 40-width rect.
 sealed class XtremeSpectacularEdge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.XtremeSpectacular2, new AOEShapeRect(50f, 18f));
-sealed class XtremeSpectacularRaidwide(BossModule module) : Components.RaidwideCastsDelay(module, [(uint)AID.XtremeSpectacular2], [(uint)AID.XtremeSpectacular3, (uint)AID.XtremeSpectacular4], 0d);
+sealed class XtremeSpectacularRaidwide(BossModule module) : Components.RaidwideInstant(module, (uint)AID.XtremeSpectacular4, 1.1d, "Raidwide x7")
+{
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.XtremeSpectacular2)
+        {
+            Activation = Module.CastFinishAt(spell, Delay);
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.XtremeSpectacular3)
+        {
+            Activation = WorldState.FutureTime(0.5d);
+        }
+        base.OnEventCast(caster, spell);
+    }
+}
 
 // =========================
 // Module

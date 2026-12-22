@@ -4,7 +4,6 @@
 // however, if some of the players in the mid are dead, some players on the outside will be hit by first wave (up to a total of 12 hits)
 // if there are <= 12 players alive, everyone will be hit by the first wave, and the second wave will never happen
 // so for safety we just show larger radius around everyone
-// TODO: show second wave for players not hit by first wave
 sealed class DiffusiveForceParticleBeam(BossModule module) : Components.UniformStackSpread(module, default, 7f)
 {
     public int NumCasts;
@@ -22,6 +21,11 @@ sealed class DiffusiveForceParticleBeam(BossModule module) : Components.UniformS
         if (spell.Action.ID is (uint)AID.DiffusiveForceParticleBeamAOE1 or (uint)AID.DiffusiveForceParticleBeamAOE2)
         {
             ++NumCasts;
+            if (spell.Action.ID == (uint)AID.DiffusiveForceParticleBeamAOE2)
+            {
+                Spreads.Clear();
+                return;
+            }
             var spreads = CollectionsMarshal.AsSpan(Spreads);
             var len = spreads.Length;
             var id = spell.MainTargetID;
@@ -30,8 +34,17 @@ sealed class DiffusiveForceParticleBeam(BossModule module) : Components.UniformS
                 if (id == spreads[i].Target.InstanceID)
                 {
                     Spreads.RemoveAt(i);
-                    return;
+                    break;
                 }
+            }
+            var remaining = CollectionsMarshal.AsSpan(Spreads);
+            var count = remaining.Length;
+            var act = WorldState.FutureTime(1.6d);
+            for (var i = 0; i < count; ++i)
+            {
+                ref var s = ref remaining[i];
+                s.Radius = 5f;
+                s.Activation = act;
             }
         }
     }

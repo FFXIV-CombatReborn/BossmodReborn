@@ -55,7 +55,7 @@
 
   <ItemGroup>
     <PackageReference Include="DalamudPackager" Version="15.0.0" />
-    <PackageReference Include="RebornMaterial" Version="7.5.8.24" />
+    <PackageReference Include="RebornMaterial" Version="7.5.8.28" />
     <PackageReference Include="TerraFX.Interop.Windows" Version="10.0.28000" />
     <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0">
       <PrivateAssets>all</PrivateAssets>

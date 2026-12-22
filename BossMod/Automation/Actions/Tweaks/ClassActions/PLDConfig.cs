@@ -1,5 +1,6 @@
 ﻿namespace BossMod;
 
+[ConfigKey("actions.pld")]
 [ConfigDisplay(Parent = typeof(ActionTweaksConfig))]
 class PLDConfig : ConfigNode
 {

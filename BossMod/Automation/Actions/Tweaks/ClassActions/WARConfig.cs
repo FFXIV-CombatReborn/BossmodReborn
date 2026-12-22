@@ -1,5 +1,6 @@
 ﻿namespace BossMod;
 
+[ConfigKey("actions.war")]
 [ConfigDisplay(Parent = typeof(ActionTweaksConfig))]
 class WARConfig : ConfigNode
 {

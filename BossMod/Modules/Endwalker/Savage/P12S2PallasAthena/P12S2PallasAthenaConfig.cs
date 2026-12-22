@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Endwalker.Savage.P12S2PallasAthena;
 
+[ConfigKey("encounter.p12s2pallasathena")]
 [ConfigDisplay(Order = 0x1C2, Parent = typeof(EndwalkerConfig))]
 public sealed class P12S2PallasAthenaConfig() : ConfigNode()
 {

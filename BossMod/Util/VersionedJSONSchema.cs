@@ -67,6 +67,32 @@ public sealed class VersionedJSONSchema
         return (json, json.RootElement.GetProperty("payload"));
     }
 
+    public JsonNode ConvertPayload(JsonElement root, FileInfo file, out int version)
+    {
+        version = root.TryGetProperty("version", out var jver) || root.TryGetProperty("Version", out jver) ? jver.GetInt32() : 0;
+        if (version < MinSupportedVersion || version > CurrentVersion)
+        {
+            throw new ArgumentException($"Config file {file.FullName} version {version} is outside the supported range {MinSupportedVersion}-{CurrentVersion}");
+        }
+
+        if (!root.TryGetProperty("payload", out var jpayload) && !root.TryGetProperty("Payload", out jpayload))
+        {
+            throw new ArgumentException($"Config file {file.FullName} does not contain a payload");
+        }
+
+        JsonNode converted = jpayload.ValueKind switch
+        {
+            JsonValueKind.Object => JsonObject.Create(jpayload)!,
+            JsonValueKind.Array => JsonArray.Create(jpayload)!,
+            _ => throw new ArgumentException($"Config file {file.FullName} has unsupported payload type {jpayload.ValueKind}")
+        };
+        for (var i = version - MinSupportedVersion; i < Converters.Count; ++i)
+        {
+            converted = Converters[i](converted, version, file);
+        }
+        return converted;
+    }
+
     public void Save(FileInfo file, Action<Utf8JsonWriter> writePayload)
     {
         using var fstream = new FileStream(file.FullName, FileMode.Create, FileAccess.Write, FileShare.Read);

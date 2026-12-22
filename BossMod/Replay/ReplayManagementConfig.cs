@@ -2,6 +2,7 @@
 
 namespace BossMod;
 
+[ConfigKey("replays")]
 [ConfigDisplay(Name = "Replays", Order = 0)]
 public sealed class ReplayManagementConfig : ConfigNode
 {

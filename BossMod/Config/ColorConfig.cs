@@ -2,6 +2,8 @@
 
 namespace BossMod;
 
+[ConfigKey("colors")]
+[AllowTransparency]
 [ConfigDisplay(Name = "Color scheme", Order = -1)]
 public sealed class ColorConfig : ConfigNode
 {

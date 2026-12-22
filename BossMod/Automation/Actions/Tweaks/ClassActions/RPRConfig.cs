@@ -1,5 +1,6 @@
 ﻿namespace BossMod;
 
+[ConfigKey("actions.rpr")]
 [ConfigDisplay(Parent = typeof(ActionTweaksConfig))]
 class RPRConfig : ConfigNode
 {

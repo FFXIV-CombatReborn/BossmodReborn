@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Endwalker.Savage.P8S2;
 
+[ConfigKey("encounter.p8s2")]
 [ConfigDisplay(Order = 0x182, Parent = typeof(EndwalkerConfig))]
 public sealed class P8S2Config() : ConfigNode()
 {

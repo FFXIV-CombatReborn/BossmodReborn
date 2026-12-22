@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Foray.ForkedTowerMagic.Normal.FTMN4Index;
 
+[ConfigKey("encounter.ftmn4index")]
 [ConfigDisplay(Order = 0x174, Parent = typeof(DawntrailConfig))]
 public sealed class FTMN4IndexConfig : ConfigNode
 {

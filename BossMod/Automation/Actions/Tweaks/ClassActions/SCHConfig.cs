@@ -1,5 +1,6 @@
 ﻿namespace BossMod;
 
+[ConfigKey("actions.sch")]
 [ConfigDisplay(Parent = typeof(ActionTweaksConfig))]
 class SCHConfig : ConfigNode
 {

@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace BossMod;
 
+[ConfigKey("bossmodules")]
 [ConfigDisplay(Name = "Boss modules and radar", Order = 1)]
 public sealed class BossModuleConfig : ConfigNode
 {
@@ -190,9 +191,8 @@ public sealed class BossModuleConfig : ConfigNode
     [PropertyDisplay("Show movement hints in world", tooltip: "Not used very much, but can show you arrows in the game world to indicate where to move for certain mechanics")]
     public bool ShowWorldArrows = false;
 
-    public override void Deserialize(JsonElement j, JsonSerializerOptions ser)
+    public override void ValuesReplaced()
     {
-        base.Deserialize(j, ser);
         _disabledModuleOIDs = null;
         _expansionEnabledStates = null;
         _categoryEnabledStates = null;

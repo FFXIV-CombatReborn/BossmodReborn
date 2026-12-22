@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Savage.M09SVampFatale;
 
+[ConfigKey("encounter.m09svampfatale")]
 [ConfigDisplay(Order = 0x140, Parent = typeof(DawntrailConfig))]
 public sealed class M09SVampFataleConfig : ConfigNode
 {

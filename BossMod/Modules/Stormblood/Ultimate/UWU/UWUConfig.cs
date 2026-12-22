@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Stormblood.Ultimate.UWU;
 
+[ConfigKey("encounter.uwu")]
 [ConfigDisplay(Order = 0x210, Parent = typeof(StormbloodConfig))]
 public sealed class UWUConfig() : ConfigNode()
 {

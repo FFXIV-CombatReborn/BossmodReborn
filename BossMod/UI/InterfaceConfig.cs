@@ -1,9 +1,9 @@
 using Dalamud.Interface;
 using RebornMaterial;
-using System.Text.Json;
 
 namespace BossMod.RebornUI;
 
+[ConfigKey("interface")]
 [ConfigDisplay(Name = "Interface", Order = -2, Tags = ["theme", "accent", "scale", "size", "material", "animation", "motion"])]
 public sealed class InterfaceConfig : ConfigNode, IM3Settings
 {
@@ -47,17 +47,6 @@ public sealed class InterfaceConfig : ConfigNode, IM3Settings
 
     public Dictionary<string, WindowAppearance> WindowAppearances = [];
 
-    public override void Deserialize(JsonElement json, JsonSerializerOptions options)
-    {
-        base.Deserialize(json, options);
-        TextScale = ClampScale(TextScale, 0.75f, 2f);
-        ElementScale = ClampScale(ElementScale, 0.75f, 2f);
-        PaddingScale = ClampScale(PaddingScale, 0.5f, 2f);
-        MotionScale = ClampScale(MotionScale, 0f, 2f);
-        TextContrast = float.IsFinite(TextContrast) ? Math.Clamp(TextContrast, 0f, 1f) : 0f;
-        AccentColor = Color.FromFloat4(AccentColor.ToFloat4() with { W = 1f });
-    }
-
     internal void RestoreWindowAppearance(M3FoldWindow window)
         => RestoreWindowAppearance(UIWindow.WindowId(window.WindowName), window);
 
@@ -99,9 +88,6 @@ public sealed class InterfaceConfig : ConfigNode, IM3Settings
 
         return themeChanged;
     }
-
-    private static float ClampScale(float value, float min, float max)
-        => float.IsFinite(value) ? Math.Clamp(value, min, max) : 1f;
 
     Vector4 IM3Settings.UiAccentColor
     {

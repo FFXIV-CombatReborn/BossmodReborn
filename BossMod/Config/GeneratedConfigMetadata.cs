@@ -2,7 +2,8 @@ namespace BossMod;
 
 internal sealed class ConfigFieldMetadata(string name, Type fieldType, bool serializable, Func<ConfigNode, object?> getter,
     Action<ConfigNode, object?> setter, SectionStartAttribute? sectionStart, PropertyDisplayAttribute? display, PropertyComboAttribute? combo,
-    PropertySliderAttribute? slider, PropertyStringOrderAttribute? stringOrder, GroupDetailsAttribute? group, GroupPresetAttribute[] groupPresets, bool radio)
+    PropertySliderAttribute? slider, PropertyStringOrderAttribute? stringOrder, GroupDetailsAttribute? group, GroupPresetAttribute[] groupPresets, bool radio,
+    FormerKeysAttribute? formerKeys, bool allowTransparency)
 {
     public readonly string Name = name;
     public readonly Type FieldType = fieldType;
@@ -17,14 +18,19 @@ internal sealed class ConfigFieldMetadata(string name, Type fieldType, bool seri
     public readonly GroupDetailsAttribute? Group = group;
     public readonly GroupPresetAttribute[] GroupPresets = groupPresets;
     public readonly bool Radio = radio;
+    public readonly string[] FormerKeys = formerKeys?.Keys ?? [];
+    public readonly bool AllowTransparency = allowTransparency;
 }
 
 internal sealed class ConfigTypeMetadata
 {
-    public ConfigTypeMetadata(Type type, ConfigDisplayAttribute? display, ConfigFieldMetadata[] fields)
+    public ConfigTypeMetadata(Type type, ConfigDisplayAttribute? display, ConfigKeyAttribute? key, ConfigFieldMetadata[] fields)
     {
         Type = type;
         Display = display;
+        Key = key?.Key ?? type.FullName ?? type.Name;
+        Version = Math.Max(1, key?.Version ?? 1);
+        Retired = key?.Retired ?? [];
         Fields = fields;
 
         var len = fields.Length;
@@ -68,6 +74,9 @@ internal sealed class ConfigTypeMetadata
 
     public Type Type;
     public ConfigDisplayAttribute? Display;
+    public string Key;
+    public int Version;
+    public string[] Retired;
     public ConfigFieldMetadata[] Fields;
     public ConfigFieldMetadata[] SerializableFields;
     public ConfigFieldMetadata[] DisplayFields;

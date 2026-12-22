@@ -5,14 +5,16 @@ sealed class Ch01CloudOfDarknessStates : StateMachineBuilder
     public Ch01CloudOfDarknessStates(BossModule module) : base(module)
     {
         DeathPhase(default, SinglePhase)
-            .ActivateOnEnter<ArenaChanges>();
+            .ActivateOnEnter<ArenaChanges>()
+            .ActivateOnEnter<Raidwides>()
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)
     {
         BladeOfDarkness(id, 6.2f);
         BladeOfDarkness(id + 0x10000u, 4.4f);
-        DelugeOfDarkness1(id + 0x20000u, 4.5f, true);
+        DelugeOfDarkness1(id + 0x20000u, 1.4f, true);
 
         // note: flare starts casting ~1.9s before first criss-cross, aero/death ~3.2s after
         ComponentCondition<RazingVolleyParticleBeam>(id + 0x30000, 4f, static comp => comp.Casters.Count > 0);
@@ -87,7 +89,8 @@ sealed class Ch01CloudOfDarknessStates : StateMachineBuilder
         FeintParticleBeamThirdActOfDarkness(id + 0x130000u, 3.1f); // note: 2.5s after act of darkness resolves, outer ring becomes normal
         GhastlyGloom(id + 0x140000u, 11.4f);
         PhaserChaosCondensedDiffusiveForceParticleBeam(id + 0x150000u, 3.3f);
-        FloodOfDarknessAdds(id + 0x160000u, 2.9f);
+        FloodOfDarknessAdds(id + 0x160000u, 2.9f)
+            .DeactivateOnExit<DiffusiveForceParticleBeam>();
         FloodOfDarkness2(id + 0x170000u, 8.6f);
     }
 
@@ -298,13 +301,13 @@ sealed class Ch01CloudOfDarknessStates : StateMachineBuilder
             .DeactivateOnExit<EvilSeedVoidzone>()
             .DeactivateOnExit<ThornyVine>();
         Condition(id + 0x3010u, 0.8f, () => Module.FindComponent<ChaosCondensedParticleBeam>()?.NumCasts > 0 || Module.FindComponent<DiffusiveForceParticleBeam>()?.NumCasts > 0, "Spread/line stacks")
-            .DeactivateOnExit<ChaosCondensedParticleBeam>()
-            .DeactivateOnExit<DiffusiveForceParticleBeam>(); // TODO: show second wave ...
+            .DeactivateOnExit<ChaosCondensedParticleBeam>();
     }
 
     private void ActivePivotParticleBeam(uint id, float delay)
     {
-        CastStartMulti(id, [AID.ActivePivotParticleBeamCW, AID.ActivePivotParticleBeamCCW], delay);
+        CastStartMulti(id, [AID.ActivePivotParticleBeamCW, AID.ActivePivotParticleBeamCCW], delay)
+            .DeactivateOnExit<DiffusiveForceParticleBeam>();
         ComponentCondition<Phaser>(id + 1u, 0.8f, static comp => comp.Casters.Count > 0)
             .ActivateOnEnter<ActivePivotParticleBeam>()
             .ActivateOnEnter<Phaser>();
@@ -377,8 +380,7 @@ sealed class Ch01CloudOfDarknessStates : StateMachineBuilder
             .DeactivateOnExit<Phaser>();
         CastEnd(id + 0x13u, 6f);
         Condition(id + 0x20u, 0.8f, () => Module.FindComponent<ChaosCondensedParticleBeam>()?.NumCasts > 0 || Module.FindComponent<DiffusiveForceParticleBeam>()?.NumCasts > 0, "Spread/line stacks")
-            .DeactivateOnExit<ChaosCondensedParticleBeam>()
-            .DeactivateOnExit<DiffusiveForceParticleBeam>(); // TODO: show second wave ...
+            .DeactivateOnExit<ChaosCondensedParticleBeam>();
     }
 
     private void FloodOfDarkness2(uint id, float delay)

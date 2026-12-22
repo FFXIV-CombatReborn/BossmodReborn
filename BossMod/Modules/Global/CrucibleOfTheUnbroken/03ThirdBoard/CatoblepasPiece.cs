@@ -408,6 +408,7 @@ public sealed class CatoblepasPiece(WorldState ws, Actor primary) : BossModule(w
     public override string[] PrePullHints => _prePullHints;
 }
 
+[ConfigKey("encounter.catoblepaspiece")]
 [ConfigDisplay(Order = 0x10, Parent = typeof(GlobalConfig))]
 public sealed class CatoblepasPieceConfig : ConfigNode
 {

@@ -103,6 +103,7 @@ public enum ReplayOpCode : byte
     NetworkLegacyIDScramble = 96,
     NetworkIDScramble = 97,
     NetworkServerIPC = 98,
+    PartyAllianceIndex = 99,
     FourCCEscape = 255,
 }
 
@@ -211,6 +212,7 @@ public static class ReplayBinaryCodec
         Register(ReplayOpCode.PartyLeaveLegacy, "PAR-"u8);
         Register(ReplayOpCode.PartyModLegacy, "PAR!"u8);
         Register(ReplayOpCode.PartyLimitBreak, "LB  "u8);
+        Register(ReplayOpCode.PartyAllianceIndex, "PALI"u8);
         Register(ReplayOpCode.ClientActionRequest, "CLAR"u8);
         Register(ReplayOpCode.ClientActionReject, "CLRJ"u8);
         Register(ReplayOpCode.ClientCountdownAdd, "CDN+"u8);

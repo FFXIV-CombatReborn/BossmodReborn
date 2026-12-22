@@ -3,34 +3,35 @@ namespace BossMod.Dawntrail.Raid.M12NLindwurm;
 
 sealed class CruelCoil(BossModule module) : Components.GenericAOEs(module, warningText: "Run out of snek!")
 {
-    // 1st time does skinsplitter x4 then cruel coil
-    // 2nd time around same except only 3 skinsplitter
-    // has mapeffect for 0x02 to 0x0A, with state 0x00010001 and 0x00040004
-    // 0x0A 0x00010001 is a "reset", maybe boss still spinning around
-    // 0x02-0x09 0x00010001 is the exit, with 0x03 = SE, 0x05 = SW, 0x07 = NW, 0x09 = NE?
-    // exit in normal mode is the direction that boss is facing
-    // mapeffects don't fire on the 1st skinsplitter after succ, only subsequent ones
-    // coils have 13f radius; make 13f AOE, diff a 12.9f ring in the middle with small connecting platform to rest of arena for pathfinding
-
     private bool _active;
     private readonly AOEShapeCircle circle = new(13f);
-    private AOEInstance[] _aoe = [];
+    private readonly AOEShapeDonut donut = new(9f, 13.5f);
+    private readonly List<AOEInstance> _aoes = new(2);
+    private int _numSkinsplitterHits;
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        if (_aoe.Length != 0)
+        var aoes = CollectionsMarshal.AsSpan(_aoes);
+        if (aoes.Length != 0)
         {
-            ref var aoe = ref _aoe[0];
-            aoe.Risky = _active;
+            aoes[0].Risky = _active;
         }
-        return _aoe;
+        return aoes;
+    }
+
+    public override void Update()
+    {
+        if (_aoes.Count > 1 && _aoes[1].Activation.AddSeconds(0.7d) < WorldState.CurrentTime)
+        {
+            _aoes.RemoveAt(1);
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID == (uint)AID.ConstrictorVisual3)
+        if (spell.Action.ID == (uint)AID.ConstrictorVisual3 && _aoes.Count == 0)
         {
-            _aoe = [new(circle, Arena.Center.Quantized(), activation: Module.CastFinishAt(spell), risky: false)];
+            _aoes.Add(new(circle, Arena.Center.Quantized(), activation: Module.CastFinishAt(spell), risky: false));
         }
     }
 
@@ -38,52 +39,56 @@ sealed class CruelCoil(BossModule module) : Components.GenericAOEs(module, warni
     {
         if (status.ID == (uint)SID.Bind)
         {
-            UpdateArena();
+            UpdateArena(default, false);
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        var id = spell.Action.ID;
-        if (id == (uint)AID.SkinsplitterVisual)
+        switch (spell.Action.ID)
         {
-            _active = false;
-            UpdateArena();
-        }
-        else if (id == (uint)AID.Constrictor)
-        {
-            _active = false;
-            _aoe = [];
-            Arena.Bounds = new ArenaBoundsRect(20f, 15f);
-        }
-    }
-
-    public override void OnMapEffect(byte index, uint state)
-    {
-        if (index == 0x0A)
-        {
-            _active = state != 0x00010001u;
-        }
-        else if (index is >= 0x02 and <= 0x09)
-        {
-            // state 0x00010001 is "open" section, or "reset" if 0x0A
-            // 0x09 = NW, 0x07 = SW, 0x05 = SE, 0x03 = NE
-            // N would be start at 0x02
-            if (state == 0x00010001)
-            {
+            case (uint)AID.SkinsplitterVisual:
                 _active = true;
-                if (_aoe.Length != 0)
+                _numSkinsplitterHits = 0;
+                var center = Arena.Center.Quantized();
+                var gapClose = WorldState.FutureTime(5d);
+                if (_aoes.Count == 0)
                 {
-                    _aoe[0].Activation = WorldState.FutureTime(3.4d);
+                    _aoes.Add(new(circle, center, activation: gapClose));
                 }
-                UpdateArena(index);
-            }
+                else
+                {
+                    _aoes.Ref(0).Activation = gapClose;
+                }
+                if (_aoes.Count == 1)
+                {
+                    _aoes.Add(new(donut, center, activation: WorldState.FutureTime(0.5d)));
+                }
+                UpdateArena(caster.Rotation + 90f.Degrees(), true);
+                break;
+            case (uint)AID.Skinsplitter:
+                if (_aoes.Count > 1)
+                {
+                    if (++_numSkinsplitterHits >= 2)
+                    {
+                        _aoes.RemoveAt(1);
+                    }
+                    else
+                    {
+                        _aoes.Ref(1).Activation = WorldState.FutureTime(0.6d);
+                    }
+                }
+                break;
+            case (uint)AID.Constrictor:
+                _active = false;
+                _aoes.Clear();
+                Arena.Bounds = new ArenaBoundsRect(20f, 15f);
+                break;
         }
     }
 
-    private void UpdateArena(int state = 0)
+    private void UpdateArena(Angle gapDir, bool open)
     {
-        var centerDir = (state == 0 ? 0f : (state - 0x02) * -45f).Degrees();
-        Arena.Bounds = new ArenaBoundsCustom([new Rectangle(Arena.Center, 20f, 15f)], [new DonutSegmentV(Arena.Center, 9.5f, 13.5f, centerDir, (state == 0 ? 180f : 160f).Degrees(), 128)]);
+        Arena.Bounds = new ArenaBoundsCustom([new Rectangle(Arena.Center, 20f, 15f)], [new DonutSegmentV(Arena.Center, 9.5f, 13.5f, gapDir + 180f.Degrees(), (open ? 160f : 180f).Degrees(), 128)]);
     }
 }

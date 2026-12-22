@@ -2,6 +2,7 @@
 
 namespace BossMod;
 
+[ConfigKey("actions.tweaks")]
 [ConfigDisplay(Name = "Action tweaks", Order = 4)]
 public sealed class ActionTweaksConfig : ConfigNode
 {

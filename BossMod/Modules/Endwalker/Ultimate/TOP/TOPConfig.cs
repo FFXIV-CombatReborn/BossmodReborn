@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Endwalker.Ultimate.TOP;
 
+[ConfigKey("encounter.top")]
 [ConfigDisplay(Order = 0x210, Parent = typeof(EndwalkerConfig))]
 public sealed class TOPConfig() : ConfigNode()
 {

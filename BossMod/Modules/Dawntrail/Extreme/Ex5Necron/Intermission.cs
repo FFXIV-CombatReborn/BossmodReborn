@@ -24,6 +24,46 @@ sealed class ChillingFingers(BossModule module) : Components.BaitAwayCast(module
 {
     public override bool KeepOnPhaseChange => true;
 }
+sealed class NecroticPulse(BossModule module) : Components.GenericAOEs(module, (uint)AID.NecroticPulse)
+{
+    private readonly List<AOEInstance> _aoes = [];
+    public override bool KeepOnPhaseChange => true;
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
+
+    public override void OnActorCreated(Actor actor)
+    {
+        if (actor.OID == (uint)OID.IcyHands6)
+        {
+            _aoes.Add(new(ChokingGrasp.Rect, actor.Position.Quantized(), actor.Rotation, WorldState.FutureTime(4.8d), actorID: actor.InstanceID));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.NecroticPulse)
+        {
+            ++NumCasts;
+            Remove(caster.InstanceID);
+        }
+    }
+
+    public override void OnActorDestroyed(Actor actor) => Remove(actor.InstanceID);
+
+    private void Remove(ulong id)
+    {
+        var count = _aoes.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            if (_aoes[i].ActorID == id)
+            {
+                _aoes.RemoveAt(i);
+                return;
+            }
+        }
+    }
+}
+
 sealed class ChokingGrasp3(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ChokingGraspAOE3, ChokingGrasp.Rect)
 {
     public override bool KeepOnPhaseChange => true;

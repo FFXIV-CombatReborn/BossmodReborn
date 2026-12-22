@@ -101,8 +101,10 @@ sealed class GrandEntrance(BossModule module) : Components.SimpleAOEGroups(modul
 sealed class VisceralBurst(BossModule module) : Components.BaitAwayIcon(module, 6f, (uint)IconID.TankBait, (uint)AID.VisceralBurst, 5.1d, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 sealed class MindlessFlesh(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.MindlessFlesh1, (uint)AID.MindlessFlesh2, (uint)AID.MindlessFlesh3, (uint)AID.MindlessFlesh4, (uint)AID.MindlessFlesh5], new AOEShapeRect(30f, 4f), 2, 2);
 
-sealed class MindlessFleshBig(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MindlessFleshBig, new AOEShapeRect(30f, 17.5f), riskyWithSecondsLeft: 9d)
+sealed class MindlessFleshBig(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MindlessFleshBig, new AOEShapeRect(30f, 17.5f))
 {
+    private readonly MindlessFlesh _lanes = module.FindComponent<MindlessFlesh>()!;
+
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         var count = Casters.Count;
@@ -112,11 +114,23 @@ sealed class MindlessFleshBig(BossModule module) : Components.SimpleAOEs(module,
         }
 
         var aoes = CollectionsMarshal.AsSpan(Casters);
-        if (aoes[0].Activation.AddSeconds(-9d) < WorldState.CurrentTime)
+        ref var big = ref aoes[0];
+        if (big.Activation.AddSeconds(-9d) < WorldState.CurrentTime)
         {
             return aoes;
         }
-        return [];
+
+        var lanes = CollectionsMarshal.AsSpan(_lanes.Casters);
+        var len = lanes.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref var lane = ref lanes[i];
+            if (!big.Check(lane.Origin + 5f * lane.Rotation.ToDirection()))
+            {
+                return [];
+            }
+        }
+        return aoes;
     }
 }
 

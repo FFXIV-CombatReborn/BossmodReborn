@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Extreme.Ex3QueenEternal;
 
+[ConfigKey("encounter.ex3queeneternal")]
 [ConfigDisplay(Order = 0x010, Parent = typeof(DawntrailConfig))]
 sealed class Ex3QueenEternalConfig() : ConfigNode()
 {

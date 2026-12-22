@@ -45,6 +45,7 @@ public sealed class PartyState
     public Actor? this[int slot] => (slot >= 0 && slot < _actors.Length) ? _actors[slot] : null; // bounds-checking accessor
     public Actor? Player() => this[PlayerSlot];
 
+    public int AllianceIndex = -1;
     public int LimitBreakCur;
     public int LimitBreakMax = 10000;
 
@@ -254,7 +255,7 @@ public sealed class PartyState
     public List<WorldState.Operation> CompareToInitial()
     {
         var length = Members.Length;
-        List<WorldState.Operation> ops = [with(length + 1)];
+        List<WorldState.Operation> ops = [with(length + 2)];
         for (var i = 0; i < length; ++i)
         {
             ref var m = ref Members[i];
@@ -266,6 +267,10 @@ public sealed class PartyState
         if (LimitBreakCur != 0 || LimitBreakMax != 10000)
         {
             ops.Add(new OpLimitBreakChange(LimitBreakCur, LimitBreakMax));
+        }
+        if (AllianceIndex >= 0)
+        {
+            ops.Add(new OpAllianceIndex(AllianceIndex));
         }
         return ops;
     }
@@ -314,5 +319,18 @@ public sealed class PartyState
             ws.Party.LimitBreakChanged.Fire(this);
         }
         public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("LB  "u8).Emit(Cur).Emit(Max);
+    }
+
+    public Event<OpAllianceIndex> AllianceIndexChanged = new();
+    public sealed class OpAllianceIndex(int index) : WorldState.Operation
+    {
+        public readonly int Index = index;
+
+        protected override void Exec(WorldState ws)
+        {
+            ws.Party.AllianceIndex = Index;
+            ws.Party.AllianceIndexChanged.Fire(this);
+        }
+        public override void Write(ReplayRecorder.Output output) => output.EmitFourCC("PALI"u8).Emit(Index);
     }
 }

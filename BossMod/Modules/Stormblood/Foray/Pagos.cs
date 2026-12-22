@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Stormblood.Foray.Pagos;
 
+[ConfigKey("foray.pagos")]
 [ConfigDisplay(Name = "Pagos", Parent = typeof(EurekaConfig))]
 public class PagosConfig : ConfigNode
 {

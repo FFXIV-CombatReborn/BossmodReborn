@@ -183,6 +183,12 @@ sealed partial class WorldStateGameSync
 
             UpdatePartySlot(i, BuildPartyMember(member));
         }
+
+        var allianceIndex = isNormalAlliance && group->GetAllianceGroupIndexBySlot(0) is < 3 and var index ? index : -1;
+        if (_ws.Party.AllianceIndex != allianceIndex)
+        {
+            _ws.Execute(new PartyState.OpAllianceIndex(allianceIndex));
+        }
     }
 
     private void UpdatePartyNPCs()

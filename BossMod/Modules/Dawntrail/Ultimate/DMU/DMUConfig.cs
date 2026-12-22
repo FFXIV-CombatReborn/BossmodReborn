@@ -1,5 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Ultimate.DMU;
 
+[ConfigKey("encounter.dmu")]
 [ConfigDisplay(Order = 0x400, Parent = typeof(DawntrailConfig))]
 public sealed class DMUConfig : ConfigNode
 {

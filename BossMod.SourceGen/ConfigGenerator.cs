@@ -22,6 +22,9 @@ public sealed class ConfigGenerator : IIncrementalGenerator
     private const string GroupDetailsMetadataName = "BossMod.GroupDetailsAttribute";
     private const string GroupPresetMetadataName = "BossMod.GroupPresetAttribute";
     private const string JsonIgnoreMetadataName = "System.Text.Json.Serialization.JsonIgnoreAttribute";
+    private const string ConfigKeyMetadataName = "BossMod.ConfigKeyAttribute";
+    private const string FormerKeysMetadataName = "BossMod.FormerKeysAttribute";
+    private const string AllowTransparencyMetadataName = "BossMod.AllowTransparencyAttribute";
 
     private static readonly DiagnosticDescriptor MissingSymbol = new(
         "BMSG200", "Config source generation could not start", "Required symbol '{0}' was not found",
@@ -160,6 +163,18 @@ public sealed class ConfigGenerator : IIncrementalGenerator
         {
             result |= 1 << 9;
         }
+        if (compilation.GetTypeByMetadataName(ConfigKeyMetadataName) == null)
+        {
+            result |= 1 << 10;
+        }
+        if (compilation.GetTypeByMetadataName(FormerKeysMetadataName) == null)
+        {
+            result |= 1 << 11;
+        }
+        if (compilation.GetTypeByMetadataName(AllowTransparencyMetadataName) == null)
+        {
+            result |= 1 << 12;
+        }
         return result;
     }
 
@@ -204,6 +219,18 @@ public sealed class ConfigGenerator : IIncrementalGenerator
         if ((missing & (1 << 9)) != 0)
         {
             context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, SectionStartMetadataName));
+        }
+        if ((missing & (1 << 10)) != 0)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, ConfigKeyMetadataName));
+        }
+        if ((missing & (1 << 11)) != 0)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, FormerKeysMetadataName));
+        }
+        if ((missing & (1 << 12)) != 0)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, AllowTransparencyMetadataName));
         }
     }
 
@@ -251,7 +278,7 @@ public sealed class ConfigGenerator : IIncrementalGenerator
     {
         var typeName = config.TypeName;
         sb.Append("        metadata.Add(typeof(").Append(typeName).Append("), new ConfigTypeMetadata(typeof(").Append(typeName).Append("), ")
-            .Append(config.DisplayExpression).AppendLine(", new ConfigFieldMetadata[]");
+            .Append(config.DisplayExpression).Append(", ").Append(config.KeyExpression).AppendLine(", new ConfigFieldMetadata[]");
         sb.AppendLine("        {");
         var fields = config.Fields;
         var len = fields.Length;
@@ -268,7 +295,9 @@ public sealed class ConfigGenerator : IIncrementalGenerator
                 .Append(field.PropertyStringOrderExpression).Append(", ")
                 .Append(field.GroupDetailsExpression).Append(", ")
                 .Append(field.PresetArrayExpression).Append(", ")
-                .Append(field.Radio ? "true" : "false").AppendLine("),");
+                .Append(field.Radio ? "true" : "false").Append(", ")
+                .Append(field.FormerKeysExpression).Append(", ")
+                .Append(field.AllowTransparency ? "true" : "false").AppendLine("),");
         }
         sb.AppendLine("        }));");
     }
@@ -386,16 +415,18 @@ public sealed class ConfigGenerator : IIncrementalGenerator
 
     private sealed class ConfigSnapshot : IEquatable<ConfigSnapshot>
     {
-        private ConfigSnapshot(string typeName, string displayExpression, ConfigFieldSnapshot[] fields, ConfigError? typeError)
+        private ConfigSnapshot(string typeName, string displayExpression, string keyExpression, ConfigFieldSnapshot[] fields, ConfigError? typeError)
         {
             TypeName = typeName;
             DisplayExpression = displayExpression;
+            KeyExpression = keyExpression;
             Fields = fields;
             TypeError = typeError;
         }
 
         public readonly string TypeName;
         public readonly string DisplayExpression;
+        public readonly string KeyExpression;
         public readonly ConfigFieldSnapshot[] Fields;
         public readonly ConfigError? TypeError;
 
@@ -408,6 +439,14 @@ public sealed class ConfigGenerator : IIncrementalGenerator
                 typeError = new ConfigError(DiagnosticLocation.From(SourceGenUtilities.FirstSourceLocation(type)), "the type is inaccessible or contains unbound generic parameters");
             }
 
+            var keyAttribute = SourceGenUtilities.Attribute(type.GetAttributes(), ConfigKeyMetadataName);
+            if (typeError == null && keyAttribute == null)
+            {
+                typeError = new ConfigError(DiagnosticLocation.From(SourceGenUtilities.FirstSourceLocation(type)), "every config node needs a [ConfigKey(\"lowercase.key\")] attribute with a fixed key");
+            }
+
+            var typeTransparency = SourceGenUtilities.Attribute(type.GetAttributes(), AllowTransparencyMetadataName) != null;
+
             var fields = new List<ConfigFieldSnapshot>();
             for (var current = type; current != null && !SourceGenUtilities.HasMetadataName(current, ConfigNodeMetadataName); current = current.BaseType)
             {
@@ -419,18 +458,18 @@ public sealed class ConfigGenerator : IIncrementalGenerator
                     {
                         continue;
                     }
-                    fields.Add(ConfigFieldSnapshot.Create(field));
+                    fields.Add(ConfigFieldSnapshot.Create(field, typeTransparency));
                 }
             }
 
-            return new ConfigSnapshot(typeName, AttributeExpression(SourceGenUtilities.Attribute(type.GetAttributes(), ConfigDisplayMetadataName)), [.. fields], typeError);
+            return new ConfigSnapshot(typeName, AttributeExpression(SourceGenUtilities.Attribute(type.GetAttributes(), ConfigDisplayMetadataName)), AttributeExpression(keyAttribute), [.. fields], typeError);
         }
 
-        public ConfigSnapshot WithFields(ConfigFieldSnapshot[] fields) => new(TypeName, DisplayExpression, fields, TypeError);
+        public ConfigSnapshot WithFields(ConfigFieldSnapshot[] fields) => new(TypeName, DisplayExpression, KeyExpression, fields, TypeError);
 
         public bool Equals(ConfigSnapshot? other)
         {
-            if (other == null || TypeName != other.TypeName || DisplayExpression != other.DisplayExpression || !Equals(TypeError, other.TypeError) || Fields.Length != other.Fields.Length)
+            if (other == null || TypeName != other.TypeName || DisplayExpression != other.DisplayExpression || KeyExpression != other.KeyExpression || !Equals(TypeError, other.TypeError) || Fields.Length != other.Fields.Length)
             {
                 return false;
             }
@@ -450,6 +489,7 @@ public sealed class ConfigGenerator : IIncrementalGenerator
         {
             var hash = StringComparer.Ordinal.GetHashCode(TypeName);
             hash = hash * 31 + StringComparer.Ordinal.GetHashCode(DisplayExpression);
+            hash = hash * 31 + StringComparer.Ordinal.GetHashCode(KeyExpression);
             hash = hash * 31 + (TypeError?.GetHashCode() ?? 0);
             var len = Fields.Length;
             for (var i = 0; i < len; ++i)
@@ -464,7 +504,7 @@ public sealed class ConfigGenerator : IIncrementalGenerator
     {
         private ConfigFieldSnapshot(string name, string escapedName, string typeName, bool serializable, string sectionStartExpression, string propertyDisplayExpression,
             string propertyComboExpression, string propertySliderExpression, string propertyStringOrderExpression, string groupDetailsExpression,
-            string presetArrayExpression, bool radio, string sourceTreeKey, int sourceSpanStart, ConfigError? error)
+            string presetArrayExpression, bool radio, string formerKeysExpression, bool allowTransparency, string sourceTreeKey, int sourceSpanStart, ConfigError? error)
         {
             Name = name;
             EscapedName = escapedName;
@@ -478,6 +518,8 @@ public sealed class ConfigGenerator : IIncrementalGenerator
             GroupDetailsExpression = groupDetailsExpression;
             PresetArrayExpression = presetArrayExpression;
             Radio = radio;
+            FormerKeysExpression = formerKeysExpression;
+            AllowTransparency = allowTransparency;
             SourceTreeKey = sourceTreeKey;
             SourceSpanStart = sourceSpanStart;
             Error = error;
@@ -495,11 +537,13 @@ public sealed class ConfigGenerator : IIncrementalGenerator
         public readonly string GroupDetailsExpression;
         public readonly string PresetArrayExpression;
         public readonly bool Radio;
+        public readonly string FormerKeysExpression;
+        public readonly bool AllowTransparency;
         public readonly string SourceTreeKey;
         public readonly int SourceSpanStart;
         public readonly ConfigError? Error;
 
-        public static ConfigFieldSnapshot Create(IFieldSymbol field)
+        public static ConfigFieldSnapshot Create(IFieldSymbol field, bool typeTransparency)
         {
             var attributes = field.GetAttributes();
             ConfigError? error = null;
@@ -526,6 +570,8 @@ public sealed class ConfigGenerator : IIncrementalGenerator
                 AttributeExpression(SourceGenUtilities.Attribute(attributes, GroupDetailsMetadataName)),
                 PresetArrayExpression(attributes),
                 SourceGenUtilities.Attribute(attributes, PropertyRadioMetadataName) != null,
+                AttributeExpression(SourceGenUtilities.Attribute(attributes, FormerKeysMetadataName)),
+                typeTransparency || SourceGenUtilities.Attribute(attributes, AllowTransparencyMetadataName) != null,
                 location?.SourceTree is { } tree ? SourceGenUtilities.SourceTreeKey(tree) : string.Empty,
                 location?.IsInSource == true ? location.SourceSpan.Start : int.MaxValue,
                 error);
@@ -536,6 +582,7 @@ public sealed class ConfigGenerator : IIncrementalGenerator
                 && SectionStartExpression == other.SectionStartExpression && PropertyDisplayExpression == other.PropertyDisplayExpression && PropertyComboExpression == other.PropertyComboExpression
                 && PropertySliderExpression == other.PropertySliderExpression && PropertyStringOrderExpression == other.PropertyStringOrderExpression
                 && GroupDetailsExpression == other.GroupDetailsExpression && PresetArrayExpression == other.PresetArrayExpression && Radio == other.Radio
+                && FormerKeysExpression == other.FormerKeysExpression && AllowTransparency == other.AllowTransparency
                 && SourceTreeKey == other.SourceTreeKey && SourceSpanStart == other.SourceSpanStart && Equals(Error, other.Error);
 
         public override bool Equals(object? obj) => obj is ConfigFieldSnapshot other && Equals(other);
@@ -552,6 +599,8 @@ public sealed class ConfigGenerator : IIncrementalGenerator
             hash = hash * 31 + StringComparer.Ordinal.GetHashCode(GroupDetailsExpression);
             hash = hash * 31 + StringComparer.Ordinal.GetHashCode(PresetArrayExpression);
             hash = hash * 31 + Radio.GetHashCode();
+            hash = hash * 31 + StringComparer.Ordinal.GetHashCode(FormerKeysExpression);
+            hash = hash * 31 + AllowTransparency.GetHashCode();
             hash = hash * 31 + StringComparer.Ordinal.GetHashCode(SourceTreeKey);
             hash = hash * 31 + SourceSpanStart;
             hash = hash * 31 + (Error?.GetHashCode() ?? 0);

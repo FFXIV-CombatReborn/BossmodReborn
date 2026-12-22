@@ -1,5 +1,6 @@
 namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
 
+[ConfigKey("encounter.m12s2lindwurm")]
 [ConfigDisplay(Order = 0x160, Parent = typeof(DawntrailConfig))]
 public sealed class M12S2LindwurmConfig : ConfigNode
 {

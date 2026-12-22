@@ -3,6 +3,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace BossMod.Stormblood.Ultimate.UCOB;
 
+[ConfigKey("encounter.ucob")]
 [ConfigDisplay(Order = 0x200, Parent = typeof(StormbloodConfig))]
 public sealed class UCOBConfig() : ConfigNode()
 {
