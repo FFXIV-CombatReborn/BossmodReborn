@@ -63,7 +63,7 @@ public abstract class StrictStackSpread(BossModule module, bool raidwideOnResolv
                 for (var j = 0; j < party.Length; ++j)
                 {
                     var p = party[j].Item2;
-                    if (p != actor && !IsSpreadTarget(p))
+                    if (p != actor && (AllowPetTargets || p.Type != ActorType.Pet) && !IsSpreadTarget(p))
                     {
                         hints.AddForbiddenZone(new SDCircle(p.Position, radius), spread.Activation, tag);
                     }

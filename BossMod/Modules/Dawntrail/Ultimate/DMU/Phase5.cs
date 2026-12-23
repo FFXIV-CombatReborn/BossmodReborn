@@ -1,12 +1,13 @@
 ﻿namespace BossMod.Dawntrail.Ultimate.DMU;
 
-sealed class UltimaRepeater(BossModule module) : Components.RaidwideCast(module, (uint)AID.UltimaRepeaterCast)
+sealed class UltimaRepeater(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.UltimaRepeaterCast, (uint)AID.UltimaRepeaterRaidwide, 1.1d)
 {
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID == (uint)AID.UltimaRepeaterRaidwide)
+        if (spell.Action.ID == WatchedAction)
         {
             ++NumCasts;
+            Activation = NumCasts < 4 ? WorldState.FutureTime(0.7d) : default;
         }
     }
 }
@@ -16,6 +17,7 @@ sealed class FellForces(DMU module) : Components.GenericBaitStack(module)
     public bool active = false;
     private bool setup = false;
     public int expectedCasts = 9;
+    public double firstHitDelay = 4.65d;
     private readonly Actor boss = module.KefkaP5()!;
     private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
 
@@ -74,6 +76,14 @@ sealed class FellForces(DMU module) : Components.GenericBaitStack(module)
             {
                 CurrentBaits.Clear();
             }
+
+            var activation = WorldState.FutureTime(3.1d);
+            var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+            var len = baits.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                baits[i].Activation = activation;
+            }
         }
     }
 
@@ -85,6 +95,7 @@ sealed class FellForces(DMU module) : Components.GenericBaitStack(module)
         BitMask allowedDDs = default;
 
         var len = party.Length;
+        var activation = WorldState.FutureTime(firstHitDelay);
         for (var i = 0; i < len; ++i)
         {
             ref var p = ref party[i];
@@ -121,7 +132,7 @@ sealed class FellForces(DMU module) : Components.GenericBaitStack(module)
             {
                 if (!addedTank)
                 {
-                    CurrentBaits.Add(new(p, boss, new AOEShapeCircle(3f), forbidden: ~allowedTanks));
+                    CurrentBaits.Add(new(p, boss, new AOEShapeCircle(3f), activation, ~allowedTanks));
                     addedTank = true;
                 }
             }
@@ -129,7 +140,7 @@ sealed class FellForces(DMU module) : Components.GenericBaitStack(module)
             {
                 if (!addedHealer)
                 {
-                    CurrentBaits.Add(new(p, boss, new AOEShapeCircle(5f), forbidden: ~allowedHealers));
+                    CurrentBaits.Add(new(p, boss, new AOEShapeCircle(5f), activation, ~allowedHealers));
                     addedHealer = true;
                 }
             }
@@ -137,7 +148,7 @@ sealed class FellForces(DMU module) : Components.GenericBaitStack(module)
             {
                 if (!addedDD)
                 {
-                    CurrentBaits.Add(new(p, boss, new AOEShapeCircle(5f), forbidden: ~allowedDDs));
+                    CurrentBaits.Add(new(p, boss, new AOEShapeCircle(5f), activation, ~allowedDDs));
                     addedDD = true;
                 }
             }
@@ -169,8 +180,8 @@ sealed class ChaoticFlood(BossModule module) : Components.SimpleAOEs(module, (ui
     {
         if (spell.Action.ID == (uint)AID.ChaoticFloodAOEDisplay)
         {
-            aoes.Add(new(new AOEShapeRect(20.0f, 5.0f, 20.0f), caster.Position, caster.Rotation, actorID: caster.InstanceID));
-            aoesHints.Add(new(new AOEShapeRect(20.0f, 5.0f, 20.0f), caster.Position, caster.Rotation, color: Colors.Enemy, actorID: caster.InstanceID));
+            aoes.Add(new(new AOEShapeRect(20.0f, 5.0f, 20.0f), caster.Position, caster.Rotation, WorldState.FutureTime(6.05d), actorID: caster.InstanceID));
+            aoesHints.Add(new(new AOEShapeRect(20.0f, 5.0f, 20.0f), caster.Position, caster.Rotation, WorldState.FutureTime(6.05d), Colors.Enemy, false, caster.InstanceID));
         }
     }
 
@@ -298,7 +309,7 @@ sealed class ChaoticFloodStack(BossModule module) : Components.GenericStackSprea
             {
                 return;
             }
-            Stacks.Add(new(target, 6.0f, 8, 8));
+            Stacks.Add(new(target, 6.0f, 8, 8, Module.CastFinishAt(spell, 1.05d)));
         }
     }
 
@@ -312,14 +323,23 @@ sealed class ChaoticFloodStack(BossModule module) : Components.GenericStackSprea
             {
                 Stacks.Clear();
             }
+
+            var activation = WorldState.FutureTime(1.0d);
+            var stacks = CollectionsMarshal.AsSpan(Stacks);
+            var len = stacks.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                stacks[i].Activation = activation;
+            }
         }
     }
 }
 
-sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module, centerAtTarget: true)
+sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module, centerAtTarget: true, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private readonly List<Actor> _closest = [with(PartyState.MaxPartySize)];
     private bool active = false;
+    private DateTime activation;
     private readonly DateTime[] magicVulnerability = new DateTime[PartyState.MaxPartySize];
     private bool firstWave = false;
     private readonly Actor boss = module.KefkaP5()!;
@@ -350,6 +370,7 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
         if (spell.Action.ID == (uint)AID.MaddeningOrchestra)
         {
             active = true;
+            activation = Module.CastFinishAt(spell, 0.9d);
         }
     }
 
@@ -358,6 +379,7 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
         if (spell.Action.ID is ((uint)AID.Holy) or ((uint)AID.Flare))
         {
             ++NumCasts;
+            activation = WorldState.FutureTime(3.17d);
 
             if (NumCasts >= 5)
             {
@@ -381,7 +403,7 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
         {
             foreach (var player in targets)
             { // Tanks & rest of party are hit with different spells, but same size AOEs
-                CurrentBaits.Add(new(boss.Position, player, DMUShapes.Circle5));
+                CurrentBaits.Add(new(boss.Position, player, DMUShapes.Circle5, activation));
             }
 
             return;
@@ -414,7 +436,7 @@ sealed class MaddeningOrchestra(DMU module) : Components.GenericBaitAway(module,
         _wave2Baiters.Sort((a, b) => a.prio.CompareTo(b.prio));
         foreach (var target in targets)
         {
-            CurrentBaits.Add(new(boss.Position, target, DMUShapes.Circle5, forbidden: forbiddenPlayers));
+            CurrentBaits.Add(new(boss.Position, target, DMUShapes.Circle5, activation, forbidden: forbiddenPlayers));
         }
 
         ForbiddenPlayers = forbiddenPlayers;
@@ -535,6 +557,7 @@ sealed class ChaoticFlareTB(DMU module) : Components.GenericBaitStack(module, (u
 {
     public bool active = false;
     private readonly Actor boss = module.KefkaP5()!;
+    private readonly DateTime activation = module.WorldState.FutureTime(3.17d);
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
@@ -583,7 +606,7 @@ sealed class ChaoticFlareTB(DMU module) : Components.GenericBaitStack(module, (u
             {
                 if (!addedTank)
                 {
-                    CurrentBaits.Add(new(p, boss, DMUShapes.Circle5, forbidden: ~allowedTanks));
+                    CurrentBaits.Add(new(p, boss, DMUShapes.Circle5, activation, ~allowedTanks));
                     addedTank = true;
                 }
             }
@@ -591,7 +614,7 @@ sealed class ChaoticFlareTB(DMU module) : Components.GenericBaitStack(module, (u
     }
 }
 
-sealed class ChaoticHolyFlareDiffusion(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true, onlyShowOutlines: true)
+sealed class ChaoticHolyFlareDiffusion(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true, onlyShowOutlines: true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
     private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     private BitMask flareTargets;
@@ -731,7 +754,7 @@ sealed class Celestriad(BossModule module) : Components.GenericTowers(module)
         {
             if (state == (uint)Animations.TowerGlow)
             {
-                Towers.Add(new(actor.Position, 3.0f, 2, 2, actorID: actor.InstanceID));
+                Towers.Add(new(actor.Position, 3.0f, 2, 2, activation: WorldState.FutureTime(6.1d), actorID: actor.InstanceID));
 
                 if (Towers.Count >= 4)
                 {
@@ -936,13 +959,13 @@ sealed class CatastrophicChoice(BossModule module) : Components.GenericAOEs(modu
     {
         if (spell.Action.ID == (uint)AID.CatastrophicChoiceQuake)
         {
-            aoes.Add(new(new AOEShapeCircle(10.0f), caster.Position));
+            aoes.Add(new(new AOEShapeCircle(10.0f), caster.Position, default, Module.CastFinishAt(spell, 0.8d)));
             isOut = true;
         }
 
         if (spell.Action.ID == (uint)AID.CatastrophicChoiceTornado)
         {
-            aoes.Add(new(new AOEShapeDonut(10.0f, 40.0f), caster.Position));
+            aoes.Add(new(new AOEShapeDonut(10.0f, 40.0f), caster.Position, default, Module.CastFinishAt(spell, 0.8d)));
             isOut = false;
         }
     }
@@ -1048,7 +1071,7 @@ sealed class StrayEntropy(BossModule module) : Components.UniformStackSpread(mod
         {
             foreach (var p in Raid.WithoutSlot())
             {
-                Spreads.Add(new(p, 5.0f));
+                Spreads.Add(new(p, 5.0f, Module.CastFinishAt(spell, 0.9d)));
             }
         }
     }
@@ -1064,6 +1087,22 @@ sealed class StrayEntropy(BossModule module) : Components.UniformStackSpread(mod
 
 sealed class P5ForsakenRaidWide(BossModule module) : Components.RaidwideCast(module, (uint)AID.ForsakenCast);
 
+sealed class P5ForsakenRepeat(BossModule module) : Components.RaidwideInstant(module, (uint)AID._Ability_Forsaken2)
+{
+    private int stacks;
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == (uint)AID.ForsakenBonds && ++stacks < 4)
+        {
+            Activation = WorldState.FutureTime(3.05d);
+        }
+    }
+}
+
+sealed class P5Enrage(BossModule module) : Components.RaidwideCast(module, (uint)AID._Ability_ForsakenNull, "Enrage");
+
 // TODO update to use MapEffects maybe?
 sealed class P5ForsakenGround(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ForsakenGround, new AOEShapeCircle(8.0f))
 {
@@ -1073,7 +1112,7 @@ sealed class P5ForsakenGround(BossModule module) : Components.SimpleAOEs(module,
     {
         if (spell.Action.ID == (uint)AID.ForsakenGround)
         {
-            aoes.Add(new(new AOEShapeCircle(8.0f), caster.Position, actorID: caster.InstanceID));
+            aoes.Add(new(new AOEShapeCircle(8.0f), caster.Position, default, Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
     }
 
@@ -1089,6 +1128,7 @@ sealed class P5ForsakenGround(BossModule module) : Components.SimpleAOEs(module,
                 {
                     var aoe = aoes[aoeIndex];
                     aoe.Color = Colors.Danger;
+                    aoe.Activation = default;
                     aoes[aoeIndex] = aoe;
                 }
             }
@@ -1127,7 +1167,7 @@ sealed class P5ForsakenBait(BossModule module) : Components.GenericAOEs(module, 
     {
         if (spell.Action.ID == (uint)AID.ForsakenAOEBait)
         {
-            aoes.Add(new(DMUShapes.Circle8, caster.Position, actorID: caster.InstanceID));
+            aoes.Add(new(DMUShapes.Circle8, caster.Position, default, Module.CastFinishAt(spell), actorID: caster.InstanceID));
             ++castingCount;
         }
     }
@@ -1144,7 +1184,7 @@ sealed class P5ForsakenBait(BossModule module) : Components.GenericAOEs(module, 
             var idx = aoes.FindIndex(a => a.ActorID == caster.InstanceID && a.Color != Colors.Danger);
             if (idx >= 0)
             {
-                aoes[idx] = aoes[idx] with { Color = Colors.Danger };
+                aoes[idx] = aoes[idx] with { Color = Colors.Danger, Activation = default };
             }
         }
     }
@@ -1235,8 +1275,4 @@ sealed class P5ForsakenStack(BossModule module) : Components.StackWithIcon(modul
  */
 
 // TODO
-//  6. Make Forsaken
 //  7. Fix timeline upon entering P5
-
-// TODO add safe spots to MaddeningOrchestra, add config option of 1-6 (somehow don't include tanks or set them to 0), 0 players will not be included
-//  Lowest number is left, highest number is right, last number remaining is middle

@@ -73,13 +73,10 @@ public sealed class ThetaStar
         _deltaGDiag = _deltaGSide * 1.414214f;
         _hasTeleporters = map.HasTeleporters;
 
-        var startFrac = map.WorldToGridFrac(startPos);
-        var gridPos = Map.FracToGrid(startFrac);
+        var gridPos = map.WorldToGrid(startPos);
         var start = map.ClampToGrid(gridPos);
         StartNodeIndex = _bestIndex = _fallbackIndex = _map.GridToIndex(start.x, start.y);
-        var gridPosX = gridPos.x;
-        var gridPosY = gridPos.y;
-        if (gridPosX < 0 || gridPosX >= map.Width || gridPosY < 0 || gridPosY >= map.Height) // hack to make AI go back into arena bounds after failed knockbacks etc
+        if (!map.InBounds(gridPos.x, gridPos.y)) // hack to make AI go back into arena bounds after failed knockbacks etc
         {
             _map.PixelPriority[StartNodeIndex] = float.MinValue;
         }
@@ -88,19 +85,15 @@ public sealed class ThetaStar
 
         _startMaxG = _map.PixelMaxG[StartNodeIndex];
         _startPrio = _map.PixelPriority[StartNodeIndex];
-        //if (_startMaxG < 0)
-        //    _startMaxG = float.MaxValue; // TODO: this is a hack that allows navigating outside the obstacles, reconsider...
         _startScore = CalculateScore(_startMaxG, _startMaxG, _startMaxG, StartNodeIndex);
 
         NumSteps = NumReopens = 0;
 
-        startFrac.X -= start.x + 0.5f;
-        startFrac.Y -= start.y + 0.5f;
         ref var startNode = ref _nodes[StartNodeIndex];
-        _nodes[StartNodeIndex] = new()
+        startNode = new()
         {
             GScore = 0f,
-            HScore = startNode.HScore, //HeuristicDistance(start.x, start.y),
+            HScore = startNode.HScore,
             ParentIndex = StartNodeIndex, // start's parent is self
             PathLeeway = _startMaxG,
             PathMinG = _startMaxG,
@@ -190,7 +183,7 @@ public sealed class ThetaStar
         {
             ref var nd = ref _nodes[_bestIndex]; // instead of only looking for the perfect cell we search for a cell that is reasonably better
             var isLeeWayOverZero = nd.PathLeeway > 0f;
-            if (isLeeWayOverZero && nd.Score >= Score.SafeMaxPrio || !isLeeWayOverZero && nd.Score > _startScore && pixelMaxG[_bestIndex] > pixelMaxG[StartNodeIndex] + 2f || nd.HScore <= 0f)
+            if (isLeeWayOverZero && nd.Score >= Score.SafeMaxPrio || !isLeeWayOverZero && nd.Score > _startScore && pixelMaxG[_bestIndex] > pixelMaxG[StartNodeIndex] + 2f || _map.PixelPriority[_bestIndex] == _map.MaxPriority)
             {
                 break;
             }
@@ -210,56 +203,38 @@ public sealed class ThetaStar
         {
             // find first parent of best-among-worst that is at least as good as start
             var destIndex = _fallbackIndex;
-            ref var ndp = ref _nodes[destIndex];
-            var parentIndex = ndp.ParentIndex;
+            var parentIndex = _nodes[destIndex].ParentIndex;
 
             ref var current = ref _nodes[parentIndex];
             while (current.Score < _startScore)
             {
                 destIndex = parentIndex;
-                ref var ndd = ref current;
                 parentIndex = current.ParentIndex;
                 current = ref _nodes[parentIndex];
             }
 
-            // TODO: this is very similar to LineOfSight, try to unify implementations...
             var (x2, y2) = _map.IndexToGrid(destIndex);
             var (x1, y1) = _map.IndexToGrid(parentIndex);
-            var dx = x2 - x1;
-            var dy = y2 - y1;
-            var sx = dx > 0 ? 1 : -1;
-            var sy = dy > 0 ? 1 : -1;
-            var hsx = 0.5f * sx;
-            var hsy = 0.5f * sy;
-            var indexDeltaX = sx;
-            var indexDeltaY = sy * _map.Width;
+            var dx = Math.Abs(x2 - x1);
+            var dy = Math.Abs(y2 - y1);
+            var indexDeltaX = x2 > x1 ? 1 : -1;
+            var indexDeltaY = y2 > y1 ? _map.Width : -_map.Width;
+            long nextX = dy;
+            long nextY = dx;
 
-            var ab = new Vector2(dx, dy);
-            ab /= ab.Length();
-            var invx = ab.X != 0f ? 1f / ab.X : float.MaxValue; // either can be infinite, but not both; we want to avoid actual infinities here, because 0*inf = NaN (and we'd rather have it be 0 in this case)
-            var invy = ab.Y != 0f ? 1f / ab.Y : float.MaxValue;
-
-            while (x1 != x2 || y1 != y2)
+            while (parentIndex != destIndex)
             {
-                var tx = hsx * invx; // if negative, we'll never intersect it
-                var ty = hsy * invy;
-                if (tx < 0f || x1 == x2)
-                {
-                    tx = float.MaxValue;
-                }
-                if (ty < 0f || y1 == y2)
-                {
-                    ty = float.MaxValue;
-                }
+                var stepX = nextX <= nextY;
+                var stepY = nextY <= nextX;
                 var nextIndex = parentIndex;
-                if (tx < ty)
+                if (stepX)
                 {
-                    x1 += sx;
+                    nextX += 2 * dy;
                     nextIndex += indexDeltaX;
                 }
-                else
+                if (stepY)
                 {
-                    y1 += sy;
+                    nextY += 2 * dx;
                     nextIndex += indexDeltaY;
                 }
 
@@ -307,7 +282,6 @@ public sealed class ThetaStar
 
         const float Eps = 1e-5f;
         // TODO: should we use leeway here or distance?..
-        //return nodeL.PathLeeway > nodeR.PathLeeway;
         var gl = nodeL.GScore;
         var gr = nodeR.GScore;
         var fl = gl + nodeL.HScore;
@@ -337,200 +311,71 @@ public sealed class ThetaStar
         for (var i = 0; i < len; ++i)
         {
             ref readonly var e = ref edges[i];
-            ref var dest = ref _nodes[e.DestIndex];
-            var destH = dest.HScore;
-            var cand = destH + Math.Max(0f, e.UseTime);
-            if (cand < best)
-            {
-                best = cand;
-            }
+            best = Math.Min(best, _nodes[e.DestIndex].HScore + Math.Max(0f, e.UseTime));
         }
         return best;
     }
 
-    // LOS to a specific cell that ignores tele-shadow (but respects walls). Used to "commit" to an entrance
-    private bool LineOfSightToExactCellAllowShadow(int x0, int y0, int xe, int ye, float parentGScore, out float approachLeeway, out float approachDist, out float approachMinG)
+    private bool TryCommitDirectApproachToNearestEntrance(int parentIndex)
     {
-        approachLeeway = float.MaxValue;
-        approachMinG = float.MaxValue;
+        const int MaxRadiusCells = 14;
+        const int MaxCandidates = 3;
 
-        if (!_map.InBounds(x0, y0) || !_map.InBounds(xe, ye))
-        {
-            approachDist = 0f;
-            return false;
-        }
-
-        var dxRaw = xe - x0;
-        var dyRaw = ye - y0;
-        var shiftdx = dxRaw >> 31;
-        var shiftdy = dyRaw >> 31;
-        var stepX = dxRaw == 0 ? 0 : (shiftdx | 1);
-        var stepY = dyRaw == 0 ? 0 : (shiftdy | 1);
-        var dx = (dxRaw ^ shiftdx) - shiftdx;
-        var dy = (dyRaw ^ shiftdy) - shiftdy;
-
-        approachDist = MathF.Sqrt((float)dx * dx + (float)dy * dy);
-
-        // Exact supercover traversal from cell center to cell center. The next X crossing is at
-        // (crossedX + 0.5) / dx and the next Y crossing at (crossedY + 0.5) / dy.
-        // Cross-multiplying and multiplying by 2 gives integer keys:
-        //   nextX = (2 * crossedX + 1) * dy
-        //   nextY = (2 * crossedY + 1) * dx
-        // We maintain them incrementally, so the hot loop only needs integer compares/adds.
-        ulong nextX = (uint)dy;
-        ulong nextY = (uint)dx;
-        var deltaX = 2ul * (uint)dy;
-        var deltaY = 2ul * (uint)dx;
-
-        int x = x0, y = y0;
-        var w = _map.Width;
-        var pixG = _map.PixelMaxG;
-        var cumulativeG = parentGScore;
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        bool CheckCell(int cx, int cy, float gAtEntry, ref float minG, ref float minLeeway)
-        {
-            var idx = cy * w + cx;
-            var maxG = pixG[idx];
-            if (maxG < 0f)
-            {
-                return false; // walls/bounds only (shadow intentionally ignored)
-            }
-            if (maxG < minG)
-            {
-                minG = maxG;
-            }
-            var leeway = maxG - gAtEntry;
-            if (leeway < minLeeway)
-            {
-                minLeeway = leeway;
-            }
-            return true;
-        }
-
-        while (true)
-        {
-            if (!CheckCell(x, y, cumulativeG, ref approachMinG, ref approachLeeway))
-            {
-                return false;
-            }
-
-            if (x == xe && y == ye)
-            {
-                return true;
-            }
-
-            if (nextX < nextY)
-            {
-                nextX += deltaX;
-                x += stepX;
-                cumulativeG += _deltaGSide;
-            }
-            else if (nextY < nextX)
-            {
-                nextY += deltaY;
-                y += stepY;
-                cumulativeG += _deltaGSide;
-            }
-            else
-            {
-                // Exact corner hit: supercover includes both cells touching the corner
-                var gAtCorner = cumulativeG + _deltaGSide;
-                if (!CheckCell(x + stepX, y, gAtCorner, ref approachMinG, ref approachLeeway))
-                {
-                    return false;
-                }
-                if (!CheckCell(x, y + stepY, gAtCorner, ref approachMinG, ref approachLeeway))
-                {
-                    return false;
-                }
-                nextX += deltaX;
-                nextY += deltaY;
-                x += stepX;
-                y += stepY;
-                cumulativeG += _deltaGDiag;
-            }
-        }
-    }
-
-    // scan a small square around 'parent' for entrance cells, pick the best reachable by LOS
-    private bool TryCommitDirectApproachToNearestEntrance(int parentIndex, int maxRadiusCells = 14, int maxCandidates = 3)
-    {
-        var w = _map.Width;
-        var h = _map.Height;
         var (px, py) = _map.IndexToGrid(parentIndex);
-        ref var parent = ref _nodes[parentIndex];
-        var parentG = parent.GScore;
+        var parentG = _nodes[parentIndex].GScore;
 
-        var x1 = Math.Max(0, px - maxRadiusCells);
-        var y1 = Math.Max(0, py - maxRadiusCells);
-        var x2 = Math.Min(w - 1, px + maxRadiusCells);
-        var y2 = Math.Min(h - 1, py + maxRadiusCells);
-
-        Span<int> idxBuf = stackalloc int[32];
-        Span<float> fEstBuf = stackalloc float[32];
-        Span<float> distBuf = stackalloc float[32];
-        Span<float> leewayBuf = stackalloc float[32];
-        Span<float> minGBuf = stackalloc float[32];
+        Span<int> idxBuf = stackalloc int[MaxCandidates];
+        Span<float> fEstBuf = stackalloc float[MaxCandidates];
+        Span<float> distBuf = stackalloc float[MaxCandidates];
+        Span<float> leewayBuf = stackalloc float[MaxCandidates];
+        Span<float> minGBuf = stackalloc float[MaxCandidates];
 
         var candCount = 0;
-        var bestF = float.MaxValue;
+        var entrances = _map.TeleEntrances;
+        var numEntrances = entrances.Length;
 
-        for (var y = y1; y <= y2; ++y)
+        for (var i = 0; i < numEntrances; ++i)
         {
-            var rowBase = y * w;
-            for (var x = x1; x <= x2; ++x)
+            var idx = entrances[i];
+            var (x, y) = _map.IndexToGrid(idx);
+            var dx = x - px;
+            var dy = y - py;
+            if (Math.Abs(dx) > MaxRadiusCells || Math.Abs(dy) > MaxRadiusCells)
             {
-                var idx = rowBase + x;
-                if (!_map.HasTeleEdges(idx))
+                continue;
+            }
+
+            var slot = candCount;
+            var fEst = parentG + _deltaGSide * MathF.Sqrt(dx * dx + dy * dy) + BestTeleHeuristicForEntrance(idx);
+            if (candCount == MaxCandidates)
+            {
+                slot = 0;
+                for (var j = 1; j < MaxCandidates; ++j)
+                {
+                    if (fEstBuf[j] > fEstBuf[slot])
+                    {
+                        slot = j;
+                    }
+                }
+                if (fEst >= fEstBuf[slot])
                 {
                     continue;
                 }
+            }
 
-                if (!LineOfSightToExactCellAllowShadow(px, py, x, y, parentG, out var leeway, out var dist, out var minG))
-                {
-                    continue;
-                }
+            if (!TraceLine(px, py, x, y, parentG, false, out var leeway, out var dist, out var minG))
+            {
+                continue;
+            }
 
-                var fEst = parentG + _deltaGSide * dist + BestTeleHeuristicForEntrance(idx);
-
-                if (candCount < maxCandidates)
-                {
-                    idxBuf[candCount] = idx;
-                    fEstBuf[candCount] = fEst;
-                    distBuf[candCount] = dist;
-                    leewayBuf[candCount] = leeway;
-                    minGBuf[candCount] = minG;
-                    ++candCount;
-                    if (fEst < bestF)
-                    {
-                        bestF = fEst;
-                    }
-                }
-                else
-                {
-                    var worst = 0;
-                    for (var i = 1; i < candCount; ++i)
-                    {
-                        if (fEstBuf[i] > fEstBuf[worst])
-                        {
-                            worst = i;
-                        }
-                    }
-
-                    if (fEst < fEstBuf[worst])
-                    {
-                        idxBuf[worst] = idx;
-                        fEstBuf[worst] = fEst;
-                        distBuf[worst] = dist;
-                        leewayBuf[worst] = leeway;
-                        minGBuf[worst] = minG;
-                        if (fEst < bestF)
-                        {
-                            bestF = fEst;
-                        }
-                    }
-                }
+            idxBuf[slot] = idx;
+            fEstBuf[slot] = fEst;
+            distBuf[slot] = dist;
+            leewayBuf[slot] = leeway;
+            minGBuf[slot] = minG;
+            if (candCount < MaxCandidates)
+            {
+                ++candCount;
             }
         }
 
@@ -539,156 +384,129 @@ public sealed class ThetaStar
             return false;
         }
 
-        var eps = Math.Max(2f * _deltaGSide, 0.05f * bestF);
-        var committed = 0;
-
-        for (var i = 0; i < candCount && committed < maxCandidates; ++i)
+        var bestF = float.MaxValue;
+        for (var i = 0; i < candCount; ++i)
         {
-            if (fEstBuf[i] > bestF + eps)
-            {
-                continue;
-            }
-
-            VisitTeleporterViaEntrance(parentIndex, idxBuf[i], _deltaGSide * distBuf[i], leewayBuf[i], minGBuf[i]);
-            ++committed;
+            bestF = Math.Min(bestF, fEstBuf[i]);
         }
 
-        return committed > 0;
+        var eps = Math.Max(2f * _deltaGSide, 0.05f * bestF);
+        for (var i = 0; i < candCount; ++i)
+        {
+            if (fEstBuf[i] <= bestF + eps)
+            {
+                VisitTeleporterViaEntrance(parentIndex, idxBuf[i], _deltaGSide * distBuf[i], leewayBuf[i], minGBuf[i]);
+            }
+        }
+        return true;
     }
 
     public bool LineOfSight(int x0, int y0, int x1, int y1, float parentGScore, out float lineOfSightLeeway, out float lineOfSightDist, out float lineOfSightMinG)
     {
-        lineOfSightLeeway = float.MaxValue;
-        lineOfSightMinG = float.MaxValue;
+        var avoidShadow = false;
+        if (_hasTeleporters && _map.InBounds(x0, y0) && _map.InBounds(x1, y1))
+        {
+            var startIdx = _map.GridToIndex(x0, y0);
+
+            // walking LOS directly into an entrance from outside must not bypass the compound "step-into-entrance + teleport"
+            if (!_map.HasTeleEdges(startIdx) && _map.HasTeleEdges(_map.GridToIndex(x1, y1)))
+            {
+                lineOfSightLeeway = lineOfSightMinG = float.MaxValue;
+                lineOfSightDist = 0f;
+                return false;
+            }
+            avoidShadow = !_map.IsTeleShadow(startIdx);
+        }
+        return TraceLine(x0, y0, x1, y1, parentGScore, avoidShadow, out lineOfSightLeeway, out lineOfSightDist, out lineOfSightMinG);
+    }
+
+    private bool TraceLine(int x0, int y0, int x1, int y1, float startG, bool avoidShadow, out float leeway, out float dist, out float minG)
+    {
+        leeway = float.MaxValue;
+        minG = float.MaxValue;
+        dist = 0f;
 
         if (!_map.InBounds(x0, y0) || !_map.InBounds(x1, y1))
         {
-            lineOfSightDist = 0f;
             return false;
         }
 
-        var dxRaw = x1 - x0;
-        var dyRaw = y1 - y0;
-
-        var shiftdx = dxRaw >> 31;
-        var shiftdy = dyRaw >> 31;
-        var stepX = dxRaw == 0 ? 0 : (shiftdx | 1);
-        var stepY = dyRaw == 0 ? 0 : (shiftdy | 1);
-
-        var dx = (dxRaw ^ shiftdx) - shiftdx;
-        var dy = (dyRaw ^ shiftdy) - shiftdy;
-
-        lineOfSightDist = 0f;
+        var dx = Math.Abs(x1 - x0);
+        var dy = Math.Abs(y1 - y0);
+        var stepX = x1 > x0 ? 1 : -1;
+        var stepY = y1 > y0 ? _map.Width : -_map.Width;
 
         // Exact center-to-center supercover DDA. Compare the next grid-boundary crossings: (2*crossedX+1)*dy versus (2*crossedY+1)*dx
-        ulong nextX = (uint)dy;
-        ulong nextY = (uint)dx;
-        var deltaX = 2ul * (uint)dy;
-        var deltaY = 2ul * (uint)dx;
+        long nextX = dy;
+        long nextY = dx;
+        var deltaX = 2L * dy;
+        var deltaY = 2L * dx;
 
-        int x = x0, y = y0;
-        var w = _map.Width;
+        var length = MathF.Sqrt((float)dx * dx + (float)dy * dy);
+        var deltaGX = dx != 0 ? _deltaGSide * length / dx : 0f;
+        var deltaGY = dy != 0 ? _deltaGSide * length / dy : 0f;
+        var crossGX = startG + 0.5f * deltaGX;
+        var crossGY = startG + 0.5f * deltaGY;
+
         var pixG = _map.PixelMaxG;
-        var cumulativeG = parentGScore;
-
-        // Teleporter awareness
-        var hasTeleporters = _hasTeleporters;
-        var startedInShadow = false;
-        if (hasTeleporters)
-        {
-            var startIdx = y0 * w + x0;
-            var endIdx = y1 * w + x1;
-            var startIsEntrance = _map.HasTeleEdges(startIdx);
-            var endIsEntrance = _map.HasTeleEdges(endIdx);
-
-            // walking LOS directly into an entrance from outside must not bypass the compound "step-into-entrance + teleport"
-            if (!startIsEntrance && endIsEntrance)
-            {
-                return false;
-            }
-            startedInShadow = _map.IsTeleShadow(startIdx);
-        }
+        var index = _map.GridToIndex(x0, y0);
+        var endIndex = _map.GridToIndex(x1, y1);
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        bool CheckCellAndUpdate(int cx, int cy, float gAtEntry, ref float minG, ref float minLeeway)
+        bool CheckCell(int idx, float gAtExit, ref float minMaxG, ref float minLeeway)
         {
-            var idx = cy * w + cx;
-
-            if (hasTeleporters && !startedInShadow)
-            {
-                // forbid crossing into any tele shadow cell unless we started inside.
-                if (_map.IsTeleShadow(idx))
-                {
-                    return false;
-                }
-            }
-
             var maxG = pixG[idx];
-            if (maxG < 0f)
+            if (maxG < 0f || avoidShadow && _map.IsTeleShadow(idx))
             {
                 return false;
             }
-
-            if (maxG < minG)
-            {
-                minG = maxG;
-            }
-            var leeway = maxG - gAtEntry;
-            if (leeway < minLeeway)
-            {
-                minLeeway = leeway;
-            }
+            minMaxG = Math.Min(minMaxG, maxG);
+            minLeeway = Math.Min(minLeeway, maxG - gAtExit);
             return true;
         }
 
-        while (true)
+        while (index != endIndex)
         {
-            if (!CheckCellAndUpdate(x, y, cumulativeG, ref lineOfSightMinG, ref lineOfSightLeeway))
-            {
-                return false;
-            }
-
-            if (x == x1 && y == y1)
-            {
-                lineOfSightDist = MathF.Sqrt((float)dx * dx + (float)dy * dy);
-                return true;
-            }
-
             if (nextX < nextY)
             {
+                if (!CheckCell(index, crossGX, ref minG, ref leeway))
+                {
+                    return false;
+                }
                 nextX += deltaX;
-                x += stepX;
-                cumulativeG += _deltaGSide;
+                crossGX += deltaGX;
+                index += stepX;
             }
             else if (nextY < nextX)
             {
+                if (!CheckCell(index, crossGY, ref minG, ref leeway))
+                {
+                    return false;
+                }
                 nextY += deltaY;
-                y += stepY;
-                cumulativeG += _deltaGSide;
+                crossGY += deltaGY;
+                index += stepY;
             }
             else
             {
-                // Exact corner hit: check both side-adjacent cells too (supercover)
-                var gAtCorner = cumulativeG + _deltaGSide;
-
-                // peek X side
-                if (!CheckCellAndUpdate(x + stepX, y, gAtCorner, ref lineOfSightMinG, ref lineOfSightLeeway))
+                if (!CheckCell(index, crossGX, ref minG, ref leeway) || !CheckCell(index + stepX, crossGX, ref minG, ref leeway) || !CheckCell(index + stepY, crossGX, ref minG, ref leeway))
                 {
                     return false;
                 }
-                // peek Y side
-                if (!CheckCellAndUpdate(x, y + stepY, gAtCorner, ref lineOfSightMinG, ref lineOfSightLeeway))
-                {
-                    return false;
-                }
-
                 nextX += deltaX;
                 nextY += deltaY;
-                x += stepX;
-                y += stepY;
-                cumulativeG += _deltaGDiag;
+                crossGX += deltaGX;
+                crossGY += deltaGY;
+                index += stepX + stepY;
             }
         }
+
+        if (!CheckCell(index, startG + _deltaGSide * length, ref minG, ref leeway))
+        {
+            return false;
+        }
+        dist = length;
+        return true;
     }
 
     private void VisitNeighbour(int parentIndex, int nodeX, int nodeY, int nodeIndex, float deltaGrid, int dx, int dy, float parentPixG, bool hasGrandParent, int grandParentIndex, int gx, int gy)
@@ -730,7 +548,8 @@ public sealed class ThetaStar
             // Neighbor is an entrance: do compound step
             if (_map.HasTeleEdges(nodeIndex))
             {
-                VisitTeleporterViaEntrance(parentIndex, nodeIndex, deltaGrid);
+                var parentG = currentParentNode.GScore;
+                VisitTeleporterViaEntrance(parentIndex, nodeIndex, deltaGrid, Math.Min(parentPixG - (parentG + 0.5f * deltaGrid), destPixG - (parentG + deltaGrid)), destPixG);
                 return;
             }
 
@@ -743,52 +562,56 @@ public sealed class ThetaStar
         var stepCost = deltaGrid; // either _deltaGSide or _deltaGDiag
         var candidateG = currentParentNode.GScore + stepCost;
 
-        var candidateLeeway = Math.Min(currentParentNode.PathLeeway, Math.Min(destPixG, parentPixG) - candidateG);
+        var candidateLeeway = Math.Min(currentParentNode.PathLeeway, Math.Min(parentPixG - (currentParentNode.GScore + 0.5f * stepCost), destPixG - candidateG));
         var candidateMinG = Math.Min(currentParentNode.PathMinG, destPixG);
 
-        var altNode = new Node
+        var candidate = new Node
         {
             GScore = candidateG,
-            HScore = destNode.HScore, // or init if first time
+            HScore = destNode.HScore,
             ParentIndex = parentIndex,
-            OpenHeapIndex = destNode.OpenHeapIndex,
             PathLeeway = candidateLeeway,
             PathMinG = candidateMinG,
             Score = CalculateScore(destPixG, candidateMinG, candidateLeeway, nodeIndex)
         };
-        ref var altnode = ref altNode;
-        // if (currentParentNode.Score >= Score.UnsafeAsStart && altnode.PathLeeway < 0f && altnode.Score == Score.JustBad) // don't leave safe cells if it requires going through bad cells
-        // {
-        //     return;
-        // }
 
         if (hasGrandParent && grandParentIndex != nodeIndex)
         {
             ref var grandparentnode = ref _nodes[grandParentIndex];
             if (LineOfSight(gx, gy, nodeX, nodeY, grandparentnode.GScore, out var losLeeway, out var losDist, out var losMinG))
             {
+                losLeeway = Math.Min(losLeeway, grandparentnode.PathLeeway);
+                losMinG = Math.Min(losMinG, grandparentnode.PathMinG);
                 var losScore = CalculateScore(destPixG, losMinG, losLeeway, nodeIndex);
-                if (losScore >= altnode.Score)
+                if (losScore >= candidate.Score)
                 {
-                    altnode.GScore = grandparentnode.GScore + _deltaGSide * losDist;
-                    altnode.ParentIndex = grandParentIndex;
-                    altnode.PathLeeway = losLeeway;
-                    altnode.PathMinG = losMinG;
-                    altnode.Score = losScore;
+                    candidate.GScore = grandparentnode.GScore + _deltaGSide * losDist;
+                    candidate.ParentIndex = grandParentIndex;
+                    candidate.PathLeeway = losLeeway;
+                    candidate.PathMinG = losMinG;
+                    candidate.Score = losScore;
                 }
             }
         }
 
-        var visit = destNode.OpenHeapIndex == 0 || CompareNodeScores(ref altnode, ref destNode) < (destNode.OpenHeapIndex < 0 ? -1 : 0);
-        if (visit)
+        VisitNode(nodeIndex, ref candidate);
+    }
+
+    private void VisitNode(int nodeIndex, ref Node candidate)
+    {
+        ref var node = ref _nodes[nodeIndex];
+        var heapIndex = node.OpenHeapIndex;
+        if (heapIndex != 0 && CompareNodeScores(ref candidate, ref node) >= (heapIndex < 0 ? -1 : 0))
         {
-            if (destNode.OpenHeapIndex < 0)
-            {
-                ++NumReopens;
-            }
-            destNode = altnode;
-            AddToOpen(nodeIndex);
+            return;
         }
+        if (heapIndex < 0)
+        {
+            ++NumReopens;
+        }
+        candidate.OpenHeapIndex = heapIndex;
+        node = candidate;
+        AddToOpen(nodeIndex);
     }
 
     private void VisitTeleporterEdge(int parentIndex, in Map.TeleEdge edge)
@@ -814,219 +637,44 @@ public sealed class ThetaStar
         var candidateLeeway = Math.Min(parent.PathLeeway, Math.Min(leewayAtWait, leewayAtDest));
         var candidateMinG = Math.Min(parent.PathMinG, destPixG);
 
-        var altnode = new Node
+        var candidate = new Node
         {
             GScore = candidateG,
             HScore = _nodes[edge.DestIndex].HScore,
             ParentIndex = parentIndex,
-            OpenHeapIndex = _nodes[edge.DestIndex].OpenHeapIndex,
             PathLeeway = candidateLeeway,
             PathMinG = candidateMinG,
             Score = CalculateScore(destPixG, candidateMinG, candidateLeeway, edge.DestIndex)
         };
-
-        ref var nalt = ref altnode;
-        // if (parent.Score >= Score.UnsafeAsStart && nalt.PathLeeway < 0f && nalt.Score == Score.JustBad)
-        // {
-        //     return;
-        // }
-
-        ref var destNode = ref _nodes[edge.DestIndex];
-        var visit = destNode.OpenHeapIndex == 0 || CompareNodeScores(ref altnode, ref destNode) < (destNode.OpenHeapIndex < 0 ? -1 : 0);
-        if (visit)
-        {
-            if (destNode.OpenHeapIndex < 0)
-            {
-                ++NumReopens;
-            }
-            destNode = nalt;
-            AddToOpen(edge.DestIndex);
-        }
-    }
-
-    private void VisitTeleporterViaEntrance(int parentIndex, int viaEntranceIndex, float stepCostIntoEntrance)
-    {
-        ref var parent = ref _nodes[parentIndex];
-
-        var pixG = _map.PixelMaxG;
-        var entrancePixG = pixG[viaEntranceIndex];
-        if (entrancePixG < 0f)
-        {
-            return;
-        }
-
-        var gAfterStep = parent.GScore + stepCostIntoEntrance;
-        var baseLeeway = Math.Min(parent.PathLeeway, entrancePixG - gAfterStep);
-        var baseMinG = Math.Min(parent.PathMinG, entrancePixG);
-
-        // upsert entrance node (so path extraction aims for entrance first)
-        ref var eNodeOld = ref _nodes[viaEntranceIndex];
-        var eNodeNew = new Node
-        {
-            GScore = gAfterStep,
-            HScore = eNodeOld.HScore,
-            ParentIndex = parentIndex,
-            OpenHeapIndex = eNodeOld.OpenHeapIndex,
-            PathLeeway = baseLeeway,
-            PathMinG = baseMinG,
-            Score = CalculateScore(entrancePixG, baseMinG, baseLeeway, viaEntranceIndex)
-        };
-        ref var nnew = ref eNodeNew;
-        nnew.HScore = Math.Min(nnew.HScore, BestTeleHeuristicForEntrance(viaEntranceIndex));
-        if (parent.Score >= Score.UnsafeAsStart && nnew.PathLeeway < 0f && nnew.Score == Score.JustBad)
-        {
-            return;
-        }
-
-        var visitEntrance = eNodeOld.OpenHeapIndex == 0 || CompareNodeScores(ref eNodeNew, ref eNodeOld) < (eNodeOld.OpenHeapIndex < 0 ? -1 : 0);
-
-        if (visitEntrance)
-        {
-            if (eNodeOld.OpenHeapIndex < 0)
-            {
-                ++NumReopens;
-            }
-            eNodeOld = nnew;
-            AddToOpen(viaEntranceIndex);
-        }
-
-        // from entrance, consider teleport edges to destinations
-        var edges = _map.TeleEdgesForIndex(viaEntranceIndex);
-        var len = edges.Length;
-        for (var i = 0; i < len; ++i)
-        {
-            ref readonly var e = ref edges[i];
-            var destIdx = e.DestIndex;
-            var destPixG = pixG[destIdx];
-            if (destPixG < 0f)
-            {
-                continue;
-            }
-
-            var g = gAfterStep;
-            var wait = Math.Max(0f, e.NotBeforeG - g);
-            g += wait + Math.Max(0f, e.UseTime);
-
-            var candLeeway = Math.Min(baseLeeway, destPixG - g);
-            var candMinG = Math.Min(baseMinG, destPixG);
-
-            ref var destNode = ref _nodes[destIdx];
-            var newNode = new Node
-            {
-                GScore = g,
-                HScore = destNode.HScore,
-                ParentIndex = viaEntranceIndex,   // parent is an entrance
-                OpenHeapIndex = destNode.OpenHeapIndex,
-                PathLeeway = candLeeway,
-                PathMinG = candMinG,
-                Score = CalculateScore(destPixG, candMinG, candLeeway, destIdx)
-            };
-
-            ref var nnode = ref newNode;
-            if (parent.Score >= Score.UnsafeAsStart && nnode.PathLeeway < 0f && nnode.Score == Score.JustBad)
-            {
-                continue;
-            }
-
-            var visit = destNode.OpenHeapIndex == 0 || CompareNodeScores(ref newNode, ref destNode) < (destNode.OpenHeapIndex < 0 ? -1 : 0);
-
-            if (visit)
-            {
-                if (destNode.OpenHeapIndex < 0)
-                {
-                    ++NumReopens;
-                }
-                destNode = newNode;
-                AddToOpen(destIdx);
-            }
-        }
+        VisitNode(edge.DestIndex, ref candidate);
     }
 
     private void VisitTeleporterViaEntrance(int parentIndex, int viaEntranceIndex, float stepCostIntoEntrance, float approachLeeway, float approachMinG)
     {
         ref var parent = ref _nodes[parentIndex];
 
-        var pixG = _map.PixelMaxG;
-        var entrancePixG = pixG[viaEntranceIndex];
+        var entrancePixG = _map.PixelMaxG[viaEntranceIndex];
         if (entrancePixG < 0f)
         {
             return;
         }
 
-        var gAfterStep = parent.GScore + stepCostIntoEntrance;
-        var baseLeeway = Math.Min(parent.PathLeeway, Math.Min(approachLeeway, entrancePixG - gAfterStep));
-        var baseMinG = Math.Min(parent.PathMinG, Math.Min(approachMinG, entrancePixG));
+        var candidateLeeway = Math.Min(parent.PathLeeway, approachLeeway);
+        var candidateMinG = Math.Min(parent.PathMinG, approachMinG);
 
-        // upsert entrance node, with boosted (reduced) heuristic through the teleporter
-        ref var eNodeOld = ref _nodes[viaEntranceIndex];
-        var eH = Math.Min(eNodeOld.HScore, BestTeleHeuristicForEntrance(viaEntranceIndex));
-
-        var eNodeNew = new Node
+        var candidate = new Node
         {
-            GScore = gAfterStep,
-            HScore = eH, // make the entrance attractive early
+            GScore = parent.GScore + stepCostIntoEntrance,
+            HScore = BestTeleHeuristicForEntrance(viaEntranceIndex),
             ParentIndex = parentIndex,
-            OpenHeapIndex = eNodeOld.OpenHeapIndex,
-            PathLeeway = baseLeeway,
-            PathMinG = baseMinG,
-            Score = CalculateScore(entrancePixG, baseMinG, baseLeeway, viaEntranceIndex)
+            PathLeeway = candidateLeeway,
+            PathMinG = candidateMinG,
+            Score = CalculateScore(entrancePixG, candidateMinG, candidateLeeway, viaEntranceIndex)
         };
 
-        var visitEntrance = eNodeOld.OpenHeapIndex == 0 || CompareNodeScores(ref eNodeNew, ref eNodeOld) < (eNodeOld.OpenHeapIndex < 0 ? -1 : 0);
-        if (visitEntrance)
-        {
-            if (eNodeOld.OpenHeapIndex < 0)
-            {
-                ++NumReopens;
-            }
-            eNodeOld = eNodeNew;
-            AddToOpen(viaEntranceIndex);
-        }
-
-        // from entrance, relax teleport landings
-        var edges = _map.TeleEdgesForIndex(viaEntranceIndex);
-        var len = edges.Length;
-        for (var i = 0; i < len; ++i)
-        {
-            ref readonly var e = ref edges[i];
-            var destIdx = e.DestIndex;
-            var destPixG = pixG[destIdx];
-            if (destPixG < 0f)
-            {
-                continue;
-            }
-
-            var g = gAfterStep;
-            var wait = Math.Max(0f, e.NotBeforeG - g);
-            g += wait + Math.Max(0f, e.UseTime);
-
-            var candLeeway = Math.Min(baseLeeway, destPixG - g);
-            var candMinG = Math.Min(baseMinG, destPixG);
-
-            ref var destNode = ref _nodes[destIdx];
-            var newNode = new Node
-            {
-                GScore = g,
-                HScore = destNode.HScore,
-                ParentIndex = viaEntranceIndex,
-                OpenHeapIndex = destNode.OpenHeapIndex,
-                PathLeeway = candLeeway,
-                PathMinG = candMinG,
-                Score = CalculateScore(destPixG, candMinG, candLeeway, destIdx)
-            };
-
-            var visit = destNode.OpenHeapIndex == 0 || CompareNodeScores(ref newNode, ref destNode) < (destNode.OpenHeapIndex < 0 ? -1 : 0);
-            if (visit)
-            {
-                if (destNode.OpenHeapIndex < 0)
-                {
-                    ++NumReopens;
-                }
-                destNode = newNode;
-                AddToOpen(destIdx);
-            }
-        }
+        VisitNode(viaEntranceIndex, ref candidate);
     }
+
     private void PrefillH()
     {
         var width = _map.Width;
@@ -1105,7 +753,7 @@ public sealed class ThetaStar
                     for (var x = 0; x < n; ++x)
                     {
                         var dx = d[x];
-                        if (dx > 0f && pixelPriority[rowBase + x] < maxPriority)
+                        if (dx > 0f && dx < INFf && pixelPriority[rowBase + x] < maxPriority)
                         {
                             nodes[rowBase + x].HScore = MathF.Sqrt(dx) * deltaGSide;
                         }

@@ -863,7 +863,6 @@ sealed class DebugGraphics
     {
         var exportedList = new StringBuilder($"List<Shape>  {listName} = [");
 
-        // TODO iterate through list and call StringBuilder function based off Shape Type pattern match.
         for (var i = 0; i < shapes.Count; ++i)
         {
             // Pattern matching Shape type lets us cast to the shape.

@@ -6,6 +6,7 @@ namespace BossMod.Network;
 public abstract unsafe class PacketDecoder
 {
     protected DateTime Now;
+    private const int MinDecodeBufferSize = 4096;
     private const float Hundredth = 1e-2f;
     private const float Thousandth = 1e-3f;
     private const float TwoKD65k = (float)(2000d / 65535);
@@ -39,10 +40,20 @@ public abstract unsafe class PacketDecoder
         }
 
         var node = new TextNode(sb.ToString());
-        var child = DecodePacket(ipc.ID, ipc.Opcode, (byte*)Unsafe.AsPointer(ref ipc.Payload[0]));
-        if (child != null)
+        if (len == 0)
         {
-            node.AddChild(child);
+            return node;
+        }
+
+        var buffer = new byte[Math.Max(len, MinDecodeBufferSize)];
+        ipc.Payload.CopyTo(buffer, 0);
+        fixed (byte* payload = buffer)
+        {
+            var child = DecodePacket(ipc.ID, ipc.Opcode, payload, len);
+            if (child != null)
+            {
+                node.AddChild(child);
+            }
         }
 
         return node;
@@ -65,9 +76,9 @@ public abstract unsafe class PacketDecoder
 
     protected abstract string DecodeActor(ulong instanceID);
 
-    private TextNode? DecodePacket(PacketID id, ushort opcode, byte* payload) => id switch
+    private TextNode? DecodePacket(PacketID id, ushort opcode, byte* payload, int payloadLength) => id switch
     {
-        PacketID.RSVData when (RSVData*)payload is var p => new($"{MemoryHelper.ReadStringNullTerminated((nint)p->Key)} = {MemoryHelper.ReadString((nint)p->Value, p->ValueLength)} [{p->ValueLength}]"),
+        PacketID.RSVData when (RSVData*)payload is var p => new($"{MemoryHelper.ReadStringNullTerminated((nint)p->Key)} = {MemoryHelper.ReadString((nint)p->Value, Math.Clamp(p->ValueLength, 0, Math.Max(0, payloadLength - (int)(p->Value - payload))))} [{p->ValueLength}]"),
         PacketID.Countdown when (Countdown*)payload is var p => new($"{p->Time}s from {DecodeActor(p->SenderID)}{(p->FailedInCombat != 0 ? " fail-in-combat" : "")} '{MemoryHelper.ReadStringNullTerminated((nint)p->Text)}' u={p->u4:X4} {p->u9:X2} {p->u10:X2}"),
         PacketID.CountdownCancel when (CountdownCancel*)payload is var p => new($"from {DecodeActor(p->SenderID)} '{MemoryHelper.ReadStringNullTerminated((nint)p->Text)}' u={p->u4:X4} {p->u6:X4}"),
         PacketID.MarketBoardItemListingCount when (MarketBoardItemListingCount*)payload is var p => new($"{p->NumItems} items, {p->Error:X} error"),
@@ -105,8 +116,8 @@ public abstract unsafe class PacketDecoder
         PacketID.ActorMove when (ActorMove*)payload is var p => new($"{Utils.Vec3String(IntToFloatCoords(p->X, p->Y, p->Z))} {IntToFloatAngle(p->Rotation)}, anim={p->AnimationFlags:X4}/{p->AnimationSpeed}, u={p->UnknownRotation:X2} {p->Unknown:X8}"),
         PacketID.ActorSetPos when (ActorSetPos*)payload is var p => new($"{Utils.Vec3String(new(p->X, p->Y, p->Z))} {IntToFloatAngle(p->Rotation)}, u={p->u2:X2} {p->u3:X2} {p->u4:X8} {p->u14:X8}"),
         PacketID.ActorCast when (ActorCast*)payload is var p => DecodeActorCast(opcode, p),
-        PacketID.UpdateHate when (UpdateHate*)payload is var p => DecodeUpdateHate(p),
-        PacketID.UpdateHater when (UpdateHater*)payload is var p => DecodeUpdateHater(p),
+        PacketID.UpdateHate when (UpdateHate*)payload is var p => DecodeHateList((UpdateHateEntry*)p->Entries, p->NumEntries, 8, $"{p->pad1:X2} {p->pad2:X4} {p->pad3:X8}"),
+        PacketID.UpdateHater when (UpdateHater*)payload is var p => DecodeHateList((UpdateHateEntry*)p->Entries, p->NumEntries, 32, $"{p->pad1:X2} {p->pad2:X4} {p->pad3:X8}"),
         PacketID.SpawnObject when (SpawnObject*)payload is var p => DecodeSpawnObject(p),
         PacketID.UpdateClassInfo when (UpdateClassInfo*)payload is var p => DecodeUpdateClassInfo(p),
         PacketID.UpdateClassInfoEureka when (UpdateClassInfoEureka*)payload is var p => DecodeUpdateClassInfo(&p->Data, $", rank={p->Rank}/{p->Element}/{p->u2}, pad={p->pad3:X2}"),
@@ -123,7 +134,7 @@ public abstract unsafe class PacketDecoder
         PacketID.EventPlay64 when (EventPlayN*)payload is var p => DecodeEventPlay(p, Math.Min((int)p->PayloadLength, 64)),
         PacketID.EventPlay128 when (EventPlayN*)payload is var p => DecodeEventPlay(p, Math.Min((int)p->PayloadLength, 128)),
         PacketID.EventPlay255 when (EventPlayN*)payload is var p => DecodeEventPlay(p, Math.Min((int)p->PayloadLength, 255)),
-        PacketID.ServerRequestCallbackResponse1 when (DecodeServerRequestCallbackResponse*)payload is var p => DecodeServerRequestCallbackResponse(p),
+        PacketID.ServerRequestCallbackResponse1 when (DecodeServerRequestCallbackResponse*)payload is var p => DecodeServerRequestCallbackResponse(p, Math.Clamp((payloadLength - (int)((byte*)p->Data - payload)) / sizeof(uint), 0, p->DataCount)),
         PacketID.MapEffect1 when (MapEffect*)payload is var p => new($"{p->DirectorID:X8}.{p->Index} = {p->State1:X4} {p->State2:X4}, pad={p->pad9:X2} {p->padA:X4} {p->padC:X8}"),
         PacketID.NpcYell when (NpcYell*)payload is var p => new($"{DecodeActor(p->SourceID)}: {p->Message} '{Service.LuminaRow<Lumina.Excel.Sheets.NpcYell>(p->Message)?.Text}' (u8={p->u8}, uE={p->uE}, u10={p->u10}, u18={p->u18})"),
         PacketID.WaymarkPreset when (WaymarkPreset*)payload is var p => DecodeWaymarkPreset(p),
@@ -241,7 +252,7 @@ public abstract unsafe class PacketDecoder
             ActorControlCategory.GainEffect => $"{Utils.StatusString(p1)}: extra={p2:X4}",
             ActorControlCategory.LoseEffect => $"{Utils.StatusString(p1)}: extra={p2:X4}, source={DecodeActor(p3)}, unk-update={p4 != 0}",
             ActorControlCategory.UpdateEffect => $"#{p1} {Utils.StatusString(p2)}: extra={p3:X4}",
-            ActorControlCategory.TargetIcon => $"{p1} ({p1})",
+            ActorControlCategory.TargetIcon => $"{p1}",
             ActorControlCategory.Tether => $"#{p1}: {p2} -> {DecodeActor(p3)} progress={p4}%",
             ActorControlCategory.TetherCancel => $"#{p1}: {p2}",
             ActorControlCategory.SetTarget => $"{DecodeActor(targetID)}",
@@ -304,25 +315,13 @@ public abstract unsafe class PacketDecoder
         return new($"{new ActionID(p->ActionType, aid)} ({new ActionID(ActionType.Spell, p->SpellID)}) @ {DecodeActor(p->TargetID)}, time={p->CastTime:f3} ({p->BaseCastTime100ms * 0.1f:f1}), rot={IntToFloatAngle(p->Rotation)}, targetpos={Utils.Vec3String(IntToFloatCoords(p->PosX, p->PosY, p->PosZ))}, interruptible={p->Interruptible}, ballista={DecodeActor(p->BallistaEntityId)}, u1={p->u1:X2}, u3={p->u3:X4}");
     }
 
-    private TextNode DecodeUpdateHate(UpdateHate* p)
+    private TextNode DecodeHateList(UpdateHateEntry* entries, int numEntries, int maxEntries, string pad)
     {
-        var res = new TextNode($"{p->NumEntries} entries, pad={p->pad1:X2} {p->pad2:X4} {p->pad3:X8}");
-        var e = (UpdateHateEntry*)p->Entries;
-        for (int i = 0, cnt = Math.Min((int)p->NumEntries, 8); i < cnt; ++i, ++e)
+        var res = new TextNode($"{numEntries} entries, pad={pad}");
+        var count = Math.Min(numEntries, maxEntries);
+        for (var i = 0; i < count; ++i)
         {
-            res.AddChild($"{DecodeActor(e->ObjectID)} = {e->Enmity}%");
-        }
-
-        return res;
-    }
-
-    private TextNode DecodeUpdateHater(UpdateHater* p)
-    {
-        var res = new TextNode($"{p->NumEntries} entries, pad={p->pad1:X2} {p->pad2:X4} {p->pad3:X8}");
-        var e = (UpdateHateEntry*)p->Entries;
-        for (int i = 0, cnt = Math.Min((int)p->NumEntries, 32); i < cnt; ++i, ++e)
-        {
-            res.AddChild($"{DecodeActor(e->ObjectID)} = {e->Enmity}%");
+            res.AddChild($"{DecodeActor(entries[i].ObjectID)} = {entries[i].Enmity}%");
         }
 
         return res;
@@ -405,10 +404,10 @@ public abstract unsafe class PacketDecoder
         return res;
     }
 
-    private TextNode DecodeServerRequestCallbackResponse(DecodeServerRequestCallbackResponse* p)
+    private TextNode DecodeServerRequestCallbackResponse(DecodeServerRequestCallbackResponse* p, int count)
     {
         var sb = new StringBuilder($"listener index={p->ListenerIndex}, listener request type={p->ListenerRequestType}, data=[{p->DataCount}]");
-        for (var i = 0; i < p->DataCount; ++i)
+        for (var i = 0; i < count; ++i)
         {
             sb.Append($" {p->Data[i]}");
         }

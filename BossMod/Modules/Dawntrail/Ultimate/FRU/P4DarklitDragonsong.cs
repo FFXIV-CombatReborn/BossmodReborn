@@ -264,6 +264,7 @@ sealed class P4DarklitDragonsongBrightHunger(BossModule module) : Components.Gen
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddTowers(hints, Module, this);
         if (_darklit == null || Towers.Count == 0 || _darklit.AssignS.None() || !_darklit.TowerSoakers[slot])
         {
             return; // we only provide hints for soakers
@@ -378,6 +379,7 @@ sealed class P4DarklitDragonsongPathOfLight(BossModule module) : Components.Gene
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddBaits(hints, Module, this, AIHints.PredictedDamageType.Raidwide);
         if (_darklit == null || _source == null || _darklit.AssignS.None() || ForbiddenPlayers[slot])
         {
             return; // we only provide hints for baiters
@@ -515,6 +517,7 @@ sealed class P4DarklitDragonsongDarkWater(BossModule module) : Components.Unifor
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
         if (!_resolveImminent || _assignments == null || _assignments.AssignS.None())
         {
             return;
@@ -590,6 +593,7 @@ sealed class P4SomberDance(BossModule module) : Components.GenericBaitAway(modul
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddBaits(hints, Module, this, AIHints.PredictedDamageType.Tankbuster);
         if (assignment == (_config.SomberDanceOTBait ? PartyRolesConfig.Assignment.OT : PartyRolesConfig.Assignment.MT))
         {
             // go far east/west

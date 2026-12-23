@@ -1,5 +1,7 @@
 ﻿namespace BossMod.Dawntrail.Ultimate.FRU;
 
+sealed class P1PowderMarkTrailBuster(BossModule module) : Components.SingleTargetCast(module, (uint)AID.PowderMarkTrail);
+
 sealed class P1PowderMarkTrail(BossModule module) : Components.GenericBaitAway(module, (uint)AID.BurnMark, centerAtTarget: true)
 {
     public bool AllowTankStacking;
@@ -80,6 +82,7 @@ sealed class P1PowderMarkTrail(BossModule module) : Components.GenericBaitAway(m
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddBaits(hints, Module, this, AIHints.PredictedDamageType.Tankbuster);
         if (_target == null || WorldState.FutureTime(2) < _activation)
         {
             return; // start micro adjusts only when activation is imminent; before that we have other components providing coarse positioning

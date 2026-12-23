@@ -9,10 +9,12 @@ sealed class TEAStates : StateMachineBuilder
         _module = module;
         SimplePhase(0u, Phase1LivingLiquid, "P1: Living Liquid")
             .ActivateOnEnter<P1HandOfPain>()
+            .ActivateOnEnter<P1CascadeRaidwide>()
             .ActivateOnEnter<P1NaurProteans>()
             .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed; // phase 1 ends either with wipe (everything destroyed) or success (boss dies, then is destroyed few seconds into next phase)
         SimplePhase(1u, Phase2BruteJusticeCruiseChaser, "P2: BJ+CC")
             .ActivateOnEnter<P2NaurHints>()
+            .ActivateOnEnter<P2Whirlwind>()
             .Raw.Update = () =>
             {
                 var bj = _module.BruteJustice();
@@ -32,6 +34,7 @@ sealed class TEAStates : StateMachineBuilder
                 return !bj.IsTargetable && !cc.IsTargetable && (bj.HPMP.CurHP < bj.HPMP.MaxHP || cc.HPMP.CurHP < cc.HPMP.MaxHP);
             };
         SimplePhase(2u, Phase3AlexanderPrime, "P3: Alex Prime")
+            .ActivateOnEnter<P3MegaHoly>()
             .Raw.Update = () =>
             {
                 var alex = _module.AlexPrime();
@@ -68,6 +71,7 @@ sealed class TEAStates : StateMachineBuilder
     {
         ComponentCondition<P1FluidSwing>(id, delay, static comp => comp.NumCasts > 0, "Cleave")
             .ActivateOnEnter<P1FluidSwing>()
+            .ExecOnEnter<P1FluidSwing>(comp => comp.NextExpected = Module.WorldState.FutureTime(delay))
             .DeactivateOnExit<P1FluidSwing>()
             .SetHint(StateMachine.StateHint.Tankbuster);
     }
@@ -101,6 +105,8 @@ sealed class TEAStates : StateMachineBuilder
         ComponentCondition<P1ProteanWaveTornadoVisCast>(id + 0x10u, 1f, static comp => comp.Casters.Count == 0)
             .ActivateOnEnter<P1FluidStrike>()
             .ActivateOnEnter<P1FluidSwing>()
+            .ExecOnEnter<P1FluidStrike>(comp => comp.NextExpected = Module.WorldState.FutureTime(2.3d))
+            .ExecOnEnter<P1FluidSwing>(comp => comp.NextExpected = Module.WorldState.FutureTime(2.1d))
             .DeactivateOnExit<P1ProteanWaveTornadoVisCast>();
         ComponentCondition<P1FluidSwing>(id + 0x20u, 1.1f, static comp => comp.NumCasts > 0, "Cleaves")
             .ActivateOnEnter<P1ProteanWaveTornadoInvis>()
@@ -118,6 +124,8 @@ sealed class TEAStates : StateMachineBuilder
         ComponentCondition<P1FluidSwing>(id + 0x400u, 6.4f, static comp => comp.NumCasts > 0, "Cleaves")
             .ActivateOnEnter<P1FluidStrike>()
             .ActivateOnEnter<P1FluidSwing>()
+            .ExecOnEnter<P1FluidStrike>(comp => comp.NextExpected = Module.WorldState.FutureTime(6.6d))
+            .ExecOnEnter<P1FluidSwing>(comp => comp.NextExpected = Module.WorldState.FutureTime(6.4d))
             .DeactivateOnExit<P1FluidStrike>()
             .DeactivateOnExit<P1FluidSwing>()
             .SetHint(StateMachine.StateHint.Tankbuster);
@@ -143,6 +151,7 @@ sealed class TEAStates : StateMachineBuilder
     {
         ComponentCondition<P1Splash>(id, delay, static comp => comp.NumCasts > 0, "Splash start")
             .ActivateOnEnter<P1Splash>()
+            .ExecOnEnter<P1Splash>(comp => comp.Start(delay, 6))
             .ActivateOnEnter<P1Drainage>()
             .SetHint(StateMachine.StateHint.Raidwide);
         ComponentCondition<P1Splash>(id + 1u, 1.1f, static comp => comp.NumCasts > 1).SetHint(StateMachine.StateHint.Raidwide);
@@ -203,7 +212,9 @@ sealed class TEAStates : StateMachineBuilder
             .DeactivateOnExit<P1HandOfPain>();
         ComponentCondition<P1Splash>(id + 0x10u, 0.3f, static comp => comp.NumCasts > 0, "Splash start")
             .ActivateOnEnter<P1Splash>()
+            .ExecOnEnter<P1Splash>(static comp => comp.Start(0.3d, 4))
             .ActivateOnEnter<P1FluidSwing>()
+            .ExecOnEnter<P1FluidSwing>(comp => comp.NextExpected = Module.WorldState.FutureTime(4.8d))
             .SetHint(StateMachine.StateHint.Raidwide);
         ComponentCondition<P1Splash>(id + 0x11u, 1.1f, static comp => comp.NumCasts > 1).SetHint(StateMachine.StateHint.Raidwide);
         ComponentCondition<P1Splash>(id + 0x12u, 1.1f, static comp => comp.NumCasts > 2).SetHint(StateMachine.StateHint.Raidwide);
@@ -274,12 +285,12 @@ sealed class TEAStates : StateMachineBuilder
             .DeactivateOnExit<P2EyeOfTheChakram>();
         ActorCastStart(id + 0x10u, _module.CruiseChaser, AID.Photon, 3.3f);
         ComponentCondition<P2HawkBlasterOpticalSight>(id + 0x11u, 1.1f, static comp => comp.NumCasts > 0, "Puddles")
+            .ActivateOnEnter<P2Photon>()
             .DeactivateOnExit<P2HawkBlasterOpticalSight>();
         ActorCastEnd(id + 0x12u, _module.CruiseChaser, 1.9f)
             .ExecOnEnter<P2Nisi>(static comp => comp.ShowPassHint = 1) // first nisi pass should happen around photon cast end
             .ExecOnExit<P2CompressedWaterLightning>(static comp => comp.ResolveImminent = true); // should start moving to debuff stacks after nisi pass
         ComponentCondition<P2Photon>(id + 0x13u, 0.3f, static comp => comp.NumCasts > 0, "Photon")
-            .ActivateOnEnter<P2Photon>()
             .DeactivateOnExit<P2Photon>()
             .SetHint(StateMachine.StateHint.Raidwide);
     }
@@ -365,9 +376,9 @@ sealed class TEAStates : StateMachineBuilder
 
     private void P2PhotonDoubleRocketPunch(uint id, float delay)
     {
-        ActorCast(id, _module.CruiseChaser, AID.Photon, delay, 3f);
+        ActorCast(id, _module.CruiseChaser, AID.Photon, delay, 3f)
+            .ActivateOnEnter<P2Photon>();
         ComponentCondition<P2Photon>(id + 2u, 0.3f, static comp => comp.NumCasts > 0, "Photon")
-            .ActivateOnEnter<P2Photon>()
             .DeactivateOnExit<P2Photon>()
             .SetHint(StateMachine.StateHint.Tankbuster);
         ActorCast(id + 0x100u, _module.BruteJustice, AID.DoubleRocketPunch, 3.4f, 4f, false, "Shared tankbuster")
@@ -427,6 +438,7 @@ sealed class TEAStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<P3DivineSpear>(id + 0x10u, longDivineSpearDelay ? 5.2f : 3.2f, static comp => comp.NumCasts >= 1)
             .ActivateOnEnter<P3DivineSpear>()
+            .ExecOnEnter<P3DivineSpear>(comp => comp.NextExpected = Module.WorldState.FutureTime(longDivineSpearDelay ? 5.2d : 3.2d))
             .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<P3DivineSpear>(id + 0x11u, 2.1f, static comp => comp.NumCasts >= 2)
             .SetHint(StateMachine.StateHint.Tankbuster);
@@ -451,6 +463,7 @@ sealed class TEAStates : StateMachineBuilder
             .ActivateOnEnter<P3TrueHeart>();
 
         ComponentCondition<P3Inception2>(id + 0x100u, 10.6f, static comp => comp.NumCasts >= 1, "Bait 1")
+            .ExecOnEnter<P3Inception2>(static comp => comp.Start(10.6d))
             .DeactivateOnExit<P3Inception1>();
         ComponentCondition<P3Inception2>(id + 0x101u, 2.2f, static comp => comp.NumCasts >= 2, "Bait 2");
         ComponentCondition<P3Inception2>(id + 0x102u, 2.2f, static comp => comp.NumCasts >= 3, "Bait 3")
@@ -555,9 +568,12 @@ sealed class TEAStates : StateMachineBuilder
     private void P3SummonAlexander(uint id, float delay)
     {
         ActorCast(id, _module.AlexPrime, AID.SummonAlexander, delay, 3f, true);
-        ActorTargetable(id + 0x10u, _module.AlexPrime, false, 6.2f, "Alex disappers");
+        ActorTargetable(id + 0x10u, _module.AlexPrime, false, 6.2f, "Alex disappers")
+            .ActivateOnEnter<P3JStorm>();
         // +0.2s: j storm
-        ActorCast(id + 0x20u, _module.AlexPrime, AID.DivineJudgment, 1.3f, 75f, true, "Enrage");
+        ActorCast(id + 0x20u, _module.AlexPrime, AID.DivineJudgment, 1.3f, 75f, true, "Enrage")
+            .ActivateOnEnter<P3JWave>()
+            .DeactivateOnEnter<P3JStorm>();
         // +0.9s after cast start: bj targetable
         // +4.1s after cast start: j wave 1, then every 3s
     }

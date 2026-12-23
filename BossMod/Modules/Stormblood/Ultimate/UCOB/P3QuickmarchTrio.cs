@@ -174,6 +174,7 @@ sealed class P3MegaflareSpreadStack : Components.UniformStackSpread
         {
             ref var stack = ref Stacks.Ref(0);
             var isTarget = stack.Target == actor || !stack.ForbiddenPlayers[slot];
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask() & ~stack.ForbiddenPlayers, stack.Activation, AIHints.PredictedDamageType.Shared);
 
             if (isTarget)
             {
@@ -439,9 +440,13 @@ sealed class P3TempestWing(BossModule module) : Components.TankbusterTether(modu
             }
         }
 
-        if (Targets.Any())
+        if (Targets.Any() && TetherDeadline != default)
         {
-            hints.AddPredictedDamage(Targets, activation, AIHints.PredictedDamageType.Tankbuster);
+            var hit = TetherDeadline.AddSeconds(0.2d);
+            if (hit > WorldState.CurrentTime)
+            {
+                hints.AddPredictedDamage(Targets, hit, AIHints.PredictedDamageType.Tankbuster);
+            }
         }
     }
 }

@@ -8,8 +8,8 @@ public static class BitmapPathfindExtensions
         var centerCellY = (rect.Top + rect.Bottom) * 0.5f;
         var invRes = 1.0f / map.PixelSize;
         var delta = (pos - mapCenter) * invRes;
-        x = (int)MathF.Round(centerCellX + delta.X);
-        y = (int)MathF.Round(centerCellY + delta.Z);
+        x = (int)MathF.Floor(centerCellX + delta.X);
+        y = (int)MathF.Floor(centerCellY + delta.Z);
         return (uint)x < map.Width && (uint)y < map.Height;
     }
 
@@ -19,8 +19,8 @@ public static class BitmapPathfindExtensions
         var centerCellY = (rect.Top + rect.Bottom) * 0.5f;
         var ps = map.PixelSize;
         return new WPos(
-            mapCenter.X + (x - centerCellX) * ps,
-            mapCenter.Z + (y - centerCellY) * ps);
+            mapCenter.X + (x + 0.5f - centerCellX) * ps,
+            mapCenter.Z + (y + 0.5f - centerCellY) * ps);
     }
 
     public static bool HasObstacleMapLineOfSight(this Bitmap map, Bitmap.Rect rect, WPos mapCenter, WPos from, WPos to)

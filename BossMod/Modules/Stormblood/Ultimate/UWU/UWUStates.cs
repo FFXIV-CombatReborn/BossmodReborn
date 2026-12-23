@@ -178,6 +178,7 @@ sealed class UWUStates : StateMachineBuilder
             .DeactivateOnExit<P1WickedWheel>();
         ComponentCondition<P1Downburst>(id + 0x10u, 2.8f, static comp => comp.NumCasts > 0, "Cleave")
             .ActivateOnEnter<P1Downburst>()
+            .ExecOnEnter<P1Downburst>(p => p.NextExpected = Module.WorldState.FutureTime(2.8d))
             .DeactivateOnExit<P1Downburst>();
     }
 
@@ -257,12 +258,15 @@ sealed class UWUStates : StateMachineBuilder
     {
         ComponentCondition<P2Incinerate>(id, delay, static comp => comp.NumCasts > 0, "Incinerate 1")
             .ActivateOnEnter<P2Incinerate>()
-            .ExecOnEnter<P2Incinerate>(p => p.NextExpected = Module.WorldState.FutureTime(delay));
+            .ExecOnEnter<P2Incinerate>(p => p.NextExpected = Module.WorldState.FutureTime(delay))
+            .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<P2Incinerate>(id + 1u, 3.1f, static comp => comp.NumCasts > 1, "Incinerate 2")
-            .ExecOnEnter<P2Incinerate>(p => p.NextExpected = Module.WorldState.FutureTime(3.1d));
+            .ExecOnEnter<P2Incinerate>(p => p.NextExpected = Module.WorldState.FutureTime(3.1d))
+            .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<P2Incinerate>(id + 2u, 4.1f, static comp => comp.NumCasts > 2, "Incinerate 3")
             .ExecOnEnter<P2Incinerate>(p => p.NextExpected = Module.WorldState.FutureTime(4.1d))
-            .DeactivateOnExit<P2Incinerate>();
+            .DeactivateOnExit<P2Incinerate>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
     private void P2Nails(uint id, float delay)
@@ -398,6 +402,7 @@ sealed class UWUStates : StateMachineBuilder
     {
         ComponentCondition<P3Tumult>(id, delay, static comp => comp.NumCasts > 0, "Raidwide 1")
             .ActivateOnEnter<P3Tumult>()
+            .ExecOnEnter<P3Tumult>(comp => comp.Start(delay, numHits))
             .SetHint(StateMachine.StateHint.Raidwide);
         return ComponentCondition<P3Tumult>(id + numHits - 1u, 0.1f + 1.1f * (numHits - 1u), comp => comp.NumCasts >= numHits, $"Raidwide {numHits}")
             .DeactivateOnExit<P3Tumult>()
@@ -626,7 +631,9 @@ sealed class UWUStates : StateMachineBuilder
             .DeactivateOnExit<Landslide>();
 
         // note: there are tumults during these casts; first cast happens ~1.3s after next cast start, 7 total
-        ActorCast(id + 0x4000u, _module.Ultima, AID.PrepareGaruda, 1.8f, 2f, true);
+        ActorCast(id + 0x4000u, _module.Ultima, AID.PrepareGaruda, 1.8f, 2f, true)
+            .ActivateOnEnter<P4Tumult>()
+            .ExecOnEnter<P4Tumult>(static comp => comp.Start(1.3d, 7u));
         ComponentCondition<P4ViscousAetheroplasmApply>(id + 0x4010u, 2.1f, static comp => comp.NumCasts > 0, "Aetheroplasm apply")
             .ActivateOnEnter<P4ViscousAetheroplasmResolve>()
             .ExecOnEnter<P4ViscousAetheroplasmResolve>(static p => p.EnableHints = false) // re-enabled once feathers are baited
@@ -635,7 +642,8 @@ sealed class UWUStates : StateMachineBuilder
 
         ComponentCondition<WickedWheel>(id + 0x5000u, 2.1f, static comp => comp.Sources.Count > 0)
             .ActivateOnEnter<WickedWheel>();
-        ActorCastStart(id + 0x5001u, _module.Garuda, AID.MistralShriek, 2f, false);
+        ActorCastStart(id + 0x5001u, _module.Garuda, AID.MistralShriek, 2f, false)
+            .DeactivateOnExit<P4Tumult>();
         ComponentCondition<WickedWheel>(id + 0x5002u, 1f, static comp => comp.NumCasts > 0, "Wheels")
             .DeactivateOnExit<P3Burst>() // last explosion ~0.8s before wheels cast end
             .DeactivateOnExit<WickedWheel>();
@@ -738,12 +746,14 @@ sealed class UWUStates : StateMachineBuilder
         ActorCastEnd(id + 0x101u, _module.Ultima, 3.2f, true)
             .ActivateOnEnter<P2RadiantPlume>()
             .ActivateOnEnter<P4DiffractiveLaser>() // show hint early...
+            .ExecOnEnter<P4DiffractiveLaser>(comp => comp.NextExpected = Module.WorldState.FutureTime(6.5d))
             .DeactivateOnExit<P1EyeOfTheStorm>(); // eots ends ~0.9s after plumes cast start
         ComponentCondition<P2RadiantPlume>(id + 0x102u, 0.8f, static comp => comp.NumCasts > 0, "Inner plumes")
             .DeactivateOnExit<P2RadiantPlume>();
 
         ComponentCondition<P4DiffractiveLaser>(id + 0x200u, 2.5f, static comp => comp.NumCasts > 0, "Tankbuster")
-            .DeactivateOnExit<P4DiffractiveLaser>();
+            .DeactivateOnExit<P4DiffractiveLaser>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
 
         ComponentCondition<P1EyeOfTheStorm>(id + 0x300u, 3.0f, static comp => comp.Casters.Count > 0)
             .ActivateOnEnter<P1EyeOfTheStorm>()
@@ -758,14 +768,16 @@ sealed class UWUStates : StateMachineBuilder
         ComponentCondition<P1EyeOfTheStorm>(id + 0x500u, 3.1f, static comp => comp.Casters.Count > 0)
             .ActivateOnEnter<P1EyeOfTheStorm>()
             .ActivateOnEnter<P4VulcanBurst>()
-            .ActivateOnEnter<P4DiffractiveLaser>(); // show hint early...
+            .ActivateOnEnter<P4DiffractiveLaser>() // show hint early...
+            .ExecOnEnter<P4DiffractiveLaser>(comp => comp.NextExpected = Module.WorldState.FutureTime(7.6d));
         ComponentCondition<P4VulcanBurst>(id + 0x501u, 1.0f, static comp => comp.NumCasts > 0, "Knockback")
             .DeactivateOnExit<P4VulcanBurst>();
         ComponentCondition<P1EyeOfTheStorm>(id + 0x502u, 2.0f, static comp => comp.NumCasts > 0)
             .DeactivateOnExit<P1EyeOfTheStorm>();
 
         ComponentCondition<P4DiffractiveLaser>(id + 0x600u, 1.5f, static comp => comp.NumCasts > 0, "Tankbuster")
-            .DeactivateOnExit<P4DiffractiveLaser>();
+            .DeactivateOnExit<P4DiffractiveLaser>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
     private void P4HomingLasers(uint id, float delay)

@@ -96,6 +96,8 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
     public int NumSpreadsDone;
     public int NumStacksDone;
 
+    private DateTime _activation = module.WorldState.FutureTime(12.1d);
+
     private const float _spreadRadius = 5f;
     private readonly AOEShapeRect _stackShape = new(50f, 3f);
 
@@ -131,6 +133,40 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
         }
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var spreadOrder = NextSpreadOrder();
+        if (spreadOrder == 0)
+        {
+            return;
+        }
+
+        BitMask spreads = default;
+        BitMask stacks = default;
+        foreach (var (i, _) in Raid.WithSlot(false, true, true))
+        {
+            var order = PlayerStates[i].Order;
+            if (order == spreadOrder)
+            {
+                spreads.Set(i);
+            }
+            else if (order != 0)
+            {
+                stacks.Set(i);
+            }
+        }
+
+        if (spreads.Any())
+        {
+            hints.AddPredictedDamage(spreads, _activation);
+        }
+
+        if (stacks.Any())
+        {
+            hints.AddPredictedDamage(stacks, _activation, AIHints.PredictedDamageType.Shared);
+        }
+    }
+
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
         var spreadOrder = NextSpreadOrder();
@@ -160,6 +196,13 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
             case (uint)AID.CondensedWaveCannonKyrios:
                 ++NumStacksDone;
                 break;
+            default:
+                return;
+        }
+
+        if (_activation < WorldState.FutureTime(1d))
+        {
+            _activation = WorldState.FutureTime(6d);
         }
     }
 
@@ -179,10 +222,12 @@ sealed class P1Pantokrator(BossModule module) : P1CommonAssignments(module)
 sealed class P1DiffuseWaveCannonKyrios : Components.GenericBaitAway
 {
     private readonly TOPConfig _config = Service.Config.Get<TOPConfig>();
-    private readonly AOEShape _shape = new AOEShapeCone(60f, 60f.Degrees()); // TODO: verify angle
+    private readonly AOEShape _shape = new AOEShapeCone(60f, 60f.Degrees());
+    private DateTime _activation;
 
-    public P1DiffuseWaveCannonKyrios(BossModule module) : base(module, (uint)AID.DiffuseWaveCannonKyrios)
+    public P1DiffuseWaveCannonKyrios(BossModule module) : base(module, (uint)AID.DiffuseWaveCannonKyrios, damageType: AIHints.PredictedDamageType.Tankbuster)
     {
+        _activation = WorldState.FutureTime(6.7d);
         ForbiddenPlayers = Raid.WithSlot(false, true, true).WhereActor(a => a.Role != Role.Tank).Mask();
     }
 
@@ -216,7 +261,18 @@ sealed class P1DiffuseWaveCannonKyrios : Components.GenericBaitAway
         foreach (var p in Raid.WithoutSlot(false, true, true))
         {
             if (p.Role != Role.Tank)
-                hints.AddForbiddenZone(_shape, boss.Position, boss.AngleTo(p));
+                hints.AddForbiddenZone(_shape, boss.Position, boss.AngleTo(p), _activation);
+        }
+
+        hints.AddPredictedDamage(Raid.WithSlot(false, true, true).MaskByRole(Role.Tank), _activation, AIHints.PredictedDamageType.Tankbuster);
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction && _activation < WorldState.FutureTime(1d))
+        {
+            _activation = WorldState.FutureTime(2d);
         }
     }
 
@@ -240,12 +296,12 @@ sealed class P1DiffuseWaveCannonKyrios : Components.GenericBaitAway
         var len = party.Length;
         for (var i = Math.Max(0, len - 2); i < len; ++i)
         {
-            CurrentBaits.Add(new(Module.PrimaryActor, party[i], _shape));
+            CurrentBaits.Add(new(Module.PrimaryActor, party[i], _shape, _activation));
         }
     }
 }
 
-sealed class P1WaveCannonKyrios(BossModule module) : Components.GenericBaitAway(module)
+sealed class P1WaveCannonKyrios(BossModule module) : Components.GenericBaitAway(module, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private readonly AOEShapeRect _shape = new(50f, 3f);
 
@@ -262,7 +318,7 @@ sealed class P1WaveCannonKyrios(BossModule module) : Components.GenericBaitAway(
     {
         if (iconID == (uint)IconID.WaveCannonKyrios)
         {
-            CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape));
+            CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape, WorldState.FutureTime(5.2d)));
         }
     }
 }

@@ -15,6 +15,15 @@ sealed class P4OrdainedCapitalPunishment(BossModule module) : Components.Generic
             Activation = Module.CastFinishAt(spell, 3.1d);
         }
     }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
+        {
+            Activation = WorldState.FutureTime(1.1d);
+        }
+    }
 }
 
 // TODO: dedicated tankbuster component with tankswap hint

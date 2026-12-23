@@ -88,7 +88,7 @@ sealed class IncendiaryBombingBait : Components.GenericBaitAway
                 polygonInit = true;
             }
 
-            hints.AddForbiddenZone(new SDComplexPolygonInvertedContains(polygon, Arena.Center), CurrentBaits.Ref(0).Activation);
+            hints.AddForbiddenZone(new SDComplexPolygonContains(polygon, Arena.Center), CurrentBaits.Ref(0).Activation);
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Dawntrail.Ultimate.FRU;
 
-sealed class P2AbsoluteZero(BossModule module) : Components.CastCounter(module, (uint)AID.AbsoluteZeroAOE);
+sealed class P2AbsoluteZero(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.AbsoluteZero, (uint)AID.AbsoluteZeroAOE, 0.9d);
 
 sealed class P2SwellingFrost(BossModule module) : Components.GenericKnockback(module, (uint)AID.SwellingFrost)
 {
@@ -75,6 +75,7 @@ sealed class P2Intermission(BossModule module) : Components.GenericBaitAway(modu
     private readonly List<Actor> _iceVeil = module.Enemies((uint)OID.IceVeil);
     private bool _iceVeilInvincible = true;
     private bool _gaiaHammer;
+    private bool _veilBroken;
 
     public bool CrystalsActive => CrystalsOfLight.Count != 0;
 
@@ -110,6 +111,7 @@ sealed class P2Intermission(BossModule module) : Components.GenericBaitAway(modu
                     break;
                 case 0x00080004u: // crystal destroyed
                     Arena.Bounds = FRU.BuildArena().arena;
+                    _veilBroken = true;
                     break;
             }
         }
@@ -117,6 +119,11 @@ sealed class P2Intermission(BossModule module) : Components.GenericBaitAway(modu
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        if (_veilBroken)
+        {
+            return;
+        }
+
         // enemy priorities
         var clockSpot = _config.IntermissionClockSpots[assignment];
         var count = hints.PotentialTargets.Count;

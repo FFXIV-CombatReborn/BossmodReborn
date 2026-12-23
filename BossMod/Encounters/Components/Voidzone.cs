@@ -168,6 +168,14 @@ public class VoidzoneAtCastTarget(BossModule module, float radius, uint aid, Fun
     {
         if (_predictedByEvent.Count != 0)
         {
+            for (var i = _predictedByEvent.Count - 1; i >= 0; --i)
+            {
+                if (_predictedByEvent[i].time.AddSeconds(5d) < WorldState.CurrentTime)
+                {
+                    _predictedByEvent.RemoveAt(i);
+                }
+            }
+
             foreach (var s in Sources(Module))
             {
                 if (!ArenaProjectionLayerParticipantApplies(s, ArenaProjectionLayer, RestrictToArenaProjectionLayer))

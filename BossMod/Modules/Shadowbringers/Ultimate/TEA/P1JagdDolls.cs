@@ -110,13 +110,9 @@ sealed class P1JagdDolls(BossModule module) : BossComponent(module)
 
     public override void OnActorTargetable(Actor actor)
     {
-        if (actor.OID == (uint)OID.JagdDoll)
+        if (actor.OID == (uint)OID.JagdDoll && !_haveDollAssignments && ActiveDolls.Count == 4)
         {
-            _dolls.Add(actor);
-            if (_dolls.Count == 4)
-            {
-                AssignDolls();
-            }
+            AssignDolls();
         }
     }
 

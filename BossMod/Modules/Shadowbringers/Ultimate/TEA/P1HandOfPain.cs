@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Shadowbringers.Ultimate.TEA;
 
-sealed class P1HandOfPain(TEA module) : Components.CastCounter(module, (uint)AID.HandOfPain)
+sealed class P1HandOfPain(TEA module) : Components.RaidwideCast(module, (uint)AID.HandOfPain, "")
 {
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {

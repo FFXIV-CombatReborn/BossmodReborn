@@ -1,9 +1,10 @@
 ﻿namespace BossMod.Endwalker.Ultimate.DSW2;
 
-sealed class P4IntermissionBrightwing(BossModule module) : Components.GenericBaitAway(module)
+sealed class P4IntermissionBrightwing(BossModule module) : Components.GenericBaitAway(module, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private static readonly AOEShapeCone _shape = new(18f, 15f.Degrees()); // TODO: verify angle
     private readonly DSW2 bossmod = (DSW2)module;
+    private DateTime _activation = module.WorldState.FutureTime(15.4d);
 
     public override void Update()
     {
@@ -17,7 +18,7 @@ sealed class P4IntermissionBrightwing(BossModule module) : Components.GenericBai
                 Raid.WithoutSlot(false, true, true).SortedByRange(charibert.Position, sorted);
                 for (var i = 0; i < sorted.Count && i < 2; ++i)
                 {
-                    CurrentBaits.Add(new(charibert, sorted[i], _shape));
+                    CurrentBaits.Add(new(charibert, sorted[i], _shape, _activation));
                 }
             }
         }
@@ -27,7 +28,10 @@ sealed class P4IntermissionBrightwing(BossModule module) : Components.GenericBai
     {
         if (spell.Action.ID == (uint)AID.Brightwing)
         {
-            ++NumCasts;
+            if ((++NumCasts & 1) == 0)
+            {
+                _activation = WorldState.FutureTime(5d);
+            }
             foreach (var t in spell.Targets)
             {
                 ForbiddenPlayers.Set(Raid.FindSlot(t.ID));

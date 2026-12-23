@@ -274,11 +274,6 @@ sealed class HotAerial(BossModule module) : Components.GenericStackSpread(module
     private readonly DebuffTracker _debuffs = module.FindComponent<DebuffTracker>()!;
     private bool _active = false;
 
-    // TODO: jumps onto furthest player with firesnaking (or random if players dead?)
-    // don't show all baits at once
-    // only show baits if player has the right status
-    // missing cutback 330 cone, not necessarily boss rotation? or just lag?
-    // missing purorotation stack indicator
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HotAeriaCast)

@@ -94,7 +94,7 @@ public abstract class GenericGaze(BossModule module, uint aid = default) : CastC
             ref readonly var eye = ref eyes[i];
             var range = eye.Range;
             var eyePos = eye.Position;
-            if (DrawEyeRange && range < 100f && pcpos.InCircle(eyePos, range * 1.2f)) // draw eye with 20% extra distance for safety
+            if (DrawEyeRange && range < 100f && !pcpos.InCircle(eyePos, range * 1.2f)) // draw eye with 20% extra distance for safety
             {
                 continue;
             }

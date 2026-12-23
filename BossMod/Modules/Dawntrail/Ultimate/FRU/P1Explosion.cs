@@ -15,6 +15,7 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddTowers(hints, Module, this);
         var role = _config.ExplosionsAssignment[assignment];
         if (role < 0 || TowerDir == default)
         {

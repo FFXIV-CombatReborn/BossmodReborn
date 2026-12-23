@@ -1,11 +1,11 @@
 namespace BossMod;
 
-public sealed class SDComplexPolygonInvertedContains : ShapeDistance
+public sealed class SDComplexPolygonContains : BinaryShapeDistance
 {
     private readonly RelSimplifiedComplexPolygon polygon;
     private readonly WPos center;
 
-    public SDComplexPolygonInvertedContains(RelSimplifiedComplexPolygon Polygon, WPos Center)
+    public SDComplexPolygonContains(RelSimplifiedComplexPolygon Polygon, WPos Center)
     {
         Polygon.VerifyPolygonIndexExistance();
         polygon = Polygon;
@@ -14,12 +14,6 @@ public sealed class SDComplexPolygonInvertedContains : ShapeDistance
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => polygon.Contains(p - center);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 public readonly struct SDPolygonWithHolesBase
@@ -28,15 +22,16 @@ public readonly struct SDPolygonWithHolesBase
     private readonly float _originX, _originZ;
     private readonly float _minX, _maxX, _minZ, _maxZ;
     private readonly Edge[] _edges;
-    private readonly SpatialIndex _spatialIndex; // faster but less exact than the PolygonBoundaryIndex2D, should be sufficient though since we test upto 5 points per cell during rasterization anyway
+    private readonly SpatialIndex _spatialIndex;
+    private readonly PolygonBoundaryIndex2D _boundaryIndex;
 
     public SDPolygonWithHolesBase(WPos origin, RelSimplifiedComplexPolygon polygon)
     {
-        polygon.VerifyPolygonIndexExistance();
+        _boundaryIndex = polygon.VerifyPolygonIndexExistance();
         _originX = origin.X;
         _originZ = origin.Z;
         _polygon = polygon;
-        polygon.ExistingPolygonIndex!.GetBoundsWDir(out var bMin, out var bMax);
+        _boundaryIndex.GetBoundsWDir(out var bMin, out var bMax);
         _minX = _originX + bMin.X;
         _maxX = _originX + bMax.X;
         _minZ = _originZ + bMin.Z;
@@ -94,42 +89,40 @@ public readonly struct SDPolygonWithHolesBase
         }
     }
 
-    public readonly float Distance(in WPos p)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public readonly float Distance(in WPos p) => Contains(p) ? -DistanceToBoundary(p) : DistanceToBoundary(p);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public readonly float DistanceInverted(in WPos p) => -Distance(p);
+
+    public readonly bool WithinDistance(in WPos p, float distance)
     {
-        var pX = p.X;
-        var pZ = p.Z;
-        if (_polygon.Contains(new(pX - _originX, pZ - _originZ))) // NOTE: our usecase doesn't care about distance inside of the polygon, so we can short circuit here
-        {
-            return default;
-        }
-        var minDistanceSq = float.MaxValue;
+        return distance is < 0f or > SpatialIndex.Margin
+            ? Distance(p) <= distance
+            : Contains(p) || NearbyDistanceSq(p) <= distance * distance;
+    }
 
-        var indices = _spatialIndex.Query(pX, pZ);
-        var len = indices.Length;
-        for (var i = 0; i < len; ++i)
-        {
-            ref readonly var edge = ref _edges[indices[i]];
-            var edgeAx = edge.Ax;
-            var edgeAy = edge.Ay;
-            var edgeDx = edge.Dx;
-            var edgeDy = edge.Dy;
-            var t = Math.Clamp(((pX - edgeAx) * edgeDx + (pZ - edgeAy) * edgeDy) * edge.InvLengthSq, default, 1f);
-            var distX = pX - (edgeAx + t * edgeDx);
-            var distY = pZ - (edgeAy + t * edgeDy);
+    public readonly bool WithinDistanceInverted(in WPos p, float distance)
+    {
+        return distance is < 0f or > SpatialIndex.Margin
+            ? DistanceInverted(p) <= distance
+            : !Contains(p) || NearbyDistanceSq(p) <= distance * distance;
+    }
 
-            minDistanceSq = Math.Min(minDistanceSq, distX * distX + distY * distY);
+    private readonly float DistanceToBoundary(in WPos p)
+    {
+        var minDistanceSq = NearbyDistanceSq(p);
+        if (minDistanceSq > SpatialIndex.Margin * SpatialIndex.Margin)
+        {
+            minDistanceSq = _boundaryIndex.DistanceSqToBoundary(new(p.X - _originX, p.Z - _originZ));
         }
         return MathF.Sqrt(minDistanceSq);
     }
 
-    public readonly float DistanceInverted(in WPos p)
+    private readonly float NearbyDistanceSq(in WPos p)
     {
         var pX = p.X;
         var pZ = p.Z;
-        if (!_polygon.Contains(new(pX - _originX, pZ - _originZ))) // NOTE: our usecase doesn't care about distance outside of the polygon, so we can short circuit here
-        {
-            return default;
-        }
         var minDistanceSq = float.MaxValue;
 
         var indices = _spatialIndex.Query(pX, pZ);
@@ -147,7 +140,7 @@ public readonly struct SDPolygonWithHolesBase
 
             minDistanceSq = Math.Min(minDistanceSq, distX * distX + distY * distY);
         }
-        return MathF.Sqrt(minDistanceSq);
+        return minDistanceSq;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -241,6 +234,9 @@ public sealed class SDPolygonWithHoles(SDPolygonWithHolesBase core) : ShapeDista
     public override bool Contains(in WPos p) => _core.Contains(p);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override bool WithinDistance(in WPos p, float distance) => _core.WithinDistance(p, distance);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => _core.RowIntersectsBounds(rowStart, dx, width, cushion);
 }
 
@@ -255,5 +251,5 @@ public sealed class SDInvertedPolygonWithHoles(SDPolygonWithHolesBase core) : Sh
     public override bool Contains(in WPos p) => !_core.Contains(p);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
+    public override bool WithinDistance(in WPos p, float distance) => _core.WithinDistanceInverted(p, distance);
 }

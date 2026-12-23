@@ -6,6 +6,7 @@ sealed class P1ProgramLoop(BossModule module) : P1CommonAssignments(module)
     public int NumTethersDone;
     private readonly List<Actor> _towers = [];
     private BitMask _tethers;
+    private DateTime _activation;
 
     private const float _towerRadius = 3f;
     private const float _tetherRadius = 15f;
@@ -58,6 +59,37 @@ sealed class P1ProgramLoop(BossModule module) : P1CommonAssignments(module)
             {
                 hints.Add("GTFO from raid!");
             }
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation == default)
+        {
+            return;
+        }
+
+        var hit = _tethers;
+        var order = NextTowersOrder();
+        for (var i = 0; i < PlayerStates.Length; ++i)
+        {
+            if (order != 0 && PlayerStates[i].Order == order)
+            {
+                hit.Set(i);
+            }
+        }
+
+        if (hit.Any())
+        {
+            hints.AddPredictedDamage(hit, _activation);
+        }
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.Blaster)
+        {
+            _activation = Module.CastFinishAt(spell, 0.1d);
         }
     }
 
@@ -125,7 +157,11 @@ sealed class P1ProgramLoop(BossModule module) : P1CommonAssignments(module)
         {
             case (uint)AID.StorageViolation1:
             case (uint)AID.StorageViolationObliteration:
-                ++NumTowersDone;
+                if ((++NumTowersDone & 1) == 0)
+                {
+                    _activation = NumTowersDone < 8 ? WorldState.FutureTime(9d) : default;
+                }
+
                 break;
             case (uint)AID.BlasterAOE:
                 ++NumTethersDone;

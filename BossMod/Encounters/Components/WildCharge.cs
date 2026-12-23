@@ -169,7 +169,7 @@ public class GenericWildCharge(BossModule module, float halfWidth, uint aid = de
             case PlayerRole.Avoid:
                 foreach (var aoe in EnumerateAOEs())
                 {
-                    forbiddenInverted.Add(new SDRect(aoe.origin, aoe.dir, aoe.length, 0, HalfWidth));
+                    forbidden.Add(new SDRect(aoe.origin, aoe.dir, aoe.length, 0, HalfWidth));
                 }
 
                 break;
@@ -309,7 +309,7 @@ public class InverseWildCharge(BossModule module, float halfWidth, float distanc
                 {
                     hints.Add("GTFO from other charges!");
                 }
-                else if (!AnyRoleCloser(GetAOEForTarget(Source.Position, actor.Position, distancebehind), PlayerRole.Share, PlayerRole.Share, (actor.Position - Source.Position).LengthSq()))
+                else if (GetAOEForTarget(Source.Position, actor.Position, distancebehind) is var ownCharge && !AnyRoleCloser(ownCharge, PlayerRole.Share, PlayerRole.Share, (actor.Position - ownCharge.origin).LengthSq()))
                 {
                     hints.Add("Hide behind tank!");
                 }
@@ -332,8 +332,8 @@ public class InverseWildCharge(BossModule module, float halfWidth, float distanc
                     }
 
                     badShareInv = PlayerRoles[slot] == PlayerRole.Share
-                        ? AnyRoleCloser(aoe, PlayerRole.ShareNotFirst, PlayerRole.TargetNotFirst, (actor.Position - Source.Position).LengthSq())
-                        : !AnyRoleCloser(aoe, PlayerRole.Share, PlayerRole.Target, (actor.Position - Source.Position).LengthSq());
+                        ? AnyRoleCloser(aoe, PlayerRole.ShareNotFirst, PlayerRole.TargetNotFirst, (actor.Position - aoe.origin).LengthSq())
+                        : !AnyRoleCloser(aoe, PlayerRole.Share, PlayerRole.Target, (actor.Position - aoe.origin).LengthSq());
                 }
                 if (numSharesInv == 0)
                 {
@@ -425,7 +425,7 @@ public class InverseWildCharge(BossModule module, float halfWidth, float distanc
             case PlayerRole.Avoid:
                 foreach (var aoe in EnumerateAOEs())
                 {
-                    forbiddenInverted.Add(new SDRect(aoe.origin, aoe.dir, aoe.length, 0, HalfWidth));
+                    forbidden.Add(new SDRect(aoe.origin, aoe.dir, aoe.length, 0, HalfWidth));
                 }
 
                 break;
@@ -501,12 +501,11 @@ public class InverseWildCharge(BossModule module, float halfWidth, float distanc
             }
         }
     }
-    // Invert this too so that tanks don't get bad directions.  Just swap the '<' for a '>'
     private bool AnyRoleCloser((WPos origin, WDir dir, float length) aoe, PlayerRole role1, PlayerRole role2, float thresholdSq)
     {
         foreach (var ia in Raid.WithSlot())
         {
-            if ((PlayerRoles[ia.Item1] == role1 || PlayerRoles[ia.Item1] == role2) && InAOE(aoe, ia.Item2) && (ia.Item2.Position - aoe.origin).LengthSq() > thresholdSq)
+            if ((PlayerRoles[ia.Item1] == role1 || PlayerRoles[ia.Item1] == role2) && InAOE(aoe, ia.Item2) && (ia.Item2.Position - aoe.origin).LengthSq() < thresholdSq)
             {
                 return true;
             }

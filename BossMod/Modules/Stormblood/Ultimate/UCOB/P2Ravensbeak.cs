@@ -5,6 +5,7 @@ sealed class P2Ravensbeak(BossModule module) : BossComponent(module)
 {
     private Actor? _caster;
     private ulong _targetId;
+    private DateTime _activation;
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
@@ -23,12 +24,21 @@ sealed class P2Ravensbeak(BossModule module) : BossComponent(module)
         }
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default)
+        {
+            hints.AddPredictedDamage(BitMask.Build(Raid.FindSlot(_targetId)), _activation, AIHints.PredictedDamageType.Tankbuster);
+        }
+    }
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.Ravensbeak)
         {
             _caster = caster;
             _targetId = spell.TargetID;
+            _activation = Module.CastFinishAt(spell);
         }
     }
 }

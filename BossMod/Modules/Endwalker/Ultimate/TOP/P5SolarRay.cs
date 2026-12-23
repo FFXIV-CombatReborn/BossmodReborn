@@ -2,7 +2,7 @@
 
 // TODO: not sure how exactly second target is selected, I think it is snapshotted to the current target when first cast happens?
 // TODO: consider generalizing - same as P12S1 Glaukopis and others...
-sealed class P5SolarRay(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true)
+sealed class P5SolarRay(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
     private static readonly AOEShapeCircle _shape = new(5);
 
@@ -31,7 +31,7 @@ sealed class P5SolarRay(BossModule module) : Components.GenericBaitAway(module, 
             var target = WorldState.Actors.Find(spell.TargetID);
             if (target != null)
             {
-                CurrentBaits.Add(new(caster, target, _shape));
+                CurrentBaits.Add(new(caster, target, _shape, Module.CastFinishAt(spell)));
             }
         }
     }
@@ -43,7 +43,7 @@ sealed class P5SolarRay(BossModule module) : Components.GenericBaitAway(module, 
             CurrentBaits.Clear();
             if (++NumCasts < 2 && WorldState.Actors.Find(caster.TargetID) is var target && target != null)
             {
-                CurrentBaits.Add(new(caster, target, _shape));
+                CurrentBaits.Add(new(caster, target, _shape, WorldState.FutureTime(3.2d)));
             }
         }
     }

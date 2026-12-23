@@ -8,7 +8,7 @@ sealed class P3TenstrikeMeteorStream : MeteorStream
 
     public P3TenstrikeMeteorStream(BossModule module) : base(module)
     {
-        AddSpreads(Raid.WithoutSlot(true, true, true), WorldState.FutureTime(3.2d));
+        AddSpreads(Raid.WithoutSlot(true, true, true), WorldState.FutureTime(6.2d));
         var assignments = CollectionsMarshal.AsSpan(Service.Config.Get<UCOBConfig>().QuickmarchTrioAssignments.Resolve(Raid));
         var len = assignments.Length;
 

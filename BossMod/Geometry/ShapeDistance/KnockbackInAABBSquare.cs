@@ -1,6 +1,6 @@
 namespace BossMod;
 
-public sealed class SDKnockbackInAABBSquareLeftRightAlongXAxisPlusAOECircles(WPos Center, float Distance, float HalfWidth, WPos[] AOEs, float Radius, int Length) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareLeftRightAlongXAxisPlusAOECircles(WPos Center, float Distance, float HalfWidth, WPos[] AOEs, float Radius, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly float originX = Center.X;
@@ -29,15 +29,9 @@ public sealed class SDKnockbackInAABBSquareLeftRightAlongXAxisPlusAOECircles(WPo
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareLeftRightAlongZAxisTowardsGoal(WPos Center, float Distance, float HalfWidth, WPos GoalPos, float GoalRadius) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareLeftRightAlongZAxisTowardsGoal(WPos Center, float Distance, float HalfWidth, WPos GoalPos, float GoalRadius) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly float originZ = Center.Z;
@@ -57,15 +51,9 @@ public sealed class SDKnockbackInAABBSquareLeftRightAlongZAxisTowardsGoal(WPos C
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareLeftRightAlongXAxisTowardsGoal(WPos Center, float Distance, float HalfWidth, WPos GoalPos, float GoalRadius) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareLeftRightAlongXAxisTowardsGoal(WPos Center, float Distance, float HalfWidth, WPos GoalPos, float GoalRadius) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly float originX = Center.X;
@@ -85,15 +73,9 @@ public sealed class SDKnockbackInAABBSquareLeftRightAlongXAxisTowardsGoal(WPos C
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOrigin(WPos Center, WPos Origin, float Distance, float HalfWidth) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOrigin(WPos Center, WPos Origin, float Distance, float HalfWidth) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -102,15 +84,9 @@ public sealed class SDKnockbackInAABBSquareAwayFromOrigin(WPos Center, WPos Orig
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => !(p + distance * (p - origin).Normalized()).InSquare(center, halfWidth);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusRectAOE(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos RectOrigin, WDir RectDirection, float LengthFront, float RectHalfWidth) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusRectAOE(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos RectOrigin, WDir RectDirection, float LengthFront, float RectHalfWidth) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -127,15 +103,9 @@ public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusRectAOE(WPos Center
         var projected = p + distance * (p - origin).Normalized();
         return !projected.InSquare(center, halfWidth) || !projected.InRect(rectOrigin, rectDirection, lengthFront, default, rectHalfWidth);
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOriginIntoCircle(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos CircleOrigin, float Radius) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOriginIntoCircle(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos CircleOrigin, float Radius) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -150,15 +120,9 @@ public sealed class SDKnockbackInAABBSquareAwayFromOriginIntoCircle(WPos Center,
         var projected = p + distance * (p - origin).Normalized();
         return !projected.InCircle(circleOrigin, radius) || !projected.InSquare(center, halfWidth);
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareFixedDirection(WPos Center, WDir Direction, float HalfWidth) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareFixedDirection(WPos Center, WDir Direction, float HalfWidth) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WDir direction = Direction; // direction includes distance, not normalized
@@ -166,15 +130,9 @@ public sealed class SDKnockbackInAABBSquareFixedDirection(WPos Center, WDir Dire
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => !(p + direction).InSquare(center, halfWidth);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareFixedDirectionPlusAOECircle(WPos Center, WDir Direction, float HalfWidth, WPos CircleOrigin, float Radius) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareFixedDirectionPlusAOECircle(WPos Center, WDir Direction, float HalfWidth, WPos CircleOrigin, float Radius) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WDir direction = Direction; // direction includes distance, not normalized
@@ -188,15 +146,9 @@ public sealed class SDKnockbackInAABBSquareFixedDirectionPlusAOECircle(WPos Cent
         var projected = p + direction;
         return !projected.InSquare(center, halfWidth) || projected.InCircle(circleOrigin, radius);
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareFixedDirectionPlusAOECircles(WPos Center, WDir Direction, float HalfWidth, WPos[] Origins, float Radius, int Length) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareFixedDirectionPlusAOECircles(WPos Center, WDir Direction, float HalfWidth, WPos[] Origins, float Radius, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WDir direction = Direction; // direction includes distance, not normalized
@@ -223,15 +175,9 @@ public sealed class SDKnockbackInAABBSquareFixedDirectionPlusAOECircles(WPos Cen
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareFixedDirectionIntoCircle(WPos Center, WDir Direction, float HalfWidth, WPos CircleOrigin, float Radius) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareFixedDirectionIntoCircle(WPos Center, WDir Direction, float HalfWidth, WPos CircleOrigin, float Radius) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WDir direction = Direction; // direction includes distance, not normalized
@@ -245,15 +191,9 @@ public sealed class SDKnockbackInAABBSquareFixedDirectionIntoCircle(WPos Center,
         var projected = p + direction;
         return !projected.InSquare(center, halfWidth) || !projected.InCircle(circleOrigin, radius);
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECirclesMixedRadii(WPos Center, WPos Origin, float Distance, float HalfWidth, (WPos Origin, float Radius)[] AOEs, int Length) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECirclesMixedRadii(WPos Center, WPos Origin, float Distance, float HalfWidth, (WPos Origin, float Radius)[] AOEs, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -281,15 +221,9 @@ public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECirclesMixedRadi
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECirclesMixedRadiiPlusAvoidShape(WPos Center, WPos Origin, float Distance, float HalfWidth, (WPos Origin, float Radius)[] AOEs, int Length, ShapeDistance Shape) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECirclesMixedRadiiPlusAvoidShape(WPos Center, WPos Origin, float Distance, float HalfWidth, (WPos Origin, float Radius)[] AOEs, int Length, ShapeDistance Shape) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -323,15 +257,9 @@ public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECirclesMixedRadi
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECircles(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos[] AOEs, float Radius, int Length) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECircles(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos[] AOEs, float Radius, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -359,15 +287,9 @@ public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOECircles(WPos Cen
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOERects(WPos Center, WPos Origin, float Distance, float HalfWidth, (WPos Origin, WDir Direction)[] AOEs, float LengthFront, float RectHalfWidth, int Length) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOERects(WPos Center, WPos Origin, float Distance, float HalfWidth, (WPos Origin, WDir Direction)[] AOEs, float LengthFront, float RectHalfWidth, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -397,15 +319,9 @@ public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusAOERects(WPos Cente
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareFixedDirectionPlusMixedAOEs(WPos Center, WDir Direction, float HalfWidth, Components.GenericAOEs.AOEInstance[] AOEs, int Length) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareFixedDirectionPlusMixedAOEs(WPos Center, WDir Direction, float HalfWidth, Components.GenericAOEs.AOEInstance[] AOEs, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WDir direction = Direction; // direction includes distance, not normalized
@@ -432,15 +348,9 @@ public sealed class SDKnockbackInAABBSquareFixedDirectionPlusMixedAOEs(WPos Cent
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusIntersectAOECircles(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos[] Origins, float Radius, int Length) : ShapeDistance
+public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusIntersectAOECircles(WPos Center, WPos Origin, float Distance, float HalfWidth, WPos[] Origins, float Radius, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WPos origin = Origin;
@@ -468,10 +378,4 @@ public sealed class SDKnockbackInAABBSquareAwayFromOriginPlusIntersectAOECircles
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

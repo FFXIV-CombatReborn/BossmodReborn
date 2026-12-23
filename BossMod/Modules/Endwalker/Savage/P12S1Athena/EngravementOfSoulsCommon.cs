@@ -126,10 +126,10 @@ sealed class EngravementOfSoulsTowers(BossModule module) : Components.GenericTow
         switch (spell.Action.ID)
         {
             case (uint)AID.UmbralAdvance:
-                AddTower(spell.LocXZ, true, true);
+                AddTower(spell.LocXZ, true, true, Module.CastFinishAt(spell));
                 break;
             case (uint)AID.AstralAdvance:
-                AddTower(spell.LocXZ, false, true);
+                AddTower(spell.LocXZ, false, true, Module.CastFinishAt(spell));
                 break;
         }
     }
@@ -152,7 +152,7 @@ sealed class EngravementOfSoulsTowers(BossModule module) : Components.GenericTow
         }
     }
 
-    private void AddTower(WPos pos, bool isLight, bool realCast)
+    private void AddTower(WPos pos, bool isLight, bool realCast, DateTime activation = default)
     {
         if (realCast != CastsStarted)
         {
@@ -168,6 +168,6 @@ sealed class EngravementOfSoulsTowers(BossModule module) : Components.GenericTow
             }
         }
 
-        Towers.Add(new(pos, 3f, forbiddenSoakers: _globallyForbidden | (isLight ? _lightForbidden : _darkForbidden)));
+        Towers.Add(new(pos, 3f, forbiddenSoakers: _globallyForbidden | (isLight ? _lightForbidden : _darkForbidden), activation: activation));
     }
 }

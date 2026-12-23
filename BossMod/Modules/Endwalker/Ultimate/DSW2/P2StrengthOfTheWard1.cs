@@ -5,7 +5,7 @@ sealed class P2StrengthOfTheWard1LightningStorm : Components.UniformStackSpread
 {
     public P2StrengthOfTheWard1LightningStorm(BossModule module) : base(module, default, 5f)
     {
-        AddSpreads(Raid.WithoutSlot(true, true, true));
+        AddSpreads(Raid.WithoutSlot(true, true, true), WorldState.FutureTime(9.7d));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -21,6 +21,7 @@ sealed class P2StrengthOfTheWard1LightningStorm : Components.UniformStackSpread
 sealed class P2StrengthOfTheWard1SpiralThrust(BossModule module) : Components.GenericAOEs(module, (uint)AID.SpiralThrust, "GTFO from charge aoe!")
 {
     private readonly List<Actor> _knights = [];
+    private readonly DateTime _activation = module.WorldState.FutureTime(9.6d);
 
     private static readonly AOEShapeRect _shape = new(52f, 8f);
 
@@ -43,7 +44,7 @@ sealed class P2StrengthOfTheWard1SpiralThrust(BossModule module) : Components.Ge
         for (var i = 0; i < count; ++i)
         {
             var k = _knights[i];
-            aoes[i] = new(_shape, k.Position, k.Rotation); // TODO: activation
+            aoes[i] = new(_shape, k.Position, k.Rotation, _activation);
         }
         return aoes.AsSpan(0, aoesLen);
     }

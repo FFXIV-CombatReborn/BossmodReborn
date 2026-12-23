@@ -123,6 +123,12 @@ sealed class P2LuminousHammer(BossModule module) : Components.BaitAwayIcon(modul
                     }
                 }
             }
+
+            var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+            for (var i = 0; i < baits.Length; ++i)
+            {
+                baits[i].Activation = WorldState.FutureTime(1.55d);
+            }
         }
     }
 }
@@ -132,7 +138,10 @@ sealed class P2BrightHunger1(BossModule module) : Components.GenericTowers(modul
     private readonly FRUConfig _config = Service.Config.Get<FRUConfig>();
     private BitMask _forbidden;
 
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // there are dedicated components for hints
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddTowers(hints, Module, this);
+    }
 
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
@@ -200,7 +209,10 @@ sealed class P2HolyLightBurst(BossModule module) : Components.SimpleAOEs(module,
 
 sealed class P2PowerfulLight(BossModule module) : Components.UniformStackSpread(module, 5f, default, 4, 4)
 {
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // there are dedicated components for hints
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
+    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -223,7 +235,10 @@ sealed class P2BrightHunger2(BossModule module) : Components.GenericTowers(modul
 {
     private BitMask _forbidden;
 
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // there are dedicated components for hints
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddTowers(hints, Module, this);
+    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -362,7 +377,7 @@ sealed class P2LightRampantBanish(BossModule module) : P2Banish(module)
     }
 }
 
-sealed class P2HouseOfLightBoss(BossModule module) : Components.GenericBaitAway(module, (uint)AID.HouseOfLightBossAOE, false)
+sealed class P2HouseOfLightBoss(BossModule module) : Components.GenericBaitAway(module, (uint)AID.HouseOfLightBossAOE, false, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private static readonly AOEShapeCone _shape = new(60f, 30f.Degrees()); // TODO: verify angle
 

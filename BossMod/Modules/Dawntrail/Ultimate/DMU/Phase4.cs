@@ -649,8 +649,6 @@ sealed class ForkedWater(BossModule module) : Components.UniformStackSpread(modu
 }
 
 // 4x accleration bombs where two are from 1st set and the other 2 are from the 2nd set, so it can a mix of truth and lie
-// TODO move the StatusLose here for acceleration bomb to reset the playerStates since it follows the standard way to do it - wont change anything tho
-// TODO improve timeline for the mechanic make the component deactivate itself, can most likely do it base on the number of buffs gone by increasing it StatusLose
 sealed class AccelerationBomb(BossModule module) : Components.StayMove(module)
 {
     private readonly GrandCrossOrder? grandCrossOrder = module.FindComponent<GrandCrossOrder>();
@@ -944,12 +942,12 @@ sealed class InfernoBaits(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.StrayFlamesP4Puddle)
         {
-            aoes.Add(new(new AOEShapeCircle(6.0f), caster.Position, caster.Rotation, actorID: caster.InstanceID));
+            aoes.Add(new(new AOEShapeCircle(6.0f), caster.Position, caster.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
 
         if (spell.Action.ID == (uint)AID.StrayFlamesP4Donut)
         {
-            aoes.Add(new(new AOEShapeDonut(6.0f, 40.0f), caster.Position, caster.Rotation, actorID: caster.InstanceID));
+            aoes.Add(new(new AOEShapeDonut(6.0f, 40.0f), caster.Position, caster.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
     }
 
@@ -1062,12 +1060,12 @@ sealed class TsunamiBaits(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.StraySprayP4Puddle)
         {
-            aoes.Add(new(new AOEShapeCircle(6.0f), caster.Position, caster.Rotation, actorID: caster.InstanceID));
+            aoes.Add(new(new AOEShapeCircle(6.0f), caster.Position, caster.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
 
         if (spell.Action.ID == (uint)AID.StraySprayP4Donut)
         {
-            aoes.Add(new(new AOEShapeDonut(6.0f, 40.0f), caster.Position, caster.Rotation, actorID: caster.InstanceID));
+            aoes.Add(new(new AOEShapeDonut(6.0f, 40.0f), caster.Position, caster.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
     }
 

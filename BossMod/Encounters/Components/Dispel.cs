@@ -29,7 +29,7 @@ public class Dispel(BossModule module, uint statusID, uint action = default) : C
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        if (status.ID == statusID)
+        if (status.ID == statusID && !Targets.Contains(actor))
         {
             Targets.Add(actor);
         }
@@ -37,7 +37,20 @@ public class Dispel(BossModule module, uint statusID, uint action = default) : C
 
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        if (status.ID == statusID)
+        if (status.ID != statusID)
+        {
+            return;
+        }
+
+        var count = 0;
+        foreach (ref readonly var s in actor.Statuses.AsSpan())
+        {
+            if (s.ID == statusID)
+            {
+                ++count;
+            }
+        }
+        if (count <= 1)
         {
             Targets.Remove(actor);
         }

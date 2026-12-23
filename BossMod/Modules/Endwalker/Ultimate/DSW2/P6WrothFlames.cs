@@ -53,13 +53,7 @@ sealed class P6WrothFlames : Components.GenericAOEs
                 _startingSpot = new(_startingSpot.X, actor.PosRot.Z < Arena.Center.Z ? 120f : 80f);
             }
 
-            var delay = _aoes.Count switch
-            {
-                < 4 => 8.7d,
-                < 7 => 9.7d,
-                _ => 6.9d
-            };
-            _aoes.Add(new(_shapeBlast, actor.Position.Quantized(), default, WorldState.FutureTime(delay)));
+            _aoes.Add(new(_shapeBlast, actor.Position.Quantized(), default, WorldState.FutureTime(_aoes.Count < 4 ? 11.3d : 11.8d)));
         }
     }
 
@@ -87,6 +81,13 @@ sealed class P6AkhMorn(BossModule module) : Components.StackWithCastTargets(modu
             if (++NumFinishedStacks >= 4)
             {
                 Stacks.Clear();
+            }
+            else
+            {
+                foreach (ref var s in Stacks.AsSpan())
+                {
+                    s.Activation = WorldState.FutureTime(1.6d);
+                }
             }
         }
     }
@@ -190,14 +191,13 @@ sealed class P6SpreadingEntangledFlames(BossModule module) : Components.UniformS
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        // TODO: activation
         switch (status.ID)
         {
             case (uint)SID.SpreadingFlames:
-                AddSpread(actor);
+                AddSpread(actor, status.ExpireAt);
                 break;
             case (uint)SID.EntangledFlames:
-                AddStack(actor);
+                AddStack(actor, status.ExpireAt);
                 break;
         }
     }

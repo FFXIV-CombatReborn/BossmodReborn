@@ -305,11 +305,7 @@ sealed class HyperDrive(BossModule module) : Components.GenericBaitAway(module, 
         if (spell.Action.ID == (uint)AID.Hyperdrive)
         {
             NumCasts++;
-
-            if (NumCasts >= 3)
-            {
-                activation = default;
-            }
+            activation = NumCasts >= 3 ? default : WorldState.FutureTime(2.1d);
         }
     }
 

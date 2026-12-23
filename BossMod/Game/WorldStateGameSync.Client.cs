@@ -246,9 +246,19 @@ sealed partial class WorldStateGameSync
                 var count = im->GetInventoryItemCount(id % 500000u, id > 1000000u, checkEquipped: false, checkArmory: false);
                 updateQuantity(id, (uint)count);
             }
+            _needInventoryUpdate = false;
+            _needKeyItemUpdate = true;
+        }
 
+        if (_needKeyItemUpdate)
+        {
             // update all key items (smaller set)
-            var ic = im->GetInventoryContainer(InventoryType.KeyItems);
+            var ic = InventoryManager.Instance()->GetInventoryContainer(InventoryType.KeyItems);
+            if (ic == null || !ic->IsLoaded)
+            {
+                return;
+            }
+
             var heldKeyItems = new HashSet<uint>();
             foreach (var i in _ws.Client.Inventory.Keys)
             {
@@ -258,25 +268,22 @@ sealed partial class WorldStateGameSync
                 }
             }
 
-            if (ic->IsLoaded)
+            for (var i = 0; i < ic->Size; ++i)
             {
-                for (var i = 0; i < ic->Size; ++i)
+                var keyItem = ic->GetInventorySlot(i);
+                if (keyItem != null)
                 {
-                    var keyItem = ic->GetInventorySlot(i);
-                    if (keyItem != null)
-                    {
-                        var iid = keyItem->GetItemId();
-                        heldKeyItems.Remove(iid);
-                        updateQuantity(iid, keyItem->GetQuantity());
-                    }
-                }
-                // delete items that disappeared from the inventory (e.g. after fate handin)
-                foreach (var remaining in heldKeyItems)
-                {
-                    updateQuantity(remaining, 0);
+                    var iid = keyItem->GetItemId();
+                    heldKeyItems.Remove(iid);
+                    updateQuantity(iid, keyItem->GetQuantity());
                 }
             }
-            _needInventoryUpdate = false;
+            // delete items that disappeared from the inventory (e.g. after fate handin)
+            foreach (var remaining in heldKeyItems)
+            {
+                updateQuantity(remaining, 0);
+            }
+            _needKeyItemUpdate = false;
         }
     }
 
@@ -359,11 +366,9 @@ sealed partial class WorldStateGameSync
 
     private List<(int, Cooldown)> CalcCooldownDifference(Span<Cooldown> values, ReadOnlySpan<Cooldown> reference)
     {
-        var lenValues = values.Length;
-        var lenReference = reference.Length;
-        var max = lenValues < lenReference ? lenValues : lenReference;
+        var max = Math.Min(values.Length, reference.Length);
         var res = new List<(int, Cooldown)>(8);
-        for (int i = 0, cnt = max; i < cnt; ++i)
+        for (var i = 0; i < max; ++i)
         {
             ref var value = ref values[i];
             if (value != reference[i])

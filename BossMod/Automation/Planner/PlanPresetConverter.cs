@@ -43,18 +43,14 @@ public static class PlanPresetConverter
 
     private static void RenameKeys(JsonObject j, Dictionary<string, string> renames)
     {
-        // TODO: net9 - use indexed access to simplify & speed up implementation
         for (int i = 0, cnt = j.Count; i < cnt; ++i)
         {
-            string k;
-            JsonNode? v;
-            using (var e = j.GetEnumerator())
+            var (k, v) = j.GetAt(i);
+            if (renames.TryGetValue(k, out var renamed))
             {
-                e.MoveNext();
-                (k, v) = e.Current;
+                j.RemoveAt(i);
+                j.Insert(i, renamed, v);
             }
-            j.Remove(k);
-            j.Add(renames.TryGetValue(k, out var renamed) ? renamed : k, v);
         }
     }
 }

@@ -195,11 +195,12 @@ sealed class DMUStates : StateMachineBuilder
 
         ActorCast(id + 0x10u, _module.KefkaP5, AID.UltimaRepeaterCast, 3.0f, 5.0f, true, "Ultima Repeater")
             .ActivateOnEnter<UltimaRepeater>()
-            .DeactivateOnExit<UltimaRepeater>()
             .ActivateOnEnter<FellForces>()
-            .ExecOnEnter<FellForces>(static comp => comp.active = true);
+            .ExecOnEnter<FellForces>(static comp => comp.active = true)
+            .ExecOnEnter<FellForces>(static comp => comp.firstHitDelay = 10d);
 
-        ComponentCondition<FellForces>(id + 0x20u, 6.0f, static comp => comp.NumCasts > 0, "1st Auto Attack Stack");
+        ComponentCondition<FellForces>(id + 0x20u, 6.0f, static comp => comp.NumCasts > 0, "1st Auto Attack Stack")
+            .DeactivateOnExit<UltimaRepeater>();
         ComponentCondition<FellForces>(id + 0x25u, 3.1f, static comp => comp.NumCasts > 3, "2nd Auto Attack Stack");
         ComponentCondition<FellForces>(id + 0x30u, 3.1f, static comp => comp.NumCasts > 6, "3rd Auto Attack Stack")
             .DeactivateOnExit<FellForces>();
@@ -253,12 +254,13 @@ sealed class DMUStates : StateMachineBuilder
 
         ActorCast(id + 0x180u, _module.KefkaP5, AID.UltimaRepeaterCast, 4.0f, 4.0f, true, "Ultima Repeater")
             .ActivateOnEnter<UltimaRepeater>()
-            .DeactivateOnExit<UltimaRepeater>()
             .ActivateOnEnter<FellForces>()
             .ExecOnEnter<FellForces>(static comp => comp.active = true)
+            .ExecOnEnter<FellForces>(static comp => comp.firstHitDelay = 10d)
             .ExecOnEnter<FellForces>(static comp => comp.expectedCasts = 6);
 
-        ComponentCondition<FellForces>(id + 0x190, 6.0f, static comp => comp.NumCasts > 0, "1st Auto Attack Stack");
+        ComponentCondition<FellForces>(id + 0x190, 6.0f, static comp => comp.NumCasts > 0, "1st Auto Attack Stack")
+            .DeactivateOnExit<UltimaRepeater>();
         ComponentCondition<FellForces>(id + 0x200, 3.1f, static comp => comp.NumCasts > 3, "2nd Auto Attack Stack")
             .DeactivateOnExit<FellForces>();
 
@@ -298,6 +300,7 @@ sealed class DMUStates : StateMachineBuilder
             .DeactivateOnExit<P5ForsakenRaidWide>()
             .ActivateOnEnter<P5ForsakenBait>()
             .ActivateOnEnter<P5ForsakenGround>()
+            .ActivateOnEnter<P5ForsakenRepeat>()
             .ActivateOnEnter<P5ForsakenStack>();
 
         ComponentCondition<P5ForsakenStack>(id + 0x320u, 5.1f, static comp => comp.NumFinishedStacks > 0, "Forsaken Stack 1");
@@ -305,10 +308,13 @@ sealed class DMUStates : StateMachineBuilder
         ComponentCondition<P5ForsakenStack>(id + 0x340u, 8.2f, static comp => comp.NumFinishedStacks > 2, "Forsaken Stack 3");
         ComponentCondition<P5ForsakenStack>(id + 0x350u, 8.2f, static comp => comp.NumFinishedStacks > 3, "Forsaken Stack 4")
             .DeactivateOnExit<P5ForsakenStack>()
+            .DeactivateOnExit<P5ForsakenRepeat>()
             .DeactivateOnExit<P5ForsakenBait>()
             .DeactivateOnExit<P5ForsakenGround>();
 
-        ActorCast(id + 0x360u, _module.KefkaP5, AID._Ability_ForsakenNull, 5.0f, 26.0f, true, "Enrage");
+        ActorCast(id + 0x360u, _module.KefkaP5, AID._Ability_ForsakenNull, 5.0f, 26.0f, true, "Enrage")
+            .ActivateOnEnter<P5Enrage>()
+            .DeactivateOnExit<P5Enrage>();
     }
 
     // TODO update raidwides to actually use actors instead since it should now be fixed and able to find the boss correctly
@@ -525,6 +531,7 @@ sealed class DMUStates : StateMachineBuilder
                                                                     }
                                                                 });
         ActorCastStart(id + 0x130u, _module.ChaosP3, AID.UmbraSmash, 9.3f, true, "UmbraSmash bait")
+            .ExecOnEnter<UltimaBlaster>(comp => comp.Activation = Module.WorldState.FutureTime(10.1d))
             .ActivateOnEnter<UltimaBlasterLimitCut>();
 
         ComponentCondition<UltimaBlaster>(id + 0x140u, 0.8f, static comp => comp.NumCasts > 0, "Raidwides start");
@@ -563,6 +570,7 @@ sealed class DMUStates : StateMachineBuilder
 
         ComponentCondition<EarthquakeRaidwide>(id + 0x250u, 1.8f, static comp => comp.NumCasts > 0, "Raidwide")
             .DeactivateOnExit<EarthquakeRaidwide>()
+            .ActivateOnEnter<P3EarthquakeInstant>()
             .ActivateOnEnter<KefkaMax>()
             .ActivateOnExit<SlapHappy>()
             .ActivateOnExit<SlapHappyBaits>()
@@ -638,6 +646,7 @@ sealed class DMUStates : StateMachineBuilder
             .DeactivateOnEnter<KefkaMax>()
             .DeactivateOnEnter<BlackHoleActors>()
             .DeactivateOnEnter<BlackHole>()
+            .DeactivateOnEnter<P3EarthquakeInstant>()
             .ActivateOnEnter<P3BlizzardBaits>()
             .ActivateOnEnter<KnockDown>()
             .ActivateOnEnter<StompAMole>();

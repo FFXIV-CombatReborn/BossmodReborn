@@ -10,8 +10,8 @@ sealed class Camera
 
     public Matrix4x4 ViewProj;
     public Vector4 NearPlane;
-    public float CameraAzimuth; // facing north = 0, facing west = pi/4, facing south = +-pi/2, facing east = -pi/4
-    public float CameraAltitude; // facing horizontally = 0, facing down = pi/4, facing up = -pi/4
+    public float CameraAzimuth; // facing north = 0, facing west = pi/2, facing south = +-pi, facing east = -pi/2
+    public float CameraAltitude; // facing horizontally = 0, facing down = pi/2, facing up = -pi/2
 
     private enum WorldPrimitiveRunKind : byte { Lines, Curves, ProjectedArrows, ProjectedShapes, BillboardText }
 
@@ -351,12 +351,6 @@ sealed class Camera
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void DrawWorldLine(Vector3 start, Vector3 end, uint color, float thickness = 1f)
     {
-        AppendWorldLine(start, end, color, thickness);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void AppendWorldLine(Vector3 start, Vector3 end, uint color, float thickness)
-    {
         var index = _worldDrawLines.Count;
         _worldDrawLines.Add(new(start, end, color, thickness, 0u));
         RecordWorldPrimitiveRun(WorldPrimitiveRunKind.Lines, index, 1, 0);
@@ -427,38 +421,6 @@ sealed class Camera
         }
 
         _worldPrimitiveRuns.Add(new WorldPrimitiveRun { Kind = kind, Start = start, Count = count, CurveLineCount = curveLineCount });
-    }
-
-    // Bulk indexed world-space submission
-    // Edge keys encode the first vertex in the high 32 bits and the second in the low 32 bits
-    public void DrawWorldIndexedLines(ReadOnlySpan<Vector3> vertices, ReadOnlySpan<ulong> edges, uint color, float thickness = 1f)
-    {
-        var oldCount = _worldDrawLines.Count;
-        var lenE = edges.Length;
-        var reservedCount = oldCount + lenE;
-        _worldDrawLines.EnsureCapacity(reservedCount);
-        CollectionsMarshal.SetCount(_worldDrawLines, reservedCount);
-        var destination = CollectionsMarshal.AsSpan(_worldDrawLines);
-        var dst = oldCount;
-
-        var lenV = vertices.Length;
-        for (var i = 0; i < lenE; ++i)
-        {
-            var key = edges[i];
-            var ia = (int)(key >> 32);
-            var ib = (int)(uint)key;
-            if ((uint)ia >= (uint)lenV || (uint)ib >= (uint)lenV || ia == ib)
-            {
-                continue;
-            }
-            destination[dst++] = new(vertices[ia], vertices[ib], color, thickness, 0u);
-        }
-
-        if (dst != reservedCount)
-        {
-            CollectionsMarshal.SetCount(_worldDrawLines, dst);
-        }
-        RecordWorldPrimitiveRun(WorldPrimitiveRunKind.Lines, oldCount, dst - oldCount, 0);
     }
 
     // High-throughput local-space submission. Cached PCB edges remain immutable in local space;
@@ -672,44 +634,14 @@ sealed class Camera
     // Pass in both Vec 3 center and Shape rectangle so we have the Y coordinate as well.
     public void DrawWorldRectangle(Vector3 center, Rectangle rectangle, uint color, float thickness = 1)
     {
-        var pos = rectangle.Center;
         // pull out the 4 vertices directly from Shape Rectangle.
-        var dirs = rectangle.Contour(pos);
-        const int numSides = 4; // rectangles have 4 sides
-
-        _worldDrawLines.EnsureCapacity(_worldDrawLines.Count + numSides);
-        // align each line with vec3 center so that it is drawn at the correct Y value.
-        var prev = center + dirs[3].ToVec3();
-        // If the list of dirs has values we start at dirs[0] for first line and loop through the
-        // array until we end up back at dirs[0]
-        for (var i = 0; i < numSides; ++i)
-        {
-            var curr = center + dirs[i].ToVec3();
-            AppendWorldLine(curr, prev, color, thickness);
-            prev = curr;
-        }
+        DrawWorldContour(center, CollectionsMarshal.AsSpan(rectangle.Contour(rectangle.Center)), color, thickness);
     }
 
     // Shape agnostic drawing logic. Every Shape in Shapes.cs has a contour that is a list of WDir. Just pull that information
     // and peg it to the vec3 center for arena height. Camera doesn't need to redo the logic, just use what Shapes delivers.
     public void DrawWorldShape(Vector3 center, Shape shape, uint color, float thickness = 1)
-    {
-        var pos = new WPos(center.X, center.Z);
-        var dirs = shape.Contour(pos);
-        var dirsCount = dirs.Count;
-
-        _worldDrawLines.EnsureCapacity(_worldDrawLines.Count + dirsCount);
-        // align each line with vec3 center so that it is drawn at the correct Y value.
-        var prev = center + dirs[dirsCount - 1].ToVec3(); // Start from the last point so we can complete the outline of the shape
-        // If the list of dirs has values we start at dirs[0] for first line and loop through the
-        // array until we end up back at dirs[0]
-        for (var i = 0; i < dirsCount; ++i)
-        {
-            var curr = center + dirs[i].ToVec3();
-            AppendWorldLine(curr, prev, color, thickness);
-            prev = curr;
-        }
-    }
+        => DrawWorldContour(center, CollectionsMarshal.AsSpan(shape.Contour(new(center.X, center.Z))), color, thickness);
 
     // Draw a shape from a polygon such as customArenaBounds : adapted from MiniArena.cs
     // Curves and circles will not look clean because these guts were designed for tiny radar shapes in mind.
@@ -723,31 +655,31 @@ sealed class Camera
         {
             var part = parts[i];
 
-            DrawContour(part.Exterior);
+            DrawWorldContour(center, part.Exterior, color, thickness);
             var countH = part.HoleStarts.Count;
             for (var h = 0; h < countH; ++h)
             {
-                DrawContour(part.Interior(h));
+                DrawWorldContour(center, part.Interior(h), color, thickness);
             }
         }
+    }
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        void DrawContour(ReadOnlySpan<WDir> contour)
+    private void DrawWorldContour(Vector3 center, ReadOnlySpan<WDir> contour, uint color, float thickness)
+    {
+        var len = contour.Length;
+        if (len == 0)
         {
-            var len = contour.Length;
-            if (len == 0)
-            {
-                return;
-            }
+            return;
+        }
 
-            _worldDrawLines.EnsureCapacity(_worldDrawLines.Count + len);
-            var prev = center + contour[len - 1].ToVec3();
-            for (var i = 0; i < len; ++i)
-            {
-                var curr = center + contour[i].ToVec3();
-                AppendWorldLine(curr, prev, color, thickness);
-                prev = curr;
-            }
+        _worldDrawLines.EnsureCapacity(_worldDrawLines.Count + len);
+        // align each line with vec3 center so that it is drawn at the correct Y value.
+        var prev = center + contour[len - 1].ToVec3(); // Start from the last point so we can complete the outline of the shape
+        for (var i = 0; i < len; ++i)
+        {
+            var curr = center + contour[i].ToVec3();
+            DrawWorldLine(curr, prev, color, thickness);
+            prev = curr;
         }
     }
 

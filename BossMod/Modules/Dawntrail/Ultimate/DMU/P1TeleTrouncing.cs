@@ -346,6 +346,11 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
             return;
         }
 
+        if (Spreads.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Spreads[0].Activation, AIHints.PredictedDamageType.Raidwide);
+        }
+
         if (!dmuConfig.TeleTrouncingStaticSpots && supportHasSleep == null)
         {
             return;
@@ -400,6 +405,8 @@ sealed class DoubleTroubleTrapStacksTeleTrouncing(BossModule module) : DoubleTro
         {
             return;
         }
+
+        AddStackPrediction(hints);
 
         if (dmuConfig.DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
         {

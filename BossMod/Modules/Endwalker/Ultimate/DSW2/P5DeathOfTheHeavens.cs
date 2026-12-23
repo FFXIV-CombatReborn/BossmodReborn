@@ -2,7 +2,13 @@
 
 sealed class P5DeathOfTheHeavensHeavyImpact(BossModule module) : HeavyImpact(module, 10.5d);
 
-sealed class P5DeathOfTheHeavensGaze(BossModule module) : DragonsGaze(module, (uint)OID.BossP5, 23.5d);
+sealed class P5DeathOfTheHeavensGaze : DragonsGaze
+{
+    public P5DeathOfTheHeavensGaze(BossModule module) : base(module, (uint)OID.BossP5, 23.4d)
+    {
+        EnableHints = false;
+    }
+}
 
 // TODO: make more meaningful somehow
 sealed class P5DeathOfTheHeavensDooms(BossModule module) : BossComponent(module)
@@ -34,7 +40,7 @@ sealed class P5DeathOfTheHeavensLightningStorm : Components.UniformStackSpread
 {
     public P5DeathOfTheHeavensLightningStorm(BossModule module) : base(module, default, 5f)
     {
-        AddSpreads(Raid.WithoutSlot(true, true, true));
+        AddSpreads(Raid.WithoutSlot(true, true, true), WorldState.FutureTime(6.1d));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -49,6 +55,7 @@ sealed class P5DeathOfTheHeavensLightningStorm : Components.UniformStackSpread
 sealed class P5DeathOfTheHeavensHeavensflame(BossModule module) : Components.GenericKnockback(module, (uint)AID.HeavensflameAOE)
 {
     public bool KnockbackDone;
+    private DateTime _activation;
     private readonly DSW2Config _config = Service.Config.Get<DSW2Config>();
     private readonly WPos[] _playerAdjustedPositions = new WPos[PartyState.MaxPartySize];
     private readonly int[] _playerIcons = new int[PartyState.MaxPartySize]; // 0 = unassigned, 1 = circle/red, 2 = triangle/green, 3 = cross/blue, 4 = square/purple
@@ -68,9 +75,20 @@ sealed class P5DeathOfTheHeavensHeavensflame(BossModule module) : Components.Gen
     private readonly Knockback[] _oneKnockback = new Knockback[1];
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
     {
+        if (KnockbackDone)
         {
-            _oneKnockback[0] = new(Arena.Center, _knockbackDistance);
-            return _oneKnockback;
+            return [];
+        }
+
+        _oneKnockback[0] = new(Arena.Center, _knockbackDistance, _activation != default ? _activation.AddSeconds(-2.6d) : default);
+        return _oneKnockback;
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _activation);
         }
     }
 
@@ -203,6 +221,10 @@ sealed class P5DeathOfTheHeavensHeavensflame(BossModule module) : Components.Gen
         {
             _cleanses.Add(spell.LocXZ);
             _relSouth += spell.LocXZ - Arena.Center;
+        }
+        else if (spell.Action.ID == (uint)AID.Heavensflame)
+        {
+            _activation = Module.CastFinishAt(spell, 0.7d);
         }
     }
 

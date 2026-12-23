@@ -81,8 +81,8 @@ public sealed class LineOfSightFixer : IDisposable
         var centerCellY = (obstacleRegion.Rect.Top + obstacleRegion.Rect.Bottom) * 0.5f;
         var invRes = 1.0f / map.PixelSize;
         var delta = (player.Position - mapCenter) * invRes;
-        var sx = (int)MathF.Round(centerCellX + delta.X);
-        var sy = (int)MathF.Round(centerCellY + delta.Z);
+        var sx = (int)MathF.Floor(centerCellX + delta.X);
+        var sy = (int)MathF.Floor(centerCellY + delta.Z);
         var maxCells = (int)MathF.Ceiling(MaxSearchRadius * invRes);
         var x0 = Math.Max(Math.Max(obstacleRegion.Rect.Left, 0), sx - maxCells);
         var y0 = Math.Max(Math.Max(obstacleRegion.Rect.Top, 0), sy - maxCells);

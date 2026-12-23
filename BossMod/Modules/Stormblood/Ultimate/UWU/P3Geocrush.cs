@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Stormblood.Ultimate.UWU;
 
-sealed class P3Geocrush1(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Geocrush1, 18f);
+sealed class P3Geocrush1(BossModule module) : Components.ProximityAOEs(module, (uint)AID.Geocrush1, 18f);
 
 // TODO: add prediction after PATE xxx - need non-interpolated actor rotation for that...
 sealed class P3Geocrush2(BossModule module) : Components.GenericAOEs(module, (uint)AID.Geocrush2)
@@ -19,6 +19,15 @@ sealed class P3Geocrush2(BossModule module) : Components.GenericAOEs(module, (ui
             return _oneAOEInstance;
         }
         return [];
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (_caster?.CastInfo is { } cast)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Module.CastFinishAt(cast));
+        }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

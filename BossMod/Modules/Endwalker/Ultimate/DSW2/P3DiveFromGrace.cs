@@ -56,9 +56,19 @@ sealed class P3GnashAndLash(BossModule module) : Components.GenericAOEs(module)
         if (first != null && second != null)
         {
             _aoes.Clear(); // just a precaution, in one pull i had unfortunate cast time updates which 'restarted' the spell several times
-            // note: marking aoes as non-risky, so that we don't spam warnings - reconsider (maybe mark as risky when cast ends?)
-            _aoes.Add(new(first, spell.LocXZ, default, WorldState.FutureTime(3.7d), risky: false));
-            _aoes.Add(new(second, spell.LocXZ, default, WorldState.FutureTime(6.8d), risky: false));
+            _aoes.Add(new(first, spell.LocXZ, default, Module.CastFinishAt(spell, 3.8d), risky: false));
+            _aoes.Add(new(second, spell.LocXZ, default, Module.CastFinishAt(spell, 6.9d), risky: false));
+        }
+    }
+
+    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID is (uint)AID.GnashAndLash or (uint)AID.LashAndGnash)
+        {
+            foreach (ref var aoe in _aoes.AsSpan())
+            {
+                aoe.Risky = true;
+            }
         }
     }
 
@@ -216,7 +226,7 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
         if (spell.Action.ID == WatchedAction)
         {
             _predictedTowers.Clear();
-            Towers.Add(CreateTower(caster.Position));
+            Towers.Add(CreateTower(caster.Position, Module.CastFinishAt(spell), caster.InstanceID));
         }
     }
 
@@ -296,7 +306,7 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
         return -toStack.Dot(towerOffset) > Math.Abs(dotForward) ? 2 : dotForward > 0 ? 3 : 1;
     }
 
-    private Tower CreateTower(WPos pos)
+    private Tower CreateTower(WPos pos, DateTime activation = default, ulong actorID = default)
     {
         var spot = TowerSpot(pos);
         var soakerOrder = NumCasts switch
@@ -307,7 +317,7 @@ sealed class P3DiveFromGrace(BossModule module) : Components.CastTowers(module, 
             _ => -1
         };
         var forbidden = Raid.WithSlot(true, true, true).WhereSlot(i => !_playerStates[i].CanBait(soakerOrder, spot)).Mask();
-        return new(pos, Radius, forbiddenSoakers: forbidden);
+        return new(pos, Radius, forbiddenSoakers: forbidden, activation: activation, actorID: actorID);
     }
 
     private static WDir DirectionForStack() => new(0, -_spotOffset); // TODO: this is arbitrary

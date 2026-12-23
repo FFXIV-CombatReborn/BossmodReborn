@@ -11,6 +11,7 @@ sealed class P1FallOfFaith(BossModule module) : Components.CastCounter(module, d
     private BitMask _fireTethers; // bit i is set if i'th tether is fire
     private int _numFetters;
     private DateTime _minHelpMove; // we want conga members to start moving with a slight delay
+    private readonly List<DateTime> _baitActivations = [];
 
     private static readonly AOEShapeCone _shapeFire = new(60f, 45f.Degrees());
     private static readonly AOEShapeCone _shapeLightning = new(60f, 60f.Degrees());
@@ -92,6 +93,11 @@ sealed class P1FallOfFaith(BossModule module) : Components.CastCounter(module, d
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        if (NumCasts < _tetherTargets.Count && NumCasts < _baitActivations.Count)
+        {
+            hints.AddPredictedDamage(NextBaitedPlayers(), _baitActivations[NumCasts]);
+        }
+
         var baitOrder = NextAssignedBaitOrder(slot);
         if (baitOrder == 0 || _playerOrder[slot] >= 5 && WorldState.CurrentTime < _minHelpMove)
         {
@@ -184,6 +190,35 @@ sealed class P1FallOfFaith(BossModule module) : Components.CastCounter(module, d
                 ++NumCasts;
                 break;
         }
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID is (uint)AID.FallOfFaithFire or (uint)AID.FallOfFaithLightning)
+        {
+            _baitActivations.Add(Module.CastFinishAt(spell, 4.05d));
+        }
+    }
+
+    private BitMask NextBaitedPlayers()
+    {
+        var source = _tetherTargets[NumCasts];
+        var fire = _fireTethers[NumCasts];
+        BitMask mask = default;
+        foreach (var (slot, player) in Raid.WithSlot(false, true, true))
+        {
+            var hit = player == source || _currentBaiters.Contains(player);
+            if (!hit && fire && _currentBaiters.Count != 0)
+            {
+                hit = _shapeFire.Check(player.Position, source.Position, Angle.FromDirection(_currentBaiters[0].Position - source.Position));
+            }
+
+            if (hit)
+            {
+                mask.Set(slot);
+            }
+        }
+        return mask;
     }
 
     private void InitAssignments()

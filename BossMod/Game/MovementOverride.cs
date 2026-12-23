@@ -64,6 +64,7 @@ public sealed unsafe class MovementOverride : IDisposable
 
     public static readonly float* ForcedMovementDirection = (float*)Service.SigScanner.GetStaticAddressFromSig("F3 0F 11 0D ?? ?? ?? ?? 48 85 DB");
 
+    [return: MarshalAs(UnmanagedType.U1)]
     private delegate bool RMIWalkIsInputEnabled(void* self);
     private readonly RMIWalkIsInputEnabled _rmiWalkIsInputEnabled1;
     private readonly RMIWalkIsInputEnabled _rmiWalkIsInputEnabled2;

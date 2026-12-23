@@ -118,6 +118,7 @@ sealed class P2MirrorMirrorHouseOfLight(BossModule module) : Components.GenericB
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddBaits(hints, Module, this, AIHints.PredictedDamageType.Raidwide);
         if (_config.UseNAUR)
         {
             if (NAURBait(assignment) is { } bait)

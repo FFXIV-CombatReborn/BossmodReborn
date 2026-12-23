@@ -10,9 +10,12 @@ sealed class DSW2States : StateMachineBuilder
     {
         _module = module;
         SimplePhase(1u, Phase2Thordan, "P2: Thordan") // TODO: auto-attack cleave component
+            .ActivateOnEnter<AncientQuaga>()
+            .ActivateOnEnter<HeavenlyHeel>()
             .Raw.Update = () => Module.PrimaryActor.IsDead;
         SimplePhase(2u, Phase3Nidhogg, "P3: Nidhogg") // TODO: auto-attack cleave component
             .OnEnter(() => Module.Arena.Bounds = new ArenaBoundsSquare(22f))
+            .ActivateOnEnter<P3EyeOfTheTyrant>()
             .Raw.Update = () => IsDead(_module.BossP3());
         SimplePhase(3u, Phase4Eyes, "P4: Eyes")
             .Raw.Update = () => IsDead(_module.LeftEyeP4()) && IsDead(_module.RightEyeP4()) && IsDead(_module.NidhoggP4());
@@ -21,6 +24,8 @@ sealed class DSW2States : StateMachineBuilder
             .Raw.Update = () => IsDead(_module.Spear());
         SimplePhase(5u, Phase5KingThordan, "P5: King Thordan") // TODO: auto-attack cleave component
             .ActivateOnEnter<P5Surrender>()
+            .ActivateOnEnter<AncientQuaga>()
+            .ActivateOnEnter<HeavenlyHeel>()
             .Raw.Update = () => _module.FindComponent<P5Surrender>()?.NumCasts > 0;
         SimplePhase(6u, Phase6Dragons, "P6: Nidhogg + Hraesvelgr")
             .OnEnter(() => Module.Arena.Bounds = new ArenaBoundsSquare(22f))
@@ -32,10 +37,10 @@ sealed class DSW2States : StateMachineBuilder
     private void Phase2Thordan(uint id)
     {
         P2AscalonsMercyConcealedMight(id, 8.4f);
-        P2StrengthOfTheWard(id + 0x10000u, 7.1f);
+        P2StrengthOfTheWard(id + 0x10000u, 8f);
         P2AncientQuaga(id + 0x20000u, 0.1f);
         P2HeavenlyHeelAscalonMight(id + 0x30000u, 6.2f);
-        P2SanctityOfTheWard(id + 0x40000u, 7.1f);
+        P2SanctityOfTheWard(id + 0x40000u, 7.7f);
         P2UltimateEnd(id + 0x50000u, 13.5f);
         P2BroadSwing(id + 0x60000u, 6.0f);
         P2BroadSwing(id + 0x70000u, 2.8f);
@@ -166,7 +171,9 @@ sealed class DSW2States : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<AscalonMight>(id + 0x1000u, 6.5f, static comp => comp.NumCasts > 2, "3x tankbuster cones")
             .ActivateOnEnter<AscalonMight>()
-            .DeactivateOnExit<AscalonMight>();
+            .ExecOnEnter<AscalonMight>(static comp => comp.Start(3.2d))
+            .DeactivateOnExit<AscalonMight>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
     private void P2SanctityOfTheWard(uint id, float delay)
@@ -235,12 +242,14 @@ sealed class DSW2States : StateMachineBuilder
         Timeout(id, 0f)
             .SetHint(StateMachine.StateHint.DowntimeStart);
         ActorTargetable(id + 1u, _module.BossP3, true, 9.2f, "Raidwide + Reappear")
+            .ActivateOnEnter<P3FinalChorus>()
             .SetHint(StateMachine.StateHint.DowntimeEnd | StateMachine.StateHint.Raidwide); // final chorus raidwide happens together with boss becoming targetable
     }
 
     private void P3Dives(uint id, float delay)
     {
         ActorCast(id, _module.BossP3, AID.DiveFromGrace, delay, 5f, true, "Dive start")
+            .DeactivateOnEnter<P3FinalChorus>()
             .ActivateOnEnter<P3DiveFromGrace>()
             .ActivateOnEnter<P3Geirskogul>();
 
@@ -286,7 +295,8 @@ sealed class DSW2States : StateMachineBuilder
             .ActivateOnEnter<P3SoulTether>()
             .ActivateOnEnter<P3Geirskogul>()
             .DeactivateOnExit<P3SoulTether>()
-            .DeactivateOnExit<P3Geirskogul>();
+            .DeactivateOnExit<P3Geirskogul>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
     private void P4SoulOfFriendshipDevotion(uint id)
@@ -324,6 +334,8 @@ sealed class DSW2States : StateMachineBuilder
     {
         Condition(id, delay, () => (_module.LeftEyeP4()?.CastInfo?.Action.ID ?? 0u) == (uint)AID.SteepInRage || (_module.RightEyeP4()?.CastInfo?.Action.ID ?? 0u) == (uint)AID.SteepInRage);
         Condition(id + 1u, 6f, () => _module.LeftEyeP4()?.CastInfo == null && _module.RightEyeP4()?.CastInfo == null, "Raidwide")
+            .ActivateOnEnter<P4SteepInRage>()
+            .DeactivateOnExit<P4SteepInRage>()
             .SetHint(StateMachine.StateHint.Raidwide);
         Condition(id + 0x1000u, 7.2f, () => !(_module.LeftEyeP4()?.IsTargetable ?? false) && !(_module.RightEyeP4()?.IsTargetable ?? false), "Enrage");
     }
@@ -333,8 +345,11 @@ sealed class DSW2States : StateMachineBuilder
         Timeout(id, 0f)
             .SetHint(StateMachine.StateHint.DowntimeStart);
         ActorTargetable(id + 1u, _module.SerCharibert, true, 19.9f, "Boss appears")
+            .ActivateOnEnter<P4PlanarPrison>()
+            .DeactivateOnExit<P4PlanarPrison>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
         ActorCastStart(id + 2u, _module.SerCharibert, AID.PureOfHeart, 0.1f, true)
+            .ActivateOnEnter<P4PureOfHeart>()
             .ActivateOnEnter<P4IntermissionBrightwing>()
             .ActivateOnEnter<P4IntermissionSkyblindBait>()
             .ActivateOnEnter<P4IntermissionSkyblind>();
@@ -346,7 +361,9 @@ sealed class DSW2States : StateMachineBuilder
         ComponentCondition<P4IntermissionBrightwing>(id + 0x30u, 5f, static comp => comp.NumCasts > 4, "Cone 3");
         ComponentCondition<P4IntermissionBrightwing>(id + 0x40u, 5f, static comp => comp.NumCasts > 6, "Cone 4")
             .DeactivateOnExit<P4IntermissionBrightwing>();
-        ActorCastEnd(id + 0x50u, _module.SerCharibert, 5f, true, "Raidwide");
+        ActorCastEnd(id + 0x50u, _module.SerCharibert, 5f, true, "Raidwide")
+            .DeactivateOnExit<P4PureOfHeart>()
+            .SetHint(StateMachine.StateHint.Raidwide);
         ActorTargetable(id + 0x60u, _module.Spear, true, 2.0f, "Spear appears");
     }
 
@@ -370,7 +387,9 @@ sealed class DSW2States : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<AscalonMight>(id + 0x1000u, 6.5f, static comp => comp.NumCasts > 2, "3x tankbuster cones")
             .ActivateOnEnter<AscalonMight>()
-            .DeactivateOnExit<AscalonMight>();
+            .ExecOnEnter<AscalonMight>(static comp => comp.Start(3.2d))
+            .DeactivateOnExit<AscalonMight>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
     private void P5WrathOfHeavens(uint id, float delay)
@@ -403,7 +422,7 @@ sealed class DSW2States : StateMachineBuilder
             .DeactivateOnExit<P5WrathOfTheHeavensAscalonsMercyRevealed>()
             .DeactivateOnExit<P5WrathOfTheHeavensTwister>(); // twisters disappear together with protean hits
         ComponentCondition<P5Cauterize>(id + 0x210u, 0.9f, static comp => comp.Casters.Count > 0, "Green marker bait")
-            .ExecOnEnter<P5WrathOfTheHeavensChainLightning>(static comp => comp.ShowSpreads(5.2d))
+            .ExecOnEnter<P5WrathOfTheHeavensChainLightning>(static comp => comp.ShowSpreads(7.3d))
             .ActivateOnEnter<P5Cauterize>()
             .ActivateOnEnter<P5WrathOfTheHeavensAltarFlare>() // first cast starts right as proteans resolve
             .ActivateOnEnter<P5WrathOfTheHeavensLiquidHeaven>() // first cast happens right after proteans, then every 1.1s
@@ -630,9 +649,9 @@ sealed class DSW2States : StateMachineBuilder
     {
         Timeout(id, 0f)
             .SetHint(StateMachine.StateHint.DowntimeStart);
-        ComponentCondition<P4Resentment>(id + 0x10u, 10.3f, static comp => comp.NumCasts > 0, "Raidwide")
-            .ActivateOnEnter<P4Resentment>()
-            .DeactivateOnExit<P4Resentment>()
+        ComponentCondition<P7Resentment>(id + 0x10u, 10.3f, static comp => comp.NumCasts > 0, "Raidwide")
+            .ActivateOnEnter<P7Resentment>()
+            .DeactivateOnExit<P7Resentment>()
             .SetHint(StateMachine.StateHint.Raidwide);
         ComponentCondition<P7Shockwave>(id + 0x20u, 17.0f, static comp => comp.NumCasts > 0, "Raidwide")
             .ActivateOnEnter<P7Shockwave>()
@@ -649,9 +668,12 @@ sealed class DSW2States : StateMachineBuilder
     private State P7Trinity(uint id, float delay)
     {
         ComponentCondition<P7Trinity>(id, delay, static comp => comp.NumCasts > 0, "Trinity 1")
-            .ActivateOnEnter<P7Trinity>();
+            .ActivateOnEnter<P7Trinity>()
+            .ExecOnEnter<P7Trinity>(comp => comp.Start(delay))
+            .SetHint(StateMachine.StateHint.Tankbuster);
         return ComponentCondition<P7Trinity>(id + 0x10u, 4.0f, static comp => comp.NumCasts > 3, "Trinity 2")
-            .DeactivateOnExit<P7Trinity>();
+            .DeactivateOnExit<P7Trinity>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
     private void P7ExaflareEdge(uint id, float delay)

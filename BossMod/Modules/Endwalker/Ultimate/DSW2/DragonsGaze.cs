@@ -11,11 +11,7 @@ abstract class DragonsGaze(BossModule module, uint bossOID, double activationDel
 
     public override ReadOnlySpan<Eye> ActiveEyes(int slot, Actor actor)
     {
-        if (NumCasts != 0 || !EnableHints || _eyes.Length == 0)
-        {
-            return [];
-        }
-        return _eyes;
+        return NumCasts != 0 ? [] : _eyes;
     }
 
     public override void OnMapEffect(byte index, uint state)

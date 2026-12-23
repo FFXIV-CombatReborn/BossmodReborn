@@ -20,7 +20,7 @@ sealed class P6AkhAfah(BossModule module) : Components.UniformStackSpread(module
     {
         if (spell.Action.ID == (uint)AID.AkhAfahN)
         {
-            AddStacks(Array.FindAll(Raid.WithoutSlot(true, true, true), p => p.Role == Role.Healer));
+            AddStacks(Array.FindAll(Raid.WithoutSlot(true, true, true), p => p.Role == Role.Healer), Module.CastFinishAt(spell, 0.3d));
         }
     }
 

@@ -1,6 +1,6 @@
 namespace BossMod;
 
-public sealed class SDKnockbackInComplexPolygonAwayFromOrigin : ShapeDistance
+public sealed class SDKnockbackInComplexPolygonAwayFromOrigin : BinaryShapeDistance
 {
     public SDKnockbackInComplexPolygonAwayFromOrigin(WPos Center, WPos Origin, float Distance, RelSimplifiedComplexPolygon Polygon)
     {
@@ -18,15 +18,9 @@ public sealed class SDKnockbackInComplexPolygonAwayFromOrigin : ShapeDistance
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => !polygon.Contains(p - center + distance * (p - origin).Normalized());
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInComplexPolygonFixedDirection : ShapeDistance
+public sealed class SDKnockbackInComplexPolygonFixedDirection : BinaryShapeDistance
 {
     public SDKnockbackInComplexPolygonFixedDirection(WPos Center, WDir Direction, RelSimplifiedComplexPolygon Polygon)
     {
@@ -42,15 +36,9 @@ public sealed class SDKnockbackInComplexPolygonFixedDirection : ShapeDistance
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => !polygon.Contains(p - center + direction);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusAOEAABBSquares : ShapeDistance
+public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusAOEAABBSquares : BinaryShapeDistance
 {
     public SDKnockbackInComplexPolygonAwayFromOriginPlusAOEAABBSquares(WPos Center, WPos Origin, float Distance, RelSimplifiedComplexPolygon Polygon, WPos[] AOEs, float HalfWidth, int Length)
     {
@@ -73,9 +61,6 @@ public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusAOEAABBSquares 
     private readonly int len;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p)
     {
         var dir = distance * (p - origin).Normalized();
@@ -94,12 +79,9 @@ public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusAOEAABBSquares 
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusAOECircles : ShapeDistance
+public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusAOECircles : BinaryShapeDistance
 {
     public SDKnockbackInComplexPolygonAwayFromOriginPlusAOECircles(WPos Center, WPos Origin, float Distance, RelSimplifiedComplexPolygon Polygon, WPos[] AOEs, float Radius, int Length)
     {
@@ -140,15 +122,9 @@ public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusAOECircles : Sh
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInComplexPolygonAwayFromOriginMixedAOEs : ShapeDistance
+public sealed class SDKnockbackInComplexPolygonAwayFromOriginMixedAOEs : BinaryShapeDistance
 {
     public SDKnockbackInComplexPolygonAwayFromOriginMixedAOEs(WPos Center, WPos Origin, float Distance, RelSimplifiedComplexPolygon Polygon, Components.GenericAOEs.AOEInstance[] AOEs, int Length)
     {
@@ -188,15 +164,9 @@ public sealed class SDKnockbackInComplexPolygonAwayFromOriginMixedAOEs : ShapeDi
         }
         return false;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusIntersectionTest : ShapeDistance
+public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusIntersectionTest : BinaryShapeDistance
 {
     public SDKnockbackInComplexPolygonAwayFromOriginPlusIntersectionTest(WPos Center, WPos Origin, float Distance, RelSimplifiedComplexPolygon Polygon)
     {
@@ -219,10 +189,4 @@ public sealed class SDKnockbackInComplexPolygonAwayFromOriginPlusIntersectionTes
         var dir = (p - origin).Normalized();
         return !polygon.Contains(offset + distance * dir) || polygon.Raycast(offset, dir) < distance;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

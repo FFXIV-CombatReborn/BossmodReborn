@@ -10,6 +10,12 @@ sealed class WaveCannon : Components.BaitAwayEveryone
     public WaveCannon(BossModule module) : base(module, module.Enemies((uint)OID.StatueWaveCannon) is var statues && statues.Count != 0 ? statues[0] : null, new AOEShapeRect(100.0f, 3.0f))
     {
         activation = WorldState.FutureTime(baitActivation);
+        var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+        var len = baits.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            baits[i].Activation = activation;
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -72,6 +78,8 @@ sealed class WaveCannon : Components.BaitAwayEveryone
         {
             return;
         }
+
+        hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), activation, AIHints.PredictedDamageType.Raidwide);
 
         if (!dmuConfig.WaveCannonAssignment.Validate())
         {

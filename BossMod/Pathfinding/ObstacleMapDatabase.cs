@@ -49,44 +49,53 @@ public sealed class ObstacleMapDatabase
     {
         try
         {
-            using var fstream = new FileStream(listPath, FileMode.Create, FileAccess.Write, FileShare.Read);
-            using var jwriter = Serialization.WriteJson(fstream);
-            jwriter.WriteStartObject();
-            foreach (var (key, entries) in Entries)
+            var tempPath = listPath + ".tmp";
+            using (var fstream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.Read))
             {
-                if (entries.Count == 0)
-                {
-                    continue; // no entries, skip
-                }
-
-                var zone = key >> 16;
-                var cfc = key & 0xFFFF;
-                jwriter.WriteStartArray(cfc != 0 ? $"{zone}.{cfc}" : $"{zone}");
-                foreach (var e in entries)
-                {
-                    jwriter.WriteStartObject();
-                    WriteVec3(jwriter, nameof(Entry.MinBounds), e.MinBounds);
-                    WriteVec3(jwriter, nameof(Entry.MaxBounds), e.MaxBounds);
-                    WriteWPos(jwriter, nameof(Entry.Origin), e.Origin);
-                    jwriter.WriteNumber(nameof(Entry.ViewWidth), e.ViewWidth);
-                    jwriter.WriteNumber(nameof(Entry.ViewHeight), e.ViewHeight);
-                    jwriter.WriteString(nameof(Entry.Filename), e.Filename);
-                    if (e.Comment.Length > 0)
-                    {
-                        jwriter.WriteString(nameof(Entry.Comment), e.Comment);
-                    }
-
-                    jwriter.WriteEndObject();
-                }
-                jwriter.WriteEndArray();
+                using var jwriter = Serialization.WriteJson(fstream);
+                WriteEntries(jwriter);
             }
-            jwriter.WriteEndObject();
-            Service.Log($"Obstacle map database successfully to '{listPath}'");
+            File.Move(tempPath, listPath, true);
+            Service.Log($"Obstacle map database saved successfully to '{listPath}'");
         }
         catch (Exception ex)
         {
             Service.Log($"Failed to save obstacle map database to '{listPath}': {ex}");
         }
+    }
+
+    private void WriteEntries(Utf8JsonWriter jwriter)
+    {
+        jwriter.WriteStartObject();
+        foreach (var (key, entries) in Entries)
+        {
+            if (entries.Count == 0)
+            {
+                continue; // no entries, skip
+            }
+
+            var zone = key >> 16;
+            var cfc = key & 0xFFFF;
+            jwriter.WriteStartArray(cfc != 0 ? $"{zone}.{cfc}" : $"{zone}");
+            foreach (var e in entries)
+            {
+                jwriter.WriteStartObject();
+                WriteVec3(jwriter, nameof(Entry.MinBounds), e.MinBounds);
+                WriteVec3(jwriter, nameof(Entry.MaxBounds), e.MaxBounds);
+                WriteWPos(jwriter, nameof(Entry.Origin), e.Origin);
+                jwriter.WriteNumber(nameof(Entry.ViewWidth), e.ViewWidth);
+                jwriter.WriteNumber(nameof(Entry.ViewHeight), e.ViewHeight);
+                jwriter.WriteString(nameof(Entry.Filename), e.Filename);
+                if (e.Comment.Length > 0)
+                {
+                    jwriter.WriteString(nameof(Entry.Comment), e.Comment);
+                }
+
+                jwriter.WriteEndObject();
+            }
+            jwriter.WriteEndArray();
+        }
+        jwriter.WriteEndObject();
     }
 
     private Vector3 ReadVec3(JsonElement obj, string tag) => new(obj.GetProperty(tag + "X").GetSingle(), obj.GetProperty(tag + "Y").GetSingle(), obj.GetProperty(tag + "Z").GetSingle());

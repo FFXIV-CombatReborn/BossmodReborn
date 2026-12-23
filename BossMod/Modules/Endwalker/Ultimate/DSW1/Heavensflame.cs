@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Endwalker.Ultimate.DSW1;
 
-sealed class HeavensflameAOE(BossModule module) : Components.CastCounter(module, (uint)AID.HeavensflameAOE);
+sealed class HeavensflameAOE(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.Heavensflame, (uint)AID.HeavensflameAOE, 0.7d);
 
 sealed class HeavensflameKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.FaithUnmoving, 16f)
 {

@@ -6,6 +6,7 @@ abstract class SpiritTaker(BossModule module) : Components.GenericStackSpread(mo
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
         foreach (var spread in ActiveSpreads)
         {
             if (spread.Target != actor)

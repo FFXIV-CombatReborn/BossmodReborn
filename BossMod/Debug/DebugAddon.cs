@@ -60,7 +60,7 @@ public sealed unsafe class DebugAddon : IDisposable
             ImGui.SameLine();
             if (ImGui.Button("Hook addon!"))
             {
-                var address = addon.Address;
+                var address = (nint)((AtkUnitBase*)addon.Address)->VirtualTable->ReceiveEvent;
                 _addonRcvs[_newHook] = address;
                 if (!_rcvAddonHooks.ContainsKey(address))
                 {
@@ -68,7 +68,7 @@ public sealed unsafe class DebugAddon : IDisposable
                     HookAddress<AddonReceiveEventDelegate> hook = null!;
                     _rcvAddonHooks[address] = hook = new(address, (self, eventType, eventParam, eventData, inputData) =>
                     {
-                        Service.Log($"RCV: listener={name} {(nint)self:X}, type={eventType}, param={eventParam}, input={inputData[0]:X16} {inputData[1]:X16} {inputData[2]:X16}");
+                        Service.Log($"RCV: listener={name} {(nint)self:X}, type={eventType}, param={eventParam}, input={(inputData != null ? $"{inputData[0]:X16} {inputData[1]:X16} {inputData[2]:X16}" : "null")}");
                         return hook.Original(self, eventType, eventParam, eventData, inputData);
                     });
                 }

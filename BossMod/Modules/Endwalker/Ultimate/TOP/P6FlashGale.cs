@@ -3,10 +3,11 @@
 sealed class P6FlashGale : Components.GenericBaitAway
 {
     private readonly Actor? _source;
+    public DateTime NextActivation;
 
     private static readonly AOEShapeCircle _shape = new(5);
 
-    public P6FlashGale(BossModule module) : base(module, centerAtTarget: true)
+    public P6FlashGale(BossModule module) : base(module, centerAtTarget: true, damageType: AIHints.PredictedDamageType.Tankbuster)
     {
         _source = module.Enemies((uint)OID.BossP6)[0];
         ForbiddenPlayers = Raid.WithSlot(true, true, true).WhereActor(p => p.Role != Role.Tank).Mask();
@@ -21,12 +22,12 @@ sealed class P6FlashGale : Components.GenericBaitAway
             var farTarget = Raid.WithoutSlot(false, true, true).FarthestFrom(_source.Position);
             if (mainTarget != null)
             {
-                CurrentBaits.Add(new(_source, mainTarget, _shape));
+                CurrentBaits.Add(new(_source, mainTarget, _shape, NextActivation));
             }
 
             if (farTarget != null)
             {
-                CurrentBaits.Add(new(_source, farTarget, _shape));
+                CurrentBaits.Add(new(_source, farTarget, _shape, NextActivation));
             }
         }
     }
@@ -36,6 +37,7 @@ sealed class P6FlashGale : Components.GenericBaitAway
         if (spell.Action.ID is (uint)AID.FlashGale)
         {
             ++NumCasts;
+            NextActivation = WorldState.FutureTime(3.15d);
         }
     }
 }

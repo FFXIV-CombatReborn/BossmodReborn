@@ -329,7 +329,7 @@ public sealed class AOEShapeRect(float lengthFront, float halfWidth, float lengt
     public readonly Angle DirectionOffset = directionOffset;
 
     public override string ToString() => $"Rect: l={LengthFront:f3}+{LengthBack:f3}, w={HalfWidth * 2f}, off={DirectionOffset}, ifz={InvertForbiddenZone}";
-    public override bool Check(WPos position, WPos origin, Angle rotation) => position.InRect(origin, rotation, LengthFront, LengthBack, HalfWidth);
+    public override bool Check(WPos position, WPos origin, Angle rotation) => position.InRect(origin, rotation + DirectionOffset, LengthFront, LengthBack, HalfWidth);
     public override void Draw(MiniArena arena, WPos origin, Angle rotation, uint color = default) => arena.ZoneRect(origin, rotation + DirectionOffset, LengthFront, LengthBack, HalfWidth, color);
     public override void Outline(MiniArena arena, WPos origin, Angle rotation, uint color = default, float thickness = 1f) => arena.ZoneRectOutline(origin, (rotation + DirectionOffset).ToDirection(), LengthFront, LengthBack, HalfWidth, color, thickness);
     public override ShapeDistance Distance(WPos origin, Angle rotation) => !InvertForbiddenZone
@@ -397,8 +397,8 @@ public sealed class AOEShapeCapsule(float radius, float length, Angle directionO
     public override void Draw(MiniArena arena, WPos origin, Angle rotation, uint color = default) => arena.ZoneCapsule(origin, (rotation + DirectionOffset).ToDirection(), Radius, Length, color);
     public override void Outline(MiniArena arena, WPos origin, Angle rotation, uint color = default, float thickness = 1f)
     => arena.ZoneCapsuleOutline(origin, (rotation + DirectionOffset).ToDirection(), Radius, Length, color, thickness);
-    public override ShapeDistance Distance(WPos origin, Angle rotation) => !InvertForbiddenZone ? new SDCapsule(origin, rotation, Length, Radius) : new SDInvertedCapsule(origin, rotation, Length, Radius);
-    public override ShapeDistance InvertedDistance(WPos origin, Angle rotation) => new SDInvertedCapsule(origin, rotation, Length, Radius);
+    public override ShapeDistance Distance(WPos origin, Angle rotation) => !InvertForbiddenZone ? new SDCapsule(origin, rotation + DirectionOffset, Length, Radius) : new SDInvertedCapsule(origin, rotation + DirectionOffset, Length, Radius);
+    public override ShapeDistance InvertedDistance(WPos origin, Angle rotation) => new SDInvertedCapsule(origin, rotation + DirectionOffset, Length, Radius);
 }
 
 public sealed class AOEShapeArcCapsule(float radius, Angle angularLength, WPos orbitCenter, bool invertForbiddenZone = false) : AOEShape(invertForbiddenZone)

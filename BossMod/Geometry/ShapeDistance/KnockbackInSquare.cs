@@ -1,6 +1,6 @@
 namespace BossMod;
 
-public sealed class SDKnockbackInSquareFixedDirection(WPos Center, WDir Direction, float HalfWidth, Angle Rotation) : ShapeDistance
+public sealed class SDKnockbackInSquareFixedDirection(WPos Center, WDir Direction, float HalfWidth, Angle Rotation) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly WDir direction = Direction; // direction includes distance, not normalized
@@ -9,10 +9,4 @@ public sealed class SDKnockbackInSquareFixedDirection(WPos Center, WDir Directio
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => !(p + direction).InSquare(center, halfWidth, directionSquare);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

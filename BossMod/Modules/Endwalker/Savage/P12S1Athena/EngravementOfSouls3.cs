@@ -33,7 +33,7 @@ sealed class EngravementOfSouls3Shock(BossModule module) : Components.CastTowers
                 > 110f => ~_cross,
                 _ => ~_towers // TODO: assign specific towers based on priorities?
             };
-            Towers.Add(new(spell.LocXZ, Radius, forbiddenSoakers: forbidden));
+            Towers.Add(new(spell.LocXZ, Radius, forbiddenSoakers: forbidden, activation: Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
     }
 }

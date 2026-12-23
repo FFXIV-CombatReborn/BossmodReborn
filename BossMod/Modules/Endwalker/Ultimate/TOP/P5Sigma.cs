@@ -234,7 +234,8 @@ sealed class P5Sigma(BossModule module) : BossComponent(module)
     }
 }
 
-sealed class P5SigmaHyperPulse(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(100f, 3f), (uint)TetherID.SigmaHyperPulse, (uint)AID.SigmaHyperPulse)
+sealed class P5SigmaHyperPulse(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(100f, 3f), (uint)TetherID.SigmaHyperPulse, (uint)AID.SigmaHyperPulse,
+    activationDelay: module.FindComponent<P5SigmaRearLasers>() != null ? 6.8d : 8.8d)
 {
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -247,7 +248,7 @@ sealed class P5SigmaHyperPulse(BossModule module) : Components.BaitAwayTethers(m
     }
 }
 
-sealed class P5SigmaWaveCannon(BossModule module) : Components.GenericBaitAway(module, (uint)AID.SigmaWaveCannonAOE)
+sealed class P5SigmaWaveCannon(BossModule module) : Components.GenericBaitAway(module, (uint)AID.SigmaWaveCannonAOE, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private BitMask _waveCannonTargets;
 
@@ -259,7 +260,7 @@ sealed class P5SigmaWaveCannon(BossModule module) : Components.GenericBaitAway(m
         {
             foreach (var p in Raid.WithSlot(true, true, true).IncludedInMask(_waveCannonTargets).Actors())
             {
-                CurrentBaits.Add(new(caster, p, _shapeWaveCannon));
+                CurrentBaits.Add(new(caster, p, _shapeWaveCannon, Module.CastFinishAt(spell, 1d)));
             }
         }
     }
@@ -290,7 +291,7 @@ sealed class P5SigmaTowers(BossModule module) : Components.GenericTowers(module)
             return;
         }
 
-        Towers.Add(new(actor.Position, 3f, numSoakers, numSoakers));
+        Towers.Add(new(actor.Position, 3f, numSoakers, numSoakers, activation: WorldState.FutureTime(9.9d)));
         _soakerSum += numSoakers;
         if (_soakerSum == PartyState.MaxPartySize)
         {

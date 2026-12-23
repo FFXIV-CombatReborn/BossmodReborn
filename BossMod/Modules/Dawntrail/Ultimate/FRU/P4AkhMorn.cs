@@ -54,6 +54,7 @@ sealed class P4AkhMorn(BossModule module) : Components.UniformStackSpread(module
         if (spell.Action.ID is (uint)AID.AkhMornOracle or (uint)AID.AkhMornUsurper && WorldState.Actors.Find(caster.TargetID) is var target && target != null)
         {
             AddStack(target, Module.CastFinishAt(spell, 0.9d));
+            AssignTankStacks();
         }
     }
 
@@ -62,6 +63,48 @@ sealed class P4AkhMorn(BossModule module) : Components.UniformStackSpread(module
         if (spell.Action.ID == (uint)AID.AkhMornAOEOracle)
         {
             ++NumCasts;
+            var stacks = CollectionsMarshal.AsSpan(Stacks);
+            for (var i = 0; i < stacks.Length; ++i)
+            {
+                stacks[i].Activation = WorldState.FutureTime(1.1d);
+            }
+        }
+    }
+
+    private void AssignTankStacks()
+    {
+        if (!_config.UseNAUR || Stacks.Count != 2)
+        {
+            return;
+        }
+
+        var stacks = CollectionsMarshal.AsSpan(Stacks);
+        var singleTank = stacks[0].Target.Role == Role.Tank != (stacks[1].Target.Role == Role.Tank);
+        var tankStackSize = _config.NAURAkhMornStrategy switch
+        {
+            FRUConfig.NAURAkhMorn.TankOut when singleTank => 1,
+            FRUConfig.NAURAkhMorn.TanksTogether when singleTank => 2,
+            FRUConfig.NAURAkhMorn.TanksSolo => 1,
+            _ => 0
+        };
+        if (tankStackSize == 0)
+        {
+            return;
+        }
+
+        var tanks = Raid.WithSlot(true, true, true).WhereActor(p => p.Role == Role.Tank).Mask();
+        for (var i = 0; i < stacks.Length; ++i)
+        {
+            ref var s = ref stacks[i];
+            if (s.Target.Role == Role.Tank)
+            {
+                s.MinSize = s.MaxSize = tankStackSize;
+                s.ForbiddenPlayers = new BitMask(ulong.MaxValue) ^ (tankStackSize == 2 ? tanks : BitMask.Build(Raid.FindSlot(s.Target.InstanceID)));
+            }
+            else if (tankStackSize == 2)
+            {
+                s.ForbiddenPlayers = tanks;
+            }
         }
     }
 }

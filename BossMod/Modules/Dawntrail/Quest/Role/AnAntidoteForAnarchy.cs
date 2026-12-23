@@ -79,10 +79,10 @@ sealed class StingingMaladyBait(BossModule module) : Components.GenericBaitAway(
             {
                 CurrentBaits.Add(new(caster, target, Cone, WorldState.FutureTime(5d)));
             }
-            else if (spell.Action.ID == (uint)AID.StingingMaladyBait)
-            {
-                CurrentBaits.Clear();
-            }
+        }
+        else if (spell.Action.ID == (uint)AID.StingingMaladyBait)
+        {
+            CurrentBaits.Clear();
         }
     }
 }

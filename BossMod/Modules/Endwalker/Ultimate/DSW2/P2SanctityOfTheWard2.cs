@@ -20,7 +20,7 @@ sealed class P2SanctityOfTheWard2Knockback(BossModule module) : Components.Simpl
 }
 
 // note: technically it's a 2-man stack, but that is not really helpful here...
-sealed class P2SanctityOfTheWard2HiemalStorm(BossModule module) : Components.CastCounter(module, (uint)AID.HiemalStormAOE)
+sealed class P2SanctityOfTheWard2HiemalStorm(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.HiemalStorm, (uint)AID.HiemalStormAOE, 0.7d, "")
 {
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
@@ -644,7 +644,7 @@ sealed class P2SanctityOfTheWard2Towers2(BossModule module) : Components.CastTow
         {
             var index = ClassifyTower(spell.LocXZ);
             var forbidden = Raid.WithSlot(true, true, true).WhereSlot(s => _playerTowers[s] >= 0 && _playerTowers[s] != index).Mask();
-            Towers.Add(new(spell.LocXZ, Radius, forbiddenSoakers: forbidden));
+            Towers.Add(new(spell.LocXZ, Radius, forbiddenSoakers: forbidden, activation: Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
     }
 

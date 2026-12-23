@@ -172,7 +172,7 @@ sealed class P2PartySynergyOptimizedFire : Components.UniformStackSpread
 {
     public P2PartySynergyOptimizedFire(BossModule module) : base(module, default, 7f)
     {
-        AddSpreads(Raid.WithoutSlot(true, true, true));
+        AddSpreads(Raid.WithoutSlot(true, true, true), WorldState.FutureTime(6.4d));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -241,14 +241,8 @@ sealed class P2PartySynergyOpticalLaser(TOP module) : Components.GenericAOEs(mod
 
 sealed class P2PartySynergyDischarger(BossModule module) : Components.GenericKnockback(module, (uint)AID.Discharger)
 {
-    private readonly Knockback[] _oneKnockback = new Knockback[1];
-    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
-    {
-        {
-            _oneKnockback[0] = new(Arena.Center, 13f); // TODO: activation
-            return _oneKnockback;
-        }
-    }
+    private readonly Knockback[] _oneKnockback = [new(module.Center, 13f, module.WorldState.FutureTime(module.StateMachine.ActivePhaseIndex == 1 ? 6.9d : 5.9d))];
+    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => _oneKnockback;
 }
 
 class P2PartySynergyEfficientBladework : Components.GenericAOEs
@@ -330,7 +324,7 @@ class P2PartySynergyEfficientBladework : Components.GenericAOEs
                 ++NumCasts;
                 break;
             case (uint)AID.OpticalLaser:
-                _activation = WorldState.FutureTime(9.8d);
+                _activation = WorldState.FutureTime(11.2d);
                 break;
         }
     }
@@ -409,7 +403,7 @@ sealed class P2PartySynergySpotlight(BossModule module) : Components.UniformStac
         switch (spell.Action.ID)
         {
             case (uint)AID.Discharger:
-                AddStacks(_stackTargets);
+                AddStacks(_stackTargets, WorldState.FutureTime(4.3d));
                 break;
             case (uint)AID.Spotlight:
                 Stacks.RemoveAll(s => s.Target.InstanceID == spell.MainTargetID);

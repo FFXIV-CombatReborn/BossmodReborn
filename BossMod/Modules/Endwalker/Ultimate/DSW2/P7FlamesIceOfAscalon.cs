@@ -13,7 +13,7 @@ sealed class P7FlamesIceOfAscalon(BossModule module) : Components.GenericAOEs(mo
     {
         if (status.ID == (uint)SID.GenericMechanic && actor.OID == (uint)OID.DragonKingThordan)
         {
-            _aoe = [new(status.Extra == 0x12B ? _shapeIn : _shapeOut, actor.Position, default, WorldState.FutureTime(6.2d))];
+            _aoe = [new(status.Extra == 0x12B ? _shapeIn : _shapeOut, actor.Position, default, Module.CastFinishAt(actor.CastInfo, actor.CastInfo?.Action.ID == (uint)AID.AkhMornsEdge ? 0.7d : 1.1d))];
         }
     }
 

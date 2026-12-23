@@ -143,6 +143,15 @@ public abstract class RaidwideInstant(BossModule module, uint aid, double delay 
     }
 }
 
+public abstract class RaidwideTimed : RaidwideInstant
+{
+    protected RaidwideTimed(BossModule module, uint aid, double delay, string hint = "Raidwide", int? arenaProjectionLayer = null, bool? restrictToArenaProjectionLayer = true)
+        : base(module, aid, delay, hint, arenaProjectionLayer, restrictToArenaProjectionLayer)
+    {
+        Activation = WorldState.FutureTime(delay);
+    }
+}
+
 // generic unavoidable instant raidwide initiated by a cast (usually visual-only)
 public abstract class RaidwideCastDelay(BossModule module, uint actionVisual, uint actionAOE, double delay, string hint = "Raidwide", int? arenaProjectionLayer = null, bool? restrictToArenaProjectionLayer = true)
     : RaidwideInstant(module, actionAOE, delay, hint, arenaProjectionLayer, restrictToArenaProjectionLayer)
@@ -334,17 +343,33 @@ public abstract class SingleTargetInstant(BossModule module, uint aid, double de
         if (spell.Action.ID == WatchedAction)
         {
             ++NumCasts;
-            var targets = CollectionsMarshal.AsSpan(Targets);
-            var len = targets.Length;
-            var id = spell.MainTargetID;
-            for (var i = 0; i < len; ++i)
+            RemoveTarget(spell.MainTargetID);
+        }
+    }
+
+    public override void Update()
+    {
+        for (var i = Targets.Count - 1; i >= 0; --i)
+        {
+            if (Targets.Ref(i).activation.AddSeconds(10d) < WorldState.CurrentTime)
             {
-                if (targets[i].instanceID == id)
-                {
-                    Targets.RemoveAt(i);
-                    return;
-                }
+                Targets.RemoveAt(i);
             }
+        }
+    }
+
+    protected void RemoveTarget(ulong instanceID)
+    {
+        var index = Targets.FindIndex(t => t.instanceID == instanceID);
+        if (index < 0)
+        {
+            var soon = WorldState.FutureTime(2d);
+            var single = Targets.Count == 1;
+            index = Targets.FindIndex(t => t.activation < soon && (single || t.target.IsDead));
+        }
+        if (index >= 0)
+        {
+            Targets.RemoveAt(index);
         }
     }
 }
@@ -419,17 +444,7 @@ public abstract class SingleTargetDelayableCasts(BossModule module, uint[] aids,
             if (id == AIDs[i])
             {
                 ++NumCasts;
-                var targets = CollectionsMarshal.AsSpan(Targets);
-                var lenT = targets.Length;
-                var tid = spell.MainTargetID;
-                for (var j = 0; j < lenT; ++j)
-                {
-                    if (targets[j].instanceID == tid)
-                    {
-                        Targets.RemoveAt(j);
-                        return;
-                    }
-                }
+                RemoveTarget(spell.MainTargetID);
             }
         }
     }

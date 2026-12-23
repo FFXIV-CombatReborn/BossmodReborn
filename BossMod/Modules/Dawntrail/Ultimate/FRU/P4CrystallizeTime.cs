@@ -347,7 +347,10 @@ sealed class P4CrystallizeTimeMaelstrom(BossModule module) : Components.GenericA
 
 sealed class P4CrystallizeTimeDarkWater(BossModule module) : Components.UniformStackSpread(module, 6f, default, 4, 4)
 {
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // handled by other components
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
+    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -386,7 +389,10 @@ sealed class P4CrystallizeTimeDarkEruption(BossModule module) : Components.Gener
 {
     private static readonly AOEShapeCircle _shape = new(6f);
 
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // handled by other components
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddBaits(hints, Module, this, AIHints.PredictedDamageType.Raidwide);
+    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -438,7 +444,10 @@ sealed class P4CrystallizeTimeDarkAero(BossModule module) : Components.GenericKn
 
 sealed class P4CrystallizeTimeUnholyDarkness(BossModule module) : Components.UniformStackSpread(module, 6f, default, 5, 5)
 {
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // handled by other components
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
+    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -518,7 +527,24 @@ sealed class P4CrystallizeTimeTidalLight : Components.Exaflare
     }
 }
 
-sealed class P4CrystallizeTimeQuietus(BossModule module) : Components.CastCounter(module, (uint)AID.Quietus);
+sealed class P4CrystallizeTimeQuietus : Components.RaidwideInstant
+{
+    public P4CrystallizeTimeQuietus(BossModule module) : base(module, (uint)AID.Quietus)
+    {
+        Activation = WorldState.FutureTime(4.1d);
+    }
+}
+
+sealed class P4CrystallizeTimeHallowedWings(BossModule module) : Components.RaidwideInstant(module, (uint)AID.CrystallizeTimeHallowedWingsAOE)
+{
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID is (uint)AID.CrystallizeTimeHallowedWings1 or (uint)AID.CrystallizeTimeHallowedWings2)
+        {
+            Activation = Module.CastFinishAt(spell, 1.9d);
+        }
+    }
+}
 
 sealed class P4CrystallizeTimeHints(BossModule module) : BossComponent(module)
 {

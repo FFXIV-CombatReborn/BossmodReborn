@@ -1,12 +1,6 @@
 ﻿namespace BossMod.Endwalker.Ultimate.DSW2;
 
-sealed class P2SanctityOfTheWard1Gaze : DragonsGaze
-{
-    public P2SanctityOfTheWard1Gaze(BossModule module) : base(module, (uint)OID.BossP2, 9.4d)
-    {
-        EnableHints = true;
-    }
-}
+sealed class P2SanctityOfTheWard1Gaze(BossModule module) : DragonsGaze(module, (uint)OID.BossP2, 9.4d);
 
 // sacred sever - distance-based shared damage on 1/2/1/2 markers
 sealed class P2SanctityOfTheWard1Sever(BossModule module) : Components.UniformStackSpread(module, 6f, default, 4)
@@ -27,9 +21,18 @@ sealed class P2SanctityOfTheWard1Sever(BossModule module) : Components.UniformSt
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID == (uint)AID.SacredSever && ++NumCasts >= 4)
+        if (spell.Action.ID != (uint)AID.SacredSever)
+        {
+            return;
+        }
+
+        if (++NumCasts >= 4)
         {
             Stacks.Clear();
+        }
+        else if (Stacks.Count == 2)
+        {
+            Stacks.Ref((NumCasts - 1) & 1).Activation = WorldState.FutureTime(NumCasts < 3 ? 3.6d : 1.8d);
         }
     }
 
@@ -38,10 +41,10 @@ sealed class P2SanctityOfTheWard1Sever(BossModule module) : Components.UniformSt
         switch (iconID)
         {
             case (uint)IconID.SacredSever1:
-                Stacks.Insert(0, new(actor, StackRadius, MinStackSize, MaxStackSize));
+                Stacks.Insert(0, new(actor, StackRadius, MinStackSize, MaxStackSize, WorldState.FutureTime(8.1d)));
                 break;
             case (uint)IconID.SacredSever2:
-                AddStack(actor);
+                AddStack(actor, WorldState.FutureTime(9.9d));
                 break;
         }
     }

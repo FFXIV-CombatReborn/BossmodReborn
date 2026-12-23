@@ -91,7 +91,7 @@ sealed class Pangenesis(BossModule module) : Components.GenericTowers(module)
                 forbiddenMask[i] = forbidden;
             }
 
-            Towers.Add(new(caster.Position, 3, 2, 2, forbiddenMask));
+            Towers.Add(new(caster.Position, 3, 2, 2, forbiddenMask, Module.CastFinishAt(spell)));
             _towerColors.Add(towerColor);
         }
     }

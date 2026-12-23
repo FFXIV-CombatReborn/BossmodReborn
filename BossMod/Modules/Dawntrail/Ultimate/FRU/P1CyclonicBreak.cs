@@ -21,7 +21,10 @@ sealed class P1CyclonicBreakSpreadStack(BossModule module) : Components.UniformS
         }
     }
 
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // handled by dedicated component
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -68,7 +71,15 @@ sealed class P1CyclonicBreakSpreadStack(BossModule module) : Components.UniformS
 
 sealed class P1CyclonicBreakProtean(BossModule module) : Components.BaitAwayEveryone(module, module.PrimaryActor, P1CyclonicBreakCone.Shape, (uint)AID.CyclonicBreakAOEFirst)
 {
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // handled by dedicated component
+    private readonly P1CyclonicBreakSpreadStack? _spreadStack = module.FindComponent<P1CyclonicBreakSpreadStack>();
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_spreadStack?.Active == true)
+        {
+            FRUPredictedDamage.AddParty(hints, Module, _spreadStack.Activation.AddSeconds(-2.1d));
+        }
+    }
 }
 
 sealed class P1CyclonicBreakCone(BossModule module) : Components.GenericAOEs(module)

@@ -43,6 +43,7 @@ sealed class P5AkhMorn(BossModule module) : Components.UniformStackSpread(module
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
         if (Source != null && _leftSoakers.Any() && _fulgent?.NumCasts > 6)
         {
             var dir = Source.Rotation + (_leftSoakers[slot] ? -45f : 45f).Degrees(); // note that left group go to boss right!

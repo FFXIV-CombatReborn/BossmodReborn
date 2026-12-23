@@ -1,9 +1,10 @@
 ﻿namespace BossMod.Shadowbringers.Ultimate.TEA;
 
-sealed class P3Inception4Cleaves(BossModule module) : Components.GenericBaitAway(module, (uint)AID.AlphaSwordP3)
+sealed class P3Inception4Cleaves(BossModule module) : Components.GenericBaitAway(module, (uint)AID.AlphaSwordP3, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private readonly AOEShapeCone _shape = new(30f, 45f.Degrees());
     private readonly TEA bossmod = (TEA)module;
+    private DateTime _activation = module.WorldState.FutureTime(6d);
 
     public override void Update()
     {
@@ -15,8 +16,17 @@ sealed class P3Inception4Cleaves(BossModule module) : Components.GenericBaitAway
             Raid.WithoutSlot(false, true, true).SortedByRange(source.Position, sorted);
             for (var i = 0; i < sorted.Count && i < 3; ++i)
             {
-                CurrentBaits.Add(new(source, sorted[i], _shape));
+                CurrentBaits.Add(new(source, sorted[i], _shape, _activation));
             }
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
+        {
+            _activation = WorldState.FutureTime(1.1d);
         }
     }
 }

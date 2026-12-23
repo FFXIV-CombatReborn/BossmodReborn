@@ -55,9 +55,11 @@ public class Cleave(BossModule module, uint aid, AOEShape shape, uint[]? enemyOI
             return;
         }
 
+        BitMask targets = default;
         for (var i = 0; i < count; ++i)
         {
             var e = origins[i];
+            targets.Set(Raid.FindSlot(e.target.InstanceID));
             if (actor != e.target)
             {
                 hints.AddForbiddenZone(Shape, e.origin.Position.Quantized(), e.angle, NextExpected, arenaProjectionLayer: ArenaProjectionLayerForAI(ArenaProjectionLayer, RestrictToArenaProjectionLayer));
@@ -66,6 +68,11 @@ public class Cleave(BossModule module, uint aid, AOEShape shape, uint[]? enemyOI
             {
                 AddTargetSpecificHints(ref actor, ref e.origin, ref hints);
             }
+        }
+
+        if (NextExpected > WorldState.CurrentTime && NextExpected != DateTime.MaxValue)
+        {
+            hints.AddPredictedDamage(targets, NextExpected, AIHints.PredictedDamageType.Tankbuster);
         }
     }
 

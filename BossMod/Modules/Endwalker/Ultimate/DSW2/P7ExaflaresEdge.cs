@@ -33,14 +33,17 @@ sealed class P7ExaflaresEdge : Components.Exaflare
     {
         if (spell.Action.ID is (uint)AID.ExaflaresEdgeFirst or (uint)AID.ExaflaresEdgeRest)
         {
-            var count = Lines.Count;
             var pos = caster.Position;
-            for (var i = 0; i < count; ++i)
+            for (var i = Lines.Count - 1; i >= 0; --i)
             {
                 var l = Lines[i];
                 if (l.Next.AlmostEqual(pos, 1f))
                 {
                     AdvanceLine(l, pos);
+                    if (l.ExplosionsLeft == 0)
+                    {
+                        Lines.RemoveAt(i);
+                    }
                 }
             }
             ++NumCasts;

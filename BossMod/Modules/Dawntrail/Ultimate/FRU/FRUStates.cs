@@ -96,9 +96,11 @@ sealed class FRUStates : StateMachineBuilder
 
         ActorCastStart(id + 0x100u, _module.BossP1, AID.PowderMarkTrail, 0.8f, true);
         ComponentCondition<P1CyclonicBreakCone>(id + 0x101u, 1.3f, static comp => comp.NumCasts > 2, "Protean 4")
+            .ActivateOnEnter<P1PowderMarkTrailBuster>()
             .DeactivateOnExit<P1CyclonicBreakCone>()
             .DeactivateOnExit<P1CyclonicBreakAIDodgeRest>();
         ActorCastEnd(id + 0x102u, _module.BossP1, 3.7f, true, "Tankbuster")
+            .DeactivateOnExit<P1PowderMarkTrailBuster>()
             .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
@@ -201,6 +203,8 @@ sealed class FRUStates : StateMachineBuilder
     {
         ActorCast(id, _module.BossP1, AID.PowderMarkTrail, delay, 5f, true, "Tankbuster")
             .ActivateOnEnter<P1PowderMarkTrail>()
+            .ActivateOnEnter<P1PowderMarkTrailBuster>()
+            .DeactivateOnExit<P1PowderMarkTrailBuster>()
             .ExecOnEnter<P1PowderMarkTrail>(static comp => comp.AllowTankStacking = Service.Config.Get<FRUConfig>().P1ExplosionsTankbusterCheese)
             .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<P1Explosion>(id + 0x100u, 5.1f, static comp => comp.Towers.Count > 0)
@@ -380,9 +384,9 @@ sealed class FRUStates : StateMachineBuilder
     private void P2AbsoluteZero(uint id, float delay)
     {
         ActorCast(id, _module.BossP2, AID.AbsoluteZero, delay, 10f, true, "Intermission start")
+            .ActivateOnEnter<P2AbsoluteZero>()
             .SetHint(StateMachine.StateHint.DowntimeStart);
         ComponentCondition<P2AbsoluteZero>(id + 2u, 0.9f, static comp => comp.NumCasts > 0, "Raidwide")
-            .ActivateOnEnter<P2AbsoluteZero>()
             .ActivateOnEnter<P2SwellingFrost>()
             .DeactivateOnExit<P2AbsoluteZero>()
             .SetHint(StateMachine.StateHint.Raidwide);
@@ -452,7 +456,7 @@ sealed class FRUStates : StateMachineBuilder
         ComponentCondition<P3ShellCrusher>(id + 0x92u, 0.4f, static comp => comp.Stacks.Count == 0, "Stack")
             .DeactivateOnExit<P3ShellCrusher>();
 
-        P3ShockwavePulsar(id + 0x1000u, 3.5f)
+        P3ShockwavePulsar(id + 0x1000u, 3.1f)
             .DeactivateOnExit<P3UltimateRelativitySinboundMeltdownAOE>();
     }
 
@@ -653,7 +657,8 @@ sealed class FRUStates : StateMachineBuilder
         ActorCastStart(id + 0x90u, _module.BossP4Oracle, AID.SpiritTaker, 0.4f);
         ActorCastStart(id + 0x91u, _module.BossP4Usurper, AID.CrystallizeTimeHallowedWings1, 2.2f)
             .ActivateOnEnter<P4CrystallizeTimeSpiritTaker>();
-        ActorCastEnd(id + 0x92u, _module.BossP4Oracle, 0.8f);
+        ActorCastEnd(id + 0x92u, _module.BossP4Oracle, 0.8f)
+            .ActivateOnEnter<P4CrystallizeTimeHallowedWings>();
         ComponentCondition<SpiritTaker>(id + 0x93u, 0.3f, static comp => comp.Spreads.Count == 0, "Jump")
             .DeactivateOnExit<SpiritTaker>();
         ComponentCondition<P4CrystallizeTimeRewind>(id + 0x94u, 3.3f, static comp => comp.ReturnDone, "Rewind return")
@@ -661,7 +666,8 @@ sealed class FRUStates : StateMachineBuilder
         ActorCastEnd(id + 0x95u, _module.BossP4Usurper, 0.3f);
         ActorCast(id + 0xA0u, _module.BossP4Usurper, AID.CrystallizeTimeHallowedWingsAOE, 1.4f, 0.5f, true);
         ActorCast(id + 0xB0u, _module.BossP4Usurper, AID.CrystallizeTimeHallowedWings2, 2.1f, 0.5f, true);
-        ActorCast(id + 0xC0u, _module.BossP4Usurper, AID.CrystallizeTimeHallowedWingsAOE, 1.4f, 0.5f, true);
+        ActorCast(id + 0xC0u, _module.BossP4Usurper, AID.CrystallizeTimeHallowedWingsAOE, 1.4f, 0.5f, true)
+            .DeactivateOnExit<P4CrystallizeTimeHallowedWings>();
         ActorTargetable(id + 0xD0u, _module.BossP4Usurper, true, 5.3f, "Bosses reappear")
             .SetHint(StateMachine.StateHint.DowntimeEnd);
     }

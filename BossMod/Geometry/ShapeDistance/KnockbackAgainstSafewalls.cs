@@ -1,6 +1,6 @@
 namespace BossMod;
 
-public sealed class SDKnockbackFixedDirectionAgainstSafewalls(WDir Direction, Components.GenericKnockback.SafeWall[] SafeWalls, float Distance, int Length) : ShapeDistance
+public sealed class SDKnockbackFixedDirectionAgainstSafewalls(WDir Direction, Components.GenericKnockback.SafeWall[] SafeWalls, float Distance, int Length) : BinaryShapeDistance
 {
     private readonly WDir direction = Direction;
     private readonly float distance = Distance;
@@ -20,15 +20,9 @@ public sealed class SDKnockbackFixedDirectionAgainstSafewalls(WDir Direction, Co
         }
         return true;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackFixedDirectionAgainstSafewallsPlusRectAOE(WDir Direction, Components.GenericKnockback.SafeWall[] SafeWalls, float Distance, int Length, WPos RectOrigin, WDir RectDirection, float LengthFront, float HalfWidth) : ShapeDistance
+public sealed class SDKnockbackFixedDirectionAgainstSafewallsPlusRectAOE(WDir Direction, Components.GenericKnockback.SafeWall[] SafeWalls, float Distance, int Length, WPos RectOrigin, WDir RectDirection, float LengthFront, float HalfWidth) : BinaryShapeDistance
 {
     private readonly WDir direction = Direction;
     private readonly float distance = Distance;
@@ -57,15 +51,9 @@ public sealed class SDKnockbackFixedDirectionAgainstSafewallsPlusRectAOE(WDir Di
         }
         return true;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
-public sealed class SDKnockbackWithWallsAwayFromOriginMultiAimIntoDonuts((WPos Origin, WDir Direction)[] Knockbacks, int LengthKnockbacks, float RectLengthFront, float RectHalfWidth, float Distance, WPos[] DonutOrigins, float DonutInnerRadius, int LengthDonuts) : ShapeDistance
+public sealed class SDKnockbackWithWallsAwayFromOriginMultiAimIntoDonuts((WPos Origin, WDir Direction)[] Knockbacks, int LengthKnockbacks, float RectLengthFront, float RectHalfWidth, float Distance, WPos[] DonutOrigins, float DonutInnerRadius, int LengthDonuts) : BinaryShapeDistance
 {
     private readonly (WPos origin, WDir direction)[] knockbacks = Knockbacks;
     private readonly int lenKBs = LengthKnockbacks;
@@ -98,10 +86,4 @@ public sealed class SDKnockbackWithWallsAwayFromOriginMultiAimIntoDonuts((WPos O
         }
         return true;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

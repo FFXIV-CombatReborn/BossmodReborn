@@ -7,6 +7,7 @@ sealed class HyperdimensionalSlash(BossModule module) : BossComponent(module)
     private Angle _coneDir;
     private readonly List<(WPos Pos, Actor? Source)> _tears = [];
     private BitMask _riskyTears;
+    private DateTime _activation;
 
     private const float _linkRadius = 9f; // TODO: verify
     private readonly AOEShapeRect _aoeLaser = new(70f, 4f);
@@ -90,6 +91,14 @@ sealed class HyperdimensionalSlash(BossModule module) : BossComponent(module)
         }
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_laserTargets.Any())
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _activation);
+        }
+    }
+
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
         if (_laserTargets.None())
@@ -131,9 +140,18 @@ sealed class HyperdimensionalSlash(BossModule module) : BossComponent(module)
     {
         if (iconID == (uint)IconID.HyperdimensionalSlash)
         {
+            if (_laserTargets.None())
+            {
+                _activation = WorldState.FutureTime(6.3d);
+            }
+
             _laserTargets.Set(Raid.FindSlot(actor.InstanceID));
         }
     }
 
-    private WPos TearPosition(Actor target) => Arena.Center + Arena.Bounds.ClampToBounds(50f * (target.Position - Arena.Center).Normalized());
+    private WPos TearPosition(Actor target)
+    {
+        var dir = (target.Position - Arena.Center).Normalized();
+        return Arena.Center + Arena.Bounds.IntersectRay(new WDir(), dir) * dir;
+    }
 }

@@ -12,7 +12,6 @@
 //   the game then updates animation lock (still 0) to the packet data - however, since animation lock isn't ticking down while cast is in progress, there is no extra delay
 //   this tweak does nothing for casts, since they already work correctly
 // The tweak also allows predicting the delay based on history (using exponential average).
-// TODO: consider adding 'clamped delay' mode that doesn't reduce it straight to zero (a-la xivalex)?
 public sealed class AnimationLockTweak
 {
     private readonly ActionTweaksConfig _config = Service.Config.Get<ActionTweaksConfig>();

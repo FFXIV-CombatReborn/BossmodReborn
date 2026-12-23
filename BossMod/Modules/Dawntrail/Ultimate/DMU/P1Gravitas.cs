@@ -12,6 +12,7 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
     private readonly BlizzardIIIBlowout? blizzardIIIBlowout = module.FindComponent<BlizzardIIIBlowout>();
     private readonly GravitationalWave? gravitationalWave = module.FindComponent<GravitationalWave>();
     private WPos? cachedSafeSpot = null;
+    private readonly DateTime activatedAt = module.WorldState.CurrentTime;
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
@@ -26,15 +27,17 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
             return;
         }
 
+        var alreadyTethered = WorldState.CurrentTime == activatedAt;
+
         if (source.Position.AlmostEqual(stackSource, 5.0f))
         {
-            AddStack(target, WorldState.FutureTime(6.5f));
+            AddStack(target, WorldState.FutureTime(alreadyTethered ? 5.4f : 6.5f));
             return;
         }
 
         if (source.Position.AlmostEqual(spreadSource, 5.0f))
         {
-            spreadsIncoming.Add(new(target, 5.0f, WorldState.FutureTime(10.6f)));
+            spreadsIncoming.Add(new(target, 5.0f, WorldState.FutureTime(alreadyTethered ? 9.4f : 10.5f)));
             spreadTethers.Set(slot);
         }
     }
@@ -62,7 +65,37 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        base.AddHints(slot, actor, hints);
+        if (Stacks.Count != 0)
+        {
+            var stacks = CollectionsMarshal.AsSpan(Stacks);
+            var len = stacks.Length;
+            var party = Raid.WithoutSlot();
+            var lenP = party.Length;
+            var stacked = false;
+            for (var i = 0; i < len && !stacked; ++i)
+            {
+                var center = stacks[i].Target.Position;
+                if (!actor.Position.InCircle(center, StackRadius))
+                {
+                    continue;
+                }
+
+                var inside = 0;
+                for (var j = 0; j < lenP; ++j)
+                {
+                    if (party[j].Position.InCircle(center, StackRadius))
+                    {
+                        ++inside;
+                    }
+                }
+                stacked = inside >= MinStackSize;
+            }
+            hints.Add(StackHint, !stacked);
+        }
+        else
+        {
+            base.AddHints(slot, actor, hints);
+        }
 
         if (dmuConfig.GravenImage2 == DMUConfig.P1GravenImage2Strategy.GravenImage2None)
         {
@@ -131,6 +164,15 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        if (Stacks.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Stacks[0].Activation, AIHints.PredictedDamageType.Shared);
+        }
+        else if (Spreads.Count != 0)
+        {
+            hints.AddPredictedDamage(spreadTethers, Spreads[0].Activation, AIHints.PredictedDamageType.Raidwide);
+        }
+
         if (dmuConfig.GravenImage2 == DMUConfig.P1GravenImage2Strategy.GravenImage2None)
         {
             return;
@@ -288,7 +330,7 @@ sealed class GravitasPuddles(BossModule module) : Components.PersistentInvertibl
     {
         if (actor.OID == (uint)OID.GravitasPuddles && state == (uint)Animations.PuddleSoakReady)
         {
-            InvertResolveAt = WorldState.CurrentTime;
+            InvertResolveAt = WorldState.FutureTime(3.1d);
         }
 
         if (actor.OID == (uint)OID.GravitasPuddles && state == (uint)Animations.PuddleExplosion)
@@ -302,6 +344,11 @@ sealed class GravitasPuddles(BossModule module) : Components.PersistentInvertibl
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        if (Inverted)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), InvertResolveAt, AIHints.PredictedDamageType.Raidwide);
+        }
+
         if (dmuConfig.DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
         {
             base.AddAIHints(slot, actor, assignment, hints);
@@ -432,7 +479,7 @@ sealed class GravitationalWave(BossModule module) : Components.GenericAOEs(modul
     {
         if (state == (uint)Animations.PulseOrbStart)
         {
-            aoes.Add(new(shape, Arena.Center.Quantized(), (actor.OID == (uint)OID.YellowOrb ? 1f : -1f) * 90.Degrees()));
+            aoes.Add(new(shape, Arena.Center.Quantized(), (actor.OID == (uint)OID.YellowOrb ? 1f : -1f) * 90.Degrees(), WorldState.FutureTime(5.1d)));
 
             if (actor.OID == (uint)OID.YellowOrb)
             {
@@ -508,6 +555,8 @@ sealed class DoubleTroubleTrapStacksGravitas(BossModule module) : DoubleTroubleT
         {
             return;
         }
+
+        AddStackPrediction(hints);
 
         if (dmuConfig.DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
         {

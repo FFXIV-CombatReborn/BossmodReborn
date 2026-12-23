@@ -3,12 +3,34 @@
 sealed class P1FluidSwing(BossModule module) : Components.Cleave(module, (uint)AID.FluidSwing, new AOEShapeCone(11.5f, 45f.Degrees()));
 sealed class P1FluidStrike(BossModule module) : Components.Cleave(module, (uint)AID.FluidStrike, new AOEShapeCone(11.6f, 45f.Degrees()), [(uint)OID.LiquidHand]);
 sealed class P1Sluice(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Sluice, 5f);
-sealed class P1Splash(BossModule module) : Components.CastCounter(module, (uint)AID.Splash);
-sealed class P1Drainage(BossModule module) : Components.TankbusterTether(module, (uint)AID.DrainageP1, (uint)TetherID.Drainage, 6f);
+sealed class P1CascadeRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.Cascade);
 
-sealed class P2JKick(BossModule module) : Components.CastCounter(module, (uint)AID.JKick);
+sealed class P1Splash(BossModule module) : Components.RaidwideInstant(module, (uint)AID.Splash)
+{
+    private int _numHits;
+
+    public void Start(double delay, int numHits)
+    {
+        Activation = WorldState.FutureTime(delay);
+        _numHits = numHits;
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction && NumCasts < _numHits)
+        {
+            Activation = WorldState.FutureTime(1.1d);
+        }
+    }
+}
+
+sealed class P1Drainage(BossModule module) : Components.TankbusterTether(module, (uint)AID.DrainageP1, (uint)TetherID.Drainage, 6f, 7.2d);
+
+sealed class P2JKick(BossModule module) : Components.RaidwideTimed(module, (uint)AID.JKick, 4.6d);
+sealed class P2Whirlwind(BossModule module) : Components.RaidwideCast(module, (uint)AID.Whirlwind);
 sealed class P2HawkBlasterOpticalSight(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HawkBlasterP2, 10f);
-sealed class P2Photon(BossModule module) : Components.CastCounter(module, (uint)AID.PhotonAOE);
+sealed class P2Photon(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.Photon, (uint)AID.PhotonAOE, 0.3d);
 sealed class P2SpinCrusher(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SpinCrusher, new AOEShapeCone(10f, 45f.Degrees()));
 sealed class P2Drainage(BossModule module) : Components.Voidzone(module, 8f, GetVoidzones) // TODO: verify distance
 {
@@ -22,8 +44,42 @@ sealed class P2PropellerWind(BossModule module) : Components.CastLineOfSightAOE(
 
 sealed class P2DoubleRocketPunch(BossModule module) : Components.CastSharedTankbuster(module, (uint)AID.DoubleRocketPunch, 3f);
 sealed class P3ChasteningHeat(BossModule module) : Components.BaitAwayCast(module, (uint)AID.ChasteningHeat, 5f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
-sealed class P3DivineSpear(BossModule module) : Components.Cleave(module, (uint)AID.DivineSpear, new AOEShapeCone(24.2f, 45f.Degrees()), [(uint)OID.AlexanderPrime]);
-sealed class P3DivineJudgmentRaidwide(BossModule module) : Components.CastCounter(module, (uint)AID.DivineJudgmentRaidwide);
+sealed class P3DivineSpear(BossModule module) : Components.Cleave(module, (uint)AID.DivineSpear, new AOEShapeCone(24.2f, 45f.Degrees()), [(uint)OID.AlexanderPrime])
+{
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
+        {
+            NextExpected = WorldState.FutureTime(2.1d);
+        }
+    }
+}
+
+sealed class P3MegaHoly(BossModule module) : Components.RaidwideCast(module, (uint)AID.MegaHoly);
+sealed class P3JStorm(BossModule module) : Components.RaidwideTimed(module, (uint)AID.JStorm, 6.4d);
+
+sealed class P3JWave(BossModule module) : Components.RaidwideTimed(module, (uint)AID.JWave, 4d)
+{
+    public override void Update()
+    {
+        if (Activation != default && Activation.AddSeconds(1d) < WorldState.CurrentTime)
+        {
+            Activation = default;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
+        {
+            Activation = WorldState.FutureTime(3.1d);
+        }
+    }
+}
+
+sealed class P3DivineJudgmentRaidwide(BossModule module) : Components.RaidwideTimed(module, (uint)AID.DivineJudgmentRaidwide, 13.5d);
 
 sealed class P4IrresistibleGrace(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.IrresistibleGrace, 6f, 8, 8);
 

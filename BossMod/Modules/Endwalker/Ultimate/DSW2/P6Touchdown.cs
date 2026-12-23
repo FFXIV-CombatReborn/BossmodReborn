@@ -7,7 +7,6 @@ sealed class P6Touchdown(BossModule module) : Components.GenericAOEs(module, (ui
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        // TODO: activation
         if (_aoes.Length == 0)
         {
             _aoes = new AOEInstance[2];
@@ -18,6 +17,15 @@ sealed class P6Touchdown(BossModule module) : Components.GenericAOEs(module, (ui
         }
         return _aoes;
     }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (_aoes.Length != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _aoes[0].Activation);
+        }
+    }
 }
 
 class P6TouchdownCauterize(BossModule module) : BossComponent(module)
@@ -26,6 +34,7 @@ class P6TouchdownCauterize(BossModule module) : BossComponent(module)
     private Actor? _hraesvelgr;
     private BitMask _boiling;
     private BitMask _freezing;
+    private DateTime _activation;
 
     private static readonly AOEShapeRect _shape = new(80f, 11f);
 
@@ -55,6 +64,27 @@ class P6TouchdownCauterize(BossModule module) : BossComponent(module)
         if (isClosest != shouldBeClosest)
         {
             hints.Add(shouldBeClosest ? "Move closer to dragons!" : "Move away from dragons!");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation == default)
+        {
+            return;
+        }
+
+        var party = Raid.WithSlot(false, true, true);
+        var tanks = party.MaskByRole(Role.Tank);
+        var others = party.Mask() ^ tanks;
+        if (tanks.Any())
+        {
+            hints.AddPredictedDamage(tanks, _activation, AIHints.PredictedDamageType.Tankbuster);
+        }
+
+        if (others.Any())
+        {
+            hints.AddPredictedDamage(others, _activation);
         }
     }
 
@@ -92,9 +122,11 @@ class P6TouchdownCauterize(BossModule module) : BossComponent(module)
         {
             case (uint)AID.CauterizeN:
                 _nidhogg = caster;
+                _activation = Module.CastFinishAt(spell);
                 break;
             case (uint)AID.CauterizeH:
                 _hraesvelgr = caster;
+                _activation = Module.CastFinishAt(spell);
                 break;
         }
     }

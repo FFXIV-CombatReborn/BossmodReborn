@@ -9,6 +9,7 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
 {
     private enum BaitType { None, Far, Close }
     private BaitType currentBait = BaitType.None;
+    private DateTime activation;
     private readonly List<Actor> clones = [with(4)]; // Also includes the boss since he will cast the same spell
     private readonly List<Actor> baiters = [with(4)]; // players currently baiting
     private WPos? lastKnownTowerMidPoint = null;
@@ -41,6 +42,7 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
         if (spell.Action.ID is (uint)AID.PastsEndSpread or (uint)AID.PastsEndSpread1 or (uint)AID.FuturesEndSpread or (uint)AID.FuturesEndSpread1)
         {
             clones.Add(caster);
+            activation = WorldState.FutureTime(5.9d);
         }
     }
 
@@ -100,7 +102,7 @@ sealed class AllThingsEnding(BossModule module) : Components.GenericBaitAway(mod
                 direction += 180f.Degrees();
             }
 
-            CurrentBaits.Add(new(clonePos, baiter, cone, customRotation: direction));
+            CurrentBaits.Add(new(clonePos, baiter, cone, activation, direction));
         }
     }
 

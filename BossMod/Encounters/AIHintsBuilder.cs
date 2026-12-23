@@ -127,7 +127,7 @@ public sealed class AIHintsBuilder : IDisposable
 
                 if (hasForbiddenDirection && forbiddenDirActivation < soon || isPyretic && pyreticActivation < soon)
                 {
-                    var duration = finish != default ? (float)(finish - now).TotalSeconds : _config.PyreticThreshold;
+                    var duration = pyreticActivation < soon && finish > now ? (float)(finish - now).TotalSeconds : _config.PyreticThreshold;
                     var desiredExpiry = now.AddSeconds(duration);
                     if (now >= _rsrNoCastingUntil || desiredExpiry > _rsrNoCastingExpiry.AddSeconds(0.25d))
                     {
@@ -202,8 +202,8 @@ public sealed class AIHintsBuilder : IDisposable
             if (e != null && bitmap != null)
             {
                 var originCell = (hints.PathfindMapCenter - e.Origin) / resolution;
-                var originX = (int)originCell.X;
-                var originZ = (int)originCell.Z;
+                var originX = (int)MathF.Round(originCell.X);
+                var originZ = (int)MathF.Round(originCell.Z);
                 var halfSize = (int)(fate.Radius / resolution);
                 hints.PathfindMapObstacles = new(bitmap, new(originX - halfSize, originZ - halfSize, originX + halfSize, originZ + halfSize));
             }
@@ -311,6 +311,11 @@ public sealed class AIHintsBuilder : IDisposable
         }
 
         var castInfo = actor.CastInfo!;
+        if (!castInfo.IsSpell())
+        {
+            return;
+        }
+
         var actionID = castInfo.Action.ID;
         if (ignore.Contains(actionID))
         {
@@ -330,7 +335,7 @@ public sealed class AIHintsBuilder : IDisposable
             return;
         }
 
-        if (!castInfo.IsSpell() || data.CastType == 1)
+        if (data.CastType == 1)
         {
             return;
         }
@@ -357,28 +362,28 @@ public sealed class AIHintsBuilder : IDisposable
 
     private void OnStatusGain(Actor actor, int index)
     {
-        var statusID = actor.Statuses[index].ID;
-        for (var i = 0; i < 32; ++i)
+        if (Array.IndexOf(invincibleStatuses, actor.Statuses[index].ID) >= 0 && !_invincible.Contains(actor))
         {
-            if (statusID == invincibleStatuses[i])
-            {
-                _invincible.Add(actor);
-                return;
-            }
+            _invincible.Add(actor);
         }
     }
 
     private void OnStatusLose(Actor actor, int index)
     {
-        var statusID = actor.Statuses[index].ID;
-        for (var i = 0; i < 32; ++i)
+        if (Array.IndexOf(invincibleStatuses, actor.Statuses[index].ID) < 0)
         {
-            if (statusID == invincibleStatuses[i])
+            return;
+        }
+
+        var len = actor.Statuses.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            if (i != index && Array.IndexOf(invincibleStatuses, actor.Statuses[i].ID) >= 0)
             {
-                _invincible.Remove(actor);
                 return;
             }
         }
+        _invincible.Remove(actor);
     }
 
     private static Angle DetermineConeAngle(ref (byte, byte, byte, uint RowId, string Name, string PathAlly, string Path, int Pos, bool Omen, uint) data)
@@ -422,6 +427,11 @@ public sealed class AIHintsBuilder : IDisposable
         }
 
         var row = Service.LuminaRow<Lumina.Excel.Sheets.Action>(actionID);
+        if (row == null)
+        {
+            return _spellCache[actionID] = default;
+        }
+
         (byte, byte, byte, uint, string, string, string, int, bool, uint)? data;
         var omenPath = row!.Value.Omen.Value.Path.ToString();
         data = (row.Value.CastType, row.Value.EffectRange, row.Value.XAxisModifier, row.Value.RowId, row.Value.Name.ToString(), row.Value.Omen.Value.PathAlly.ToString(), omenPath, omenPath.IndexOf("fan", StringComparison.Ordinal), row.Value.Omen.ValueNullable != null, row.Value.VFX.RowId);
