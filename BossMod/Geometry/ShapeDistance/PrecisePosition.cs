@@ -82,8 +82,4 @@ public sealed class SDPrecisePosition : ShapeDistance
         var ortho = px * normalX + pz * normalZ;
         return ortho > cellSize || ortho < -cellSize;
     }
-
-    // always true since it is a tiny rect
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

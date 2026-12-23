@@ -173,50 +173,38 @@ public sealed class PolygonClipper
     OperandType operandType = OperandType.Union)
     {
         var operand = CreateOperandFromShapes(shapes1, origin);
-        RelSimplifiedComplexPolygon poly;
         var clipper = new PolygonClipper();
         if (shapes2 == null)
         {
-            if (differenceShapes != null)
-            {
-                poly = clipper.Difference(operand, CreateOperandFromShapes(differenceShapes, origin));
-                return poly;
-            }
-            else
-            {
-                poly = clipper.Simplify(operand);
-                return poly;
-            }
+            return differenceShapes != null ? clipper.Difference(operand, CreateOperandFromShapes(differenceShapes, origin)) : clipper.Simplify(operand);
         }
-        else
+
+        var poly = clipper.Simplify(operand);
+        if (operandType is OperandType.Intersection or OperandType.Xor)
         {
-            poly = clipper.Simplify(operand);
-            if (operandType is OperandType.Intersection or OperandType.Xor)
+            var count = shapes2.Count;
+            for (var i = 0; i < count; ++i)
             {
-                var count = shapes2.Count;
-                for (var i = 0; i < count; ++i)
+                var shape = shapes2[i];
+                var singleShapeOperand = CreateOperandFromShape(shape, origin);
+                var operand2 = new Operand(poly);
+                switch (operandType)
                 {
-                    var shape = shapes2[i];
-                    var singleShapeOperand = CreateOperandFromShape(shape, origin);
-                    var operand2 = new Operand(poly);
-                    switch (operandType)
-                    {
-                        case OperandType.Intersection:
-                            poly = clipper.Intersect(operand2, singleShapeOperand);
-                            break;
-                        case OperandType.Xor:
-                            poly = clipper.Xor(operand2, singleShapeOperand);
-                            break;
-                    }
+                    case OperandType.Intersection:
+                        poly = clipper.Intersect(operand2, singleShapeOperand);
+                        break;
+                    case OperandType.Xor:
+                        poly = clipper.Xor(operand2, singleShapeOperand);
+                        break;
                 }
             }
-            poly = differenceShapes != null ? clipper.Difference(new Operand(poly), CreateOperandFromShapes(differenceShapes, origin)) : poly;
-            if (operandType == OperandType.Union)
-            {
-                poly = clipper.Union(CreateOperandFromShapes(shapes2, origin), new Operand(poly));
-            }
-            return poly;
         }
+        poly = differenceShapes != null ? clipper.Difference(new Operand(poly), CreateOperandFromShapes(differenceShapes, origin)) : poly;
+        if (operandType == OperandType.Union)
+        {
+            poly = clipper.Union(CreateOperandFromShapes(shapes2, origin), new Operand(poly));
+        }
+        return poly;
     }
 
     private static Operand CreateOperandFromShape(Shape shape, WPos origin)

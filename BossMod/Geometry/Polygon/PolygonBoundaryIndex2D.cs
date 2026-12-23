@@ -16,6 +16,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
     private const float TrigDirectionZeroTolerance = 1e-7f;
     // Four float roundoff units, scaled to the cross-product arithmetic rather than world-space distance
     private const float PointOnSegmentRoundoffFactor = 4.7683716e-7f;
+    private const float RayCullSlack = 1e-3f;
+    private const float RayEndpointTolerance = 3e-5f;
 
     private readonly struct E
     {
@@ -389,21 +391,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         var lenEdges = edges.Length;
         var lenH = hEdges.Length;
         var nEdges = Math.Max(lenEdges + lenH, 1);
-        const int MaxRows = 512;
-        const int MinRows = 4;
-        var rows = nEdges switch
-        {
-            <= 4 => 1,
-            <= 8 => 2,
-            <= 16 => 4,
-            _ => Math.Clamp((int)MathF.Round(MathF.Sqrt(nEdges) * 0.9f) + 8, MinRows, MaxRows)
-        };
-
         var height = bbMaxY - bbMinY;
-        if (height <= 0f)
-        {
-            rows = 1;
-        }
+        var rows = SelectRowCount(nEdges, height);
         var cellH = height > 0f ? height / rows : 1f;
         var invCellH = 1f / cellH;
 
@@ -430,26 +419,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         {
             ref readonly var e = ref edges[idx];
             var y1 = MathF.BitDecrement(e.y1); // top-exclusive
-            var r0 = (int)((e.y0 - bbMinY) * invCellH);
-            var r1 = (int)((y1 - bbMinY) * invCellH);
-
-            if (r0 < 0)
-            {
-                r0 = 0;
-            }
-            else if (r0 >= rows)
-            {
-                r0 = rows - 1;
-            }
-
-            if (r1 < 0)
-            {
-                r1 = 0;
-            }
-            else if (r1 >= rows)
-            {
-                r1 = rows - 1;
-            }
+            var r0 = RowOf(e.y0, bbMinY, invCellH, rows);
+            var r1 = RowOf(y1, bbMinY, invCellH, rows);
 
             edgeRowStarts[idx] = r0;
             edgeRowEnds[idx] = r1;
@@ -478,15 +449,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         for (int idx = 0, hN = lenH; idx < hN; ++idx)
         {
             ref readonly var hEdge = ref hEdges[idx];
-            var r = (int)((hEdge.y - bbMinY) * invCellH);
-            if (r < 0)
-            {
-                r = 0;
-            }
-            else if (r >= rows)
-            {
-                r = rows - 1;
-            }
+            var r = RowOf(hEdge.y, bbMinY, invCellH, rows);
             ++hCounts[r];
         }
 
@@ -647,15 +610,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         for (int idx = 0, hN = lenH; idx < hN; ++idx)
         {
             ref readonly var hEdge = ref hEdges[idx];
-            var r = (int)((hEdge.y - bbMinY) * invCellH);
-            if (r < 0)
-            {
-                r = 0;
-            }
-            else if (r >= rows)
-            {
-                r = rows - 1;
-            }
+            var r = RowOf(hEdge.y, bbMinY, invCellH, rows);
             hEdgesByRow[hwpos[r]++] = hEdge;
 
             // include horizontals into per-row X hull
@@ -707,21 +662,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         var lenH = hEdges.Length;
         var nEdges = Math.Max(lenEdges + lenH, 1);
 
-        const int MaxRows = 512;
-        const int MinRows = 4;
-        var rows = nEdges switch
-        {
-            <= 4 => 1,
-            <= 8 => 2,
-            <= 16 => 4,
-            _ => Math.Clamp((int)MathF.Round(MathF.Sqrt(nEdges) * 0.9f) + 8, MinRows, MaxRows)
-        };
-
         var height = bbMaxY - bbMinY;
-        if (height <= 0f)
-        {
-            rows = 1;
-        }
+        var rows = SelectRowCount(nEdges, height);
         var cellH = height > 0f ? height / rows : 1f;
         var invCellH = 1f / cellH;
 
@@ -743,25 +685,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         {
             ref readonly var edge = ref edges[idx];
             var lastY = MathF.BitDecrement(edge.y1);
-            var r0 = (int)((edge.y0 - bbMinY) * invCellH);
-            var r1 = (int)((lastY - bbMinY) * invCellH);
-
-            if (r0 < 0)
-            {
-                r0 = 0;
-            }
-            else if (r0 >= rows)
-            {
-                r0 = rows - 1;
-            }
-            if (r1 < 0)
-            {
-                r1 = 0;
-            }
-            else if (r1 >= rows)
-            {
-                r1 = rows - 1;
-            }
+            var r0 = RowOf(edge.y0, bbMinY, invCellH, rows);
+            var r1 = RowOf(lastY, bbMinY, invCellH, rows);
 
             edgeRowStarts[idx] = r0;
             edgeRowEnds[idx] = r1;
@@ -780,15 +705,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         for (var idx = 0; idx < lenH; ++idx)
         {
             ref readonly var edge = ref hEdges[idx];
-            var row = (int)((edge.y - bbMinY) * invCellH);
-            if (row < 0)
-            {
-                row = 0;
-            }
-            else if (row >= rows)
-            {
-                row = rows - 1;
-            }
+            var row = RowOf(edge.y, bbMinY, invCellH, rows);
             ++hCounts[row];
         }
 
@@ -900,15 +817,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         for (var idx = 0; idx < lenH; ++idx)
         {
             ref readonly var edge = ref hEdges[idx];
-            var row = (int)((edge.y - bbMinY) * invCellH);
-            if (row < 0)
-            {
-                row = 0;
-            }
-            else if (row >= rows)
-            {
-                row = rows - 1;
-            }
+            var row = RowOf(edge.y, bbMinY, invCellH, rows);
             hEdgesByRow[horizontalWpos[row]++] = edge;
             if (edge.minX < rowMinX[row])
             {
@@ -943,6 +852,21 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static int RoundUp(int v, int m) => (v + m - 1) & -m;
+
+    private static int SelectRowCount(int edgeCount, float height) => height <= 0f ? 1 : edgeCount switch
+    {
+        <= 4 => 1,
+        <= 8 => 2,
+        <= 16 => 4,
+        _ => Math.Clamp((int)MathF.Round(MathF.Sqrt(edgeCount) * 0.9f) + 8, 4, 512)
+    };
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static int RowOf(float y, float minY, float invCellH, int rows)
+    {
+        var row = (int)((y - minY) * invCellH);
+        return row < 0 ? 0 : row >= rows ? rows - 1 : row;
+    }
 
     private static (List<E> edges, List<H> horizontals, float bbMinX, float bbMinY, float bbMaxX, float bbMaxY) CollectEdgesForAABBRectClassification(RelSimplifiedComplexPolygon complex)
     {
@@ -979,61 +903,14 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
     private static void ProcessExteriorContour(ReadOnlySpan<WDir> contour, List<E> eList, List<H> hList,
         ref float bbMinX, ref float bbMinY, ref float bbMaxX, ref float bbMaxY)
     {
-        var count = contour.Length;
-        if (count == 0)
+        foreach (ref readonly var v in contour)
         {
-            return;
+            bbMinX = Math.Min(bbMinX, v.X);
+            bbMaxX = Math.Max(bbMaxX, v.X);
+            bbMinY = Math.Min(bbMinY, v.Z);
+            bbMaxY = Math.Max(bbMaxY, v.Z);
         }
-
-        if (count == 1)
-        {
-            var point = contour[0];
-            var pointX = point.X;
-            var pointZ = point.Z;
-            bbMinX = Math.Min(bbMinX, pointX);
-            bbMaxX = Math.Max(bbMaxX, pointX);
-            bbMinY = Math.Min(bbMinY, pointZ);
-            bbMaxY = Math.Max(bbMaxY, pointZ);
-            return;
-        }
-
-        var prev = contour[count - 1];
-        for (var i = 0; i < count; ++i)
-        {
-            var curr = contour[i];
-            var ax = prev.X;
-            var ay = prev.Z;
-            var bx = curr.X;
-            var by = curr.Z;
-
-            if (bx < bbMinX)
-            {
-                bbMinX = bx;
-            }
-            if (bx > bbMaxX)
-            {
-                bbMaxX = bx;
-            }
-            if (by < bbMinY)
-            {
-                bbMinY = by;
-            }
-            if (by > bbMaxY)
-            {
-                bbMaxY = by;
-            }
-
-            if (ay == by)
-            {
-                hList.Add(new(ax, ay, bx));
-            }
-            else
-            {
-                eList.Add(new(ax, ay, bx, by));
-            }
-
-            prev = curr;
-        }
+        ProcessContour(contour, eList, hList);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1070,8 +947,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private int ClampRow(float y)
     {
-        var r = (int)((y - _minY) * _invCellH);
-        return r < 0 ? 0 : r >= _rows ? _rows - 1 : r;
+        return RowOf(y, _minY, _invCellH, _rows);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1121,106 +997,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         return start;
     }
 
-    public bool Contains(in WDir p)
-    {
-        var px = p.X;
-        var py = p.Z;
-        if (px < _bbMinX || px > _bbMaxX || py < _bbMinY || py > _bbMaxY)
-        {
-            return false;
-        }
-
-        var row = ClampRow(py);
-        if (px < _rowMinX[row] || px > _rowMaxX[row])
-        {
-            return false;
-        }
-
-        int hs = _hRowOffsets[row], he = _hRowOffsets[row + 1];
-        hs = FirstHorizontalAtOrAbove(hs, he, py);
-        for (var i = hs; i < he; ++i)
-        {
-            ref readonly var h = ref _hEdges[i];
-            if (h.y != py)
-            {
-                break;
-            }
-            if (px >= h.minX && px <= h.maxX)
-            {
-                return true;
-            }
-        }
-
-        int es = _rowOffsets[row], ee = _rowOffsets[row + 1];
-        if (ee - es == 0)
-        {
-            return false;
-        }
-
-        var parity = 0;
-
-        if (Avx512F.IsSupported)
-        {
-            var v_py = Vector512.Create(py);
-            var v_px = Vector512.Create(px);
-
-            var i0 = es;
-            for (; i0 + 16 <= ee; i0 += 16)
-            {
-                parity ^= ContainsBlock512(i0, v_py, v_px);
-                if ((parity & 2) != 0)
-                {
-                    return true;
-                }
-                parity &= 1;
-            }
-            return (parity & 1) != 0;
-        }
-        else if (Avx2.IsSupported)
-        {
-            var v_py = Vector256.Create(py);
-            var v_px = Vector256.Create(px);
-
-            var i0 = es;
-            for (; i0 + 8 <= ee; i0 += 8)
-            {
-                parity ^= ContainsBlock256(i0, v_py, v_px);
-                if ((parity & 2) != 0)
-                {
-                    return true;
-                }
-                parity &= 1;
-            }
-            return (parity & 1) != 0;
-        }
-        else
-        {
-            for (var i = es; i < ee; ++i)
-            {
-                var y0s = _y0[i];
-                if (py < y0s)
-                {
-                    continue;
-                }
-                var y1s = _y1[i];
-                if (py >= y1s)
-                {
-                    continue;
-                }
-
-                var x = _k[i] * py + _b[i];
-                if (x == px)
-                {
-                    return true;
-                }
-                if (x > px)
-                {
-                    parity ^= 1;
-                }
-            }
-            return (parity & 1) != 0;
-        }
-    }
+    public bool Contains(in WDir p) => ContainsAtKnownRow(p.X, p.Z, ClampRow(p.Z));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private bool ContainsAtKnownRow(float px, float py, int row)
@@ -1239,7 +1016,11 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         for (var i = hs; i < he; ++i)
         {
             ref readonly var h = ref _hEdges[i];
-            if (h.y != py)
+            if (h.y < py)
+            {
+                continue;
+            }
+            if (h.y > py)
             {
                 break;
             }
@@ -1360,6 +1141,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
             return float.MaxValue;
         }
 
+        tmin -= RayCullSlack;
+        tmax += RayCullSlack;
         if (tmax < 0f || tmin > tmax)
         {
             return float.MaxValue;
@@ -1395,7 +1178,11 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
             for (var k = hs; k < he; ++k)
             {
                 ref readonly var h = ref _hEdges[k];
-                if (h.y != oz)
+                if (h.y < oz)
+                {
+                    continue;
+                }
+                if (h.y > oz)
                 {
                     break;
                 }
@@ -1443,6 +1230,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
 
         var bestT = float.MaxValue;
         var hit = false;
+        var horizontalTolerance = RayEndpointTolerance * Math.Abs(invDz);
 
         // Once a row has passed the X-hull cull and all of its active edges have been tested, subsequent contiguous rows only need edges first encountered
         // in the traversal direction. Reset after a culled row: an edge may have started inside that gap and must be picked up by the next full active-set scan
@@ -1463,7 +1251,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
             var pxMax = _rowMaxX[rowCur];
 
             // if disjoint, skip this row entirely
-            if (!(rxMax < pxMin || rxMin > pxMax))
+            if (!(rxMax + RayCullSlack < pxMin || rxMin - RayCullSlack > pxMax))
             {
                 var prevBest = bestT;
                 if (!activeSetComplete)
@@ -1507,7 +1295,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
                         continue;
                     }
                     var xAtT = ox + t * dx;
-                    if (xAtT >= h.minX && xAtT <= h.maxX)
+                    if (xAtT >= h.minX - horizontalTolerance && xAtT <= h.maxX + horizontalTolerance)
                     {
                         bestT = t;
                         hit = true;
@@ -2102,8 +1890,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
                 var ay = y0 - originY;
                 if (CollectForbiddenDirectionInterval(ax, ay, ax + _dx[i], ay + _dy[i], searchRadius, blocked))
                 {
-                    // the origin lies on the boundary
-                    return;
+                    BlockFarSide(_dx[i], _dy[i]);
                 }
             }
             activeSetComplete = true;
@@ -2127,7 +1914,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
 
                 if (CollectForbiddenDirectionInterval(edgeMinX - originX, edgeY - originY, edgeMaxX - originX, edgeY - originY, searchRadius, blocked))
                 {
-                    return;
+                    BlockFarSide(edgeMaxX - edgeMinX, 0f);
                 }
             }
         }
@@ -2157,9 +1944,24 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
 
             hints.ForbiddenDirections.Add((Angle.FromDirection(centerDir) + offset, new(0.5f * (float)Math.Min(width, Math.Tau)), act));
         }
+
+        void BlockFarSide(float edgeX, float edgeY)
+        {
+            const float sampleDistance = 1e-2f;
+            var normal = new WDir(-edgeY, edgeX).Normalized();
+            var sample = sampleDistance * normal;
+            var insideA = Contains(new(originX + sample.X, originY + sample.Z));
+            var insideB = Contains(new(originX - sample.X, originY - sample.Z));
+            if (insideA == insideB)
+            {
+                return;
+            }
+            var far = insideA ? -normal : normal;
+            AddCircularInterval(blocked, Math.Atan2(far.Z, far.X) - 0.5d * Math.PI, Math.PI);
+        }
     }
 
-    // Returns true when the segment passes through the ray origin, in which case every direction intersects at t ~= 0
+    // Returns true when the segment passes through the ray origin
     private static bool CollectForbiddenDirectionInterval(float ax, float ay, float bx, float by, float radius, List<(double start, double end)> blocked)
     {
         const double originTolerance = 1e-5d;
@@ -2657,14 +2459,11 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
                 continue;
             }
 
-            if (candidate.ExtractMostSignificantBits() != 0ul)
+            var blockBest = HorizontalMin(Vector512.ConditionalSelect(candidate, t, v_inf));
+            if (blockBest < best)
             {
-                var blockBest = HorizontalMin(Vector512.ConditionalSelect(candidate, t, v_inf));
-                if (blockBest < best)
-                {
-                    best = blockBest;
-                    v_tMax = Vector512.Create(blockBest);
-                }
+                best = blockBest;
+                v_tMax = Vector512.Create(blockBest);
             }
         }
     }
@@ -2698,14 +2497,11 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
                 continue;
             }
 
-            if (candidate.ExtractMostSignificantBits() != 0u)
+            var blockBest = HorizontalMin(Vector256.ConditionalSelect(candidate, t, v_inf));
+            if (blockBest < best)
             {
-                var blockBest = HorizontalMin(Vector256.ConditionalSelect(candidate, t, v_inf));
-                if (blockBest < best)
-                {
-                    best = blockBest;
-                    v_tMax = Vector256.Create(blockBest);
-                }
+                best = blockBest;
+                v_tMax = Vector256.Create(blockBest);
             }
         }
     }
@@ -2761,6 +2557,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         var v_ox = Vector512.Create(ox);
         var v_oz = Vector512.Create(oz);
         var v_zero = Vector512<float>.Zero;
+        var v_uMin = Vector512.Create(-RayEndpointTolerance);
         var v_tMin = Vector512.Create(tMin);
         var v_tMax = Vector512.Create(Math.Min(tMax, best));
         var v_inf = Vector512.Create(float.PositiveInfinity);
@@ -2791,8 +2588,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
                 var rawUNum = Avx512F.FusedMultiplySubtract(wox, v_dz, Avx512F.Multiply(woz, v_dx));
                 var uNum = Vector512.ConditionalSelect(denNegative, Avx512F.Subtract(v_zero, rawUNum), rawUNum);
                 var valid = tCandidate
-                    & Vector512.GreaterThanOrEqual(uNum, v_zero)
-                    & Vector512.LessThan(uNum, absDen);
+                    & Vector512.GreaterThanOrEqual(uNum, v_uMin)
+                    & Vector512.LessThanOrEqual(uNum, Avx512F.Subtract(absDen, v_uMin));
                 if (valid.ExtractMostSignificantBits() != 0ul)
                 {
                     var t = Avx512F.Divide(tNum, absDen);
@@ -2853,6 +2650,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         var v_ox = Vector256.Create(ox);
         var v_oz = Vector256.Create(oz);
         var v_zero = Vector256<float>.Zero;
+        var v_uMin = Vector256.Create(-RayEndpointTolerance);
         var v_tMin = Vector256.Create(tMin);
         var v_tMax = Vector256.Create(Math.Min(tMax, best));
         var v_inf = Vector256.Create(float.PositiveInfinity);
@@ -2887,8 +2685,8 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
                     : Avx.Subtract(Avx.Multiply(wox, v_dz), Avx.Multiply(woz, v_dx));
                 var uNum = Vector256.ConditionalSelect(denNegative, Avx.Subtract(v_zero, rawUNum), rawUNum);
                 var valid = tCandidate
-                    & Vector256.GreaterThanOrEqual(uNum, v_zero)
-                    & Vector256.LessThan(uNum, absDen);
+                    & Vector256.GreaterThanOrEqual(uNum, v_uMin)
+                    & Vector256.LessThanOrEqual(uNum, Avx.Subtract(absDen, v_uMin));
                 if (valid.ExtractMostSignificantBits() != 0u)
                 {
                     var t = Avx.Divide(tNum, absDen);
@@ -2959,7 +2757,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
 
                 var activeTMax = Math.Min(tMax, best);
                 if (tNum < tMin * absDen || tNum > activeTMax * absDen
-                    || uNum < 0f || uNum >= absDen)
+                    || uNum < -RayEndpointTolerance || uNum > absDen + RayEndpointTolerance)
                 {
                     continue;
                 }
@@ -3630,7 +3428,7 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         var originX = origin.X;
         var originZ = origin.Z;
         var orbitCenter = new WDir(originX + cxOffset, originZ + czOffset);
-        var innerRadius = orbitRadius - radius;
+        var innerRadius = Math.Max(0f, orbitRadius - radius);
         var outerRadius = orbitRadius + radius;
         var absSweep = Math.Abs(sweep);
         if (absSweep >= MathF.BitDecrement(MathF.Tau))
@@ -3659,17 +3457,6 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private PolygonShapeRelation ClassifySimplePolygon(ReadOnlySpan<WDir> vertices, in WDir interiorSample)
-    {
-        if (BoundaryIntersectsSimplePolygon(vertices))
-        {
-            return PolygonShapeRelation.Intersecting;
-        }
-
-        return Contains(interiorSample) ? PolygonShapeRelation.Inside : PolygonShapeRelation.Outside;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PolygonShapeRelation ClassifyTriangle(in WDir a, in WDir b, in WDir c)
     {
         var triangle = new TriangleGeometry(a, b, c);
@@ -3687,9 +3474,6 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         var sample = new WDir((a.X + b.X + c.X) * OneThird, (a.Z + b.Z + c.Z) * OneThird);
         return Contains(sample) ? PolygonShapeRelation.Inside : PolygonShapeRelation.Outside;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public PolygonShapeRelation ClassifyTri(in WDir a, in WDir b, in WDir c) => ClassifyTriangle(a, b, c);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public PolygonShapeRelation ClassifyIsoscelesTriangle(in WDir apexOffset, in WDir height, in WDir halfBase)
@@ -3771,101 +3555,6 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
                     return true;
                 }
             }
-        }
-        return false;
-    }
-
-    private bool BoundaryIntersectsSimplePolygon(ReadOnlySpan<WDir> vertices)
-    {
-        if (vertices.Length < 2)
-        {
-            return false;
-        }
-
-        var minX = float.PositiveInfinity;
-        var minY = float.PositiveInfinity;
-        var maxX = float.NegativeInfinity;
-        var maxY = float.NegativeInfinity;
-        var len = vertices.Length;
-        for (var i = 0; i < len; ++i)
-        {
-            var v = vertices[i];
-            minX = Math.Min(minX, v.X);
-            minY = Math.Min(minY, v.Z);
-            maxX = Math.Max(maxX, v.X);
-            maxY = Math.Max(maxY, v.Z);
-        }
-
-        var worldMinX = minX;
-        var worldMaxX = maxX;
-        if (!TryGetRowRange(minY, maxY, out var row0, out var row1))
-        {
-            return false;
-        }
-
-        var activeSetComplete = false;
-        for (var row = row0; row <= row1; ++row)
-        {
-            if (worldMaxX < _rowMinX[row] || worldMinX > _rowMaxX[row])
-            {
-                activeSetComplete = false;
-                continue;
-            }
-
-            int es = activeSetComplete ? _rowNewStarts[row] : _rowOffsets[row], ee = _rowEnds[row];
-            if (KernelSimplePolygonIntersectsDispatch(es, ee, vertices, worldMinX, minY, worldMaxX, maxY))
-            {
-                return true;
-            }
-            activeSetComplete = true;
-
-            int hs = _hRowOffsets[row], he = _hRowOffsets[row + 1];
-            if (row == row0)
-            {
-                hs = FirstHorizontalAtOrAbove(hs, he, minY);
-            }
-            if (row == row1)
-            {
-                he = FirstHorizontalAbove(hs, he, maxY);
-            }
-            for (var h = hs; h < he; ++h)
-            {
-                ref readonly var edge = ref _hEdges[h];
-                var edgeMinX = edge.minX;
-                var edgeMaxX = edge.maxX;
-
-                if (edgeMaxX < worldMinX || edgeMinX > worldMaxX)
-                {
-                    continue;
-                }
-                var edgeY = edge.y;
-                if (SegmentIntersectsFilledSimplePolygon(edgeMinX, edgeY, edgeMaxX, edgeY, vertices))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private static bool SegmentIntersectsFilledSimplePolygon(float ax, float ay, float bx, float by, ReadOnlySpan<WDir> vertices)
-    {
-        if (PointInSimplePolygon(ax, ay, vertices) || PointInSimplePolygon(bx, by, vertices))
-        {
-            return true;
-        }
-
-        var prev = vertices[^1];
-        var len = vertices.Length;
-        for (var i = 0; i < len; ++i)
-        {
-            var cur = vertices[i];
-            if (SegmentsIntersect(ax, ay, bx, by, prev.X, prev.Z, cur.X, cur.Z))
-            {
-                return true;
-            }
-            prev = cur;
         }
         return false;
     }
@@ -4011,37 +3700,6 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
 
         var cross = rx * dy - ry * dx;
         return cross * cross * invLenSq;
-    }
-
-    private static bool PointInSimplePolygon(float px, float py, ReadOnlySpan<WDir> vertices)
-    {
-        var inside = false;
-        var prev = vertices[^1];
-        var len = vertices.Length;
-        for (var i = 0; i < len; ++i)
-        {
-            var cur = vertices[i];
-            var prevX = prev.X;
-            var prevZ = prev.Z;
-            var curX = cur.X;
-            var curZ = cur.Z;
-            if (PointOnSegment(px, py, prevX, prevZ, curX, curZ))
-            {
-                return true;
-            }
-
-            if ((prevZ > py) != (curZ > py))
-            {
-                var crossingX = prevX + (py - prevZ) * (curX - prevX) / (curZ - prevZ);
-                if (crossingX > px)
-                {
-                    inside = !inside;
-                }
-            }
-            prev = cur;
-        }
-
-        return inside;
     }
 
     private bool BoundaryIntersectsDonutSector(float cx, float cz, float fx, float fz, float innerRadius, float outerRadius, float halfAngle)
@@ -5096,73 +4754,6 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
         return false;
     }
 
-    private bool KernelSimplePolygonIntersectsDispatch(int es, int ee, ReadOnlySpan<WDir> vertices, float minX, float minY, float maxX, float maxY)
-    {
-        if (Avx512F.IsSupported && ee - es >= 16)
-        {
-            var vMinX = Vector512.Create(minX);
-            var vMinY = Vector512.Create(minY);
-            var vMaxX = Vector512.Create(maxX);
-            var vMaxY = Vector512.Create(maxY);
-            var i = es;
-            for (; i + 16 <= ee; i += 16)
-            {
-                var mask = SegmentAabbCandidateMask512(i, vMinX, vMinY, vMaxX, vMaxY);
-                while (mask != 0ul)
-                {
-                    var lane = BitOperations.TrailingZeroCount(mask);
-                    mask &= mask - 1u;
-                    var j = i + lane;
-                    var y0 = _y0[j];
-                    var x0 = _x0[j];
-                    if (SegmentIntersectsFilledSimplePolygon(x0, y0, x0 + _dx[j], y0 + _dy[j], vertices))
-                    {
-                        return true;
-                    }
-                }
-            }
-            es = i;
-        }
-        if (Avx2.IsSupported && ee - es >= 8)
-        {
-            var vMinX = Vector256.Create(minX);
-            var vMinY = Vector256.Create(minY);
-            var vMaxX = Vector256.Create(maxX);
-            var vMaxY = Vector256.Create(maxY);
-            var i = es;
-            for (; i + 8 <= ee; i += 8)
-            {
-                var mask = SegmentAabbCandidateMask256(i, vMinX, vMinY, vMaxX, vMaxY);
-                while (mask != 0u)
-                {
-                    var lane = BitOperations.TrailingZeroCount(mask);
-                    mask &= mask - 1u;
-                    var j = i + lane;
-                    var y0 = _y0[j];
-                    var x0 = _x0[j];
-                    if (SegmentIntersectsFilledSimplePolygon(x0, y0, x0 + _dx[j], y0 + _dy[j], vertices))
-                    {
-                        return true;
-                    }
-                }
-            }
-            es = i;
-        }
-        for (var i = es; i < ee; ++i)
-        {
-            var y0 = _y0[i];
-            var x0 = _x0[i];
-            var dx = _dx[i];
-            var dy = _dy[i];
-            if (_maxX[i] >= minX && _minX[i] <= maxX && _y1[i] >= minY && y0 <= maxY
-                && SegmentIntersectsFilledSimplePolygon(x0, y0, x0 + dx, y0 + dy, vertices))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private ulong SegmentAabbCandidateMask512(int i, Vector512<float> minX, Vector512<float> minY, Vector512<float> maxX, Vector512<float> maxY)
     {
@@ -5936,23 +5527,6 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool SegmentDistanceRangeOverlapsAnnulus(float ax, float ay, float bx, float by, float cx, float cz, float innerSq, float outerSq)
-    {
-        var daX = ax - cx;
-        var daY = ay - cz;
-        var dbX = bx - cx;
-        var dbY = by - cz;
-        var maxSq = Math.Max(daX * daX + daY * daY, dbX * dbX + dbY * dbY);
-        if (maxSq < innerSq)
-        {
-            return false;
-        }
-
-        var minSq = PointSegmentDistanceSq(cx, cz, ax, ay, bx, by);
-        return minSq <= outerSq;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool SegmentDistanceRangeOverlapsAnnulusKnownInv(float ax, float ay, float dx, float dy, float invLenSq, float cx, float cz, float innerSq, float outerSq)
     {
         var daX = ax - cx;
@@ -6230,35 +5804,6 @@ internal sealed unsafe class PolygonBoundaryIndex2D : IDisposable
 
         var cross = rx * dy - ry * dx;
         return cross * cross / lenSq;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool PointWithinDistanceSqOfSegment(float px, float py, float ax, float ay, float bx, float by, float maxDistanceSq)
-    {
-        var dx = bx - ax;
-        var dy = by - ay;
-        var rx = px - ax;
-        var ry = py - ay;
-        var lenSq = dx * dx + dy * dy;
-        if (lenSq == 0f)
-        {
-            return rx * rx + ry * ry <= maxDistanceSq;
-        }
-
-        var dot = rx * dx + ry * dy;
-        if (dot <= 0f)
-        {
-            return rx * rx + ry * ry <= maxDistanceSq;
-        }
-        if (dot >= lenSq)
-        {
-            rx -= dx;
-            ry -= dy;
-            return rx * rx + ry * ry <= maxDistanceSq;
-        }
-
-        var cross = rx * dy - ry * dx;
-        return cross * cross <= maxDistanceSq * lenSq;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

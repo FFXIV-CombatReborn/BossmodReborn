@@ -23,7 +23,7 @@ sealed class P5WrathOfTheHeavensSkywardLeap(BossModule module) : Components.Unif
     {
         if (iconID == (uint)IconID.SkywardLeapP5)
         {
-            AddSpread(actor, WorldState.FutureTime(6.4d));
+            AddSpread(actor, WorldState.FutureTime(6.1d));
         }
     }
 
@@ -49,7 +49,7 @@ sealed class P5WrathOfTheHeavensSkywardLeap(BossModule module) : Components.Unif
     }
 }
 
-sealed class P5WrathOfTheHeavensSpiralPierce(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(50f, 8f), (uint)TetherID.SpiralPierce, (uint)AID.SpiralPierce)
+sealed class P5WrathOfTheHeavensSpiralPierce(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(50f, 8f), (uint)TetherID.SpiralPierce, (uint)AID.SpiralPierce, activationDelay: 6d)
 {
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {
@@ -234,7 +234,19 @@ sealed class P5WrathOfTheHeavensCauterizeBait(BossModule module) : BossComponent
     }
 }
 
-sealed class P5WrathOfTheHeavensAscalonsMercyRevealed(DSW2 module) : Components.BaitAwayEveryone(module, module.BossP5(), new AOEShapeCone(50f, 15f.Degrees()), (uint)AID.AscalonsMercyRevealedAOE);
+sealed class P5WrathOfTheHeavensAscalonsMercyRevealed(DSW2 module) : Components.BaitAwayEveryone(module, module.BossP5(), new AOEShapeCone(50f, 15f.Degrees()), (uint)AID.AscalonsMercyRevealedAOE)
+{
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.AscalonsMercyRevealed)
+        {
+            foreach (ref var b in CurrentBaits.AsSpan())
+            {
+                b.Activation = Module.CastFinishAt(spell, 0.7d);
+            }
+        }
+    }
+}
 
 // TODO: detect baiter
 sealed class P5WrathOfTheHeavensLiquidHeaven(BossModule module) : Components.VoidzoneAtCastTarget(module, 6f, (uint)AID.LiquidHeaven, static m => Components.Voidzone.ActiveEventObjects(m, (uint)OID.VoidzoneLiquidHeaven), 1.1f);

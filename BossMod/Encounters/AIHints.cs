@@ -515,10 +515,10 @@ public sealed class AIHints
         if (obstacles.Bitmap != null && _config.UseObstacleMaps)
         {
             var bitmap = obstacles.Bitmap;
-            var offX = -obstacles.Rect.Left;
-            var offY = -obstacles.Rect.Top;
             var width = map.Width;
             var height = map.Height;
+            var offX = (width >> 1) - (obstacles.Rect.Width >> 1) - obstacles.Rect.Left;
+            var offY = (height >> 1) - (obstacles.Rect.Height >> 1) - obstacles.Rect.Top;
             var r = obstacles.Rect.Clamped(bitmap.FullRect).Clamped(new(0, 0, width, height), offX, offY);
             if (r.Width <= 0 || r.Height <= 0)
             {

@@ -1,10 +1,11 @@
 ﻿namespace BossMod.Endwalker.Ultimate.DSW2;
 
 // baited cones part of the mechanic
-abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Components.GenericBaitAway(module, (uint)AID.FlameBreath) // note: cast is arbitrary
+abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Components.GenericBaitAway(module, (uint)AID.FlameBreath, damageType: AIHints.PredictedDamageType.Raidwide) // note: cast is arbitrary
 {
     public Actor?[] Dragons = [null, null]; // nidhogg & hraesvelgr
     public BitMask Glows;
+    public DateTime Activation;
     private readonly bool _allowIntersect = allowIntersect;
     private readonly Actor?[] _tetheredTo = new Actor?[PartyState.MaxPartySize];
     private BitMask _tooClose;
@@ -120,6 +121,14 @@ abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Component
                 Dragons[1] = caster;
                 Glows.Set(1);
                 break;
+            default:
+                return;
+        }
+
+        Activation = Module.CastFinishAt(spell, 0.8d);
+        foreach (ref var b in CurrentBaits.AsSpan())
+        {
+            b.Activation = Activation;
         }
     }
 
@@ -133,7 +142,7 @@ abstract class P6Wyrmsbreath(BossModule module, bool allowIntersect) : Component
             {
                 if (_tetheredTo[slot] == null)
                 {
-                    CurrentBaits.Add(new(boss, source, _shape));
+                    CurrentBaits.Add(new(boss, source, _shape, Activation));
                 }
 
                 _tooClose[slot] = tether.ID == (uint)TetherID.FlameIceBreathNear;
@@ -159,12 +168,12 @@ sealed class P6WyrmsbreathTankbusterShared(BossModule module) : Components.Gener
         {
             Source = _main.Dragons[0];
             Target = WorldState.Actors.Find(Source?.TargetID ?? 0);
-            Activation = Module.CastFinishAt(Source?.CastInfo);
+            Activation = _main.Activation;
         }
     }
 }
 
-sealed class P6WyrmsbreathTankbusterSolo(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true)
+sealed class P6WyrmsbreathTankbusterSolo(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
     private readonly P6Wyrmsbreath? _main = module.FindComponent<P6Wyrmsbreath>();
 
@@ -179,7 +188,7 @@ sealed class P6WyrmsbreathTankbusterSolo(BossModule module) : Components.Generic
             var target = WorldState.Actors.Find(source?.TargetID ?? default);
             if (source != null && target != null)
             {
-                CurrentBaits.Add(new(source, target, _shape));
+                CurrentBaits.Add(new(source, target, _shape, _main.Activation));
             }
         }
     }
@@ -199,7 +208,7 @@ sealed class P6WyrmsbreathCone(BossModule module) : Components.GenericAOEs(modul
             var source = _main.Dragons[_main.Glows.Raw == 1ul ? 0 : 1];
             if (source != null)
             {
-                _oneAOEInstance[0] = new(_shape, source.Position, source.Rotation); // TODO: activation
+                _oneAOEInstance[0] = new(_shape, source.Position, source.Rotation, _main.Activation);
                 return _oneAOEInstance;
             }
         }

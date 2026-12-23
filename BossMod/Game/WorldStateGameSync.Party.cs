@@ -100,11 +100,10 @@ sealed partial class WorldStateGameSync
         {
             return;
         }
-        var members = _ws.Party.Members.AsSpan();
         // first iterate over previous members, search for match in game state, and reconcile differences - update or remove
         for (var i = PartyState.PlayerSlot + 1; i < PartyState.MaxPartySize; ++i)
         {
-            ref var m = ref members[i];
+            ref var m = ref _ws.Party.Members[i];
             var cid = m.ContentId;
             if (cid != 0ul)
             {
@@ -115,7 +114,7 @@ sealed partial class WorldStateGameSync
             else if (m.InstanceId is var iid && iid != 0ul)
             {
                 // slot was occupied by trust or player's beastmaster pet => see if it's still in party
-                if (!HasBuddy(iid))
+                if (iid != _ws.Client.ActivePet.InstanceID && !HasBuddy(iid))
                 {
                     UpdatePartySlot(i, PartyState.EmptySlot); // buddy/pet is no longer in party => clear slot
                 }
@@ -130,21 +129,9 @@ sealed partial class WorldStateGameSync
         {
             var member = group->PartyMembers.GetPointer(i);
             var id = member->ContentId;
-            if (id != playerContentId)
+            if (id != playerContentId && !HasPartyMember(id))
             {
-                var index = -1;
-                for (var j = 0; j < PartyState.MaxAllies; ++j)
-                {
-                    if (members[j].ContentId == id)
-                    {
-                        index = j;
-                        break;
-                    }
-                }
-                if (index < 0)
-                {
-                    AddPartyMember(BuildPartyMember(member));
-                }
+                AddPartyMember(BuildPartyMember(member));
             }
             // else: member is either a player (it was handled by a different function) or already exists in party state
         }
@@ -200,10 +187,10 @@ sealed partial class WorldStateGameSync
         {
             ref var m = ref _ws.Party.Members[i];
             var id = m.InstanceId;
-            if (id != 0ul)
+            if (id != 0ul && id != petid)
             {
                 var actor = _ws.Actors.Find(id);
-                if (actor == null || !actor.IsFriendlyNPC && id != petid)
+                if (actor == null || !actor.IsFriendlyNPC)
                 {
                     UpdatePartySlot(i, PartyState.EmptySlot);
                 }
@@ -225,15 +212,17 @@ sealed partial class WorldStateGameSync
                 {
                     UpdatePartySlot(slot, new PartyState.Member(0ul, id, false));
                 }
-                // else
-                //     Service.Log($"[WorldState]  slot for allied NPC {actor.InstanceID:X}");
             }
         }
 
         // add the player's beastmaster pet since it is useful for some crucible mechanics, TODO: consider adding all beastmaster pets?
         if (_ws.Party[0]?.Class == Class.BST && petid != InvalidEntityId && _ws.Party.FindSlot(petid) == -1)
         {
-            var slot = FindFreePartySlot(1, PartyState.MaxAllies);
+            var slot = FindFreePartySlot(1, PartyState.MaxPartySize);
+            if (slot < 0)
+            {
+                slot = FindFreePartySlot(PartyState.MaxAllianceSize, PartyState.MaxAllies);
+            }
             if (slot > 0)
             {
                 UpdatePartySlot(slot, new PartyState.Member(0ul, petid, false));
@@ -274,12 +263,26 @@ sealed partial class WorldStateGameSync
     private void AddPartyMember(PartyState.Member m)
     {
         var freeSlot = FindFreePartySlot(1, PartyState.MaxPartySize);
-        if (freeSlot >= 0)
+        if (freeSlot < 0)
+        {
+            freeSlot = _ws.Party.FindSlot(_ws.Client.ActivePet.InstanceID);
+        }
+        if (freeSlot is > 0 and < PartyState.MaxPartySize)
         {
             _ws.Execute(new PartyState.OpModify(freeSlot, m));
         }
-        // else
-        //     Service.Log($"[WorldState] Failed to find empty slot for party member {m.ContentId:X}:{m.InstanceId:X}");
+    }
+
+    private bool HasPartyMember(ulong contentId)
+    {
+        foreach (ref readonly var member in _ws.Party.Members.AsSpan())
+        {
+            if (member.ContentId == contentId)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void UpdatePartySlot(int slot, PartyState.Member m)

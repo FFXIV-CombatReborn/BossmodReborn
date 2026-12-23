@@ -1,6 +1,4 @@
-﻿using System.Buffers;
-
-namespace BossMod.Pathfinding;
+﻿namespace BossMod.Pathfinding;
 
 // 'map' used for running pathfinding algorithms
 // this is essentially a square grid representing an arena (or immediate neighbourhood of the player) where we rasterize forbidden/desired zones
@@ -23,6 +21,8 @@ public sealed class Map
     private int[] _teleEdgeOffsets = [];
     private TeleEdge[] _teleEdges = [];
     private int _teleCellCount;
+    private readonly List<(int cell, TeleEdge edge)> _teleSeats = [];
+    private readonly List<int> _teleEntrances = [];
     private bool[] _teleShadow = []; // cells that partially intersect a teleporter
     public bool HasTeleporters;
 
@@ -38,12 +38,6 @@ public sealed class Map
 
     public float MaxG; // maximal 'maxG' value of all blocked pixels
     public float MaxPriority; // maximal 'priority' value of all goal pixels
-
-    // min-max bounds of 'interesting' area, default to (0,0) to (width-1,height-1)
-    public int MinX;
-    public int MinY;
-    public int MaxX;
-    public int MaxY;
 
     public Map() { }
 
@@ -77,10 +71,6 @@ public sealed class Map
         MaxG = 0f;
         MaxPriority = 0f;
 
-        MinX = MinY = 0;
-        MaxX = Width - 1;
-        MaxY = Height - 1;
-
         HasTeleporters = false;
         _teleCellCount = 0;
     }
@@ -109,11 +99,6 @@ public sealed class Map
 
         MaxG = source.MaxG;
         MaxPriority = source.MaxPriority;
-
-        MinX = source.MinX;
-        MinY = source.MinY;
-        MaxX = source.MaxX;
-        MaxY = source.MaxY;
 
         HasTeleporters = false;
         _teleCellCount = 0;
@@ -152,6 +137,13 @@ public sealed class Map
         return Center + ax * LocalZDivRes.OrthoL() + az * LocalZDivRes;
     }
 
+    public void CellBasis(out WPos topLeft, out WDir dx, out WDir dy)
+    {
+        dy = LocalZDivRes * Resolution * Resolution;
+        dx = dy.OrthoL();
+        topLeft = Center - (Width >> 1) * dx - (Height >> 1) * dy;
+    }
+
     // block all pixels for which function returns value smaller than threshold ('inside' shape + extra cushion)
     public void BlockPixelsInside(ShapeDistance shape, float maxG, float threshold)
     {
@@ -163,9 +155,6 @@ public sealed class Map
         var dx = dir.OrthoL() * resolution;
         var dy = dir * resolution;
         var startPos = Center - ((width >> 1) - 0.5f) * dx - ((height >> 1) - 0.5f) * dy;
-        var maxG_ = maxG;
-        var threshold_ = threshold;
-        var shape_ = shape;
 
         for (var y = 0; y < height; ++y)
         {
@@ -174,9 +163,10 @@ public sealed class Map
             for (var x = 0; x < width; ++x)
             {
                 var pos = posY + x * dx;
-                if (shape_.Distance(pos) <= threshold_)
+                if (shape.Distance(pos) <= threshold)
                 {
-                    PixelMaxG[rowBaseIndex + x] = maxG_;
+                    ref var pixel = ref PixelMaxG[rowBaseIndex + x];
+                    pixel = Math.Min(pixel, maxG);
                 }
             }
         }
@@ -222,16 +212,13 @@ public sealed class Map
         var cellCount = w * h;
 
         _teleCellCount = cellCount;
-        if (cellCount > 0)
+        if (_teleEdgeOffsets.Length < cellCount + 1)
         {
-            if (_teleEdgeOffsets.Length < cellCount + 1)
-            {
-                _teleEdgeOffsets = new int[cellCount + 1];
-            }
-            else
-            {
-                Array.Clear(_teleEdgeOffsets, 0, cellCount + 1);
-            }
+            _teleEdgeOffsets = new int[cellCount + 1];
+        }
+        else
+        {
+            Array.Clear(_teleEdgeOffsets, 0, cellCount + 1);
         }
         if (_teleShadow.Length < cellCount)
         {
@@ -242,277 +229,179 @@ public sealed class Map
             Array.Clear(_teleShadow, 0, cellCount);
         }
 
+        _teleSeats.Clear();
+        _teleEntrances.Clear();
+        HasTeleporters = false;
+
         var pxMaxG = PixelMaxG;
         var len = teleporters.Length;
-        var resolution = Resolution;
+        var radToPix = 1f / Resolution;
+        CellBasis(out var topLeft, out var dx, out var dy);
 
-        var radToPix = 1f / resolution;
-        var dy = LocalZDivRes * resolution * resolution;
-        var dx = dy.OrthoL();
-        var topLeft = Center - (w >> 1) * dx - (h >> 1) * dy;
-
-        var counts = ArrayPool<int>.Shared.Rent(cellCount);
-        var cursors = ArrayPool<int>.Shared.Rent(cellCount);
-        Array.Clear(counts, 0, cellCount);
-
-        var exitIdx = ArrayPool<int>.Shared.Rent(len);
-        var backIdx = ArrayPool<int>.Shared.Rent(len);
-        var radPixArr = ArrayPool<int>.Shared.Rent(len);
-
-        try
+        for (var i = 0; i < len; ++i)
         {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            void CellCorners(int x, int y, out WPos tl, out WPos tr, out WPos bl, out WPos br)
+            ref readonly var tp = ref teleporters[i];
+            var searchRadius = Math.Max(1, (int)MathF.Ceiling(tp.Radius * radToPix));
+            AddPad(tp.Entrance, tp.Radius, new(SnapToPassableIndex(tp.Exit, searchRadius), tp.UseTime, tp.NotBeforeG));
+            if (tp.Bidirectional)
             {
-                var cellTopLeft = topLeft + y * dy + x * dx;
-                tl = cellTopLeft;
-                tr = cellTopLeft + dx;
-                bl = cellTopLeft + dy;
-                br = cellTopLeft + dx + dy;
-            }
-
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            static float Dist2ToSegment(in WPos p, in WPos a, in WPos b)
-            {
-                var ab = b - a;
-                var ap = p - a;
-                var denom = ab.Dot(ab);
-                var t = denom > 1e-12f ? Math.Max(0f, Math.Min(1f, ap.Dot(ab) / denom)) : 0f;
-                var q = a + t * ab;
-                var d = p - q;
-                return d.LengthSq();
-            }
-
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            void ClassifyCell(int x, int y, in WPos center, float r2, out bool fullyInside, out bool intersects)
-            {
-                CellCorners(x, y, out var tl, out var tr, out var bl, out var br);
-
-                var itl = (tl - center).LengthSq() <= r2;
-                var itr = (tr - center).LengthSq() <= r2;
-                var ibl = (bl - center).LengthSq() <= r2;
-                var ibr = (br - center).LengthSq() <= r2;
-
-                fullyInside = itl && itr && ibl && ibr;
-                if (fullyInside)
-                {
-                    intersects = true;
-                    return;
-                }
-
-                var edgeHit =
-                    Dist2ToSegment(center, tl, tr) <= r2 ||
-                    Dist2ToSegment(center, tr, br) <= r2 ||
-                    Dist2ToSegment(center, br, bl) <= r2 ||
-                    Dist2ToSegment(center, bl, tl) <= r2;
-
-                intersects = itl || itr || ibl || ibr || edgeHit;
-            }
-
-            int SnapToPassableIndex(WPos p, int searchRadPix)
-            {
-                var (gx0, gy0) = ClampToGrid(WorldToGrid(p));
-                var bestIdx = GridToIndex(gx0, gy0);
-                if (pxMaxG[bestIdx] >= 0f)
-                {
-                    return bestIdx;
-                }
-                for (var r = 1; r <= searchRadPix; ++r)
-                {
-                    var x1 = Math.Max(0, gx0 - r);
-                    var y1 = Math.Max(0, gy0 - r);
-                    var x2 = Math.Min(w - 1, gx0 + r);
-                    var y2 = Math.Min(h - 1, gy0 + r);
-
-                    for (var x = x1; x <= x2; ++x)
-                    {
-                        var ti = GridToIndex(x, y1);
-                        if (pxMaxG[ti] >= 0f)
-                        {
-                            return ti;
-                        }
-                        ti = GridToIndex(x, y2);
-                        if (pxMaxG[ti] >= 0f)
-                        {
-                            return ti;
-                        }
-                    }
-                    for (var y = y1 + 1; y <= y2 - 1; ++y)
-                    {
-                        var ti = GridToIndex(x1, y);
-                        if (pxMaxG[ti] >= 0f)
-                        {
-                            return ti;
-                        }
-                        ti = GridToIndex(x2, y);
-                        if (pxMaxG[ti] >= 0f)
-                        {
-                            return ti;
-                        }
-                    }
-                }
-                return -1;
-            }
-
-            // Count + shadow for true entrance disks.
-            void CountAndShadowForEntrance(WPos entrance, float radius)
-            {
-                // Use fractional grid center to avoid missing rows/cols when center is off the lattice.
-                var cFrac = WorldToGridFrac(entrance);
-                var radG = radius / Resolution;
-
-                // Conservative AABB in grid space (+1 margin avoids FP/tangency drops)
-                var xMin = Math.Max(0, (int)MathF.Floor(cFrac.X - radG) - 1);
-                var xMax = Math.Min(w - 1, (int)MathF.Ceiling(cFrac.X + radG) + 1);
-                var yMin = Math.Max(0, (int)MathF.Floor(cFrac.Y - radG) - 1);
-                var yMax = Math.Min(h - 1, (int)MathF.Ceiling(cFrac.Y + radG) + 1);
-
-                var r2 = radius * radius;
-
-                for (var y = yMin; y <= yMax; ++y)
-                {
-                    var rowBase = y * w;
-                    for (var x = xMin; x <= xMax; ++x)
-                    {
-                        var idx = rowBase + x;
-                        if (pxMaxG[idx] < 0f) // blocked terrain → skip
-                        {
-                            continue;
-                        }
-
-                        // Exact world-space classification of the rotated cell.
-                        ClassifyCell(x, y, entrance, r2, out var fullyInside, out var intersects);
-
-                        if (intersects && !fullyInside)
-                        {
-                            _teleShadow[idx] = true;
-                        }
-                        if (fullyInside)
-                        {
-                            ++counts[idx]; // actual entrance seats
-                        }
-                    }
-                }
-            }
-
-            void EmitEdgesForEntrance(WPos entrance, int destIndex, float useTime, float notBeforeG, float radius)
-            {
-                var cFrac = WorldToGridFrac(entrance);
-                var radG = radius / Resolution;
-
-                var xMin = Math.Max(0, (int)MathF.Floor(cFrac.X - radG) - 1);
-                var xMax = Math.Min(w - 1, (int)MathF.Ceiling(cFrac.X + radG) + 1);
-                var yMin = Math.Max(0, (int)MathF.Floor(cFrac.Y - radG) - 1);
-                var yMax = Math.Min(h - 1, (int)MathF.Ceiling(cFrac.Y + radG) + 1);
-
-                var r2 = radius * radius;
-
-                for (var y = yMin; y <= yMax; ++y)
-                {
-                    var rowBase = y * w;
-                    for (var x = xMin; x <= xMax; ++x)
-                    {
-                        var idx = rowBase + x;
-                        if (pxMaxG[idx] < 0f)
-                        {
-                            continue;
-                        }
-
-                        ClassifyCell(x, y, entrance, r2, out var fullyInside, out _);
-                        if (!fullyInside)
-                        {
-                            continue;
-                        }
-
-                        _teleEdges[cursors[idx]++] = new TeleEdge(destIndex, useTime, notBeforeG);
-                    }
-                }
-            }
-
-            // PASS 0: precompute per teleporter (counts + shadow marking)
-            for (var i = 0; i < len; ++i)
-            {
-                ref readonly var tp = ref teleporters[i];
-                var rp = Math.Max(1, (int)MathF.Ceiling(tp.Radius * radToPix));
-                radPixArr[i] = rp;
-
-                exitIdx[i] = SnapToPassableIndex(tp.Exit, rp);
-                backIdx[i] = tp.Bidirectional ? SnapToPassableIndex(tp.Entrance, rp) : -1;
-
-                // Always shadow entrance + exit
-                CountAndShadowForEntrance(tp.Entrance, tp.Radius);
-                if (tp.Bidirectional)
-                {
-                    CountAndShadowForEntrance(tp.Exit, tp.Radius); // counts + shadow (exit acts as entrance)
-                }
-            }
-
-            // CSR prefix sums
-            var total = 0;
-            var offs = _teleEdgeOffsets;
-            for (var i = 0; i < cellCount; ++i)
-            {
-                offs[i] = total;
-                total += counts[i];
-            }
-            offs[cellCount] = total;
-
-            if (total > 0)
-            {
-                if (_teleEdges.Length < total)
-                {
-                    _teleEdges = new TeleEdge[total];
-                }
-                else
-                {
-                    Array.Clear(_teleEdges, 0, total);
-                }
-            }
-            HasTeleporters = total > 0;
-            if (total == 0)
-            {
-                return;
-            }
-
-            Array.Copy(offs, 0, cursors, 0, cellCount);
-
-            // PASS 1: emit edges for true entrances
-            for (var i = 0; i < len; ++i)
-            {
-                ref readonly var tp = ref teleporters[i];
-                var rp = radPixArr[i];
-
-                var ex = exitIdx[i];
-                if (ex >= 0)
-                {
-                    EmitEdgesForEntrance(tp.Entrance, ex, tp.UseTime, tp.NotBeforeG, tp.Radius);
-                }
-
-                if (tp.Bidirectional)
-                {
-                    var bi = backIdx[i];
-                    if (bi >= 0)
-                    {
-                        EmitEdgesForEntrance(tp.Exit, bi, tp.UseTime, tp.NotBeforeG, tp.Radius);
-                    }
-                }
+                AddPad(tp.Exit, tp.Radius, new(SnapToPassableIndex(tp.Entrance, searchRadius), tp.UseTime, tp.NotBeforeG));
             }
         }
-        finally
+
+        var seats = CollectionsMarshal.AsSpan(_teleSeats);
+        var total = seats.Length;
+        if (total == 0)
         {
-            ArrayPool<int>.Shared.Return(counts, false);
-            ArrayPool<int>.Shared.Return(cursors, false);
-            ArrayPool<int>.Shared.Return(exitIdx, false);
-            ArrayPool<int>.Shared.Return(backIdx, false);
-            ArrayPool<int>.Shared.Return(radPixArr, false);
+            return;
+        }
+
+        HasTeleporters = true;
+        if (_teleEdges.Length < total)
+        {
+            _teleEdges = new TeleEdge[total];
+        }
+
+        var offs = _teleEdgeOffsets;
+        for (var i = 0; i < total; ++i)
+        {
+            ++offs[seats[i].cell];
+        }
+
+        var end = 0;
+        for (var i = 0; i < cellCount; ++i)
+        {
+            if (offs[i] != 0)
+            {
+                _teleEntrances.Add(i);
+                end += offs[i];
+            }
+            offs[i] = end;
+        }
+        offs[cellCount] = end;
+
+        for (var i = total - 1; i >= 0; --i)
+        {
+            ref readonly var seat = ref seats[i];
+            _teleEdges[--offs[seat.cell]] = seat.edge;
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        static float Dist2ToSegment(in WPos p, in WPos a, in WPos b)
+        {
+            var ab = b - a;
+            var ap = p - a;
+            var denom = ab.Dot(ab);
+            var t = denom > 1e-12f ? Math.Clamp(ap.Dot(ab) / denom, 0f, 1f) : 0f;
+            return (p - (a + t * ab)).LengthSq();
+        }
+
+        void ClassifyCell(int x, int y, in WPos center, float r2, out bool fullyInside, out bool intersects)
+        {
+            var tl = topLeft + y * dy + x * dx;
+            var tr = tl + dx;
+            var bl = tl + dy;
+            var br = tr + dy;
+
+            var itl = (tl - center).LengthSq() <= r2;
+            var itr = (tr - center).LengthSq() <= r2;
+            var ibl = (bl - center).LengthSq() <= r2;
+            var ibr = (br - center).LengthSq() <= r2;
+
+            fullyInside = itl && itr && ibl && ibr;
+            intersects = itl || itr || ibl || ibr ||
+                Dist2ToSegment(center, tl, tr) <= r2 ||
+                Dist2ToSegment(center, tr, br) <= r2 ||
+                Dist2ToSegment(center, br, bl) <= r2 ||
+                Dist2ToSegment(center, bl, tl) <= r2;
+        }
+
+        int SnapToPassableIndex(WPos p, int searchRadius)
+        {
+            var frac = WorldToGridFrac(p);
+            var (gx, gy) = FracToGrid(frac);
+            if (InBounds(gx, gy) && pxMaxG[GridToIndex(gx, gy)] >= 0f)
+            {
+                return GridToIndex(gx, gy);
+            }
+
+            var best = -1;
+            var bestDist = float.MaxValue;
+            var x2 = Math.Min(w - 1, gx + searchRadius);
+            var y2 = Math.Min(h - 1, gy + searchRadius);
+            for (var y = Math.Max(0, gy - searchRadius); y <= y2; ++y)
+            {
+                for (var x = Math.Max(0, gx - searchRadius); x <= x2; ++x)
+                {
+                    var idx = GridToIndex(x, y);
+                    var dist = (new Vector2(x + 0.5f, y + 0.5f) - frac).LengthSquared();
+                    if (dist < bestDist && pxMaxG[idx] >= 0f)
+                    {
+                        best = idx;
+                        bestDist = dist;
+                    }
+                }
+            }
+            return best;
+        }
+
+        void AddPad(WPos center, float radius, TeleEdge edge)
+        {
+            var frac = WorldToGridFrac(center);
+            var radG = radius * radToPix;
+            var r2 = radius * radius;
+            var hasExit = edge.DestIndex >= 0;
+            var hasSeat = false;
+
+            var xMin = Math.Max(0, (int)MathF.Floor(frac.X - radG) - 1);
+            var xMax = Math.Min(w - 1, (int)MathF.Ceiling(frac.X + radG) + 1);
+            var yMin = Math.Max(0, (int)MathF.Floor(frac.Y - radG) - 1);
+            var yMax = Math.Min(h - 1, (int)MathF.Ceiling(frac.Y + radG) + 1);
+
+            for (var y = yMin; y <= yMax; ++y)
+            {
+                for (var x = xMin; x <= xMax; ++x)
+                {
+                    var idx = GridToIndex(x, y);
+                    if (pxMaxG[idx] < 0f)
+                    {
+                        continue;
+                    }
+
+                    ClassifyCell(x, y, center, r2, out var fullyInside, out var intersects);
+                    if (fullyInside && hasExit)
+                    {
+                        _teleSeats.Add((idx, edge));
+                        hasSeat = true;
+                    }
+                    else if (intersects)
+                    {
+                        _teleShadow[idx] = true;
+                        HasTeleporters = true;
+                    }
+                }
+            }
+
+            if (hasExit && !hasSeat)
+            {
+                var (cx, cy) = FracToGrid(frac);
+                if (InBounds(cx, cy) && pxMaxG[GridToIndex(cx, cy)] >= 0f)
+                {
+                    var idx = GridToIndex(cx, cy);
+                    _teleShadow[idx] = false;
+                    _teleSeats.Add((idx, edge));
+                }
+            }
         }
     }
+
+    public ReadOnlySpan<int> TeleEntrances => CollectionsMarshal.AsSpan(_teleEntrances);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool HasTeleEdges(int index)
     {
         var offs = _teleEdgeOffsets;
-        return _teleCellCount > 0 && (uint)index < (uint)_teleCellCount && offs[index] != offs[index + 1];
+        return (uint)index < (uint)_teleCellCount && offs[index] != offs[index + 1];
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -529,9 +418,5 @@ public sealed class Map
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public bool IsTeleShadow(int index)
-    {
-        var s = _teleShadow;
-        return (uint)index < (uint)s.Length && s[index];
-    }
+    public bool IsTeleShadow(int index) => (uint)index < (uint)_teleCellCount && _teleShadow[index];
 }

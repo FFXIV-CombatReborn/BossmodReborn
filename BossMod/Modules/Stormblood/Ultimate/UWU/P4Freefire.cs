@@ -8,6 +8,15 @@ sealed class P4Freefire(BossModule module) : Components.GenericAOEs(module, (uin
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (_aoes.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _aoes.Ref(0).Activation);
+        }
+    }
+
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
         if (actor.OID == (uint)OID.Helper && id == 0x0449)

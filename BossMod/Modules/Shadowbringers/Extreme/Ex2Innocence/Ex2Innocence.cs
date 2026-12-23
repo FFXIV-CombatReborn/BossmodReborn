@@ -182,7 +182,7 @@ sealed class GodRayCone(BossModule module) : Components.SimpleAOEs(module, (uint
 sealed class GodRayMedium(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GodRayMedium, new AOEShapeDonutSector(5f, 10f, 50f.Degrees()));
 sealed class GodRayOuter(BossModule module) : Components.SimpleAOEs(module, (uint)AID.GodRayOuter, new AOEShapeDonutSector(10f, 20f, 50f.Degrees()));
 sealed class BeatificVision(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.BeatificVision, (uint)AID.BeatificVisionEnrage], new AOEShapeRect(45f, 15f));
-sealed class LightPillar(BossModule module) : Components.LineStack(module, aidMarker: (uint)AID.LightPillarMarker, aidResolve: (uint)AID.LightPillar, 4.7d, 40f, 3f, 8, 8);
+sealed class LightPillar(BossModule module) : Components.LineStack(module, aidMarker: (uint)AID.LightPillarMarker, aidResolve: (uint)AID.LightPillar, 5.2d, 40f, 3f, 8, 8);
 sealed class DropOfLight(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeCircle(10f), (uint)IconID.DropOfLight, (uint)AID.DropOfLight, centerAtTarget: true);
 sealed class Starbirth(BossModule module) : Components.CastHint(module, (uint)AID.Starbirth, "Orbs explode when hit by Innocence's attacks (except Holy Trinity)");
 
@@ -226,19 +226,19 @@ sealed class Reprobation(BossModule module) : Components.GenericAOEs(module)
         switch (spell.Action.ID)
         {
             case (uint)AID.Reprobation:
-                Insert(new(_out, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 0.3d), actorID: caster.InstanceID));
+                Insert(new(_out, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
                 break;
             case (uint)AID.SwordThrow:
                 var dir = spell.LocXZ - caster.Position;
                 if (dir.LengthSq() > 1f)
                 {
-                    Insert(new(_back, spell.LocXZ, Angle.FromDirection(-dir), Module.CastFinishAt(spell, 7.1d), actorID: caster.InstanceID));
+                    Insert(new(_back, spell.LocXZ, Angle.FromDirection(-dir), Module.CastFinishAt(spell, 6.9d), actorID: caster.InstanceID));
                 }
 
                 break;
             case (uint)AID.ReprobationReturn:
                 RemoveBacks(spell.LocXZ);
-                Insert(new(_back, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 0.3d), actorID: caster.InstanceID));
+                Insert(new(_back, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell), actorID: caster.InstanceID));
                 break;
         }
     }
@@ -277,18 +277,23 @@ sealed class Reprobation(BossModule module) : Components.GenericAOEs(module)
 sealed class DuelDescent(BossModule module) : Components.GenericAOEs(module)
 {
     private const float HalfWidth = 2.5f;
-    private const float Speed = 10.4f;
+    private const float Speed = 12f;
+    private const float HeadStart = 4f;
+    private const double BranchDuration = 1.8d;
+    private static readonly AOEShapeRect _branch = new(40f, HalfWidth);
     private readonly List<AOEInstance> _aoes = [];
-    private DateTime _end;
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
 
     public override void Update()
     {
-        if (_end != default && WorldState.CurrentTime > _end)
+        var threshold = WorldState.CurrentTime.AddSeconds(-BranchDuration);
+        for (var i = _aoes.Count - 1; i >= 0; --i)
         {
-            _aoes.Clear();
-            _end = default;
+            if (_aoes[i].Shape == _branch && _aoes[i].Activation < threshold)
+            {
+                _aoes.RemoveAt(i);
+            }
         }
     }
 
@@ -310,16 +315,41 @@ sealed class DuelDescent(BossModule module) : Components.GenericAOEs(module)
 
         var rot = Angle.FromDirection(dir);
         var now = WorldState.CurrentTime;
-        _aoes.Add(new(new AOEShapeRect(len, HalfWidth), start, rot, now));
-        var split = now.AddSeconds(len / Speed);
-        _aoes.Add(new(new AOEShapeRect(40f, HalfWidth), stop, rot, split));
-        _aoes.Add(new(new AOEShapeRect(40f, HalfWidth), stop, rot + 90f.Degrees(), split));
-        _aoes.Add(new(new AOEShapeRect(40f, HalfWidth), stop, rot - 90f.Degrees(), split));
-        _end = Module.CastFinishAt(spell, 1d);
+        var id = caster.InstanceID;
+        _aoes.Add(new(new AOEShapeRect(len, HalfWidth), start, rot, now, actorID: id));
+        var split = now.AddSeconds(Math.Max(0f, len - HeadStart) / Speed);
+        _aoes.Add(new(_branch, stop, rot, split, actorID: id));
+        _aoes.Add(new(_branch, stop, rot + 90f.Degrees(), split, actorID: id));
+        _aoes.Add(new(_branch, stop, rot - 90f.Degrees(), split, actorID: id));
+    }
+
+    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID != (uint)AID.DuelDescentPath)
+        {
+            return;
+        }
+
+        for (var i = _aoes.Count - 1; i >= 0; --i)
+        {
+            if (_aoes[i].ActorID != caster.InstanceID)
+            {
+                continue;
+            }
+
+            if (_aoes[i].Shape == _branch)
+            {
+                _aoes.Ref(i).Activation = WorldState.CurrentTime;
+            }
+            else
+            {
+                _aoes.RemoveAt(i);
+            }
+        }
     }
 }
 
-sealed class DuelDescentTether(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(40f, 2.5f), (uint)TetherID.DuelDescent, (uint)AID.DuelDescent)
+sealed class DuelDescentTether(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(40f, 2.5f), (uint)TetherID.DuelDescent, (uint)AID.DuelDescent, activationDelay: 6.2d)
 {
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {

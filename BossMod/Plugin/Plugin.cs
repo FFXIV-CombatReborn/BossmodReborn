@@ -158,10 +158,13 @@ public sealed class Plugin : IAsyncDalamudPlugin
     {
         await Service.Framework.RunOnFrameworkThread(() =>
         {
-            _dalamud.UiBuilder.Draw -= _frame.Run;
+            if (_frame != null)
+            {
+                _dalamud.UiBuilder.Draw -= _frame.Run;
+            }
             _dalamud.UiBuilder.Draw -= UpdateConfig;
             _dalamud.ActivePluginsChanged -= OnActivePluginsChanged;
-            _wndBossmod.Dispose();
+            _wndBossmod?.Dispose();
             Service.Condition.ConditionChange -= OnConditionChanged;
             Dx11ArenaRenderer.SetWorldOverlayNode(null);
             _worldOverlayNode?.Dispose();
@@ -171,27 +174,30 @@ public sealed class Plugin : IAsyncDalamudPlugin
             Dx11ArenaRenderer.Shutdown();
             RebornUI.MaterialUI.Stop();
         });
-        _commands.Dispose();
+        _commands?.Dispose();
         Replays.Visualization.GaugeVisualizer.Dispose();
-        _wndDebug.Dispose();
-        _wndPlan.Dispose();
-        _wndReplay.Dispose();
-        _wndZone.Dispose();
-        _wndBossmodPrePullHints.Dispose();
-        _wndBossmodHints.Dispose();
-        _partyRoles.Dispose();
-        _mbox.Dispose();
-        _dtr.Dispose();
-        _ipc.Dispose();
-        _ai.Dispose();
-        _planner.Dispose();
-        _wsSync.Dispose();
-        _amex.Dispose();
-        _movementOverride.Dispose();
-        _hintsBuilder.Dispose();
-        _zonemod.Dispose();
-        _bossmod.Dispose();
-        _rsr.Dispose();
+        _wndDebug?.Dispose();
+        _wndPlan?.Dispose();
+        _wndReplay?.Dispose();
+        _wndZone?.Dispose();
+        _wndBossmodPrePullHints?.Dispose();
+        _wndBossmodHints?.Dispose();
+        _partyRoles?.Dispose();
+        _mbox?.Dispose();
+        _dtr?.Dispose();
+        _ipc?.Dispose();
+        _ai?.Dispose();
+        _planner?.Dispose();
+        await Service.Framework.RunOnFrameworkThread(() =>
+        {
+            _wsSync?.Dispose();
+            _amex?.Dispose();
+            _movementOverride?.Dispose();
+        });
+        _hintsBuilder?.Dispose();
+        _zonemod?.Dispose();
+        _bossmod?.Dispose();
+        _rsr?.Dispose();
         Service.Config.Flush();
         GarbageCollection();
     }

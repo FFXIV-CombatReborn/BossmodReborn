@@ -40,7 +40,7 @@ public enum SID : uint
 
 public enum TetherID : uint
 {
-    FireTether = 17, // BallOfFire -> Player // TODO: When OgrePiece casts FireCall a tether and a floating ball of fire appear.
+    FireTether = 17, // BallOfFire -> Player // When OgrePiece casts FireCall a tether and a floating ball of fire appear.
 }
 
 sealed class ScorchingSmite(BossModule module)

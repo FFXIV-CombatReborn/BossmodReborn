@@ -354,7 +354,7 @@ public sealed class CollisionScene
 
     private void AddBox(Matrix4x4 m)
     {
-        if (!Overlaps(TransformBounds(new(-1), new(1), m, out var wmax), wmax))
+        if (!UnitShapeOverlaps(m))
         {
             return;
         }
@@ -377,7 +377,7 @@ public sealed class CollisionScene
 
     private void AddCylinder(Matrix4x4 m)
     {
-        if (!Overlaps(TransformBounds(new(-1), new(1), m, out var wmax), wmax))
+        if (!UnitShapeOverlaps(m))
         {
             return;
         }
@@ -400,7 +400,7 @@ public sealed class CollisionScene
 
     private void AddSphere(Matrix4x4 m)
     {
-        if (!Overlaps(TransformBounds(new(-1), new(1), m, out var wmax), wmax))
+        if (!UnitShapeOverlaps(m))
         {
             return;
         }
@@ -423,7 +423,7 @@ public sealed class CollisionScene
 
     private void AddBoard(Matrix4x4 m)
     {
-        if (!Overlaps(TransformBounds(new(-1), new(1), m, out var wmax), wmax))
+        if (!UnitShapeOverlaps(m))
         {
             return;
         }
@@ -458,6 +458,8 @@ public sealed class CollisionScene
 
     private bool Overlaps(Vector3 min, Vector3 max)
         => min.X <= CullMax.X && max.X >= CullMin.X && min.Y <= CullMax.Y && max.Y >= CullMin.Y && min.Z <= CullMax.Z && max.Z >= CullMin.Z;
+
+    private bool UnitShapeOverlaps(Matrix4x4 m) => Overlaps(TransformBounds(new(-1), new(1), m, out var wmax), wmax);
 
     private static Vector3 TransformBounds(Vector3 min, Vector3 max, Matrix4x4 m, out Vector3 wmax)
     {

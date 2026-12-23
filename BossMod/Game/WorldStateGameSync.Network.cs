@@ -99,7 +99,7 @@ sealed partial class WorldStateGameSync
         switch ((Network.ServerIPC.ActorControlCategory)category)
         {
             case Network.ServerIPC.ActorControlCategory.TargetIcon:
-                _actorOps.GetOrAdd(actorID).Add(new ActorState.OpIcon(actorID, p1 - Network.IDScramble.Delta, SanitizedObjectID(p2)));
+                _actorOps.GetOrAdd(actorID).Add(new ActorState.OpIcon(actorID, p1, SanitizedObjectID(p2)));
                 break;
             case Network.ServerIPC.ActorControlCategory.TargetVFX:
                 _actorOps.GetOrAdd(actorID).Add(new ActorState.OpVFX(actorID, p1, p2));
@@ -174,19 +174,19 @@ sealed partial class WorldStateGameSync
 
     private unsafe void ProcessMapEffect1Detour(ContentDirector* director, byte* packet)
     {
-        _processMapEffect1Hook.Original(director, packet);
+        _processMapEffect1Hook!.Original(director, packet);
         ProcessMapEffect(packet, 10, 18);
     }
 
     private unsafe void ProcessMapEffect2Detour(ContentDirector* director, byte* packet)
     {
-        _processMapEffect2Hook.Original(director, packet);
+        _processMapEffect2Hook!.Original(director, packet);
         ProcessMapEffect(packet, 18, 34);
     }
 
     private unsafe void ProcessMapEffect3Detour(ContentDirector* director, byte* packet)
     {
-        _processMapEffect3Hook.Original(director, packet);
+        _processMapEffect3Hook!.Original(director, packet);
         ProcessMapEffect(packet, 26, 50);
     }
 
@@ -223,7 +223,7 @@ sealed partial class WorldStateGameSync
         for (var i = 0; i < 10; ++i)
         {
             var id = data->EntityIds[i];
-            if (id == 0xE0000000)
+            if (id == InvalidEntityId)
             {
                 break;
             }

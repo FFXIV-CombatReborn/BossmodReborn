@@ -1,6 +1,6 @@
 namespace BossMod;
 
-public sealed class SDKnockbackTowardsOriginPlusAOECirclesPlusAABBSquareIntersection(WPos Center, float Distance, WPos[] AOEs, float Radius, WPos CenterTile, float TileHalfWidth, int Length) : ShapeDistance
+public sealed class SDKnockbackTowardsOriginPlusAOECirclesPlusAABBSquareIntersection(WPos Center, float Distance, WPos[] AOEs, float Radius, WPos CenterTile, float TileHalfWidth, int Length) : BinaryShapeDistance
 {
     private readonly WPos center = Center;
     private readonly float distance = Distance;
@@ -27,10 +27,4 @@ public sealed class SDKnockbackTowardsOriginPlusAOECirclesPlusAABBSquareIntersec
 
         return Intersect.RayAABB(centerTile - center, offsetSource, tileHalfWidth, tileHalfWidth) <= lengthAdj;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override float Distance(in WPos p) => Contains(p) ? 0f : 1f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

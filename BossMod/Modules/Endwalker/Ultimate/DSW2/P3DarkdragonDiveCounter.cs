@@ -17,7 +17,7 @@ sealed class P3DarkdragonDiveCounter(BossModule module) : Components.GenericTowe
             return;
         }
 
-        Towers.Add(new(spell.LocXZ, 5f, numSoakers, numSoakers));
+        Towers.Add(new(spell.LocXZ, 5f, numSoakers, numSoakers, activation: Module.CastFinishAt(spell)));
         if (Towers.Count == 4)
         {
             InitAssignments();

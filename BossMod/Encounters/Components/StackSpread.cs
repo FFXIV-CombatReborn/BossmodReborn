@@ -13,6 +13,7 @@ public abstract class GenericStackSpread(BossModule module, bool raidwideOnResol
         public int MaxSize = maxSize;
         public DateTime Activation = activation;
         public BitMask ForbiddenPlayers = forbiddenPlayers; // raid members that aren't allowed to participate in the stack
+        public int NumHits;
         public int? ArenaProjectionLayer = arenaProjectionLayer;
         public bool? RestrictToArenaProjectionLayer = restrictToArenaProjectionLayer;
 
@@ -60,6 +61,7 @@ public abstract class GenericStackSpread(BossModule module, bool raidwideOnResol
     public readonly bool RaidwideOnResolve = raidwideOnResolve; // if true, assume even if mechanic is correctly resolved everyone will still take damage
     public readonly bool IncludeDeadTargets = includeDeadTargets; // if false, stacks & spreads with dead targets are ignored
     public float ExtraAISpreadThreshold = 1f;
+    public bool AllowPetTargets;
     public readonly List<Stack> Stacks = [];
     public List<Spread> Spreads = [];
     public const string StackHint = "Stack!";
@@ -218,7 +220,7 @@ public abstract class GenericStackSpread(BossModule module, bool raidwideOnResol
                 for (var j = 0; j < lenPWOS; ++j)
                 {
                     var p = partyWOS[j];
-                    if (p == actor || !SpreadParticipantAppliesToArenaProjectionLayer(p, s))
+                    if (p == actor || !AllowPetTargets && p.Type == ActorType.Pet || !SpreadParticipantAppliesToArenaProjectionLayer(p, s))
                     {
                         continue;
                     }
@@ -409,7 +411,7 @@ public abstract class GenericStackSpread(BossModule module, bool raidwideOnResol
                 for (var j = 0; j < lenPWOS; ++j)
                 {
                     var p = partyWOS[j].Item2;
-                    if (!SpreadParticipantAppliesToArenaProjectionLayer(p, s))
+                    if (!AllowPetTargets && p.Type == ActorType.Pet || !SpreadParticipantAppliesToArenaProjectionLayer(p, s))
                     {
                         continue;
                     }
@@ -842,31 +844,43 @@ public class IconStackSpread(BossModule module, uint stackIcon, uint spreadIcon,
         if (aid == StackAction)
         {
             var id = spell.MainTargetID;
-            if (MaxCasts != 1 && Stacks.Count == 1 && Stacks.Ref(0).Target.InstanceID != id) // multi hit stack target died and new target got selected
+            ++CastCounter;
+            var count = Stacks.Count;
+            if (count == 0)
             {
-                Stacks.Ref(0).Target = WorldState.Actors.Find(id)!;
+                return;
             }
-            if (++CastCounter == MaxCasts)
+
+            var stacks = CollectionsMarshal.AsSpan(Stacks);
+            var index = -1;
+            var fewestHits = 0;
+            for (var i = 0; i < count; ++i)
             {
-                var count = Stacks.Count;
-                var stacks = CollectionsMarshal.AsSpan(Stacks);
-                for (var i = 0; i < count; ++i)
+                if (stacks[i].Target.InstanceID == id)
                 {
-                    if (stacks[i].Target.InstanceID == id)
-                    {
-                        ++NumFinishedStacks;
-                        CastCounter = 0;
-                        Stacks.RemoveAt(i);
-                        return;
-                    }
+                    index = i;
+                    break;
                 }
-                // stack not found, probably due to being self targeted
-                if (count != 0)
+                if (stacks[i].NumHits < stacks[fewestHits].NumHits)
                 {
-                    ++NumFinishedStacks;
-                    CastCounter = 0;
-                    Stacks.RemoveAt(0);
+                    fewestHits = i;
                 }
+            }
+
+            if (index < 0) // stack not found, probably due to being self targeted
+            {
+                index = fewestHits;
+                if (MaxCasts != 1 && count == 1 && id != caster.InstanceID && WorldState.Actors.Find(id) is Actor newTarget) // multi hit stack target died and new target got selected
+                {
+                    stacks[index].Target = newTarget;
+                }
+            }
+
+            if (++stacks[index].NumHits >= MaxCasts)
+            {
+                ++NumFinishedStacks;
+                CastCounter = 0;
+                Stacks.RemoveAt(index);
             }
         }
         else if (aid == SpreadAction)
@@ -900,6 +914,17 @@ public class IconStackSpread(BossModule module, uint stackIcon, uint spreadIcon,
             if (Spreads.Ref(i).Target.IsDead)
             {
                 Spreads.RemoveAt(i);
+            }
+        }
+
+        if (MaxCasts != 1)
+        {
+            for (var i = Stacks.Count - 1; i >= 0; --i)
+            {
+                if (Stacks.Ref(i).Activation.AddSeconds(10d) < WorldState.CurrentTime)
+                {
+                    Stacks.RemoveAt(i);
+                }
             }
         }
     }
@@ -1132,7 +1157,7 @@ public abstract class GenericBaitStack(BossModule module, uint aid = default, bo
         {
             if (countI > 1)
             {
-                hints.AddForbiddenZone(new SDOutsideOfUnion([.. forbiddenInverted]), forbiddenActivation,
+                hints.AddForbiddenZone(isBaitTarget ? new SDUnion([.. forbiddenInverted]) : new SDOutsideOfUnion([.. forbiddenInverted]), forbiddenActivation,
                     arenaProjectionLayer: forbiddenInvertedLayer >= 0 ? forbiddenInvertedLayer : null);
             }
             else
@@ -1361,7 +1386,8 @@ public class LineStack(BossModule module, uint aidMarker, uint aidResolve, doubl
             if (MarkerIsFinalTarget)
             {
                 var tID = spell.MainTargetID;
-                if (CurrentBaits.Count == 1 && CurrentBaits.Ref(0).Target.InstanceID != tID && WorldState.Actors.Find(tID) is Actor t)
+                var singleSelfTargeted = CurrentBaits.Count == 1 && tID == caster.InstanceID;
+                if (!singleSelfTargeted && CurrentBaits.Count == 1 && CurrentBaits.Ref(0).Target.InstanceID != tID && WorldState.Actors.Find(tID) is Actor t)
                 {
                     CurrentBaits.Ref(0).Target = t;
                 }
@@ -1371,7 +1397,7 @@ public class LineStack(BossModule module, uint aidMarker, uint aidResolve, doubl
                 for (var i = 0; i < count; ++i)
                 {
                     ref var b = ref baits[i];
-                    if (b.Target.InstanceID == tID && --b.MaxCasts == 0)
+                    if ((singleSelfTargeted || b.Target.InstanceID == tID) && --b.MaxCasts == 0)
                     {
                         CurrentBaits.RemoveAt(i);
                         ++NumCasts;
@@ -1395,7 +1421,7 @@ public class LineStack(BossModule module, uint aidMarker, uint aidResolve, doubl
     {
         if (IconId != default && iconID == IconId && WorldState.Actors.Find(targetID) is Actor target)
         {
-            CurrentBaits.Add(new(actor, target, rect, WorldState.FutureTime(ActionDelay), arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer));
+            CurrentBaits.Add(new(actor, target, rect, WorldState.FutureTime(ActionDelay), maxCasts: MaxCasts, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer));
         }
     }
 
@@ -1407,7 +1433,7 @@ public class LineStack(BossModule module, uint aidMarker, uint aidResolve, doubl
         }
         if (spell.Action.ID == AidResolve && WorldState.Actors.Find(spell.TargetID) is Actor target)
         {
-            CurrentBaits.Add(new(caster, target, rect, Module.CastFinishAt(spell), arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer));
+            CurrentBaits.Add(new(caster, target, rect, Module.CastFinishAt(spell), maxCasts: MaxCasts, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer));
         }
     }
 
@@ -1420,36 +1446,19 @@ public class LineStack(BossModule module, uint aidMarker, uint aidResolve, doubl
         if (spell.Action.ID == AidResolve)
         {
             var tID = spell.TargetID;
-            if (MarkerIsFinalTarget)
+            var index = CurrentBaits.FindIndex(b => b.Source == caster && b.Target.InstanceID == tID);
+            if (index < 0)
             {
-                if (CurrentBaits.Count == 1 && CurrentBaits[0].Target.InstanceID != tID && WorldState.Actors.Find(tID) is Actor t)
-                {
-                    CurrentBaits.Ref(0).Target = t;
-                }
-                if (++castCounter == MaxCasts)
-                {
-                    var count = CurrentBaits.Count;
-                    var baits = CollectionsMarshal.AsSpan(CurrentBaits);
-                    for (var i = 0; i < count; ++i)
-                    {
-                        if (baits[i].Target.InstanceID == tID)
-                        {
-                            CurrentBaits.RemoveAt(i);
-                            castCounter = 0;
-                            ++NumCasts;
-                            return;
-                        }
-                    }
-                }
+                index = CurrentBaits.FindIndex(b => b.Source == caster);
             }
-            else
+            if (index < 0)
             {
-                if (++castCounter == MaxCasts && CurrentBaits.Count != 0)
-                {
-                    CurrentBaits.RemoveAt(0);
-                    castCounter = 0;
-                    ++NumCasts;
-                }
+                index = CurrentBaits.FindIndex(b => b.Target.InstanceID == tID);
+            }
+            if (index >= 0 && --CurrentBaits.Ref(index).MaxCasts <= 0)
+            {
+                CurrentBaits.RemoveAt(index);
+                ++NumCasts;
             }
         }
     }
@@ -1464,10 +1473,12 @@ public class StatusStackSpread(BossModule module, uint stackSid, uint spreadSid,
     {
         if (status.ID == stackSid)
         {
+            Stacks.RemoveAll(s => s.Target == actor);
             AddStack(actor, status.ExpireAt, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer);
         }
         if (status.ID == spreadSid)
         {
+            Spreads.RemoveAll(s => s.Target == actor);
             AddSpread(actor, status.ExpireAt, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer);
         }
     }
@@ -1475,11 +1486,11 @@ public class StatusStackSpread(BossModule module, uint stackSid, uint spreadSid,
     {
         if (status.ID == stackSid)
         {
-            Stacks.Clear();
+            Stacks.RemoveAll(s => s.Target == actor);
         }
         if (status.ID == spreadSid)
         {
-            Spreads.Clear();
+            Spreads.RemoveAll(s => s.Target == actor);
         }
     }
 }

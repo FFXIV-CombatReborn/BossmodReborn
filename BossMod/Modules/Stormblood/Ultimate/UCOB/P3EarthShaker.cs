@@ -27,6 +27,24 @@ abstract class P3EarthShaker(UCOB module) : Components.GenericBaitAway(module, (
         }
     }
 
+    protected void AddDamage(AIHints hints)
+    {
+        BitMask damage = default;
+        var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+        for (var i = 0; i < baits.Length; ++i)
+        {
+            var s = Raid.FindSlot(baits[i].Target.InstanceID);
+            if (s >= 0)
+            {
+                damage.Set(s);
+            }
+        }
+        if (damage.Any())
+        {
+            hints.AddPredictedDamage(damage, baits[0].Activation);
+        }
+    }
+
     protected int BaitIndex(Actor actor)
     {
         var baits = CollectionsMarshal.AsSpan(CurrentBaits);
@@ -89,19 +107,7 @@ sealed class P3QuickmarchEarthShaker : P3EarthShaker
             hints.AddForbiddenZone(new SDInvertedRect(center, dirNorth + 135f.Degrees(), 60f, default, 1f), baits[0].Activation);
         }
 
-        BitMask damage = default;
-        for (var i = 0; i < baits.Length; ++i)
-        {
-            var s = Raid.FindSlot(baits[i].Target.InstanceID);
-            if (s >= 0)
-            {
-                damage.Set(s);
-            }
-        }
-        if (damage.Any())
-        {
-            hints.AddPredictedDamage(damage, baits[0].Activation);
-        }
+        AddDamage(hints);
     }
 }
 
@@ -155,6 +161,7 @@ sealed class P3TenstrikeEarthShaker : P3EarthShaker
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        AddDamage(hints);
         if (CurrentBaits.Count == 4)
         {
             var baits = CollectionsMarshal.AsSpan(CurrentBaits);

@@ -15,15 +15,19 @@ sealed class TOPStates : StateMachineBuilder
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
             .Raw.Update = () => (_module.OpticalUnit()?.IsDestroyed ?? true) || IsEffectivelyDead(_module.BossP2M()) && IsEffectivelyDead(_module.BossP2F());
         SimplePhase(2u, Phase3, "P3: Final")
+            .ActivateOnEnter<P3Raidwides>()
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
             .Raw.Update = () => (_module.OpticalUnit()?.IsDestroyed ?? true) || IsEffectivelyDead(_module.BossP3());
         SimplePhase(3u, Phase4, "P4: Blue Screen")
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
             .Raw.Update = () => (_module.OpticalUnit()?.IsDestroyed ?? true) || _module.FindComponent<P4BlueScreen>()?.NumCasts > 0;
         SimplePhase(4u, Phase5, "P5: M/F Repeat")
+            .ActivateOnEnter<P5RunMi>()
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
             .Raw.Update = () => (_module.OpticalUnit()?.IsDestroyed ?? true) || (_module.FindComponent<P5BlindFaith>()?.Active ?? false);
         SimplePhase(5u, Phase6, "P6: Alpha")
+            .ActivateOnEnter<P6BlindFaith>()
+            .ActivateOnEnter<P6CosmoMemory>()
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
             .Raw.Update = () => _module.OpticalUnit()?.IsDestroyed ?? true;
     }
@@ -122,13 +126,15 @@ sealed class TOPStates : StateMachineBuilder
         ComponentCondition<P1DiffuseWaveCannonKyrios>(id, delay, static comp => comp.NumCasts > 0, "Tankbusters (1) + spreads (1)")
             .ActivateOnEnter<P1DiffuseWaveCannonKyrios>()
             .ActivateOnEnter<P1WaveCannonKyrios>()
-            .ActivateOnEnter<P1WaveCannonKyriosSpots>();
+            .ActivateOnEnter<P1WaveCannonKyriosSpots>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
         // +2.1s: 2nd tankbuster (diffuse) hit
         // +3.9s: 2nd set of icons
         // +4.1s: 3rd tankbuster hit
         // +6.2s: 4th tankbuster hit
         ComponentCondition<P1DiffuseWaveCannonKyrios>(id + 0x10u, 8.3f, static comp => comp.NumCasts >= 10, "Tankbusters resolve (5)")
-            .DeactivateOnExit<P1DiffuseWaveCannonKyrios>();
+            .DeactivateOnExit<P1DiffuseWaveCannonKyrios>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
         ComponentCondition<P1WaveCannonKyrios>(id + 0x20u, 0.7f, static comp => comp.CurrentBaits.Count == 0, "Spreads (2)")
             .DeactivateOnExit<P1WaveCannonKyrios>()
             .DeactivateOnExit<P1WaveCannonKyriosSpots>();
@@ -331,10 +337,11 @@ sealed class TOPStates : StateMachineBuilder
 
     private void P4BlueScreen(uint id, float delay)
     {
-        ActorCast(id, _module.BossP3, AID.BlueScreen, delay, 8f, true);
+        ActorCast(id, _module.BossP3, AID.BlueScreen, delay, 8f, true)
+            .ActivateOnEnter<P4BlueScreen>();
         ComponentCondition<P4BlueScreen>(id + 2u, 1f, static comp => comp.NumCasts > 0, "Enrage", 100)
-            .ActivateOnEnter<P4BlueScreen>()
-            .DeactivateOnExit<P4BlueScreen>();
+            .DeactivateOnExit<P4BlueScreen>()
+            .SetHint(StateMachine.StateHint.Raidwide);
     }
 
     private void P5SolarRay(uint id, float delay, bool afterModelChange)
@@ -486,7 +493,8 @@ sealed class TOPStates : StateMachineBuilder
     private void P6FlashGales(uint id, float delay)
     {
         ComponentCondition<P6FlashGale>(id, delay, static comp => comp.NumCasts >= 2, "Auto 1")
-            .ActivateOnEnter<P6FlashGale>();
+            .ActivateOnEnter<P6FlashGale>()
+            .ExecOnEnter<P6FlashGale>(comp => comp.NextActivation = Module.WorldState.FutureTime(delay));
         ComponentCondition<P6FlashGale>(id + 0x10u, 3.1f, static comp => comp.NumCasts >= 4, "Auto 2")
             .DeactivateOnExit<P6FlashGale>();
     }

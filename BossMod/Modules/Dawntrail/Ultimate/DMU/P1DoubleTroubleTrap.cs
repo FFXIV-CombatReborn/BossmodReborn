@@ -91,6 +91,8 @@ class DoubleTroubleTrapStacks(BossModule module) : Components.UniformStackSpread
             return;
         }
 
+        AddStackPrediction(hints);
+
         if (dmuConfig.DoubleTrouble == DMUConfig.P1DoubleTroubleStrategy.DoubleTroubleNone)
         {
             return;
@@ -119,6 +121,14 @@ class DoubleTroubleTrapStacks(BossModule module) : Components.UniformStackSpread
         }
 
         hints.AddForbiddenZone(new SDInvertedCircle(safeSpot, PositionAIRadius.PRECISE), activation);
+    }
+
+    protected void AddStackPrediction(AIHints hints)
+    {
+        if (Stacks.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Stacks[0].Activation, AIHints.PredictedDamageType.Shared);
+        }
     }
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)

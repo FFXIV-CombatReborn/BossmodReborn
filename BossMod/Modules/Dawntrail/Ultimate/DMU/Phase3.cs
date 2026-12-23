@@ -319,6 +319,7 @@ sealed class ThunderIII(BossModule module) : Components.SimpleAOEs(module, (uint
 
 sealed class WaterCrystal(BossModule module) : Components.GenericBaitProximity(module)
 {
+    private DateTime debuffExpire = module.WorldState.FutureTime(7d);
     private readonly Crystals? crystals = module.FindComponent<Crystals>();
     private readonly List<Actor> _closest = [with(PartyState.MaxPartySize)];
     private readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
@@ -351,6 +352,12 @@ sealed class WaterCrystal(BossModule module) : Components.GenericBaitProximity(m
             return;
         }
 
+        var debuffPlayers = crystals.DebuffPlayers((uint)SID.DynamicFluid);
+        if (debuffPlayers.Count != 0)
+        {
+            debuffExpire = debuffPlayers[0].debuff.ExpireAt;
+        }
+
         var waterCrystal = crystals.crystals.FirstOrNull(c => c.actor.OID == (uint)OID.WaterP3);
         if (waterCrystal == null)
         {
@@ -360,10 +367,9 @@ sealed class WaterCrystal(BossModule module) : Components.GenericBaitProximity(m
         var players = DMUHelpers.ClosestPlayers(Raid.WithoutSlot(), waterCrystal.Value.actor.Position, _closest, 2);
         for (var i = 0; i < players.Count; ++i)
         {
-            CurrentBaits.Add(new(players[i], DMUShapes.Circle5));
+            CurrentBaits.Add(new(players[i], DMUShapes.Circle5, debuffExpire.AddSeconds(1.1d), damageType: AIHints.PredictedDamageType.Raidwide));
         }
 
-        var debuffPlayers = crystals.DebuffPlayers((uint)SID.DynamicFluid);
         if (debuffPlayers.Count < 2)
         {
             return;
@@ -371,7 +377,7 @@ sealed class WaterCrystal(BossModule module) : Components.GenericBaitProximity(m
 
         for (var i = 0; i < 2; ++i)
         {
-            CurrentBaits.Add(new(debuffPlayers[i].actor, DMUShapes.Donut4_10));
+            CurrentBaits.Add(new(debuffPlayers[i].actor, DMUShapes.Donut4_10, debuffExpire.AddSeconds(0.1d), damageType: AIHints.PredictedDamageType.Raidwide));
         }
     }
 
@@ -489,6 +495,7 @@ sealed class WaterCrystal(BossModule module) : Components.GenericBaitProximity(m
 
 sealed class FireCrystal(BossModule module) : Components.GenericBaitProximity(module)
 {
+    private DateTime debuffExpire = module.WorldState.FutureTime(7d);
     private readonly Crystals? crystals = module.FindComponent<Crystals>();
     private readonly List<Actor> _closest = [with(PartyState.MaxPartySize)];
     private readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
@@ -521,6 +528,12 @@ sealed class FireCrystal(BossModule module) : Components.GenericBaitProximity(mo
             return;
         }
 
+        var debuffPlayers = crystals.DebuffPlayers((uint)SID.Entropy);
+        if (debuffPlayers.Count != 0)
+        {
+            debuffExpire = debuffPlayers[0].debuff.ExpireAt;
+        }
+
         var fireCrystal = crystals.crystals.FirstOrNull(c => c.actor.OID == (uint)OID.FireP3);
         if (fireCrystal == null)
         {
@@ -530,10 +543,9 @@ sealed class FireCrystal(BossModule module) : Components.GenericBaitProximity(mo
         var players = DMUHelpers.ClosestPlayers(Raid.WithoutSlot(), fireCrystal.Value.actor.Position, _closest, 2);
         for (var i = 0; i < players.Count; ++i)
         {
-            CurrentBaits.Add(new(players[i], DMUShapes.Donut4_10));
+            CurrentBaits.Add(new(players[i], DMUShapes.Donut4_10, debuffExpire.AddSeconds(1.1d), damageType: AIHints.PredictedDamageType.Raidwide));
         }
 
-        var debuffPlayers = crystals.DebuffPlayers((uint)SID.Entropy);
         if (debuffPlayers.Count < 2)
         {
             return;
@@ -541,7 +553,7 @@ sealed class FireCrystal(BossModule module) : Components.GenericBaitProximity(mo
 
         for (var i = 0; i < 2; ++i)
         {
-            CurrentBaits.Add(new(debuffPlayers[i].actor, DMUShapes.Circle5));
+            CurrentBaits.Add(new(debuffPlayers[i].actor, DMUShapes.Circle5, debuffExpire.AddSeconds(0.1d), damageType: AIHints.PredictedDamageType.Raidwide));
         }
     }
 
@@ -683,20 +695,23 @@ sealed class LongitudinalLatitudinalImplosion(BossModule module) : Components.Ge
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
+        var first = Module.CastFinishAt(spell, 0.7d);
+        var second = Module.CastFinishAt(spell, 2.75d);
+
         if (spell.Action.ID == (uint)AID.LongitudinalImplosion)
         {
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 180.Degrees(), Module.CastFinishAt(spell)));
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 90.Degrees(), Module.CastFinishAt(spell)));
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation - 90.Degrees(), Module.CastFinishAt(spell)));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation, first));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 180.Degrees(), first));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 90.Degrees(), second));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation - 90.Degrees(), second));
         }
 
         if (spell.Action.ID == (uint)AID.LatitudinalImplosion)
         {
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 90.Degrees(), Module.CastFinishAt(spell)));
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation - 90.Degrees(), Module.CastFinishAt(spell)));
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell)));
-            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 180.Degrees(), Module.CastFinishAt(spell)));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 90.Degrees(), first));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation - 90.Degrees(), first));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation, second));
+            aoes.Add(new(new AOEShapeCone(40, 45.Degrees()), spell.LocXZ, spell.Rotation + 180.Degrees(), second));
         }
     }
 
@@ -718,15 +733,17 @@ sealed class LongitudinalLatitudinalImplosion(BossModule module) : Components.Ge
     }
 }
 
-sealed class ThunderIIITB(BossModule module) : Components.BaitAwayCast(module, (uint)AID.ThunderIIITBCast, new AOEShapeCircle(5.0f), true)
+sealed class ThunderIIITB(BossModule module) : Components.BaitAwayCast(module, (uint)AID.ThunderIIITBCast, new AOEShapeCircle(5.0f), true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
     private Actor? boss = null;
+    private DateTime activation;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.ThunderIIITBCast)
         {
             boss = caster;
+            activation = Module.CastFinishAt(spell, 0.1d);
         }
     }
 
@@ -735,6 +752,7 @@ sealed class ThunderIIITB(BossModule module) : Components.BaitAwayCast(module, (
         if (spell.Action.ID == (uint)AID.ThunderIIITB)
         {
             NumCasts++;
+            activation = WorldState.FutureTime(3.05d);
             if (NumCasts == 2)
             {
                 boss = null;
@@ -768,7 +786,7 @@ sealed class ThunderIIITB(BossModule module) : Components.BaitAwayCast(module, (
             return;
         }
 
-        CurrentBaits.Add(new(boss, player, DMUShapes.Circle5));
+        CurrentBaits.Add(new(boss, player, DMUShapes.Circle5, activation));
     }
 }
 
@@ -777,12 +795,20 @@ sealed class UmbraSmash(BossModule module) : Components.GenericBaitProximity(mod
     private readonly Crystals? crystals = module.FindComponent<Crystals>();
     private readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
     private bool castStarted = false;
+    private DateTime activation = module.WorldState.FutureTime(14.4d);
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.UmbraSmash)
         {
             castStarted = true;
+            activation = Module.CastFinishAt(spell);
+            var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+            var len = baits.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                baits[i].Activation = activation;
+            }
         }
     }
 
@@ -833,7 +859,7 @@ sealed class UmbraSmash(BossModule module) : Components.GenericBaitProximity(mod
             return;
         }
 
-        CurrentBaits.Add(new(player, DMUShapes.Circle15));
+        CurrentBaits.Add(new(player, DMUShapes.Circle15, activation));
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
@@ -888,15 +914,38 @@ sealed class UmbraSmash(BossModule module) : Components.GenericBaitProximity(mod
     }
 }
 
-sealed class UltimaBlaster(BossModule module) : Components.RaidwideInstant(module, (uint)AID.UltimaBlaster);
+sealed class UltimaBlaster(BossModule module) : Components.RaidwideInstant(module, (uint)AID.UltimaBlaster)
+{
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.UmbraSmash)
+        {
+            Activation = WorldState.FutureTime(0.7d);
+        }
+    }
 
-sealed class UltimaBlasterLimitCut(BossModule module) : Components.GenericBaitAway(module)
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            Activation = NumCasts < 8 ? WorldState.FutureTime(2.03d) : default;
+        }
+    }
+}
+
+sealed class UltimaBlasterLimitCut(BossModule module) : Components.GenericBaitAway(module, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private WPos startPosition;
     private Angle angleRotate;
     private readonly int[] orbNumbers = Utils.MakeArray(8, -1);
     private readonly DateTime[] orbActivations = new DateTime[8];
     private bool baitsBuilt;
+
+    public override void Update()
+    {
+        EnableHints = CurrentBaits.Count != 0 && CurrentBaits[0].Activation < WorldState.FutureTime(6d);
+    }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
@@ -1011,6 +1060,7 @@ sealed class UltimaBlasterLimitCut(BossModule module) : Components.GenericBaitAw
 sealed class HeadTailWind(BossModule module) : Components.GenericKnockback(module)
 {
     public uint[] Direction = new uint[8];
+    public DateTime Expire;
     private (WPos Origin, DateTime Activation, bool EventHappened) wave;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -1044,6 +1094,7 @@ sealed class HeadTailWind(BossModule module) : Components.GenericKnockback(modul
             var slot = Raid.FindSlot(actor.InstanceID);
             if (slot >= 0)
             {
+                Expire = status.ExpireAt;
                 Direction[slot] = direction;
             }
         }
@@ -1149,6 +1200,46 @@ sealed class Cyclone(BossModule module) : Components.GenericStackSpread(module)
     private readonly HeadTailWind? windDebuffs = module.FindComponent<HeadTailWind>();
     public int NumCasts = 0;
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (Stacks.Count != 0)
+        {
+            hints.Add(StackHint, windDebuffs?.NumCasts > 0 && !DMUHelpers.AllWithin(Raid.WithoutSlot(), actor.Position, 6.0f));
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Stacks.Count == 0)
+        {
+            return;
+        }
+
+        var activation = Stacks[0].Activation;
+        hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), activation, AIHints.PredictedDamageType.Shared);
+
+        if (windDebuffs?.NumCasts > 0)
+        {
+            WDir sum = default;
+            var others = 0;
+            var party = Raid.WithoutSlot();
+            var len = party.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                if (party[i] != actor)
+                {
+                    sum += party[i].Position - Arena.Center;
+                    ++others;
+                }
+            }
+
+            if (others != 0)
+            {
+                hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center + sum / others, 3.0f), activation);
+            }
+        }
+    }
+
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == (uint)AID.Cyclone)
@@ -1159,6 +1250,11 @@ sealed class Cyclone(BossModule module) : Components.GenericStackSpread(module)
 
     public override void Update()
     {
+        if (windDebuffs?.NumCasts > 0 && NumCasts == 0 && Stacks.Count != 0)
+        {
+            return;
+        }
+
         Stacks.Clear();
 
         if (windDebuffs == null)
@@ -1172,7 +1268,7 @@ sealed class Cyclone(BossModule module) : Components.GenericStackSpread(module)
             var (slot, player) = party[i];
             if (windDebuffs.Direction[slot] is (uint)SID.Headwind or (uint)SID.Tailwind)
             {
-                Stacks.Add(new(player, 6.0f));
+                Stacks.Add(new(player, 6.0f, activation: windDebuffs.Expire.AddSeconds(0.45d)));
             }
         }
     }
@@ -1218,18 +1314,18 @@ sealed class SlapHappy(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.SlapHappyRightHand)
         {
-            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoR() * 10.0f + (spell.Rotation.ToDirection().OrthoR() * 10.0f).OrthoR()));
-            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoR() * 10.0f));
-            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoR() * 10.0f + (spell.Rotation.ToDirection().OrthoR() * 10.0f).OrthoL()));
-            aoes.Add(new(new AOEShapeCircle(6.0f), Arena.Center));
+            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoR() * 10.0f + (spell.Rotation.ToDirection().OrthoR() * 10.0f).OrthoR(), default, Module.CastFinishAt(spell, 0.75d)));
+            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoR() * 10.0f, default, Module.CastFinishAt(spell, 1.35d)));
+            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoR() * 10.0f + (spell.Rotation.ToDirection().OrthoR() * 10.0f).OrthoL(), default, Module.CastFinishAt(spell, 2.1d)));
+            aoes.Add(new(new AOEShapeCircle(6.0f), Arena.Center, default, Module.CastFinishAt(spell, 3.4d)));
         }
 
         if (spell.Action.ID == (uint)AID.SlapHappyLeftHand)
         {
-            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoL() * 10.0f + (spell.Rotation.ToDirection().OrthoL() * 10.0f).OrthoL()));
-            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoL() * 10.0f));
-            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoL() * 10.0f + (spell.Rotation.ToDirection().OrthoL() * 10.0f).OrthoR()));
-            aoes.Add(new(new AOEShapeCircle(6.0f), Arena.Center));
+            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoL() * 10.0f + (spell.Rotation.ToDirection().OrthoL() * 10.0f).OrthoL(), default, Module.CastFinishAt(spell, 0.75d)));
+            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoL() * 10.0f, default, Module.CastFinishAt(spell, 1.35d)));
+            aoes.Add(new(new AOEShapeCircle(13.0f), Arena.Center + spell.Rotation.ToDirection().OrthoL() * 10.0f + (spell.Rotation.ToDirection().OrthoL() * 10.0f).OrthoR(), default, Module.CastFinishAt(spell, 2.1d)));
+            aoes.Add(new(new AOEShapeCircle(6.0f), Arena.Center, default, Module.CastFinishAt(spell, 3.4d)));
         }
     }
 
@@ -1258,6 +1354,8 @@ sealed class SlapHappyBaits(BossModule module) : Components.GenericBaitStack(mod
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
+        var activation = Module.CastFinishAt(spell, 3.45d);
+
         if (spell.Action.ID == (uint)AID.SlapHappyLeftHand)
         {
             isRoleStack = true;
@@ -1305,7 +1403,7 @@ sealed class SlapHappyBaits(BossModule module) : Components.GenericBaitStack(mod
                 {
                     if (!addedTank)
                     {
-                        CurrentBaits.Add(new(caster, p, new AOEShapeCone(100, 22.5f.Degrees()), forbidden: ~allowedTanks));
+                        CurrentBaits.Add(new(caster, p, new AOEShapeCone(100, 22.5f.Degrees()), activation, ~allowedTanks));
                         addedTank = true;
                     }
                 }
@@ -1314,7 +1412,7 @@ sealed class SlapHappyBaits(BossModule module) : Components.GenericBaitStack(mod
                 {
                     if (!addedHealer)
                     {
-                        CurrentBaits.Add(new(caster, p, new AOEShapeCone(100, 22.5f.Degrees()), forbidden: ~allowedHealers));
+                        CurrentBaits.Add(new(caster, p, new AOEShapeCone(100, 22.5f.Degrees()), activation, ~allowedHealers));
                         addedHealer = true;
                     }
                 }
@@ -1323,7 +1421,7 @@ sealed class SlapHappyBaits(BossModule module) : Components.GenericBaitStack(mod
                 {
                     if (!addedDD)
                     {
-                        CurrentBaits.Add(new(caster, p, new AOEShapeCone(100, 22.5f.Degrees()), forbidden: ~allowedDDs));
+                        CurrentBaits.Add(new(caster, p, new AOEShapeCone(100, 22.5f.Degrees()), activation, ~allowedDDs));
                         addedDD = true;
                     }
                 }
@@ -1340,7 +1438,7 @@ sealed class SlapHappyBaits(BossModule module) : Components.GenericBaitStack(mod
                 return;
             }
 
-            CurrentBaits.Add(new(caster, target, new AOEShapeCone(100, 30.0f.Degrees())));
+            CurrentBaits.Add(new(caster, target, new AOEShapeCone(100, 30.0f.Degrees()), activation));
         }
     }
 
@@ -1386,6 +1484,37 @@ sealed class LookUponMeAndDespairAOE(BossModule module) : Components.SimpleAOEs(
 sealed class WhiteHole(BossModule module) : Components.RaidwideCast(module, (uint)AID.WhiteHole);
 
 sealed class EarthquakeRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.EarthquakeRaidwide);
+
+sealed class P3EarthquakeInstant(BossModule module) : Components.RaidwideInstant(module, (uint)AID.EarthquakeInstant)
+{
+    private BlackHole? blackHole;
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.EarthquakeCast)
+        {
+            Activation = WorldState.FutureTime(6.8d);
+        }
+        else if (spell.Action.ID == (uint)AID.Nothingness && blackHole?.NumCasts >= 3)
+        {
+            Activation = WorldState.FutureTime(1.55d);
+        }
+        else if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            Activation = NumCasts == 1 ? WorldState.FutureTime(4.5d) : default;
+        }
+    }
+
+    public override void Update()
+    {
+        blackHole ??= Module.FindComponent<BlackHole>();
+        if (Activation == default && blackHole != null && blackHole.NumCasts >= 3 && blackHole.NextSet > WorldState.CurrentTime)
+        {
+            Activation = blackHole.NextSet.AddSeconds(1.55d);
+        }
+    }
+}
 
 sealed class P3Firewall(BossModule module) : Components.GenericInvincible(module)
 {
@@ -1464,9 +1593,10 @@ sealed class P3Firewall(BossModule module) : Components.GenericInvincible(module
 
 sealed class BlackHoleActors(BossModule module) : Components.Voidzone(module, 2.0f, enemies => enemies.Enemies((uint)OID.BlackHole));
 
-sealed class BlackHole(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(125.0f, 3.0f), (uint)TetherID.BlackHoleTether)
+sealed class BlackHole(BossModule module) : Components.BaitAwayTethers(module, new AOEShapeRect(125.0f, 3.0f), (uint)TetherID.BlackHoleTether, activationDelay: 6.7d)
 {
     private readonly List<(Actor blackHole, ulong target)> Tethers = [];
+    public DateTime NextSet => activation;
     private readonly KefkaMax? kefkaMax = module.FindComponent<KefkaMax>();
     private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
 
@@ -1543,6 +1673,19 @@ sealed class BlackHole(BossModule module) : Components.BaitAwayTethers(module, n
         {
             NumCasts++;
             CurrentSetSolver();
+            activation = NumCasts switch
+            {
+                1 or 23 => WorldState.FutureTime(7.05d),
+                6 or 9 or 15 or 18 => WorldState.FutureTime(5.1d),
+                3 or 12 or 21 => default,
+                _ => activation
+            };
+            var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+            var len = baits.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                baits[i].Activation = activation;
+            }
         }
     }
 
@@ -1744,17 +1887,20 @@ sealed class P3Blizzard(DMU module) : Components.GenericBaitAway(module, centerA
     private readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
     private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
     private readonly Actor kefkaBoss = module.BossP3()!;
+    private DateTime activation;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BlizzardIIICast)
         {
             boss = caster;
+            activation = Module.CastFinishAt(spell, 0.1d);
         }
 
         if (spell.Action.ID == (uint)AID.BlizzardIIIBaitCast)
         {
             NumCasts++;
+            activation = WorldState.FutureTime(3.05d);
 
             if (NumCasts == 16)
             {
@@ -1774,7 +1920,7 @@ sealed class P3Blizzard(DMU module) : Components.GenericBaitAway(module, centerA
 
         foreach (var player in Raid.WithoutSlot())
         {
-            CurrentBaits.Add(new(boss, player, DMUShapes.Circle6));
+            CurrentBaits.Add(new(boss, player, DMUShapes.Circle6, activation));
         }
     }
 
@@ -1937,7 +2083,7 @@ sealed class KnockDown(BossModule module) : Components.GenericStackSpread(module
                 }
             }
 
-            Stacks.Add(new(target, 6.0f, 4, 4, forbiddenPlayers: ~allowedPlayers));
+            Stacks.Add(new(target, 6.0f, 4, 4, WorldState.FutureTime(5.0d), ~allowedPlayers));
         }
     }
 
@@ -1979,12 +2125,14 @@ sealed class BigBang(BossModule module) : Components.GenericAOEs(module)
     private readonly KnockDown? stacks = module.FindComponent<KnockDown>();
     private readonly List<AOEInstance> aoes = [];
     private bool active = false;
+    private DateTime activation;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.BigBangCast)
         {
             active = true;
+            activation = Module.CastFinishAt(spell, 0.1d);
         }
     }
 
@@ -2001,7 +2149,7 @@ sealed class BigBang(BossModule module) : Components.GenericAOEs(module)
         {
             foreach (var stack in stacks.stackLocations)
             {
-                aoes.Add(new(DMUShapes.Circle6, stack));
+                aoes.Add(new(DMUShapes.Circle6, stack, default, activation));
             }
         }
     }
@@ -2036,6 +2184,8 @@ sealed class StompAMole(BossModule module) : Components.GenericTowers(module)
     private readonly PartyRolesConfig partyConfig = Service.Config.Get<PartyRolesConfig>();
     private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
 
+    private DateTime nextTower;
+
     private int CurrentWave => NumCasts < 2 ? 0 : 1;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -2043,6 +2193,7 @@ sealed class StompAMole(BossModule module) : Components.GenericTowers(module)
         if (spell.Action.ID == (uint)AID.StompAMoleCast)
         {
             boss = caster;
+            nextTower = Module.CastFinishAt(spell, 1.65d);
         }
     }
 
@@ -2053,6 +2204,28 @@ sealed class StompAMole(BossModule module) : Components.GenericTowers(module)
             var wave = NumCasts < 2 ? 0 : 1;
             towers.RemoveAll(t => t.wave == wave && t.tower.Position.AlmostEqual(caster.Position, 1.0f));
             NumCasts++;
+            nextTower = WorldState.FutureTime(1.33d);
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        BitMask soakers = default;
+        var wave = CurrentWave;
+        var count = towers.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var (tower, _, w) = towers[i];
+            if (w == wave)
+            {
+                soakers |= ~tower.ForbiddenSoakers;
+            }
+        }
+
+        soakers &= Raid.WithSlot(false, true, true).Mask();
+        if (soakers != default)
+        {
+            hints.AddPredictedDamage(soakers, nextTower, AIHints.PredictedDamageType.Raidwide);
         }
     }
 

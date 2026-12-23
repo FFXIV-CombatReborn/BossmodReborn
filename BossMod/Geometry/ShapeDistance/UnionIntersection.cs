@@ -12,6 +12,9 @@ public sealed class SDIntersection2(ShapeDistance a, ShapeDistance b) : ShapeDis
     public override bool Contains(in WPos p) => _a.Contains(p) && _b.Contains(p);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public override bool WithinDistance(in WPos p, float distance) => _a.WithinDistance(p, distance) && _b.WithinDistance(p, distance);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
         => _a.RowIntersectsShape(rowStart, dx, width, cushion) && _b.RowIntersectsShape(rowStart, dx, width, cushion);
 }
@@ -171,9 +174,6 @@ public sealed class SDInvertedUnion : ShapeDistance // -min distance func
         }
         return true;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 public sealed class SDInvertedUnionOffset : ShapeDistance // -min distance func
@@ -219,9 +219,6 @@ public sealed class SDInvertedUnionOffset : ShapeDistance // -min distance func
         }
         return true;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 // outside of a union of shapes, useful for preventing stacking spread markers
@@ -264,16 +261,14 @@ public sealed class SDOutsideOfUnion : ShapeDistance
     public override bool Contains(in WPos p)
     {
         var array = zones;
+        var insideCount = 0;
         for (var i = 0; i < length; ++i)
         {
-            if (array[i].Contains(p))
+            if (!array[i].Contains(p) && ++insideCount > 1)
             {
-                return false;
+                return true;
             }
         }
-        return true;
+        return insideCount != 1;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

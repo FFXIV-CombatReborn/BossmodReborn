@@ -82,14 +82,14 @@ public class TankbusterTether(BossModule module, uint aid, uint tetherID, AOESha
                 for (var j = 0; j < count; ++j)
                 {
                     var t = _tethers[j];
-                    if (t.Player == actor || !ArenaProjectionLayerParticipantApplies(t.Player, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
+                    if (t.Player != actor)
                     {
                         continue;
                     }
 
-                    var playerPos = p.Position;
+                    var tetherPos = actor.Position;
                     var enemyPos = t.Enemy.Position;
-                    if (Shape.Check(playerPos, centerAtTarget ? playerPos : enemyPos, centerAtTarget ? default : Angle.FromDirection(playerPos - enemyPos)))
+                    if (Shape.Check(p.Position, centerAtTarget ? tetherPos : enemyPos, centerAtTarget ? default : Angle.FromDirection(tetherPos - enemyPos)))
                     {
                         hints.Add("GTFO from raid!");
                         return;
@@ -198,7 +198,7 @@ public class TankbusterTether(BossModule module, uint aid, uint tetherID, AOESha
         if (sides is (int, Actor, Actor) side)
         {
             _tethers.Remove((side.Player, side.Enemy));
-            _tetheredPlayers[side.PlayerSlot] = false;
+            _tetheredPlayers[side.PlayerSlot] = _tethers.Exists(t => t.Player == side.Player);
         }
     }
 
@@ -284,6 +284,10 @@ public class TankbusterTether(BossModule module, uint aid, uint tetherID, AOESha
                 }
             }
         }
+        if (activationDelay > 0d && activation != default)
+        {
+            hints.AddPredictedDamage(_tetheredPlayers, activation, AIHints.PredictedDamageType.Tankbuster);
+        }
         // TODO: add logic for AI to grab tethers
     }
 }
@@ -310,10 +314,10 @@ public class InterceptTetherAOE(BossModule module, uint aid, uint tetherID, floa
         var len = raid.Length;
         for (var j = 0; j < len; ++j)
         {
-            if (_tetheredPlayers[j])
+            var (targetSlot, target) = raid[j];
+            if (_tetheredPlayers[targetSlot])
             {
-                var target = Raid[j];
-                if (target != null && ArenaProjectionLayerParticipantApplies(target, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
+                if (ArenaProjectionLayerParticipantApplies(target, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
                 {
                     for (var i = 0; i < len; ++i)
                     {
@@ -475,8 +479,9 @@ public class InterceptTetherAOE(BossModule module, uint aid, uint tetherID, floa
         var sides = DetermineTetherSides(source, tether);
         if (sides != null)
         {
-            Tethers.Remove((sides.Value.Player, sides.Value.Enemy));
-            _tetheredPlayers.Clear(sides.Value.PlayerSlot);
+            var player = sides.Value.Player;
+            Tethers.Remove((player, sides.Value.Enemy));
+            _tetheredPlayers[sides.Value.PlayerSlot] = Tethers.Exists(t => t.Player == player);
         }
     }
 
@@ -586,8 +591,9 @@ public class InterceptTether(BossModule module, uint aid, uint tetherIDBad = 84u
         var sides = DetermineTetherSides(source, tether);
         if (sides != null)
         {
-            _tethers.Remove((sides.Value.Player, sides.Value.Enemy));
-            _tetheredPlayers.Clear(sides.Value.PlayerSlot);
+            var player = sides.Value.Player;
+            _tethers.Remove((player, sides.Value.Enemy));
+            _tetheredPlayers[sides.Value.PlayerSlot] = _tethers.Exists(t => t.Player == player);
         }
     }
 
@@ -735,7 +741,7 @@ public class StretchTetherDuo(BossModule module, float minimumDistance, double a
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         var (player, enemy) = DetermineTetherSides(source, tether);
-        if (player != null && enemy != null && (enemyOID == default || _enemies.Contains(source)))
+        if (player != null && enemy != null && (enemyOID == default || _enemies.Contains(enemy)))
         {
             var hasPlayer = false;
             for (var ai = 0; ai < ActivationDelayOnActor.Count; ++ai)
@@ -786,7 +792,7 @@ public class StretchTetherDuo(BossModule module, float minimumDistance, double a
         if (player != null && enemy != null)
         {
             var removing = CurrentBaits.RemoveAll(b => b.Source == enemy && b.Target == player);
-            var removed = TetherOnActor.Remove((WorldState.Actors.Find(tether.Target)!, tether.ID));
+            var removed = TetherOnActor.Remove((player, tether.ID));
         }
     }
 
@@ -949,10 +955,10 @@ public class InterceptTetherStatus(BossModule module, uint aid, uint tetherID, u
         var len = raid.Length;
         for (var j = 0; j < len; ++j)
         {
-            if (_tetheredPlayers[j])
+            var (targetSlot, target) = raid[j];
+            if (_tetheredPlayers[targetSlot])
             {
-                var target = Raid[j];
-                if (target != null && ArenaProjectionLayerParticipantApplies(target, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
+                if (ArenaProjectionLayerParticipantApplies(target, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
                 {
                     for (var i = 0; i < len; ++i)
                     {
@@ -1111,8 +1117,9 @@ public class InterceptTetherStatus(BossModule module, uint aid, uint tetherID, u
         var sides = DetermineTetherSides(source, tether);
         if (sides != null)
         {
-            Tethers.Remove((sides.Value.Player, sides.Value.Enemy));
-            _tetheredPlayers.Clear(sides.Value.PlayerSlot);
+            var player = sides.Value.Player;
+            Tethers.Remove((player, sides.Value.Enemy));
+            _tetheredPlayers[sides.Value.PlayerSlot] = Tethers.Exists(t => t.Player == player);
         }
     }
 

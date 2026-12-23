@@ -145,6 +145,7 @@ sealed class ShiningBladeFlares(BossModule module) : Components.GenericAOEs(modu
 sealed class ShiningBladeExecution(BossModule module) : Components.CastCounter(module, (uint)AID.Execution)
 {
     private Actor? _target;
+    private readonly DateTime _activation = module.WorldState.FutureTime(7.9d);
 
     private const float _executionRadius = 5f;
 
@@ -163,6 +164,20 @@ sealed class ShiningBladeExecution(BossModule module) : Components.CastCounter(m
             {
                 hints.Add("GTFO from tank!");
             }
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_target == null)
+        {
+            return;
+        }
+
+        hints.AddPredictedDamage(BitMask.Build(Raid.FindSlot(_target.InstanceID)), _activation, AIHints.PredictedDamageType.Tankbuster);
+        if (_target != actor)
+        {
+            hints.AddForbiddenZone(new SDCircle(_target.Position, _executionRadius), _activation);
         }
     }
 

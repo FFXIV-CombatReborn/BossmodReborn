@@ -22,6 +22,7 @@ public sealed class BossModuleManager : IDisposable
     // but it can theoretically happen e.g. around checkpoints and in typically trivial outdoor content
     private BossModule? _activeModule;
     private bool _activeModuleOverridden;
+    private bool _restoreDemo;
     public BossModule? ActiveModule
     {
         get => _activeModule;
@@ -91,6 +92,12 @@ public sealed class BossModuleManager : IDisposable
 
         if (WorldState.Party[0]?.PosRot.AsVector3() is Vector3 playerPos)
         {
+            if (_restoreDemo)
+            {
+                _restoreDemo = false;
+                LoadModule(CreateDemoModule());
+            }
+
             var countP = PendingModules.Count - 1;
             var maxDist = Config.MaxLoadDistance;
             if (maxDist < 100f) // protect users from themselves, distances smaller than 100 could make make modules disappear if boss and player stand at the opposite sides of an arena
@@ -382,6 +389,7 @@ public sealed class BossModuleManager : IDisposable
     private void ConfigChanged()
     {
         var demoIndex = LoadedModules.FindIndex(m => m is DemoModule);
+        _restoreDemo = false;
         if (Config.ShowDemo && demoIndex < 0)
         {
             LoadModule(CreateDemoModule());
@@ -443,6 +451,7 @@ public sealed class BossModuleManager : IDisposable
         for (var i = count - 1; i >= 0; --i)
         {
             var m = LoadedModules[i];
+            _restoreDemo |= m is DemoModule && Config.ShowDemo;
             if (m.StateMachine.ActiveState != null)
             {
                 ModuleDeactivated.Fire(m);

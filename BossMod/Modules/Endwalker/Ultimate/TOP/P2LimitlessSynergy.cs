@@ -4,7 +4,7 @@ sealed class P2OptimizedSagittariusArrow(BossModule module) : Components.SimpleA
 
 sealed class P2OptimizedBladedance : Components.BaitAwayTethers
 {
-    public P2OptimizedBladedance(BossModule module) : base(module, new AOEShapeCone(100f, 45f.Degrees()), (uint)TetherID.OptimizedBladedance, (uint)AID.OptimizedBladedanceAOE)
+    public P2OptimizedBladedance(BossModule module) : base(module, new AOEShapeCone(100f, 45f.Degrees()), (uint)TetherID.OptimizedBladedance, (uint)AID.OptimizedBladedanceAOE, activationDelay: 8.2d)
     {
         ForbiddenPlayers = Raid.WithSlot(true, true, true).WhereActor(p => p.Role != Role.Tank).Mask();
     }
@@ -151,7 +151,7 @@ sealed class P2BeyondDefense(BossModule module) : Components.UniformStackSpread(
                 }
 
                 CurMechanic = Mechanic.Stack;
-                _activation = WorldState.FutureTime(3.2d);
+                _activation = WorldState.FutureTime(Module.StateMachine.ActivePhaseIndex == 1 ? 3.1d : 5.4d);
                 break;
             case (uint)AID.PilePitch:
                 CurMechanic = Mechanic.None;
@@ -160,7 +160,7 @@ sealed class P2BeyondDefense(BossModule module) : Components.UniformStackSpread(
     }
 }
 
-sealed class P2CosmoMemory(BossModule module) : Components.CastCounter(module, (uint)AID.CosmoMemoryAOE);
+sealed class P2CosmoMemory(BossModule module) : Components.RaidwideTimed(module, (uint)AID.CosmoMemoryAOE, 10.2d);
 
 sealed class P2OptimizedPassageOfArms(BossModule module) : BossComponent(module)
 {

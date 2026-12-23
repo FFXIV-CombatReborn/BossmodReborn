@@ -8,6 +8,7 @@ sealed class DSW1States : StateMachineBuilder
     {
         _module = module;
         SimplePhase(0, MainPhase, "Main")
+            .ActivateOnEnter<HoliestOfHoly>()
             .Raw.Update = () => ActorKilled(_module.SerAdelphel()) && ActorKilled(_module.SerGrinnaux());
         SimplePhase(1, PureHeartPhase, "Pure Heart")
             .Raw.Update = () => ActorKilled(_module.SerCharibert());
@@ -34,8 +35,11 @@ sealed class DSW1States : StateMachineBuilder
     {
         // TODO: do we care about shockwaves?..
         ActorTargetable(id, _module.SerCharibert, false, default);
-        ActorTargetable(id + 1u, _module.SerCharibert, true, 4f, "Appear");
+        ActorTargetable(id + 1u, _module.SerCharibert, true, 4f, "Appear")
+            .ActivateOnEnter<PlanarPrison>()
+            .DeactivateOnExit<PlanarPrison>();
         ActorCastStart(id + 2u, _module.SerCharibert, AID.PureOfHeart, 0.1f, true)
+            .ActivateOnEnter<PureOfHeart>()
             .ActivateOnEnter<PureOfHeartBrightwing>()
             .ActivateOnEnter<PureOfHeartSkyblindBait>()
             .ActivateOnEnter<PureOfHeartSkyblind>();
@@ -44,7 +48,9 @@ sealed class DSW1States : StateMachineBuilder
         ComponentCondition<PureOfHeartBrightwing>(id + 0x30u, 5f, static comp => comp.NumCasts > 4, "Cone 3");
         ComponentCondition<PureOfHeartBrightwing>(id + 0x40u, 5f, static comp => comp.NumCasts > 6, "Cone 4")
             .DeactivateOnExit<PureOfHeartBrightwing>();
-        ActorCastEnd(id + 0x50u, _module.SerCharibert, 5f, true, "Raidwide");
+        ActorCastEnd(id + 0x50u, _module.SerCharibert, 5f, true, "Raidwide")
+            .DeactivateOnExit<PureOfHeart>()
+            .SetHint(StateMachine.StateHint.Raidwide);
         ActorTargetable(id + 0x60u, _module.SerCharibert, false, 2.1f, "Disappear");
     }
 
@@ -119,11 +125,11 @@ sealed class DSW1States : StateMachineBuilder
     {
         ActorCastStart(id, _module.SerCharibert, AID.Heavensflame, delay)
             .ActivateOnEnter<HeavensflameKnockback>() // icons appear just before cast start
+            .ActivateOnEnter<HeavensflameAOE>()
             .SetHint(StateMachine.StateHint.PositioningStart);
         ActorCast(id + 0x10u, _module.SerGrinnaux, AID.FaithUnmoving, 1.1f, 4, false, "Knockback");
         ActorCastEnd(id + 0x20u, _module.SerCharibert, 1.9f);
         ComponentCondition<HeavensflameAOE>(id + 0x30u, 0.6f, static comp => comp.NumCasts > 0, "Heavensflame")
-            .ActivateOnEnter<HeavensflameAOE>()
             .DeactivateOnExit<HeavensflameAOE>()
             .DeactivateOnExit<HeavensflameKnockback>()
             .SetHint(StateMachine.StateHint.Raidwide);

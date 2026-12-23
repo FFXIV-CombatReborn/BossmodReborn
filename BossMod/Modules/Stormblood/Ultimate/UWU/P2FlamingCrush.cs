@@ -51,6 +51,11 @@ sealed class P4FlamingCrush(BossModule module) : FlamingCrush(module)
         // dodge left/right together along a line south of the center
         if (Stacks.Count != 0)
         {
+            if (!EnableHints)
+            {
+                hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Stacks[0].Activation, AIHints.PredictedDamageType.Shared);
+            }
+
             var z = assignment == PartyRolesConfig.Assignment.R1 ? 99f : 97f;
             hints.AddForbiddenZone(new SDInvertedRect(new WPos(94f, z), new WPos(106f, z), 0.51f), Stacks[0].Activation);
         }

@@ -120,7 +120,6 @@ sealed class M12SLindwurmStates : StateMachineBuilder
             .ActivateOnEnter<GrandEntrance2>()
             .ActivateOnEnter<BringDownTheHouse2>()
             .ActivateOnEnter<GrotesquerieCurtainCall>()
-            //TODO: SplitScourge1 and VenomousScourge baits
             .ActivateOnEnter<Slaughtershed0>()
             .ActivateOnEnter<DramaticLysis4>()
             .ActivateOnEnter<FourthWallFusion1>()

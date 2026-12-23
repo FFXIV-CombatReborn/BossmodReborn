@@ -364,7 +364,10 @@ sealed class P3ApocalypseDarkWater(BossModule module) : Components.UniformStackS
         };
     }
 
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // we have dedicated components for this...
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
+    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -537,6 +540,7 @@ sealed class P3ApocalypseDarkEruption(BossModule module) : Components.SpreadFrom
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
         var safeSpot = SafeOffset(slot, out _);
         if (safeSpot != default)
         {
@@ -634,7 +638,10 @@ sealed class P3DarkestDanceBait(BossModule module) : Components.GenericBaitAway(
         }
     }
 
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // we have dedicated components for this...
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddBaits(hints, Module, this, AIHints.PredictedDamageType.Tankbuster);
+    }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {

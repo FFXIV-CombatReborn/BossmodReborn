@@ -9,14 +9,10 @@ public sealed class SDDeepDungeonLOS(Bitmap Map, WPos Origin) : ShapeDistance
     public override float Distance(in WPos p)
     {
         var offset = (p - origin) / pixelSize;
-        return map[(int)offset.X, (int)offset.Z] ? -10f : 10f;
+        var x = (int)MathF.Floor(offset.X);
+        var y = (int)MathF.Floor(offset.Z);
+        return (uint)x < (uint)map.Width && (uint)y < (uint)map.Height && map[x, y] ? -10f : 10f;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool Contains(in WPos p) => Distance(p) <= 0f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 public sealed class SDBlockedAreaT01Caduceus(ShapeDistance[] platformShapes, (int lower, int upper)[] highEdges, ShapeDistance[] highEdgeShapes, float actorY, float[] platformHeights) : ShapeDistance
@@ -50,10 +46,4 @@ public sealed class SDBlockedAreaT01Caduceus(ShapeDistance[] platformShapes, (in
         }
         return res;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool Contains(in WPos p) => Distance(p) <= 0f;
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

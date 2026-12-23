@@ -10,6 +10,7 @@ sealed class P5AhkMorn(BossModule module) : Components.CastSharedTankbuster(modu
         if (spell.Action.ID is (uint)AID.AkhMorn or (uint)AID.AkhMornAOE)
         {
             ++NumCasts;
+            Activation = WorldState.FutureTime(spell.Action.ID == (uint)AID.AkhMorn ? 2.2d : 1.1d);
         }
     }
 }

@@ -52,11 +52,12 @@ sealed class P6CauterizeN : Components.GenericAOEs
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => AOE;
 }
 
-abstract class P6HallowedPlume(BossModule module) : Components.GenericBaitAway(module, (uint)AID.HallowedPlume, centerAtTarget: true)
+abstract class P6HallowedPlume(BossModule module) : Components.GenericBaitAway(module, (uint)AID.HallowedPlume, centerAtTarget: true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
     protected P6HallowedWings? _wings = module.FindComponent<P6HallowedWings>();
     protected bool _far;
     private Actor? _caster;
+    private DateTime _activation;
 
     private static readonly AOEShapeCircle _shape = new(10f);
     private readonly List<Actor> _sorted = [];
@@ -72,7 +73,7 @@ abstract class P6HallowedPlume(BossModule module) : Components.GenericBaitAway(m
             var end = Math.Min(count, start + 2);
             for (var i = start; i < end; ++i)
             {
-                CurrentBaits.Add(new(_caster, _sorted[i], _shape));
+                CurrentBaits.Add(new(_caster, _sorted[i], _shape, _activation));
             }
         }
     }
@@ -150,6 +151,7 @@ abstract class P6HallowedPlume(BossModule module) : Components.GenericBaitAway(m
         {
             _caster = caster;
             _far = far.Value;
+            _activation = Module.CastFinishAt(spell, 0.8d);
         }
     }
 

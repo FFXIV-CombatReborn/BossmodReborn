@@ -10,7 +10,6 @@ sealed class P1TurnOfHeavensBurnout(BossModule module) : BurntOut(module, (uint)
 sealed class P1BrightfireSmall(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BrightfireSmall, 5f);
 sealed class P1BrightfireLarge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BrightfireLarge, 10f);
 
-// TODO: fixed tethers strat variant (tether target with clone on safe side goes S, other goes N, if any group has 5 players prio1 adjusts)
 sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(module, 6f, default, 4, 4)
 {
     public WDir SafeSide;
@@ -22,7 +21,10 @@ sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(m
 
     public WDir AssignedLane(int slot) => new(0, AssignedGroups[slot] * 5.4f);
 
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // we have dedicated components for this
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        FRUPredictedDamage.AddStackSpread(hints, Module, this);
+    }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
@@ -59,7 +61,7 @@ sealed class P1BoundOfFaith(BossModule module) : Components.UniformStackSpread(m
         if (tether.ID == (uint)TetherID.Fire && WorldState.Actors.Find(tether.Target) is var target && target != null)
         {
             Activation = WorldState.FutureTime(10.6d);
-            AddStack(target, Activation);
+            AddStack(target, WorldState.FutureTime(14.1d));
             var slot = Raid.FindSlot(target.InstanceID);
             if (slot is >= 0 and < PartyState.MaxPartySize)
             {

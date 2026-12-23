@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Shadowbringers.Ultimate.TEA;
 
-sealed class P3TemporalStasis(BossModule module) : Components.GenericBaitAway(module, (uint)AID.FlarethrowerP3)
+sealed class P3TemporalStasis(BossModule module) : Components.GenericBaitAway(module, (uint)AID.FlarethrowerP3, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     public enum Mechanic { None, AvoidDamage, StayClose, StayFar }
 
@@ -8,17 +8,32 @@ sealed class P3TemporalStasis(BossModule module) : Components.GenericBaitAway(mo
     private readonly TEAConfig _config = Service.Config.Get<TEAConfig>();
     private readonly Mechanic[] _playerMechanics = new Mechanic[PartyState.MaxPartySize];
 
-    private readonly AOEShapeCone _shapeBJ = new(100f, 45f.Degrees()); // TODO: verify angle
-    private readonly AOEShapeCone _shapeCC = new(30f, 45f.Degrees()); // TODO: verify angle
+    private readonly AOEShapeCone _shapeBJ = new(100f, 45f.Degrees());
+    private readonly AOEShapeCone _shapeCC = new(30f, 45f.Degrees());
 
     private readonly List<Actor> _sorted = [];
+    private DateTime _firstHit;
 
-    private void AddClosest(Actor source, int count, AOEShape shape)
+    private void AddClosest(Actor source, int count, AOEShape shape, double firstDelay, double repeatDelay)
     {
         Raid.WithoutSlot(false, true, true).SortedByRange(source.Position, _sorted);
         for (var i = 0; i < _sorted.Count && i < count; ++i)
         {
-            CurrentBaits.Add(new(source, _sorted[i], shape));
+            var hit = i;
+            while (hit < count - 1 && _firstHit != default && _firstHit.AddSeconds(firstDelay + hit * repeatDelay) < WorldState.CurrentTime)
+            {
+                ++hit;
+            }
+
+            CurrentBaits.Add(new(source, _sorted[i], shape, _firstHit != default ? _firstHit.AddSeconds(firstDelay + hit * repeatDelay) : default));
+        }
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.TemporalStasis)
+        {
+            _firstHit = Module.CastFinishAt(spell, 5d);
         }
     }
 
@@ -27,12 +42,12 @@ sealed class P3TemporalStasis(BossModule module) : Components.GenericBaitAway(mo
         CurrentBaits.Clear();
         if (BJ() is var bj && bj != null)
         {
-            AddClosest(bj, 2, _shapeBJ);
+            AddClosest(bj, 2, _shapeBJ, 0.3d, 2.3d);
         }
 
         if (CC() is var cc && cc != null)
         {
-            AddClosest(cc, 3, _shapeCC);
+            AddClosest(cc, 3, _shapeCC, 0d, 1.1d);
         }
     }
 

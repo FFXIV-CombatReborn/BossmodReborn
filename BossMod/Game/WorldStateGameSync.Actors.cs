@@ -15,7 +15,6 @@ sealed partial class WorldStateGameSync
         // as of 7.5, actors can now have their SpawnIndex reassigned between frames without being destroyed/reused instanceid
         // so we have to process deletion events first, then creation events; otherwise if an actor is moved to an earlier SpawnIndex, we get data corruption
         // i.e. two copies of the same actor at different indices, then subsequent iterations attempt to delete both actors, throwing an exception on the second attempt
-        // TODO: deduplicate code, i really hate touching this function
         var len = _actorsByIndex.Length;
         for (var i = 0; i < len; ++i)
         {
@@ -25,18 +24,7 @@ sealed partial class WorldStateGameSync
                 continue;
             }
 
-            var obj = mgr->Objects.IndexSorted[i].Value;
-
-            if (obj != null && obj->EntityId == InvalidEntityId)
-            {
-                obj = null;
-            }
-
-            if (obj != null && (obj->EntityId & 0xFF000000) == 0xFF000000)
-            {
-                Service.LogVerbose($"[WorldState] Skipping bad object #{i} with id {obj->EntityId:X}");
-                obj = null;
-            }
+            var obj = ValidObject(mgr, i);
 
             if (obj == null || actor.InstanceID != obj->EntityId || actor.IsDestroyed)
             {
@@ -53,13 +41,11 @@ sealed partial class WorldStateGameSync
         for (var i = 0; i < len; ++i)
         {
             var actor = _actorsByIndex[i];
-            var obj = mgr->Objects.IndexSorted[i].Value;
-            if (obj == null || obj->EntityId == InvalidEntityId || (obj->EntityId & 0xFF000000) == 0xFF000000)
+            var obj = ValidObject(mgr, i);
+            if (obj != null)
             {
-                continue;
+                UpdateActor(obj, i, actor, playerObj, nowMs, nowTicks);
             }
-
-            UpdateActor(obj, i, actor, playerObj, nowMs, nowTicks);
         }
 
         foreach (var (id, ops) in _actorOps)
@@ -68,6 +54,12 @@ sealed partial class WorldStateGameSync
         }
 
         _actorOps.Clear();
+    }
+
+    private static unsafe GameObject* ValidObject(GameObjectManager* mgr, int index)
+    {
+        var obj = mgr->Objects.IndexSorted[index].Value;
+        return obj != null && obj->EntityId != InvalidEntityId && (obj->EntityId & 0xFF000000) != 0xFF000000 ? obj : null;
     }
 
     private void RemoveActor(Actor actor)
@@ -307,6 +299,7 @@ sealed partial class WorldStateGameSync
         }
 
         var previous = act.CastInfo;
+        var havePacketLocation = _lastCastPositions.Remove(act.InstanceID, out var packetLocation);
 
         if (!current->IsCasting)
         {
@@ -329,15 +322,23 @@ sealed partial class WorldStateGameSync
             // continuing casting same spell
             // TODO: consider *not* ignoring elapsed differences, these probably mean we're doing something wrong...
             previous.ElapsedTime = elapsed;
+            if (havePacketLocation)
+            {
+                previous.Location = packetLocation;
+            }
             return;
         }
 
+        var sameCast = previous != null && previous.Action == action && elapsed >= previous.ElapsedTime;
+        var location = havePacketLocation ? packetLocation
+            : sameCast ? previous!.Location
+            : _ws.Actors.Find(target)?.PosRot.XYZ() ?? current->TargetLocation;
         _ws.Execute(new ActorState.OpCastInfo(act.InstanceID, new ActorCastInfo
         {
             Action = action,
             TargetID = target,
             Rotation = chr->CastRotation.Radians(),
-            Location = _lastCastPositions.GetValueOrDefault(act.InstanceID, current->TargetLocation),
+            Location = location,
             ElapsedTime = elapsed,
             TotalTime = total,
             Interruptible = current->Interruptible

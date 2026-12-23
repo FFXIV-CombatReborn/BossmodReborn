@@ -102,7 +102,7 @@ public enum IconID : uint
     FloodRay8 = 86, // player
     PhotonBurst = 87, // player
     DiamondShrapnel = 197, // player
-    DiamondFlash = 243 // player
+    AuriDoomstead = 243 // player
 }
 
 public enum TetherID : uint

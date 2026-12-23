@@ -1,19 +1,21 @@
 ﻿namespace BossMod.Endwalker.Ultimate.TOP;
 
-sealed class P4WaveCannonProtean(BossModule module) : Components.GenericBaitAway(module)
+sealed class P4WaveCannonProtean(BossModule module) : Components.GenericBaitAway(module, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private Actor? _source;
 
     private static readonly AOEShapeRect _shape = new(100f, 3f);
 
-    public void Show()
+    public void Show() => Show(WorldState.FutureTime(5.2d));
+
+    private void Show(DateTime activation)
     {
         NumCasts = 0;
         if (_source != null)
         {
             foreach (var p in Raid.WithoutSlot(true, true, true))
             {
-                CurrentBaits.Add(new(_source, p, _shape));
+                CurrentBaits.Add(new(_source, p, _shape, activation));
             }
         }
     }
@@ -23,7 +25,7 @@ sealed class P4WaveCannonProtean(BossModule module) : Components.GenericBaitAway
         if (spell.Action.ID == (uint)AID.P4WaveCannonVisualStart)
         {
             _source = caster;
-            Show();
+            Show(Module.CastFinishAt(spell, 0.6d));
         }
     }
 
@@ -46,6 +48,7 @@ sealed class P4WaveCannonStack : BossComponent
     private BitMask _targets;
     private readonly int[] _playerGroups = Utils.MakeArray(PartyState.MaxPartySize, -1);
     private BitMask _westStack;
+    private DateTime _activation;
 
     private static readonly AOEShapeRect _shape = new(100f, 3f);
 
@@ -77,6 +80,14 @@ sealed class P4WaveCannonStack : BossComponent
         if (clips != 1)
         {
             hints.Add(clips == 0 ? "Share the stack!" : "GTFO from second stack!");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _activation, AIHints.PredictedDamageType.Shared);
         }
     }
 
@@ -120,7 +131,11 @@ sealed class P4WaveCannonStack : BossComponent
                 }
 
                 break;
+            case (uint)AID.P4WaveCannonProtean:
+                _activation = WorldState.FutureTime(4.9d);
+                break;
             case (uint)AID.P4WaveCannonStack:
+                _activation = default;
                 Imminent = false;
                 _targets.Reset();
                 _westStack.Reset();

@@ -154,6 +154,7 @@ sealed class QuoteThermionicBeam(UCOB module) : Components.UniformStackSpread(mo
         {
             var naur = Service.Config.Get<UCOBConfig>().UseNAUR;
             hints.AddForbiddenZone(new SDInvertedCircle(naur ? Arena.Center : _nael.Position, naur ? 3f : 2f), Stacks.Ref(0).Activation);
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Stacks.Ref(0).Activation, AIHints.PredictedDamageType.Shared);
         }
     }
 }
@@ -208,6 +209,11 @@ sealed class QuoteRavenDive(UCOB module) : Components.UniformStackSpread(module,
 
             hints.AddForbiddenZone(new SDPrecisePosition(center + (north.Deg - 45f * off).Degrees().ToDirection() * 5f, new(0f, 1f), 0.5f, actor.Position, 0.1f), Spreads.Ref(0).Activation);
         }
+
+        if (Spreads.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Spreads.Ref(0).Activation);
+        }
     }
 }
 
@@ -237,6 +243,7 @@ sealed class QuoteMeteorStream(UCOB module) : Components.UniformStackSpread(modu
         if (Fixed && IsSpreadTarget(actor) && SpreadSpot(_bahamut, assignment) is var spot && spot != default)
         {
             hints.AddForbiddenZone(new SDInvertedCircle(spot, 1f), Spreads.Ref(0).Activation);
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Spreads.Ref(0).Activation);
             return;
         }
 
@@ -263,7 +270,7 @@ sealed class QuoteMeteorStream(UCOB module) : Components.UniformStackSpread(modu
     }
 }
 
-sealed class QuoteDalamudDive(UCOB module) : Components.GenericBaitAway(module, (uint)AID.DalamudDive, true, true)
+sealed class QuoteDalamudDive(UCOB module) : Components.GenericBaitAway(module, (uint)AID.DalamudDive, true, true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
     private readonly Quote? _quote = module.FindComponent<Quote>();
     private readonly Actor _nael = module.Nael()!;
@@ -275,7 +282,7 @@ sealed class QuoteDalamudDive(UCOB module) : Components.GenericBaitAway(module, 
         var imminent = _quote != null && _quote.PendingMechanics.Count > 0 && _quote.PendingMechanics[0] == (uint)AID.DalamudDive;
         if (imminent && CurrentBaits.Count == 0 && WorldState.Actors.Find(_nael.TargetID) is var target && target != null)
         {
-            CurrentBaits.Add(new(target, target, _shape));
+            CurrentBaits.Add(new(target, target, _shape, _quote!.NextActivation));
         }
         else if (!imminent && CurrentBaits.Count > 0)
         {
@@ -300,6 +307,10 @@ sealed class QuoteDalamudDive(UCOB module) : Components.GenericBaitAway(module, 
         if (!isBaitTarget)
         {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
+        else
+        {
+            hints.AddPredictedDamage(BitMask.Build(slot), baits[0].Activation, AIHints.PredictedDamageType.Tankbuster);
         }
 
         if (actor.Role is Role.Melee or Role.Tank)

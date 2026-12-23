@@ -79,6 +79,8 @@ sealed class P3ThermionicBeam : Components.UniformStackSpread
                 mask.Set(p.Item1);
             }
         }
+
+        hints.AddPredictedDamage(mask, Stacks.Ref(0).Activation, AIHints.PredictedDamageType.Shared);
     }
 }
 
@@ -352,6 +354,8 @@ sealed class P3MegaflareStack(BossModule module) : Components.UniformStackSpread
         }
 
         ref var stack = ref Stacks.Ref(0);
+        hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask() & ~stack.ForbiddenPlayers, stack.Activation, AIHints.PredictedDamageType.Shared);
+
         // avoid all stack targets
         if (stack.ForbiddenPlayers[slot])
         {

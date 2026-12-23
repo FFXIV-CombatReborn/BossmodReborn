@@ -291,7 +291,7 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
                 }
                 var numInside = towerNumInside[i];
                 var max = t.MaxSoakers;
-                if (numInside == 0 || numInside > max || numInside == 1 && towerIsInside[i])
+                if (numInside == 0 || numInside > max || numInside == max && !towerIsInside[i] || numInside == 1 && towerIsInside[i])
                 {
                     continue;
                 }
@@ -319,7 +319,7 @@ public class GenericTowers(BossModule module, uint aid = default, bool prioritiz
             }
             ref readonly var t = ref towers[i];
             var numInside = towerNumInside[i];
-            if (towerIsInside[i] && numInside >= t.MinSoakers && numInside <= t.MaxSoakers)
+            if (towerIsInside[i] && !t.ForbiddenSoakers[slot] && numInside >= t.MinSoakers && numInside <= t.MaxSoakers)
             {
                 inTower = true;
                 break;
@@ -717,7 +717,7 @@ public class GenericTowersOpenWorld(BossModule module, uint aid = default, bool 
                 }
                 var numInside = t.NumInside(Module);
                 var max = t.MaxSoakers;
-                if (numInside == 0 || numInside > max || numInside == 1 && t.IsInside(actor))
+                if (numInside == 0 || numInside > max || numInside == max && !t.IsInside(actor) || numInside == 1 && t.IsInside(actor))
                 {
                     continue;
                 }
@@ -743,7 +743,8 @@ public class GenericTowersOpenWorld(BossModule module, uint aid = default, bool 
             {
                 continue;
             }
-            if (t.IsInside(actor) && t.CorrectAmountInside(Module))
+            t.InitializeAllowedSoakers(Module);
+            if (t.IsInside(actor) && t.AllowedSoakers!.Contains(actor) && t.CorrectAmountInside(Module))
             {
                 inTower = true;
                 break;

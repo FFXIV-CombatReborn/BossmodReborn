@@ -90,7 +90,6 @@ public abstract class PTFloorModule(WorldState ws) : AutoClear(ws, 100)
     {
         // TODO:
         // crystalline stingers (LOS, maybe stun?, 61-70)
-        // hail of heels -> multiple frontal cones
         // Passions' Heat -> targeted AOE (with marker) and applies pyretic
 
         // does Tail Drive have a cast bar

@@ -234,13 +234,12 @@ public sealed class CompactHeightfield
         }
     }
 
-    public int FindSpan(Vector3 pos, float searchHeight, int searchCells)
+    public int FindSpan(Vector3 pos, float searchHeight, int searchCells, bool includeRemoved = false)
     {
-        var hf = this;
-        var cx = (int)MathF.Floor((pos.X - hf.Origin.X) / hf.CellSize);
-        var cz = (int)MathF.Floor((pos.Z - hf.Origin.Z) / hf.CellSize);
-        var targetH = (pos.Y - hf.Origin.Y) / hf.CellHeight;
-        var maxDiff = searchHeight / hf.CellHeight;
+        var cx = (int)MathF.Floor((pos.X - Origin.X) / CellSize);
+        var cz = (int)MathF.Floor((pos.Z - Origin.Z) / CellSize);
+        var targetH = (pos.Y - Origin.Y) / CellHeight;
+        var maxDiff = searchHeight / CellHeight;
         var best = NotConnected;
         var bestScore = float.MaxValue;
         for (var r = 0; r <= searchCells && best == NotConnected; ++r)
@@ -255,14 +254,14 @@ public sealed class CompactHeightfield
                     }
                     var x = cx + dx;
                     var z = cz + dz;
-                    if (x < 0 || z < 0 || x >= hf.Width || z >= hf.Depth)
+                    if (x < 0 || z < 0 || x >= Width || z >= Depth)
                     {
                         continue;
                     }
-                    var c = hf.ColumnIndex(x, z);
+                    var c = ColumnIndex(x, z);
                     for (int i = CellStart[c], e = CellStart[c + 1]; i < e; ++i)
                     {
-                        if (Removed[i])
+                        if (Removed[i] && !includeRemoved)
                         {
                             continue;
                         }
@@ -336,13 +335,11 @@ public static class NavBitmapBaker
     {
         var sw = Stopwatch.StartNew();
         var hf = BuildHeightfield(triangles, minBounds, maxBounds, settings);
-        var walkableHeight = (int)MathF.Ceiling(settings.AgentHeight / settings.CellHeight);
-        var walkableClimb = (int)MathF.Floor(settings.AgentMaxClimb / settings.CellHeight);
         var rasterMs = sw.Elapsed.TotalMilliseconds;
 
         sw.Restart();
-        var chf = new CompactHeightfield(hf, walkableHeight, walkableClimb);
-        chf.Erode((int)MathF.Ceiling(settings.AgentRadius / settings.CellSize));
+        var chf = new CompactHeightfield(hf, settings.WalkableHeightCells, settings.WalkableClimbCells);
+        chf.Erode(settings.AgentRadiusCells);
         var seedSpans = new int[seeds.Count];
         var seedsFound = 0;
         for (var i = 0; i < seeds.Count; ++i)
@@ -358,8 +355,7 @@ public static class NavBitmapBaker
             throw new InvalidOperationException("No walkable surface found near any starting position");
         }
         var reached = chf.Flood(seedSpans);
-        var sceneTriangles = triangles.Count;
-        return BuildResult(hf, chf, reached, seedsFound, sceneTriangles, sceneMs, rasterMs, sw, settings);
+        return BuildResult(hf, chf, reached, seedsFound, triangles.Count, sceneMs, rasterMs, sw, settings);
     }
 
     public static Heightfield BuildHeightfield(IReadOnlyList<CollisionTriangle> triangles, Vector3 minBounds, Vector3 maxBounds, NavBakeSettings settings)
@@ -385,8 +381,8 @@ public static class NavBitmapBaker
         }
 
         var hf = new Heightfield(gridMin, gridMax, settings.CellSize, settings.CellHeight);
-        var walkableHeight = (int)MathF.Ceiling(settings.AgentHeight / settings.CellHeight);
-        var walkableClimb = (int)MathF.Floor(settings.AgentMaxClimb / settings.CellHeight);
+        var walkableHeight = settings.WalkableHeightCells;
+        var walkableClimb = settings.WalkableClimbCells;
         var minNormalY = MathF.Cos(settings.AgentMaxSlopeDeg * MathF.PI / 180f);
         foreach (var t in triangles)
         {

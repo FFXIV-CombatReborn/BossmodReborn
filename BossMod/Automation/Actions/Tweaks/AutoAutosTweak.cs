@@ -4,7 +4,7 @@
 public sealed class AutoAutosTweak(WorldState ws, AIHints hints)
 {
     private static readonly ActionTweaksConfig _config = Service.Config.Get<ActionTweaksConfig>();
-    private bool _lastActionDisabledAutos;
+    public bool LastActionDisabledAutos;
 
     public const float PrePullThreshold = 0.5f; // effect result delay for autos
 
@@ -13,7 +13,7 @@ public sealed class AutoAutosTweak(WorldState ws, AIHints hints)
     public bool ShouldPreventAutoActivation(uint spellId)
     {
         var actionData = Service.LuminaRow<Lumina.Excel.Sheets.Action>(spellId);
-        _lastActionDisabledAutos = actionData?.AutoAttackBehaviour is 3 or 6 or 7;
+        LastActionDisabledAutos = actionData?.AutoAttackBehaviour is 3 or 6 or 7;
         return Enabled && ws.Client.CountdownRemaining > PrePullThreshold && !(ws.Party.Player()?.InCombat ?? false);
     }
 
@@ -24,7 +24,7 @@ public sealed class AutoAutosTweak(WorldState ws, AIHints hints)
             return false; // pyretic => disable autos
         }
 
-        if (!Enabled || _lastActionDisabledAutos)
+        if (!Enabled || LastActionDisabledAutos)
         {
             return currentState;
         }

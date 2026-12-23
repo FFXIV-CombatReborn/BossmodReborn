@@ -87,13 +87,22 @@ public sealed class NavRouter
             {
                 result.Add(Grid.SpanPosition(smoothed[i]));
             }
-            if (result.Count == 0)
+            var target = Grid.FindSpan(to, _settings.SeedSearchHeight, 0, true);
+            if (target == goal)
+            {
+                if (result.Count > 0)
+                {
+                    result.RemoveAt(result.Count - 1);
+                }
+                result.Add(to);
+            }
+            else if (target != CompactHeightfield.NotConnected && LineOfSight(goal, target, true))
             {
                 result.Add(to);
             }
-            else
+            else if (result.Count == 0)
             {
-                result[^1] = to;
+                result.Add(Grid.SpanPosition(goal));
             }
             return result;
         }
@@ -240,8 +249,9 @@ public sealed class NavRouter
         return result;
     }
 
-    public bool LineOfSight(int from, int to)
+    public bool LineOfSight(int from, int to, bool allowEroded = false)
     {
+        bool passable(int span) => allowEroded ? span != CompactHeightfield.NotConnected : Usable(span);
         var w = Grid.Width;
         int x0 = Grid.Column[from] % w, z0 = Grid.Column[from] / w;
         int x1 = Grid.Column[to] % w, z1 = Grid.Column[to] / w;
@@ -249,7 +259,6 @@ public sealed class NavRouter
         var dirX = x1 > x0 ? 2 : 0;
         var dirZ = z1 > z0 ? 1 : 3;
         var cur = from;
-        int x = x0, z = z0;
         var err = dx - dz;
         var steps = dx + dz;
         for (var k = 0; k < steps && cur != to; ++k)
@@ -260,34 +269,30 @@ public sealed class NavRouter
             {
                 var a = Grid.Neighbor(cur, dirX);
                 var b = Grid.Neighbor(cur, dirZ);
-                if (!Usable(a) || !Usable(b))
+                if (!passable(a) || !passable(b))
                 {
                     return false;
                 }
                 var da = Grid.Neighbor(a, dirZ);
-                if (da != Grid.Neighbor(b, dirX) || !Usable(da))
+                if (da != Grid.Neighbor(b, dirX) || !passable(da))
                 {
                     return false;
                 }
                 next = da;
                 err += dx - dz;
-                x += dirX == 2 ? 1 : -1;
-                z += dirZ == 1 ? 1 : -1;
                 ++k;
             }
             else if (e2 > -dz)
             {
                 next = Grid.Neighbor(cur, dirX);
                 err -= dz;
-                x += dirX == 2 ? 1 : -1;
             }
             else
             {
                 next = Grid.Neighbor(cur, dirZ);
                 err += dx;
-                z += dirZ == 1 ? 1 : -1;
             }
-            if (!Usable(next) || StepPenalty(next) > StepPenalty(from) + StepPenalty(to) + WallPenaltyPerCell)
+            if (!passable(next) || !allowEroded && StepPenalty(next) > StepPenalty(from) + StepPenalty(to) + WallPenaltyPerCell)
             {
                 return false;
             }

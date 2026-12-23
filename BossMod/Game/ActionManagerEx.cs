@@ -72,8 +72,6 @@ public sealed unsafe class ActionManagerEx : IDisposable
     private readonly HookAddress<ActionEffectHandler.Delegates.Receive> _processPacketActionEffectHook;
     private readonly HookAddress<AutoAttackState.Delegates.SetImpl> _setAutoAttackStateHook;
 
-    private delegate void ExecuteCommandGTDelegate(uint commandId, Vector3* position, uint param1, uint param2, uint param3, uint param4);
-    private readonly ExecuteCommandGTDelegate _executeCommandGT;
     private long _nextAllowedExecuteCommandMs;
     private const uint InvalidEntityId = 0xE0000000;
 
@@ -105,10 +103,6 @@ public sealed unsafe class ActionManagerEx : IDisposable
         _useStoneHook = new(InstanceContentDeepDungeon.Addresses.UseStone, UseStoneDetour);
         _processPacketActionEffectHook = new(ActionEffectHandler.Addresses.Receive, ProcessPacketActionEffectDetour);
         _setAutoAttackStateHook = new(AutoAttackState.Addresses.SetImpl, SetAutoAttackStateDetour);
-
-        var executeCommandGTAddress = Service.SigScanner.ScanText("E8 ?? ?? ?? ?? EB 3D 8B 93 ?? ?? ?? ??");
-        Service.Log($"ExecuteCommandGT address: 0x{executeCommandGTAddress:X}");
-        _executeCommandGT = Marshal.GetDelegateForFunctionPointer<ExecuteCommandGTDelegate>(executeCommandGTAddress);
 
         var selectTargetAddress = Service.SigScanner.ScanText("E8 ?? ?? ?? ?? 48 8B CE E8 ?? ?? ?? ?? 48 3B C5");
         Service.Log($"SelectTarget address: 0x{selectTargetAddress:X}");
@@ -202,46 +196,23 @@ public sealed unsafe class ActionManagerEx : IDisposable
 
     public void GetCooldowns(Span<Cooldown> cooldowns)
     {
-        // [0, 80) are in ActionManager
-        var rg = _inst->GetRecastGroupDetail(0);
-        var i = 0;
-        for (; i < 80; ++i)
+        FillCooldowns(cooldowns, 0, 80); // [0, 80) are in ActionManager
+        FillCooldowns(cooldowns, 80, 82); // 80, 81 are in DutyActionManager
+        FillCooldowns(cooldowns, 82, 87); // [82,87) are in MassivePcContentDirector
+    }
+
+    private void FillCooldowns(Span<Cooldown> cooldowns, int start, int end)
+    {
+        var rg = _inst->GetRecastGroupDetail(start);
+        if (rg == null)
+        {
+            cooldowns[start..end].Clear();
+            return;
+        }
+
+        for (var i = start; i < end; ++i)
         {
             GetCooldown(ref cooldowns[i], rg++);
-        }
-
-        // 80, 81 are in DutyActionManager
-        rg = _inst->GetRecastGroupDetail(80);
-        if (rg != null)
-        {
-            for (; i < 82; ++i)
-            {
-                GetCooldown(ref cooldowns[i], rg++);
-            }
-        }
-        else
-        {
-            for (; i < 82; ++i)
-            {
-                cooldowns[i] = default;
-            }
-        }
-
-        // [82,87) are in MassivePcContentDirector
-        rg = _inst->GetRecastGroupDetail(82);
-        if (rg != null)
-        {
-            for (; i < 87; ++i)
-            {
-                GetCooldown(ref cooldowns[i], rg++);
-            }
-        }
-        else
-        {
-            for (; i < 87; ++i)
-            {
-                cooldowns[i] = default;
-            }
         }
     }
 
@@ -320,7 +291,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
     public bool CanMoveWhileCasting(ActionID action)
     {
         var player = (Character*)GameObjectManager.Instance()->Objects.IndexSorted[0].Value;
-        var inCombat = player->InCombat;
+        var inCombat = player != null && player->InCombat;
 
         return action switch
         {
@@ -412,7 +383,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
                     }
 
                     _nextAllowedExecuteCommandMs = now + 100;
-                    _executeCommandGT(1800, &targetPos, action.ID, 0, 0, 0);
+                    GameMain.ExecuteLocationCommand(1800, &targetPos, (int)action.ID, 0, 0, 0);
                     return true;
                 }
                 else
@@ -522,35 +493,40 @@ public sealed unsafe class ActionManagerEx : IDisposable
         {
             var autoRotateConfig = fwk->SystemConfig.GetConfigOption((uint)ConfigOption.AutoFaceTargetOnAction);
             var autoRotateOriginal = autoRotateConfig->Value.UInt;
-            if (desiredRotation != null)
+            try
             {
-                autoRotateConfig->Value.UInt = 1;
-                FaceDirection(desiredRotation.Value);
-            }
+                if (desiredRotation != null)
+                {
+                    autoRotateConfig->Value.UInt = 1;
+                    FaceDirection(desiredRotation.Value);
+                }
 
-            if (actionImminent)
+                if (actionImminent)
+                {
+                    var actionAdj = NormalizeActionForQueue(AutoQueue.Action);
+                    var targetID = AutoQueue.Target?.InstanceID ?? InvalidEntityId;
+                    var status = GetActionStatus(actionAdj, targetID);
+                    if (status == 0)
+                    {
+                        autoRotateConfig->Value.UInt = SmartRotationTweak.Enabled || AI.AIManager.Instance?.Beh != null ? 0 : autoRotateOriginal;
+                        ExecuteAction(actionAdj, targetID, AutoQueue.TargetPos);
+                    }
+                    else if (_dismountTweak.IsMountPreventingAction(actionAdj))
+                    {
+                        Service.Log("[AMEx] Trying to dismount...");
+                        autoDismount = _dismountTweak.AutoDismountEnabled;
+                    }
+                    else
+                    {
+                        Service.Log($"[AMEx] Can't execute prio {AutoQueue.Priority} action {AutoQueue.Action} (=> {actionAdj}) @ {targetID:X}: status {status} '{Service.LuminaRow<Lumina.Excel.Sheets.LogMessage>(status)?.Text}'");
+                        blockMovement = false;
+                    }
+                }
+            }
+            finally
             {
-                var actionAdj = NormalizeActionForQueue(AutoQueue.Action);
-                var targetID = AutoQueue.Target?.InstanceID ?? InvalidEntityId;
-                var status = GetActionStatus(actionAdj, targetID);
-                if (status == 0)
-                {
-                    autoRotateConfig->Value.UInt = SmartRotationTweak.Enabled || AI.AIManager.Instance?.Beh != null ? 0 : autoRotateOriginal;
-                    var res = ExecuteAction(actionAdj, targetID, AutoQueue.TargetPos);
-                }
-                else if (_dismountTweak.IsMountPreventingAction(actionAdj))
-                {
-                    Service.Log("[AMEx] Trying to dismount...");
-                    autoDismount = _dismountTweak.AutoDismountEnabled;
-                }
-                else
-                {
-                    Service.Log($"[AMEx] Can't execute prio {AutoQueue.Priority} action {AutoQueue.Action} (=> {actionAdj}) @ {targetID:X}: status {status} '{Service.LuminaRow<Lumina.Excel.Sheets.LogMessage>(status)?.Text}'");
-                    blockMovement = false;
-                }
+                autoRotateConfig->Value.UInt = autoRotateOriginal;
             }
-
-            autoRotateConfig->Value.UInt = autoRotateOriginal;
         }
         _cooldownTweak.StopAdjustment();
         _movement.MovementBlocked = blockMovement;
@@ -576,7 +552,6 @@ public sealed unsafe class ActionManagerEx : IDisposable
     private bool UseActionDetour(ActionManager* self, CSActionType actionType, uint actionId, ulong targetId, uint extraParam, ActionManager.UseActionMode mode, uint comboRouteId, bool* outOptAreaTargeted)
     {
         var action = new ActionID((ActionType)actionType, actionId);
-        //Service.Log($"[AMEx] UA: {action} @ {targetId:X}: {extraParam} {mode} {comboRouteId}");
         action = NormalizeActionForQueue(action);
         var spellId = GetSpellIdForAction(action);
 
@@ -647,24 +622,37 @@ public sealed unsafe class ActionManagerEx : IDisposable
         var prevSeq = _inst->LastUsedActionSequence;
         var prevRot = player != null ? player->Rotation.Radians() : default;
         var hardTarget = targetSystem->Target;
+        var prevDisabledAutos = _autoAutosTweak.LastActionDisabledAutos;
         var preventAutos = _autoAutosTweak.ShouldPreventAutoActivation(ActionManager.GetSpellIdForAction(actionType, actionId));
         if (preventAutos)
         {
             targetSystem->Target = null;
         }
 
-        var ret = _useActionLocationHook.Original(self, actionType, actionId, targetId, location, extraParam, a7);
-        if (preventAutos)
+        bool ret;
+        try
         {
-            targetSystem->Target = hardTarget;
+            ret = _useActionLocationHook.Original(self, actionType, actionId, targetId, location, extraParam, a7);
+        }
+        finally
+        {
+            if (preventAutos)
+            {
+                targetSystem->Target = hardTarget;
+            }
         }
 
         var currSeq = _inst->LastUsedActionSequence;
         var currRot = player != null ? player->Rotation.Radians() : default;
         if (currSeq != prevSeq)
         {
-            HandleActionRequest(new((ActionType)actionType, actionId), currSeq, targetId, *location, prevRot, currRot);
+            HandleActionRequest(new((ActionType)actionType, actionId), currSeq, targetId, location != null ? *location : default, prevRot, currRot);
         }
+        else
+        {
+            _autoAutosTweak.LastActionDisabledAutos = prevDisabledAutos;
+        }
+
         return ret;
     }
 
@@ -672,6 +660,14 @@ public sealed unsafe class ActionManagerEx : IDisposable
     {
         var player = GameObjectManager.Instance()->Objects.IndexSorted[0].Value;
         return player != null ? player->Rotation.Radians() : default;
+    }
+
+    private bool PushUntargeted(ActionID action) => _manualQueue.Push(action, InvalidEntityId, 0, false, () => (0, null), () => InvalidEntityId);
+
+    private void FinishInstantAction(ActionID action, Angle prevRot)
+    {
+        _inst->AnimationLock = 2.1f;
+        HandleActionRequest(action, 0, InvalidEntityId, default, prevRot, GetPlayerRotation());
     }
 
     private bool UseBozjaFromHolsterDirectorDetour(PublicContentBozja* self, uint holsterIndex, uint slot)
@@ -684,7 +680,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
 
         var action = new ActionID(slot == 0 ? ActionType.BozjaHolsterSlot0 : ActionType.BozjaHolsterSlot1, state->HolsterActions[(int)holsterIndex]);
 
-        if (_manualQueue.Push(action, 0xE0000000, 0, false, () => (0, null), () => 0xE0000000))
+        if (PushUntargeted(action))
         {
             return true;
         }
@@ -699,8 +695,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
         var prevRot = GetPlayerRotation();
         if (ix >= 0 && _useBozjaFromHolsterDirectorHook.Original(PublicContentBozja.GetInstance(), (uint)ix, action.Type == ActionType.BozjaHolsterSlot1 ? 1u : 0))
         {
-            _inst->AnimationLock = 2.1f;
-            HandleActionRequest(action, 0, 0xE0000000, default, prevRot, GetPlayerRotation());
+            FinishInstantAction(action, prevRot);
             return true;
         }
 
@@ -710,7 +705,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
     private void UsePomanderDetour(InstanceContentDeepDungeon* self, uint slot)
     {
         var action = _ws.DeepDungeon.GetPomanderActionID((int)slot);
-        if (_manualQueue.Push(action, 0xE0000000, 0, false, () => (0, null), () => 0xE0000000))
+        if (PushUntargeted(action))
         {
             return;
         }
@@ -731,15 +726,14 @@ public sealed unsafe class ActionManagerEx : IDisposable
         {
             var prevRot = GetPlayerRotation();
             _usePomanderHook.Original(dd, (uint)slot);
-            _inst->AnimationLock = 2.1f;
-            HandleActionRequest(action, 0, 0xE0000000, default, prevRot, GetPlayerRotation());
+            FinishInstantAction(action, prevRot);
         }
     }
 
     private void UseStoneDetour(InstanceContentDeepDungeon* self, uint slot)
     {
         var action = new ActionID(ActionType.Magicite, slot + 1);
-        if (_manualQueue.Push(action, 0xE0000000, 0, false, () => (0, null), () => 0xE0000000))
+        if (PushUntargeted(action))
         {
             return;
         }
@@ -759,8 +753,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
         {
             var prevRot = GetPlayerRotation();
             _useStoneHook.Original(dd, action.ID - 1);
-            _inst->AnimationLock = 2.1f;
-            HandleActionRequest(action, 0, 0xE0000000, default, prevRot, GetPlayerRotation());
+            FinishInstantAction(action, prevRot);
         }
     }
 

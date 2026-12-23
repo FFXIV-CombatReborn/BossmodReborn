@@ -1,6 +1,5 @@
 ﻿namespace BossMod.Endwalker.Alliance.A14Naldthal;
 
-// TODO: create and use generic 'line stack' component
 sealed class FarFlungFire(BossModule module) : Components.GenericWildCharge(module, 3f, fixedLength: 40f)
 {
     private bool _real;

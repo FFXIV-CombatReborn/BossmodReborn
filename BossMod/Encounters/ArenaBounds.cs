@@ -1330,9 +1330,6 @@ public sealed class ArenaBoundsCustom : ArenaBounds
 
         map.Width = newWidth;
         map.Height = newHeight;
-        map.MinX = map.MinY = 0;
-        map.MaxX = newWidth - 1;
-        map.MaxY = newHeight - 1;
     }
 
     private RelSimplifiedComplexPolygon TransformToGrid(RelSimplifiedComplexPolygon poly, in OrientedGridBounds bounds)

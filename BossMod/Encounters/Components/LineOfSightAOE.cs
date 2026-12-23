@@ -69,7 +69,7 @@ public abstract class GenericLineOfSightAOE(BossModule module, uint aid, float m
         }
     }
 
-    public void AddSafezone(DateTime activation, Angle rotation = default)
+    public void AddSafezone(DateTime activation, Angle rotation = default, ulong actorID = default)
     {
         List<Shape> unionShapes = [with(4)];
         List<Shape> differenceShapes = [with(4)];
@@ -109,7 +109,7 @@ public abstract class GenericLineOfSightAOE(BossModule module, uint aid, float m
                 var shape = new AOEShapeCustom(origin, [.. unionShapes], [.. differenceShapes], invertForbiddenZone: true);
                 // No blockers on this floor means no cover, even if other floors have obstacles.
                 var distance = unionShapes.Count != 0 ? shape.Distance(origin, default) : new SDCircle(Origin.Value, MaxRange);
-                Safezones.Add(new(shape, origin, default, activation, Colors.SafeFromAOE, shapeDistance: distance, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer));
+                Safezones.Add(new(shape, origin, default, activation, Colors.SafeFromAOE, actorID: actorID, shapeDistance: distance, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer));
             }
         }
     }
@@ -161,8 +161,13 @@ public abstract class CastLineOfSightAOE : GenericLineOfSightAOE
         if (spell.Action.ID == WatchedAction)
         {
             Casters.Add(caster);
-            Refresh();
-            AddSafezone(Module.CastFinishAt(spell), spell.Rotation);
+            Refresh(caster);
+            AddSafezone(Module.CastFinishAt(spell), spell.Rotation, caster.InstanceID);
+            if (Casters.Count > 1)
+            {
+                SortHelpers.SortAOEByActivation(Safezones);
+                Refresh();
+            }
         }
     }
 
@@ -172,16 +177,23 @@ public abstract class CastLineOfSightAOE : GenericLineOfSightAOE
         {
             Casters.Remove(caster);
             Refresh();
-            if (Safezones.Count != 0)
+            var id = caster.InstanceID;
+            var index = Safezones.FindIndex(s => s.ActorID == id);
+            if (index < 0)
             {
-                Safezones.RemoveAt(0);
+                index = Safezones.FindIndex(static s => s.ActorID == default);
+            }
+            if (index >= 0)
+            {
+                Safezones.RemoveAt(index);
             }
         }
     }
 
-    protected void Refresh()
+    protected void Refresh() => Refresh(ActiveCaster);
+
+    private void Refresh(Actor? caster)
     {
-        var caster = ActiveCaster;
         WPos? position = caster != null ? caster.CastInfo!.LocXZ : null;
         var blockers = BlockerActors();
         var len = blockers.Length;

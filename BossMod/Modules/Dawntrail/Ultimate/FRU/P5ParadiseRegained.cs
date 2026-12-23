@@ -6,6 +6,7 @@ sealed class P5ParadiseRegainedTowers(BossModule module) : Components.GenericTow
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddTowers(hints, Module, this);
         if (NAURSpot(slot, actor, assignment) is { } spot)
         {
             hints.AddForbiddenZone(new SDInvertedCircle(spot, 1f));
@@ -14,7 +15,11 @@ sealed class P5ParadiseRegainedTowers(BossModule module) : Components.GenericTow
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        base.AddHints(slot, actor, hints);
+        if (actor.Role != Role.Tank || Towers.Count != 0 && Towers[0].IsInside(actor))
+        {
+            base.AddHints(slot, actor, hints);
+        }
+
         if (!Service.Config.Get<FRUConfig>().UseNAUR || Towers.Count == 0)
         {
             return;
@@ -202,6 +207,7 @@ sealed class P5ParadiseRegainedBaits(BossModule module) : Components.GenericBait
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        FRUPredictedDamage.AddBaits(hints, Module, this, AIHints.PredictedDamageType.Tankbuster);
         if (!ForbiddenPlayers[slot])
         {
             // just go to the next safespot

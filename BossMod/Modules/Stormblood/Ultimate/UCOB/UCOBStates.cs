@@ -26,6 +26,8 @@ sealed class UCOBStates : StateMachineBuilder
         SimplePhase(4u, Phase34, "P3-4: Bahamut + Adds")
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
             .ActivateOnEnter<P3BahamutPositioning>()
+            .ActivateOnEnter<P3Raidwides>()
+            .ActivateOnEnter<P3Flatten>()
             .DeactivateOnExit<Hatch>()
             .Raw.Update = () => Module.PrimaryActor.IsDestroyed || Module.PrimaryActor.IsDead && _module.Nael() is var nael && nael != null && nael.IsDead;
         SimplePhase(5u, Phase5, "P5: Golden Bahamut")
@@ -226,9 +228,11 @@ sealed class UCOBStates : StateMachineBuilder
 
     private State P2BahamutsClaw(uint id, float delay)
     {
-        ComponentCondition<P2BahamutsClaw>(id, delay, static comp => comp.NumCasts > 0);
+        ComponentCondition<P2BahamutsClaw>(id, delay, static comp => comp.NumCasts > 0)
+            .ExecOnEnter<P2BahamutsClaw>(comp => comp.Start(delay));
         return ComponentCondition<P2BahamutsClaw>(id + 0x10u, 3.2f, static comp => comp.NumCasts > 4, "5-hit tankbuster end")
-            .DeactivateOnExit<P2BahamutsClaw>();
+            .DeactivateOnExit<P2BahamutsClaw>()
+            .SetHint(StateMachine.StateHint.Tankbuster);
     }
 
     private State P2Ravensbeak(uint id, float delay)
@@ -276,7 +280,7 @@ sealed class UCOBStates : StateMachineBuilder
             .ExecOnEnter<Hatch>(static comp => comp.Active = true)
             .SetHint(StateMachine.StateHint.DowntimeEnd);
 
-        P2BahamutsClaw(id + 0x40u, 0.8f)
+        P2BahamutsClaw(id + 0x40u, 0.1f)
             .DeactivateOnExit<P2HeavensfallPillar>();
     }
 
@@ -318,7 +322,8 @@ sealed class UCOBStates : StateMachineBuilder
         // +1.2s: iceball 5
         // +3.2s: iceball 6
         ComponentCondition<P2BahamutsClaw>(id + 0x130u, 3.3f, static comp => comp.NumCasts > 0)
-            .ActivateOnEnter<P2BahamutsClaw>();
+            .ActivateOnEnter<P2BahamutsClaw>()
+            .ExecOnEnter<P2BahamutsClaw>(static comp => comp.Start(3.3d));
         // +0.8s: bahamut's claw 2
         ComponentCondition<P2BahamutsFavorFireball>(id + 0x132u, 1.6f, static comp => comp.Target != null)
             .ActivateOnEnter<P2BahamutsFavorFireball>()
@@ -649,7 +654,8 @@ sealed class UCOBStates : StateMachineBuilder
         ComponentCondition<Quote>(id + 0x40u, 3.1f, static comp => comp.PendingMechanics.Count == 1, "Spread/in")
             .ActivateOnEnter<P3TempestWing>()
             .DeactivateOnExit<QuoteIronChariotLunarDynamo>()
-            .DeactivateOnExit<QuoteRavenDive>();
+            .DeactivateOnExit<QuoteRavenDive>()
+            .ExecOnExit<Quote>(comp => comp.NextActivation = Module.WorldState.FutureTime(7.2d));
         ComponentCondition<P3AethericProfusion>(id + 0x50u, 3.5f, static comp => comp.NumCasts > 0, "Neurolinks")
             .ExecOnEnter<P3AethericProfusion>(static comp => comp.Active = true)
             .DeactivateOnExit<P3AethericProfusion>();
@@ -703,7 +709,7 @@ sealed class UCOBStates : StateMachineBuilder
         ComponentCondition<P3MegaflarePuddle>(id + 0x61u, 1.0f, static comp => comp.Casters.Count > 0)
             .ActivateOnEnter<P3MegaflarePuddle>()
             .ActivateOnEnter<P3Heavensfall>()
-            .ExecOnEnter<P3Heavensfall>(comp => comp.Activation = Module.WorldState.FutureTime(4.6d))
+            .ExecOnEnter<P3Heavensfall>(comp => comp.Activation = Module.WorldState.FutureTime(5.6d))
             .ExecOnExit<P3HeavensfallTowers>(static comp => comp.EnableHints = true);
         ComponentCondition<P3MegaflarePuddle>(id + 0x62u, 3f, static comp => comp.NumCasts > 0)
             .DeactivateOnExit<P3MegaflarePuddle>();
@@ -838,6 +844,7 @@ sealed class UCOBStates : StateMachineBuilder
             .ActivateOnEnter<Twister>()
             .ActivateOnEnter<P1Plummet>()
             .ActivateOnEnter<P2BahamutsClaw>() // 1st cast happens at the same time
+            .ExecOnEnter<P2BahamutsClaw>(comp => comp.Start(delay))
             .ExecOnEnter<P1Plummet>(p => p.NextExpected = Module.WorldState.FutureTime(delay))
             .DeactivateOnExit<P1Plummet>();
         ComponentCondition<P2BahamutsClaw>(id + 0x10u, 3.2f, static comp => comp.NumCasts > 4, "5-hit tankbuster end")

@@ -545,18 +545,6 @@ public abstract class BossModule : IDisposable
         hints.PathfindMapBounds = Bounds;
         hints.PathfindMapArenaProjectionLayer = ResolveArenaProjectionLayer(actor);
 
-        if (Arena.Bounds.AllowObstacleMap)
-        {
-            var (entry, bitmap) = Obstacles.Find(new Vector3(Center.X, actor.PosRot.Y, Center.Z));
-            if (entry != null && bitmap != null && bitmap.PixelSize == Bounds.MapResolution)
-            {
-                var originCell = (Center - entry.Origin) / bitmap.PixelSize;
-                var originX = (int)originCell.X;
-                var originZ = (int)originCell.Z;
-                var halfSize = (int)(Bounds.Radius / bitmap.PixelSize);
-                hints.PathfindMapObstacles = new(bitmap, new(originX - halfSize, originZ - halfSize, originX + halfSize, originZ + halfSize));
-            }
-        }
         var count = Components.Count;
         for (var i = 0; i < count; ++i)
         {
@@ -564,6 +552,20 @@ public abstract class BossModule : IDisposable
         }
 
         CalculateModuleAIHints(slot, actor, assignment, hints);
+        if (Arena.Bounds.AllowObstacleMap)
+        {
+            var center = hints.PathfindMapCenter;
+            var bounds = hints.PathfindMapBounds;
+            var (entry, bitmap) = Obstacles.Find(new Vector3(center.X, actor.PosRot.Y, center.Z));
+            if (entry != null && bitmap != null && bitmap.PixelSize == bounds.MapResolution)
+            {
+                var originCell = (center - entry.Origin) / bitmap.PixelSize;
+                var originX = (int)MathF.Round(originCell.X);
+                var originZ = (int)MathF.Round(originCell.Z);
+                var halfSize = (int)(bounds.Radius / bitmap.PixelSize);
+                hints.PathfindMapObstacles = new(bitmap, new(originX - halfSize, originZ - halfSize, originX + halfSize, originZ + halfSize));
+            }
+        }
         if (!WindowConfig.AllowAutomaticActions && AI.AIManager.Instance?.Beh == null)
         {
             hints.ActionsToExecute.Clear();

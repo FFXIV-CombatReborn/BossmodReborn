@@ -237,8 +237,6 @@ public abstract class QuestBattle : ZoneModule
     private bool _playerLoaded;
 
     // and these are from QBW
-    private delegate void AbandonDuty(bool a1);
-    private readonly AbandonDuty? _abandonDuty;
     private readonly List<WPos> _debugWaymarks = [];
 
     // low-resolution bounds centered on player character, with radius roughly equal to object load range
@@ -246,7 +244,6 @@ public abstract class QuestBattle : ZoneModule
     // note that precision for aoe avoidance will obviously suffer
     public static readonly ArenaBoundsSquare OverworldBounds = new(100, default, 2.5f);
 
-    protected static Vector3 V3(float x, float y, float z) => new(x, y, z); // TODO: this is cruft, remove...
     private static void Log(string msg) => Service.Log($"[QBD] {msg}");
 
     protected QuestBattle(WorldState ws) : base(ws)
@@ -286,11 +283,6 @@ public abstract class QuestBattle : ZoneModule
         //    ObjectiveChanged.Subscribe(OnObjectiveChanged),
         //    ObjectiveCleared.Subscribe(OnObjectiveCleared)
         //);
-
-        if (Service.PluginInterface != null)
-        {
-            _abandonDuty = Marshal.GetDelegateForFunctionPointer<AbandonDuty>(Service.SigScanner.ScanText("E8 ?? ?? ?? ?? 41 B2 01 EB 39"));
-        }
     }
 
     protected override void Dispose(bool disposing)
@@ -401,7 +393,10 @@ public abstract class QuestBattle : ZoneModule
     {
         if (UIMisc.Button("Leave duty", !ImGui.GetIO().KeyShift, "Hold shift to leave"))
         {
-            _abandonDuty?.Invoke(false);
+            if (Service.PluginInterface != null)
+            {
+                FFXIVClientStructs.FFXIV.Client.Game.Event.EventFramework.LeaveCurrentContent(false);
+            }
         }
 
         ImGui.SameLine();

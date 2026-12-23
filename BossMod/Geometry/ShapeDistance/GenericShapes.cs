@@ -63,35 +63,8 @@ public sealed class SDCircle : ShapeDistance
 
     public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
     {
-        // Segment vs disk test using closest-point distance
-        var rowstartX = rowStart.X;
-        var rowstartZ = rowStart.Z;
-        var aX = rowstartX - originX;
-        var aZ = rowstartZ - originZ;
-        var b = rowStart + width * dx;
-        var dX = b.X - rowstartX;
-        var dZ = b.Z - rowstartZ;
-        var A = dX * dX + dZ * dZ;
-        var R = radius + cushion;
-        var R2 = R * R;
-        if (A <= Epsilon)
-        {
-            var d2 = aX * aX + aZ * aZ;
-            return d2 <= R2 + Epsilon;
-        }
-        var t = -(aX * dX + aZ * dZ) / A; // projection of center onto segment
-        if (t < 0f)
-        {
-            t = 0f;
-        }
-        else if (t > 1f)
-        {
-            t = 1f;
-        }
-        var cX = aX + t * dX;
-        var cZ = aZ + t * dZ;
-        var minD2 = cX * cX + cZ * cZ;
-        return minD2 <= R2 + Epsilon;
+        var radiusInflated = radius + cushion;
+        return SegmentDistanceSq(rowStart.X - originX, rowStart.Z - originZ, width * dx.X, width * dx.Z) <= radiusInflated * radiusInflated + Epsilon;
     }
 }
 
@@ -126,16 +99,16 @@ public sealed class SDInvertedCircle : ShapeDistance
 
     public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
     {
-        // Outside of disk: segment intersects unless fully inside the (inflated) disk.
+        // Outside of disk: segment intersects unless fully inside the (deflated) disk.
         var aX = rowStart.X - originX;
         var aZ = rowStart.Z - originZ;
         var b = rowStart + width * dx;
         var bX = b.X - originX;
         var bZ = b.Z - originZ;
-        var R = radius + cushion;
+        var R = Math.Max(0f, radius - cushion);
         var R2 = R * R;
-        var aIn = (aX * aX + aZ * aZ) <= R2 + Epsilon;
-        var bIn = (bX * bX + bZ * bZ) <= R2 + Epsilon;
+        var aIn = (aX * aX + aZ * aZ) < R2 - Epsilon;
+        var bIn = (bX * bX + bZ * bZ) < R2 - Epsilon;
         return !(aIn && bIn);
     }
 }
@@ -169,53 +142,22 @@ public sealed class SDDonut : ShapeDistance
     public override bool RowIntersectsShape(WPos rowStart, WDir dxVec, float width, float cushion = default)
     {
         // Segment vs annulus [Rin, Rout] with cushion ⇒ [max(0,Rin-c), Rout+c]
-        var rowstartX = rowStart.X;
-        var rowstartZ = rowStart.Z;
-        var aX = rowstartX - originX;
-        var aZ = rowstartZ - originZ;
-        var b = rowStart + width * dxVec;
-        var dX = b.X - rowstartX;
-        var dZ = b.Z - rowstartZ;
-        var A = dX * dX + dZ * dZ;
-
+        var aX = rowStart.X - originX;
+        var aZ = rowStart.Z - originZ;
+        var dX = width * dxVec.X;
+        var dZ = width * dxVec.Z;
         var Rout = outerRadius + cushion;
-        var Rout2 = Rout * Rout;
-        var Rin = Math.Max(0f, innerRadius - cushion);
-        var Rin2 = Rin * Rin;
-
-        // closest-point distance^2 to center
-        float minD2;
-        if (A <= Epsilon)
-        {
-            minD2 = aX * aX + aZ * aZ;
-        }
-        else
-        {
-            var t = -(aX * dX + aZ * dZ) / A;
-            if (t < 0f)
-            {
-                t = 0f;
-            }
-            else if (t > 1f)
-            {
-                t = 1f;
-            }
-            var cX = aX + t * dX;
-            var cZ = aZ + t * dZ;
-            minD2 = cX * cX + cZ * cZ;
-        }
-        var hitsOuter = minD2 <= Rout2 + Epsilon;
-        if (!hitsOuter)
+        if (SegmentDistanceSq(aX, aZ, dX, dZ) > Rout * Rout + Epsilon)
         {
             return false;
         }
 
         // fully inside inner disk? (convex ⇒ endpoints suffice)
-        var aInInner = (aX * aX + aZ * aZ) <= Rin2 + Epsilon;
-        var bX = b.X - originX;
-        var bZ = b.Z - originZ;
-        var bInInner = (bX * bX + bZ * bZ) <= Rin2 + Epsilon;
-        return !aInInner || !bInInner;
+        var Rin = Math.Max(0f, innerRadius - cushion);
+        var Rin2 = Rin * Rin;
+        var bX = aX + dX;
+        var bZ = aZ + dZ;
+        return aX * aX + aZ * aZ > Rin2 + Epsilon || bX * bX + bZ * bZ > Rin2 + Epsilon;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -257,62 +199,21 @@ public sealed class SDInvertedDonut : ShapeDistance
     public override bool RowIntersectsShape(WPos rowStart, WDir dxVec, float width, float cushion = default)
     {
         // Inverted annulus = outside outer disk ∪ inside inner disk.
-        // Segment hits inverted region unless it is fully inside the inflated annulus.
-        var rowstartX = rowStart.X;
-        var rowstartZ = rowStart.Z;
-        var aX = rowstartX - originX;
-        var aZ = rowstartZ - originZ;
-        var b = rowStart + width * dxVec;
-        var bX_ = b.X;
-        var bZ_ = b.Z;
-        var bX = bX_ - originX;
-        var bZ = bZ_ - originZ;
-        var dX = bX_ - rowstartX;
-        var dZ = bZ_ - rowstartZ;
-        var A = dX * dX + dZ * dZ;
-
-        var Rout = outerRadius + cushion;
+        // Segment hits inverted region unless it is fully inside the deflated annulus.
+        var aX = rowStart.X - originX;
+        var aZ = rowStart.Z - originZ;
+        var dX = width * dxVec.X;
+        var dZ = width * dxVec.Z;
+        var bX = aX + dX;
+        var bZ = aZ + dZ;
+        var Rout = Math.Max(0f, outerRadius - cushion);
         var Rout2 = Rout * Rout;
-        var Rin = Math.Max(0f, innerRadius - cushion);
-        var Rin2 = Rin * Rin;
-
-        // Fully inside outer disk? (convex ⇒ endpoints-inside suffice)
-        var aInOuter = (aX * aX + aZ * aZ) <= Rout2 + Epsilon;
-        var bInOuter = (bX * bX + bZ * bZ) <= Rout2 + Epsilon;
-        if (!(aInOuter && bInOuter))
-        {
-            return true; // touches inverted outside
-        }
-
-        // Intersects inner disk? If yes, not fully inside annulus ⇒ intersects inverted
-        float minD2;
-        if (A <= Epsilon)
-        {
-            minD2 = aX * aX + aZ * aZ;
-        }
-        else
-        {
-            var t = -(aX * dX + aZ * dZ) / A;
-            if (t < 0f)
-            {
-                t = 0f;
-            }
-            else if (t > 1f)
-            {
-                t = 1f;
-            }
-            var cX = aX + t * dX;
-            var cZ = aZ + t * dZ;
-            minD2 = cX * cX + cZ * cZ;
-        }
-        var hitsInner = minD2 <= Rin2 + Epsilon; // include tangency
-        if (hitsInner)
+        if (aX * aX + aZ * aZ >= Rout2 - Epsilon || bX * bX + bZ * bZ >= Rout2 - Epsilon)
         {
             return true;
         }
-
-        // fully inside annulus
-        return false;
+        var Rin = innerRadius + cushion;
+        return SegmentDistanceSq(aX, aZ, dX, dZ) <= Rin * Rin + Epsilon;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -363,122 +264,13 @@ public sealed class SDCone : ShapeDistance
         return distOuter > conef ? distOuter : conef;
     }
 
-    // rotated grid row: p(s) = rowStart + s*dx, s∈[s0,s1]
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => SegmentIntersectsCone(rowStart, rowStart + width * dx, cushion);
-
-    public bool SegmentIntersectsCone(WPos a, WPos b, float cushion = default)
+    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
     {
-        // Shift to cone origin
-        var a_ = a;
-        var aX_ = a_.X;
-        var aZ_ = a_.Z;
-        var b_ = b;
-        var ax = aX_ - originX;
-        var az = aZ_ - originZ;
-        var dx = b_.X - aX_;
-        var dz = b_.Z - aZ_;
-
-        // 1) Intersect with disk of radius (r+c)
-        var r = radius + cushion;
-        var A = dx * dx + dz * dz;
-        if (A <= Epsilon)
-        {
-            // Point test (degenerate segment)
-            return Distance(a) <= cushion + Epsilon;
-        }
-        var B = 2f * (ax * dx + az * dz);
-        var C = ax * ax + az * az - r * r;
-        var disc = B * B - 4f * A * C;
-        if (disc < -Epsilon)
-        {
-            return false;
-        }
-        var sqrtD = MathF.Sqrt(disc < 0f ? 0f : disc);
-        var inv2A = 0.5f / A;
-        var t1 = (-B - sqrtD) * inv2A;
-        var t2 = (-B + sqrtD) * inv2A;
-        if (t1 > t2)
-        {
-            (t2, t1) = (t1, t2);
-        }
-        var tmin = Math.Max(0f, t1);
-        var tmax = Math.Min(1f, t2);
-        if (tmax <= tmin + Epsilon)
-        {
-            return false; // misses disk entirely
-        }
-
-        // 2) Angular constraint(s)
-        if (coneFactor > 0f)
-        {
-            // <= 180° : AND of two half-planes n·((a-o) + t d) <= cushion
-            return ClipHalfplaneLE(nlX, nlZ, ax, az, dx, dz, cushion, ref tmin, ref tmax)
-            && ClipHalfplaneLE(nrX, nrZ, ax, az, dx, dz, cushion, ref tmin, ref tmax)
-            && tmax > tmin + Epsilon;
-        }
-        else
-        {
-            // > 180° : inside if (HL >= -c) OR (HR >= -c); compute each interval on [0,1] and OR them
-            float l0 = 0f, l1 = 1f;
-            var lOk = ClipHalfplaneGE(nlX, nlZ, ax, az, dx, dz, -cushion, ref l0, ref l1);
-            float r0 = 0f, r1 = 1f;
-            var rOk = ClipHalfplaneGE(nrX, nrZ, ax, az, dx, dz, -cushion, ref r0, ref r1);
-            if (!lOk && !rOk)
-            {
-                return false;
-            }
-            // Intersect each with disk window and test overlap
-            return lOk && Math.Min(l1, tmax) > Math.Max(l0, tmin) + Epsilon || rOk && Math.Min(r1, tmax) > Math.Max(r0, tmin) + Epsilon;
-        }
-    }
-
-    // Solve n·((a-o) + t d) <= c for t in [tmin,tmax]
-    private static bool ClipHalfplaneLE(float nX, float nZ, float ax, float az, float dx, float dz, float c, ref float tmin, ref float tmax)
-    {
-        var s0 = nX * ax + nZ * az; // value at t=0
-        var s1 = nX * dx + nZ * dz; // derivative along segment
-        if (NearlyZero(s1))
-        {
-            return s0 <= c + Epsilon; // all or nothing
-        }
-        var bound = (c - s0) / s1; // t at which equality holds
-        if (s1 > 0f)
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        else
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        return tmax > tmin + Epsilon;
-    }
-
-    // Solve n·((a-o) + t d) >= v  for t
-    private static bool ClipHalfplaneGE(float nX, float nZ, float ax, float az, float dx, float dz, float v, ref float tmin, ref float tmax)
-    {
-        var s0 = nX * ax + nZ * az;
-        var s1 = nX * dx + nZ * dz;
-        if (NearlyZero(s1))
-        {
-            if (s0 >= v - Epsilon)
-            {
-                return true; // whole [0,1]
-            }
-            tmin = 1f;
-            tmax = 0f;
-            return false; // empty
-        }
-        var bound = (v - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        else
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        return tmax > tmin + Epsilon;
+        var dX = width * dx.X;
+        var dZ = width * dx.Z;
+        return dX * dX + dZ * dZ <= Epsilon
+            ? Distance(rowStart) <= cushion + Epsilon
+            : SegmentIntersectsSector(rowStart.X - originX, rowStart.Z - originZ, dX, dZ, 0f, radius + cushion, coneFactor < 0f, nlX, nlZ, nrX, nrZ, cushion);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -554,11 +346,10 @@ public sealed class SDInvertedCone : ShapeDistance
         var dx = p.X - originX;
         var dz = p.Z - originZ;
 
-        // cone is always bounded by the circle
         var r2 = dx * dx + dz * dz;
         if (r2 > radiusSq)
         {
-            return false;
+            return true;
         }
 
         // Angular complement
@@ -576,10 +367,6 @@ public sealed class SDInvertedCone : ShapeDistance
             return sL < 0f && sR < 0f;
         }
     }
-
-    // inverted cones very rarely do not intersect a row, so we always return true
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 public sealed class SDDonutSector : ShapeDistance
@@ -647,201 +434,13 @@ public sealed class SDDonutSector : ShapeDistance
         }
     }
 
-    // Row cull with exact annulus∩wedge clipping on the segment
-    public override bool RowIntersectsShape(WPos rowStart, WDir dxVec, float width, float cushion = default)
+    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
     {
-        var rowstart = rowStart;
-        var rowstartX = rowstart.X;
-        var rowstartZ = rowstart.Z;
-        var ax = rowstartX - originX;
-        var az = rowstartZ - originZ;
-        var b = rowstart + width * dxVec;
-        var dx = b.X - rowstartX;
-        var dz = b.Z - rowstartZ;
-        var A = dx * dx + dz * dz;
-        if (A <= Epsilon)
-        {
-            // degenerate: point test
-            return Distance(rowStart) <= cushion + Epsilon;
-        }
-
-        // radial annulus window(s)
-        var Rout = outerRadius + cushion;
-        var Rout2 = Rout * Rout;
-        var Rin = Math.Max(0f, innerRadius - cushion);
-        var Rin2 = Rin * Rin;
-        var B = 2f * (ax * dx + az * dz);
-        var Couter = ax * ax + az * az - Rout2;
-        var DiscOuter = B * B - 4f * A * Couter;
-        if (DiscOuter < -Epsilon)
-        {
-            return false; // misses outer disk entirely
-        }
-        var sqrtOut = MathF.Sqrt(DiscOuter < 0f ? 0f : DiscOuter);
-        var inv2A = 0.5f / A;
-        var tOut1 = (-B - sqrtOut) * inv2A;
-        var tOut2 = (-B + sqrtOut) * inv2A;
-        if (tOut1 > tOut2)
-        {
-            (tOut2, tOut1) = (tOut1, tOut2);
-        }
-        var u0 = Math.Max(0f, tOut1);
-        var u1 = Math.Min(1f, tOut2);
-        if (u1 <= u0 + Epsilon)
-        {
-            return false;
-        }
-
-        // inner disk interval (forbidden) to subtract
-        var Cinner = ax * ax + az * az - Rin2;
-        var DiscInner = B * B - 4f * A * Cinner;
-        var hasInner = DiscInner >= -Epsilon;
-        float v0 = 0f, v1 = 0f;
-        if (hasInner)
-        {
-            var sqrtIn = MathF.Sqrt(DiscInner < 0f ? 0f : DiscInner);
-            var tIn1 = (-B - sqrtIn) * inv2A;
-            var tIn2 = (-B + sqrtIn) * inv2A;
-            if (tIn1 > tIn2)
-            {
-                (tIn2, tIn1) = (tIn1, tIn2);
-            }
-            v0 = Math.Max(0f, tIn1);
-            v1 = Math.Min(1f, tIn2);
-            if (v1 <= v0 + Epsilon)
-            {
-                hasInner = false; // tangent/empty
-            }
-        }
-
-        // Subtract [v0,v1] from [u0,u1] to get up to two annulus intervals
-        Span<(float a, float b)> annulus = stackalloc (float a, float b)[2];
-        var annN = 0;
-        void Add(float a, float b, Span<(float, float)> annulus)
-        {
-            if (b > a + Epsilon)
-            {
-                annulus[annN++] = (a, b);
-            }
-        }
-
-        if (!hasInner)
-        {
-            Add(u0, u1, annulus);
-        }
-        else
-        {
-            var a0 = u0;
-            var a1 = u1;
-            var b0 = v0;
-            var b1 = v1;
-            if (b1 <= a0 || b0 >= a1)
-            {
-                Add(a0, a1, annulus);
-            }
-            else if (b0 <= a0 && b1 >= a1)
-            {
-                // fully removed
-            }
-            else if (b0 <= a0)
-            {
-                Add(b1, a1, annulus);
-            }
-            else if (b1 >= a1)
-            {
-                Add(a0, b0, annulus);
-            }
-            else
-            {
-                Add(a0, b0, annulus);
-                Add(b1, a1, annulus);
-            }
-        }
-        if (annN == 0)
-        {
-            return false;
-        }
-
-        // --- wedge constraints ---
-        if (coneFactor > 0f)
-        {
-            // <= 180° : intersection of two half-planes n·((a-o) + t d) <= cushion
-            for (var i = 0; i < annN; ++i)
-            {
-                float t0 = annulus[i].a, t1 = annulus[i].b;
-                if (!ClipHalfplaneLE(nlX, nlZ, ax, az, dx, dz, cushion, ref t0, ref t1) || !ClipHalfplaneLE(nrX, nrZ, ax, az, dx, dz, cushion, ref t0, ref t1))
-                {
-                    continue;
-                }
-                if (t1 > t0 + Epsilon)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-        else
-        {
-            // > 180° : union of two half-planes n·((a-o) + t d) >= -cushion
-            float l0 = 0f, l1 = 1f;
-            var lOk = ClipHalfplaneGE(nlX, nlZ, ax, az, dx, dz, -cushion, ref l0, ref l1);
-            float r0 = 0f, r1 = 1f;
-            var rOk = ClipHalfplaneGE(nrX, nrZ, ax, az, dx, dz, -cushion, ref r0, ref r1);
-            if (!lOk && !rOk)
-            {
-                return false;
-            }
-            for (var i = 0; i < annN; ++i)
-            {
-                var a0 = annulus[i].a;
-                var a1 = annulus[i].b;
-                if (lOk && Math.Min(l1, a1) > Math.Max(l0, a0) + Epsilon || rOk && Math.Min(r1, a1) > Math.Max(r0, a0) + Epsilon)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-    }
-
-    private static bool ClipHalfplaneLE(float nX, float nZ, float ax, float az, float dx, float dz, float c, ref float tmin, ref float tmax)
-    {
-        var s0 = nX * ax + nZ * az;
-        var s1 = nX * dx + nZ * dz;
-        if (Math.Abs(s1) <= Epsilon)
-        {
-            return s0 <= c + Epsilon;
-        }
-        var bound = (c - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        else
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        return tmax > tmin + Epsilon;
-    }
-
-    private static bool ClipHalfplaneGE(float nX, float nZ, float ax, float az, float dx, float dz, float v, ref float tmin, ref float tmax)
-    {
-        var s0 = nX * ax + nZ * az;
-        var s1 = nX * dx + nZ * dz;
-        if (Math.Abs(s1) <= Epsilon)
-        {
-            return s0 >= v - Epsilon;
-        }
-        var bound = (v - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        else
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        return tmax > tmin + Epsilon;
+        var dX = width * dx.X;
+        var dZ = width * dx.Z;
+        return dX * dX + dZ * dZ <= Epsilon
+            ? Distance(rowStart) <= cushion + Epsilon
+            : SegmentIntersectsSector(rowStart.X - originX, rowStart.Z - originZ, dX, dZ, innerRadius - cushion, outerRadius + cushion, coneFactor < 0f, nlX, nlZ, nrX, nrZ, cushion);
     }
 }
 
@@ -910,10 +509,6 @@ public sealed class SDInvertedDonutSector : ShapeDistance
             return dl < 0f && dr < 0f;     // outside >180° wedge
         }
     }
-
-    // inverted donut segments very rarely do not intersect a row, so we always return true
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 public sealed class SDTri : ShapeDistance
@@ -1004,26 +599,6 @@ public sealed class SDTri : ShapeDistance
         && ClipLE(n3X, n3Z, a0x - cX, a0z - cZ, dX, dZ, cushion, ref tmin, ref tmax)
         && tmax > tmin + Epsilon;
     }
-
-    private static bool ClipLE(float nX, float nZ, float vx, float vz, float dx, float dz, float value, ref float tmin, ref float tmax)
-    {
-        var s0 = nX * vx + nZ * vz;
-        var s1 = nX * dx + nZ * dz;
-        if (NearlyZero(s1))
-        {
-            return s0 <= value + Epsilon; // why: constant along the row
-        }
-        var bound = (value - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        else
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        return tmax > tmin + Epsilon;
-    }
 }
 
 public sealed class SDInvertedTri : ShapeDistance
@@ -1087,10 +662,6 @@ public sealed class SDInvertedTri : ShapeDistance
         m = m > d3 ? m : d3;
         return m >= 0f;
     }
-
-    // inverted triangles very rarely do not intersect a row, so we always return true
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 public sealed class SDRect : ShapeDistance
@@ -1104,7 +675,7 @@ public sealed class SDRect : ShapeDistance
         var from = From;
         var dir = To - from;
         var l = dir.Length();
-        var normalizedDir = dir / l;
+        var normalizedDir = l > 0f ? dir / l : new(0f, 1f);
         var normal = normalizedDir.OrthoL();
 
         originX = from.X;
@@ -1153,90 +724,8 @@ public sealed class SDRect : ShapeDistance
         return maxParr > maxOrtho ? maxParr : maxOrtho;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => SegmentIntersectsRect(rowStart, rowStart + width * dx, cushion);
-
-    private bool SegmentIntersectsRect(WPos a, WPos b, float cushion)
-    {
-        // Translate to rectangle origin
-        var ax = a.X - originX;
-        var az = a.Z - originZ;
-        var dxs = b.X - a.X;
-        var dzs = b.Z - a.Z;
-
-        // Endpoint projections (parallel to dir and orthogonal to dir)
-        var p0 = ax * dirX + az * dirZ;
-        var q0 = ax * normalX + az * normalZ;
-        var p1 = (ax + dxs) * dirX + (az + dzs) * dirZ;
-        var q1 = (ax + dxs) * normalX + (az + dzs) * normalZ;
-
-        // Inflated bounds
-        var front = lenFront + cushion;
-        var back = -(lenBack + cushion);
-        var left = halfWidth + cushion;
-        var right = -(halfWidth + cushion);
-
-        // Quick reject (both outside the same half-plane)
-        if (p0 > front && p1 > front || p0 < back && p1 < back || q0 > left && q1 > left || q0 < right && q1 < right)
-        {
-            return false;
-        }
-
-        // Quick accept (both endpoints fully inside)
-        if (p0 <= front && p0 >= back && p1 <= front && p1 >= back && q0 <= left && q0 >= right && q1 <= left && q1 >= right)
-        {
-            return true;
-        }
-
-        // Scalar Liang–Barsky on projections
-        float tmin = 0f, tmax = 1f;
-        var dp = p1 - p0;
-        var dq = q1 - q0;
-
-        return ClipUpper(p0, dp, front, ref tmin, ref tmax) // p <= front
-        && ClipLower(p0, dp, back, ref tmin, ref tmax) // p >= back
-        && ClipUpper(q0, dq, left, ref tmin, ref tmax) // q <= left
-        && ClipLower(q0, dq, right, ref tmin, ref tmax) // q >= right
-        && tmax > tmin + Epsilon;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool ClipUpper(float s0, float ds, float upper, ref float tmin, ref float tmax)
-    {
-        if (NearlyZero(ds))
-        {
-            return s0 <= upper + Epsilon;
-        }
-        var t = (upper - s0) / ds;
-        if (ds > 0f)
-        {
-            tmax = Math.Min(tmax, t);
-        }
-        else
-        {
-            tmin = Math.Max(tmin, t);
-        }
-        return tmax > tmin + Epsilon;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static bool ClipLower(float s0, float ds, float lower, ref float tmin, ref float tmax)
-    {
-        if (NearlyZero(ds))
-        {
-            return s0 >= lower - Epsilon;
-        }
-        var t = (lower - s0) / ds;
-        if (ds > 0f)
-        {
-            tmin = Math.Max(tmin, t);
-        }
-        else
-        {
-            tmax = Math.Min(tmax, t);
-        }
-        return tmax > tmin + Epsilon;
-    }
+    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
+        => SegmentIntersectsRect(rowStart.X - originX, rowStart.Z - originZ, width * dx.X, width * dx.Z, new(dirX, dirZ), new(normalX, normalZ), lenFront + cushion, lenBack + cushion, halfWidth + cushion);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p)
@@ -1266,7 +755,7 @@ public sealed class SDInvertedRect : ShapeDistance
         var from = From;
         var dir = To - from;
         var l = dir.Length();
-        var normalizedDir = dir / l;
+        var normalizedDir = l > 0f ? dir / l : new(0f, 1f);
         var normal = normalizedDir.OrthoL();
 
         originX = from.X;
@@ -1324,8 +813,8 @@ public sealed class SDInvertedRect : ShapeDistance
             var pz = p.Z - originZ;
             var parr = px * dirX + pz * dirZ;
             var ortho = px * normalX + pz * normalZ;
-            return parr <= lenFront + cushion + Epsilon && parr >= -(lenBack + cushion) - Epsilon
-            && ortho <= halfWidth + cushion + Epsilon && ortho >= -(halfWidth + cushion) - Epsilon;
+            var width = halfWidth - cushion - Epsilon;
+            return parr < lenFront - cushion - Epsilon && parr > -(lenBack - cushion - Epsilon) && ortho < width && ortho > -width;
         }
         return Inside(a) && Inside(b);
     }
@@ -1429,63 +918,36 @@ public sealed class SDCapsule : ShapeDistance
         return SegmentSegmentDistanceSquared(aX, aZ, bX, bZ, q0X, q0Z, q1X, q1Z) <= r * r + Epsilon;
     }
 
-    // Closest distance^2 between 2D segments P=[p0,p1], Q=[q0,q1]
     private static float SegmentSegmentDistanceSquared(float p0x, float p0z, float p1x, float p1z, float q0x, float q0z, float q1x, float q1z)
     {
-        // Based on Ericson RTCD 5.1.9 (clamped)
         var ux = p1x - p0x;
         var uz = p1z - p0z;
         var vx = q1x - q0x;
         var vz = q1z - q0z;
-        var wx = p0x - q0x;
-        var wz = p0z - q0z;
-        var a = ux * ux + uz * uz; // ||u||^2
-        var b = ux * vx + uz * vz; // u·v
-        var c = vx * vx + vz * vz; // ||v||^2
-        var d = ux * wx + uz * wz; // u·w
-        var e = vx * wx + vz * wz; // v·w
-        float s, t;
-        var D = a * c - b * b; // denom
 
-        if (a <= Epsilon && c <= Epsilon)
+        var sideQ0 = ux * (q0z - p0z) - uz * (q0x - p0x);
+        var sideQ1 = ux * (q1z - p0z) - uz * (q1x - p0x);
+        var sideP0 = vx * (p0z - q0z) - vz * (p0x - q0x);
+        var sideP1 = vx * (p1z - q0z) - vz * (p1x - q0x);
+        if ((sideQ0 < 0f && sideQ1 > 0f || sideQ0 > 0f && sideQ1 < 0f) && (sideP0 < 0f && sideP1 > 0f || sideP0 > 0f && sideP1 < 0f))
         {
-            // both segments degenerate
-            return (p0x - q0x) * (p0x - q0x) + (p0z - q0z) * (p0z - q0z);
-        }
-        if (a <= Epsilon)
-        {
-            // P degenerate -> point to segment Q
-            s = 0f;
-            t = Clamp01(e / c);
-        }
-        else if (c <= Epsilon)
-        {
-            // Q degenerate -> point to segment P
-            t = 0f;
-            s = Clamp01(-d / a);
-        }
-        else
-        {
-            s = Clamp01((b * e - c * d) / D);
-            t = (b * s + e) / c;
-            if (t < 0f)
-            {
-                t = 0f;
-                s = Clamp01(-d / a);
-            }
-            else if (t > 1f)
-            {
-                t = 1f;
-                s = Clamp01((b - d) / a);
-            }
+            return 0f;
         }
 
-        var dx = p0x + s * ux - (q0x + t * vx);
-        var dz = p0z + s * uz - (q0z + t * vz);
-        return dx * dx + dz * dz;
+        return Math.Min(
+            Math.Min(PointSegmentDistanceSquared(p0x, p0z, q0x, q0z, vx, vz), PointSegmentDistanceSquared(p1x, p1z, q0x, q0z, vx, vz)),
+            Math.Min(PointSegmentDistanceSquared(q0x, q0z, p0x, p0z, ux, uz), PointSegmentDistanceSquared(q1x, q1z, p0x, p0z, ux, uz)));
 
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static float Clamp01(float x) => x < 0f ? 0f : (x > 1f ? 1f : x);
+        static float PointSegmentDistanceSquared(float px, float pz, float ax, float az, float dx, float dz)
+        {
+            var offX = px - ax;
+            var offZ = pz - az;
+            var lenSq = dx * dx + dz * dz;
+            var t = lenSq > 0f ? Math.Clamp((offX * dx + offZ * dz) / lenSq, 0f, 1f) : 0f;
+            var distX = offX - t * dx;
+            var distZ = offZ - t * dz;
+            return distX * distX + distZ * distZ;
+        }
     }
 }
 
@@ -1550,10 +1012,6 @@ public sealed class SDInvertedCapsule : ShapeDistance
 
         return dx * dx + dz * dz >= radiusSq;
     }
-
-    // inverted capsules very rarely do not intersect a row, so we always return true
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }
 
 public sealed class SDCross : ShapeDistance
@@ -1615,72 +1073,13 @@ public sealed class SDCross : ShapeDistance
     // Row intersects union of two rectangles (axis-aligned in {direction,normal} frame)
     public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default)
     {
-        var a = rowStart;
-        var b = rowStart + width * dx;
-        return SegmentIntersectsRect(a, b, direction, normal, length, halfWidth, origin, cushion)
-        || SegmentIntersectsRect(a, b, normal, direction, length, halfWidth, origin, cushion);
-    }
-
-    private static bool SegmentIntersectsRect(WPos a, WPos b, WDir dir, WDir nrm, float len, float halfW, WPos origin, float cushion)
-    {
-        var a_ = a;
-        var aX_ = a_.X;
-        var aZ_ = a_.Z;
-        var ax = aX_ - origin.X;
-        var az = aZ_ - origin.Z;
-        var dx = b.X - aX_;
-        var dz = b.Z - aZ_;
-        var dirX = dir.X;
-        var dirZ = dir.Z;
-        var nX = nrm.X;
-        var nZ = nrm.Z;
-        float tmin = 0f, tmax = 1f;
-
-        return ClipLE(dirX, dirZ, ax, az, dx, dz, len + cushion, ref tmin, ref tmax)
-        && ClipGE(dirX, dirZ, ax, az, dx, dz, -(len + cushion), ref tmin, ref tmax)
-        && ClipLE(nX, nZ, ax, az, dx, dz, halfW + cushion, ref tmin, ref tmax)
-        && ClipGE(nX, nZ, ax, az, dx, dz, -(halfW + cushion), ref tmin, ref tmax)
-        && tmax > tmin + Epsilon;
-    }
-
-    private static bool ClipLE(float nX, float nZ, float ax, float az, float dx, float dz, float value, ref float tmin, ref float tmax)
-    {
-        var s0 = nX * ax + nZ * az;
-        var s1 = nX * dx + nZ * dz;
-        if (Math.Abs(s1) <= Epsilon)
-        {
-            return s0 <= value + Epsilon;
-        }
-        var bound = (value - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        else
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        return tmax > tmin + Epsilon;
-    }
-
-    private static bool ClipGE(float nX, float nZ, float ax, float az, float dx, float dz, float value, ref float tmin, ref float tmax)
-    {
-        var s0 = nX * ax + nZ * az;
-        var s1 = nX * dx + nZ * dz;
-        if (Math.Abs(s1) <= Epsilon)
-        {
-            return s0 >= value - Epsilon;
-        }
-        var bound = (value - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        else
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        return tmax > tmin + Epsilon;
+        var aX = rowStart.X - origin.X;
+        var aZ = rowStart.Z - origin.Z;
+        var dX = width * dx.X;
+        var dZ = width * dx.Z;
+        var len = length + cushion;
+        var half = halfWidth + cushion;
+        return SegmentIntersectsRect(aX, aZ, dX, dZ, direction, normal, len, len, half) || SegmentIntersectsRect(aX, aZ, dX, dZ, normal, direction, len, len, half);
     }
 }
 
@@ -1763,8 +1162,7 @@ public sealed class SDInvertedCross : ShapeDistance
             var nZ = nrm.Z;
             var parr = dirX * rx + dirZ * rz;
             var ortho = nX * rx + nZ * rz;
-            return parr <= len + cushion + Epsilon && parr >= -(len + cushion) - Epsilon
-            && ortho <= halfW + cushion + Epsilon && ortho >= -(halfW + cushion) - Epsilon;
+            return Math.Abs(parr) < len - cushion - Epsilon && Math.Abs(ortho) < halfW - cushion - Epsilon;
         }
         return Inside(a) && Inside(b); // convex ⇒ endpoints suffice
     }
@@ -1822,7 +1220,8 @@ public sealed class SDConvexPolygon : ShapeDistance
 
     public override float Distance(in WPos p)
     {
-        var minDistance = float.MaxValue;
+        var minLineDistance = float.MaxValue;
+        var minSegmentDistanceSq = float.MaxValue;
         var inside = true;
         var len = edges.Length;
         var px = p.X;
@@ -1834,15 +1233,22 @@ public sealed class SDConvexPolygon : ShapeDistance
             {
                 continue;
             }
-            var distance = (edge.EX * (pz - edge.AZ) - edge.EZ * (px - edge.AX)) * edge.InvLen;
+            var offX = px - edge.AX;
+            var offZ = pz - edge.AZ;
+            var distance = (edge.EX * offZ - edge.EZ * offX) * edge.InvLen;
 
             if (cw && distance > 0f || !cw && distance < 0f)
             {
                 inside = false;
             }
-            minDistance = Math.Min(minDistance, Math.Abs(distance));
+            minLineDistance = Math.Min(minLineDistance, Math.Abs(distance));
+
+            var t = Math.Clamp((offX * edge.EX + offZ * edge.EZ) * edge.InvLen * edge.InvLen, 0f, 1f);
+            var distX = offX - t * edge.EX;
+            var distZ = offZ - t * edge.EZ;
+            minSegmentDistanceSq = Math.Min(minSegmentDistanceSq, distX * distX + distZ * distZ);
         }
-        return inside ? -minDistance : minDistance;
+        return inside ? -minLineDistance : MathF.Sqrt(minSegmentDistanceSq);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1929,54 +1335,18 @@ public sealed class SDConvexPolygon : ShapeDistance
 
             if (cw)
             {
-                if (!ClipLE_Unnormalized(s0, s1, off, ref tmin, ref tmax))
+                if (!ClipUpper(s0, s1, off, ref tmin, ref tmax))
                 {
                     return false;
                 }
             }
             else
             {
-                if (!ClipGE_Unnormalized(s0, s1, -off, ref tmin, ref tmax))
+                if (!ClipLower(s0, s1, -off, ref tmin, ref tmax))
                 {
                     return false;
                 }
             }
-        }
-        return tmax > tmin + Epsilon;
-    }
-
-    private static bool ClipLE_Unnormalized(float s0, float s1, float value, ref float tmin, ref float tmax)
-    {
-        if (Math.Abs(s1) <= Epsilon)
-        {
-            return s0 <= value + Epsilon;
-        }
-        var bound = (value - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmax = Math.Min(tmax, bound);
-        }
-        else
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        return tmax > tmin + Epsilon;
-    }
-
-    private static bool ClipGE_Unnormalized(float s0, float s1, float value, ref float tmin, ref float tmax)
-    {
-        if (Math.Abs(s1) <= Epsilon)
-        {
-            return s0 >= value - Epsilon;
-        }
-        var bound = (value - s0) / s1;
-        if (s1 > 0f)
-        {
-            tmin = Math.Max(tmin, bound);
-        }
-        else
-        {
-            tmax = Math.Min(tmax, bound);
         }
         return tmax > tmin + Epsilon;
     }
@@ -2100,238 +1470,17 @@ public sealed class SDArcCapsule : ShapeDistance
 
     public override bool RowIntersectsShape(WPos rowStart, WDir dxVec, float width, float cushion = default)
     {
-        // quick: two cap-disks
-        if (SegmentIntersectsDisk(rowStart, dxVec, width, p0x, p0z, tube + cushion))
+        var dX = width * dxVec.X;
+        var dZ = width * dxVec.Z;
+        var capRadius = tube + cushion;
+        var capLimit = capRadius * capRadius + Epsilon;
+        if (SegmentDistanceSq(rowStart.X - p0x, rowStart.Z - p0z, dX, dZ) <= capLimit || SegmentDistanceSq(rowStart.X - p1x, rowStart.Z - p1z, dX, dZ) <= capLimit)
         {
             return true;
         }
-        if (SegmentIntersectsDisk(rowStart, dxVec, width, p1x, p1z, tube + cushion))
-        {
-            return true;
-        }
-
-        // exact annulus ∩ wedge
-        var a = rowStart;
-        var b = rowStart + width * dxVec;
-        var ax = a.X - ox;
-        var az = a.Z - oz;
-        var dx = b.X - a.X;
-        var dz = b.Z - a.Z;
-        var A = dx * dx + dz * dz;
-
-        if (A <= Epsilon)
-        {
-            return Distance(rowStart) <= cushion + Epsilon;
-        }
-
-        // radial annulus window(s) against outer disk
-        var RoutC = Rout + cushion;
-        var RoutC2 = RoutC * RoutC;
-
-        var B = 2f * (ax * dx + az * dz);
-        var Couter = ax * ax + az * az - RoutC2;
-        var DiscOuter = B * B - 4f * A * Couter;
-        if (DiscOuter < -Epsilon)
-        {
-            return false;
-        }
-        var sqrtOut = MathF.Sqrt(DiscOuter < 0f ? 0f : DiscOuter);
-        var inv2A = 0.5f / A;
-        var tOut1 = (-B - sqrtOut) * inv2A;
-        var tOut2 = (-B + sqrtOut) * inv2A;
-        if (tOut1 > tOut2)
-        {
-            (tOut2, tOut1) = (tOut1, tOut2);
-        }
-        var u0 = Math.Max(0f, tOut1);
-        var u1 = Math.Min(1f, tOut2);
-        if (u1 <= u0 + Epsilon)
-        {
-            return false;
-        }
-
-        // subtract inner disk interval
-        var RinC = Math.Max(0f, Rin - cushion);
-        var RinC2 = RinC * RinC;
-        var Cinner = ax * ax + az * az - RinC2;
-        var DiscInner = B * B - 4f * A * Cinner;
-
-        Span<(float a, float b)> annulus = stackalloc (float a, float b)[2];
-        var annN = 0;
-
-        if (DiscInner < -Epsilon)
-        {
-            // no inner disk hit → full outer window
-            annulus[annN++] = (u0, u1);
-        }
-        else
-        {
-            var sqrt = MathF.Sqrt(DiscInner < 0f ? 0f : DiscInner);
-            var t1 = (-B - sqrt) * inv2A;
-            var t2 = (-B + sqrt) * inv2A;
-            if (t1 > t2)
-            {
-                (t2, t1) = (t1, t2);
-            }
-
-            var v0 = Math.Max(0f, t1);
-            var v1 = Math.Min(1f, t2);
-
-            if (v1 <= v0 + Epsilon)
-            {
-                annulus[annN++] = (u0, u1);
-            }
-            else if (v1 <= u0 || v0 >= u1)
-            {
-                annulus[annN++] = (u0, u1);
-            }
-            else if (v0 <= u0 && v1 >= u1)
-            {
-                // fully removed
-            }
-            else if (v0 <= u0)
-            {
-                annulus[annN++] = (v1, u1);
-            }
-            else if (v1 >= u1)
-            {
-                annulus[annN++] = (u0, v0);
-            }
-            else
-            {
-                annulus[annN++] = (u0, v0);
-                annulus[annN++] = (v1, u1);
-            }
-        }
-
-        if (annN == 0)
-        {
-            return false;
-        }
-
-        // wedge clip
-        if (coneFactor > 0f)
-        {
-            for (var i = 0; i < annN; ++i)
-            {
-                float t0 = annulus[i].a, t1 = annulus[i].b;
-                if (!ClipHalfplaneLE(nlX, nlZ, ax, az, dx, dz, cushion, ref t0, ref t1) || !ClipHalfplaneLE(nrX, nrZ, ax, az, dx, dz, cushion, ref t0, ref t1))
-                {
-                    continue;
-                }
-                if (t1 > t0 + Epsilon)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-        else
-        {
-            float l0 = 0f, l1 = 1f;
-            var lOk = ClipHalfplaneGE(nlX, nlZ, ax, az, dx, dz, -cushion, ref l0, ref l1);
-            float r0 = 0f, r1 = 1f;
-            var rOk = ClipHalfplaneGE(nrX, nrZ, ax, az, dx, dz, -cushion, ref r0, ref r1);
-            if (!lOk && !rOk)
-            {
-                return false;
-            }
-
-            for (var i = 0; i < annN; ++i)
-            {
-                var a0 = annulus[i].a;
-                var a1 = annulus[i].b;
-                if (lOk && Math.Min(l1, a1) > Math.Max(l0, a0) + Epsilon)
-                {
-                    return true;
-                }
-                if (rOk && Math.Min(r1, a1) > Math.Max(r0, a0) + Epsilon)
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static bool SegmentIntersectsDisk(WPos a, WDir dx, float width, float cx, float cz, float r)
-        {
-            var ax = a.X - cx;
-            var az = a.Z - cz;
-            var bx = a.X + width * dx.X;
-            var bz = a.Z + width * dx.Z;
-            var dxs = bx - a.X;
-            var dzs = bz - a.Z;
-            var A = dxs * dxs + dzs * dzs;
-            var r2 = r * r;
-
-            if (A <= Epsilon)
-            {
-                return ax * ax + az * az <= r2 + Epsilon;
-            }
-            var t = -(ax * dxs + az * dzs) / A;
-            if (t < 0f)
-            {
-                t = 0f;
-            }
-            else if (t > 1f)
-            {
-                t = 1f;
-            }
-            var cxp = ax + t * dxs;
-            var czp = az + t * dzs;
-            return (cxp * cxp + czp * czp) <= r2 + Epsilon;
-        }
-
-        // Solve n·((a-o) + t d) <= c
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static bool ClipHalfplaneLE(float nX, float nZ, float ax, float az, float dx, float dz, float c, ref float tmin, ref float tmax)
-        {
-            var s0 = nX * ax + nZ * az;
-            var s1 = nX * dx + nZ * dz;
-            if (NearlyZero(s1))
-            {
-                return s0 <= c + Epsilon;
-            }
-            var bound = (c - s0) / s1;
-            if (s1 > 0f)
-            {
-                tmax = Math.Min(tmax, bound);
-            }
-            else
-            {
-                tmin = Math.Max(tmin, bound);
-            }
-            return tmax > tmin + Epsilon;
-        }
-
-        // Solve n·((a-o) + t d) >= v
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        static bool ClipHalfplaneGE(float nX, float nZ, float ax, float az, float dx, float dz, float v, ref float tmin, ref float tmax)
-        {
-            var s0 = nX * ax + nZ * az;
-            var s1 = nX * dx + nZ * dz;
-            if (NearlyZero(s1))
-            {
-                if (s0 >= v - Epsilon)
-                {
-                    return true;
-                }
-                tmin = 1f;
-                tmax = 0f;
-                return false;
-            }
-            var bound = (v - s0) / s1;
-            if (s1 > 0f)
-            {
-                tmin = Math.Max(tmin, bound);
-            }
-            else
-            {
-                tmax = Math.Min(tmax, bound);
-            }
-            return tmax > tmin + Epsilon;
-        }
+        return dX * dX + dZ * dZ <= Epsilon
+            ? Distance(rowStart) <= cushion + Epsilon
+            : SegmentIntersectsSector(rowStart.X - ox, rowStart.Z - oz, dX, dZ, Rin - cushion, Rout + cushion, coneFactor < 0f, nlX, nlZ, nrX, nrZ, cushion);
     }
 }
 
@@ -2350,8 +1499,4 @@ public sealed class SDInvertedArcCapsule : ShapeDistance
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override bool Contains(in WPos p) => !_core.Contains(p);
-
-    // inverted shapes very rarely do not intersect a row, so we always return true
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override bool RowIntersectsShape(WPos rowStart, WDir dx, float width, float cushion = default) => true;
 }

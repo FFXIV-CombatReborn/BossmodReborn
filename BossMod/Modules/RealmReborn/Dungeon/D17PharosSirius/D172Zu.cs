@@ -55,7 +55,6 @@ sealed class ZuAdds(BossModule module) : Components.AddsMulti(module, [(uint)OID
 sealed class EggZone(BossModule module) : Components.Voidzone(module, 8, m => m.Enemies([(uint)OID.ZuEgg, (uint)OID.ZuEggSpotted]));
 
 // The idea is not to target eggs directly or get near enough to hit them with aoe.
-// TODO I would like to not show the enemy arrow indicator if they are not hatched.
 sealed class NoKillEggs(BossModule module) : Components.AddsPointless(module, (uint)OID.ZuEgg)
 {
     public override void DrawArenaForeground(int pcSlot, Actor pc) { }

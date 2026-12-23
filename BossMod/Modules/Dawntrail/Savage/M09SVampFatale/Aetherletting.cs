@@ -30,7 +30,6 @@ sealed class AetherlettingCone : Components.SimpleAOEs
         }
     }
 }
-// TODO: draw bait areas for each role (every 45 degrees, edges of cone)
 sealed class AetherlettingPuddle(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.AetherlettingPuddle, 6f)
 {
     private static readonly M09SVampFataleConfig _config = Service.Config.Get<M09SVampFataleConfig>();

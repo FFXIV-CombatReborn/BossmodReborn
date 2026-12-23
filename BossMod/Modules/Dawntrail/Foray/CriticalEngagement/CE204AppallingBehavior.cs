@@ -32,7 +32,7 @@ public enum AID : uint
 
     Summon = 49772, // Pallmagia->self, 3.0s cast, single-target
     EsotericInstruction = 49773, // Pallmagia->self, 13.0s cast, single-target
-    EsotericInstructionSwap = 49774, // Pallmagia->self, 13.0s cast, single-target // TODO check if this one is casted they will swap
+    EsotericInstructionSwap = 49774, // Pallmagia->self, 13.0s cast, single-target
     ReversePolarity = 49775, // Pallmagia->self, 5.0s cast, single-target
     BadBreathPallkeeperVisual = 49776, // 4D90->self, no cast, single-target
     BadBreathPallkeeper = 49777, // Helper->self, 3.0s cast, range 50 100-degree cone
@@ -80,7 +80,6 @@ sealed class MagicHammer : Components.SimpleAOEs
     }
 }
 
-// TODO add spell timers depending on cast version
 sealed class EsotericInstruction(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly List<AOEInstance> _aoes = [with(4)];

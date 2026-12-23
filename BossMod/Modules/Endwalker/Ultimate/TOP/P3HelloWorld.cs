@@ -102,6 +102,15 @@ sealed class P3HelloWorld(BossModule module) : Components.GenericTowers(module)
         base.AddHints(slot, actor, hints);
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (Towers.Count == 4)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Towers.Ref(0).Activation);
+        }
+    }
+
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (_defamationTowerColor != TowerColor.None && NumCasts < 16)
@@ -236,7 +245,7 @@ sealed class P3HelloWorld(BossModule module) : Components.GenericTowers(module)
             var isDefamationTower = color == _defamationTowerColor;
             var soakerRole = isDefamationTower ? PlayerRole.Defamation : PlayerRole.Stack;
             _defamationTowers[Towers.Count] = isDefamationTower; // note: this works, because tower casts never overlap
-            Towers.Add(new(spell.LocXZ, 6f, forbiddenSoakers: Raid.WithSlot(true, true, true).WhereSlot(s => RoleForNextTowers(s) != soakerRole).Mask()));
+            Towers.Add(new(spell.LocXZ, 6f, forbiddenSoakers: Raid.WithSlot(true, true, true).WhereSlot(s => RoleForNextTowers(s) != soakerRole).Mask(), activation: Module.CastFinishAt(spell)));
         }
     }
 

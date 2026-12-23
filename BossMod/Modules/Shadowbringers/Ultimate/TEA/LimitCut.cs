@@ -36,6 +36,12 @@ abstract class LimitCut(BossModule module, double alphaDelay) : Components.Gener
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        var next = Array.IndexOf(PlayerOrder, NumCasts + 1);
+        if (next >= 0)
+        {
+            hints.AddPredictedDamage(BitMask.Build(next), _nextHit);
+        }
+
         if (PlayerOrder[slot] > NumCasts)
         {
             var hitIn = Math.Max(default, (float)(_nextHit - WorldState.CurrentTime).TotalSeconds);
@@ -80,8 +86,8 @@ abstract class LimitCut(BossModule module, double alphaDelay) : Components.Gener
             case (uint)AID.AlphaSwordP2:
                 ++NumCasts;
                 _nextState = State.Blasty;
-                SetNextBaiter(NumCasts + 1, _shapeBlasty);
                 _nextHit = WorldState.FutureTime(1.5d);
+                SetNextBaiter(NumCasts + 1, _shapeBlasty);
                 break;
             case (uint)AID.SuperBlasstyChargeP2:
             case (uint)AID.SuperBlasstyChargeP3:
@@ -100,7 +106,7 @@ abstract class LimitCut(BossModule module, double alphaDelay) : Components.Gener
         var target = Raid[Array.IndexOf(PlayerOrder, order)];
         if (_chaser != null && target != null)
         {
-            CurrentBaits.Add(new(_chaser, target, shape));
+            CurrentBaits.Add(new(_chaser, target, shape, _nextHit));
         }
     }
 }

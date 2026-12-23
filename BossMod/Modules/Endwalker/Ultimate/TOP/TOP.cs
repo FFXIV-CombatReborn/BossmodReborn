@@ -1,8 +1,12 @@
 ﻿namespace BossMod.Endwalker.Ultimate.TOP;
 
-sealed class SolarRayM(BossModule module) : Components.BaitAwayCast(module, (uint)AID.SolarRayM, 5f);
-sealed class SolarRayF(BossModule module) : Components.BaitAwayCast(module, (uint)AID.SolarRayF, 5f);
-sealed class P4BlueScreen(BossModule module) : Components.CastCounter(module, (uint)AID.BlueScreenAOE);
+sealed class SolarRayM(BossModule module) : Components.BaitAwayCast(module, (uint)AID.SolarRayM, 5f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
+sealed class SolarRayF(BossModule module) : Components.BaitAwayCast(module, (uint)AID.SolarRayF, 5f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
+sealed class P3Raidwides(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.HelloWorld, (uint)AID.CriticalError]);
+sealed class P4BlueScreen(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.BlueScreen, (uint)AID.BlueScreenAOE, 1d);
+sealed class P5RunMi(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.RunMiDeltaVersion, (uint)AID.RunMiSigmaVersion, (uint)AID.RunMiOmegaVersion]);
+sealed class P6BlindFaith(BossModule module) : Components.RaidwideCast(module, (uint)AID.BlindFaithSuccess);
+sealed class P6CosmoMemory(BossModule module) : Components.RaidwideCast(module, (uint)AID.P6CosmoMemory);
 sealed class P5BlindFaith(BossModule module) : Components.CastHint(module, (uint)AID.BlindFaithSuccess, "Intermission");
 
 [ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "veyn (ported from upstream and modified by The Combat Reborn Team - Malediktus)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 908u, NameID = 12256u, PlanLevel = 90)]

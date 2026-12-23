@@ -160,7 +160,31 @@ public class StatusDrivenForcedMarch(BossModule module, float duration, uint sta
         }
         else if (statusKind >= 0)
         {
-            AddForcedMovement(actor, statusKind * 90f.Degrees(), Duration, status.ExpireAt);
+            var dir = statusKind * 90f.Degrees();
+            var activeStatuses = 0;
+            foreach (ref readonly var s in actor.Statuses.AsSpan())
+            {
+                if (s.ID == status.ID)
+                {
+                    ++activeStatuses;
+                }
+            }
+
+            var pendingMoves = State.GetOrAdd(actor.InstanceID).PendingMoves;
+            var pending = 0;
+            var count = pendingMoves.Count;
+            for (var i = 0; i < count; ++i)
+            {
+                if (pendingMoves[i].dir == dir)
+                {
+                    ++pending;
+                }
+            }
+            if (pending != 0 && pending >= activeStatuses)
+            {
+                pendingMoves.RemoveAt(pendingMoves.FindIndex(m => m.dir == dir));
+            }
+            AddForcedMovement(actor, dir, Duration, status.ExpireAt);
         }
     }
 

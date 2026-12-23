@@ -94,6 +94,7 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
     private readonly List<int> _targets = [];
     private BitMask _forbidden;
     private BitMask _baiters;
+    private DateTime _activation;
 
     private const float _radius = 4f;
 
@@ -118,6 +119,23 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
         else if (AnyBaiterInRadius(actor.Position))
         {
             hints.Add("GTFO from baiters!");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var targets = _baiters & ~_forbidden;
+        if (_activation != default && targets.Any())
+        {
+            hints.AddPredictedDamage(targets, _activation);
+        }
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.MirageDive)
+        {
+            _activation = Module.CastFinishAt(spell, 0.8d);
         }
     }
 
@@ -159,6 +177,11 @@ sealed class P4MirageDive(BossModule module) : Components.CastCounter(module, (u
         base.OnEventCast(caster, spell);
         if (spell.Action.ID == WatchedAction)
         {
+            if ((NumCasts & 1) == 0)
+            {
+                _activation = NumCasts < 8 ? WorldState.FutureTime(5.2d) : default;
+            }
+
             _targets.Add(Raid.FindSlot(spell.MainTargetID));
             _forbidden = default;
             var count = _targets.Count;

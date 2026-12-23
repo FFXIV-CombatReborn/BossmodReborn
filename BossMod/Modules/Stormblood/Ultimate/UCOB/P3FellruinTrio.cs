@@ -44,6 +44,7 @@ sealed class P3AethericProfusion(UCOB module) : Components.CastCounter(module, (
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), _deadline);
         if (!Active || _neurolinksSorted.Length < 3 || _assignments.Length == 0)
         {
             return;

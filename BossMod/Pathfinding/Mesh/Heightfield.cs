@@ -16,7 +16,9 @@ public sealed class Heightfield
     public ushort[] SpanMax = new ushort[1024];
     public bool[] SpanWalkable = new bool[1024];
     public int[] SpanNext = new int[1024];
-    public int SpanCount { get; private set; }
+    public int SpanCount => _allocated - _freed;
+    private int _allocated;
+    private int _freed;
     private int _freeList = NoSpan;
 
     public Heightfield(Vector3 min, Vector3 max, float cellSize, float cellHeight)
@@ -41,9 +43,10 @@ public sealed class Heightfield
         {
             var s = _freeList;
             _freeList = SpanNext[s];
+            --_freed;
             return s;
         }
-        if (SpanCount == SpanMin.Length)
+        if (_allocated == SpanMin.Length)
         {
             var size = SpanMin.Length * 2;
             Array.Resize(ref SpanMin, size);
@@ -51,13 +54,14 @@ public sealed class Heightfield
             Array.Resize(ref SpanWalkable, size);
             Array.Resize(ref SpanNext, size);
         }
-        return SpanCount++;
+        return _allocated++;
     }
 
     private void FreeSpan(int s)
     {
         SpanNext[s] = _freeList;
         _freeList = s;
+        ++_freed;
     }
 
     public void AddSpan(int x, int z, int smin, int smax, bool walkable, int mergeThreshold)

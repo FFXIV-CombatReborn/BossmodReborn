@@ -17,8 +17,6 @@ class AttackAsTargeted(BossModule module) : Components.GenericInvincible(module)
             var target = WorldState.Actors.Find(gladiator.TargetID);
             var excludedTarget = WorldState.Actors.Exclude(target);
             return CollectionsMarshal.AsSpan<Actor>([.. excludedTarget]);
-            // TODO original statement
-            //return WorldState.Actors.Exclude(target);
         }
         return [];
     }

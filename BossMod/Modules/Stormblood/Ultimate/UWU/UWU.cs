@@ -9,37 +9,38 @@ sealed class P2Incinerate(BossModule module) : Components.Cleave(module, (uint)A
 sealed class P3RockBuster(BossModule module) : Components.Cleave(module, (uint)AID.RockBuster, new AOEShapeCone(10.55f, 60f.Degrees()), [(uint)OID.Titan]); // TODO: verify angle
 sealed class P3MountainBuster(BossModule module) : Components.Cleave(module, (uint)AID.MountainBuster, new AOEShapeCone(15.55f, 45f.Degrees()), [(uint)OID.Titan]); // TODO: verify angle
 sealed class P3WeightOfTheLand(BossModule module) : Components.SimpleAOEs(module, (uint)AID.WeightOfTheLandAOE, 6f);
-sealed class P3Tumult(BossModule module) : Components.CastCounter(module, (uint)AID.Tumult)
+abstract class Tumult(BossModule module) : Components.RaidwideInstant(module, (uint)AID.Tumult)
 {
-    private DateTime _next;
+    private uint _numHits;
+
+    public void Start(double delay, uint numHits)
+    {
+        Activation = WorldState.FutureTime(delay);
+        _numHits = numHits;
+    }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID == WatchedAction)
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction && NumCasts < _numHits)
         {
-            ++NumCasts;
-            _next = WorldState.FutureTime(1.1d);
-        }
-    }
-
-    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
-    {
-        if (_next != default)
-        {
-            hints.AddPredictedDamage(Raid.WithSlot().Mask(), _next);
+            Activation = WorldState.FutureTime(1.1d);
         }
     }
 }
 
+sealed class P3Tumult(BossModule module) : Tumult(module);
+sealed class P4Tumult(BossModule module) : Tumult(module);
+
 sealed class Raidwides : Components.RaidwideCasts
 {
-    public Raidwides(BossModule module) : base(module, [(uint)AID.AerialBlast, (uint)AID.Hellfire, (uint)AID.EarthenFury, (uint)AID.TankPurge, (uint)AID.Ultima])
+    public Raidwides(BossModule module) : base(module, [(uint)AID.MistralShriek, (uint)AID.AerialBlast, (uint)AID.Hellfire, (uint)AID.Upheaval, (uint)AID.EarthenFury, (uint)AID.TankPurge, (uint)AID.Ultima])
     {
         KeepOnPhaseChange = true;
     }
 }
 sealed class P4Blight(BossModule module) : Components.CastCounter(module, (uint)AID.Blight);
-sealed class P4HomingLasers(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.HomingLasers, 4f);
+sealed class P4HomingLasers(BossModule module) : Components.BaitAwayCast(module, (uint)AID.HomingLasers, 4f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 sealed class P4DiffractiveLaser(BossModule module) : Components.Cleave(module, (uint)AID.DiffractiveLaser, new AOEShapeCone(18f, 45f.Degrees()), [(uint)OID.UltimaWeapon]); // TODO: verify angle
 sealed class P5MistralSongCone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MistralSongCone, new AOEShapeCone(21.7f, 75f.Degrees()));
 sealed class P5EnrageVictims(BossModule module) : Components.CastCounter(module, (uint)AID.EnrageSelectVictim);

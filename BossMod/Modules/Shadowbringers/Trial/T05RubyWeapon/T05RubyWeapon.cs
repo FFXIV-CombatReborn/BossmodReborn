@@ -81,7 +81,7 @@ sealed class SpikeOfFlameLarge(BossModule module) : Components.SimpleAOEs(module
 sealed class SpikeOfFlameSmall(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SpikeOfFlameSmall, 6f);
 sealed class Helicoclaw(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.HelicoclawFirst, (uint)AID.HelicoclawRest], 6f);
 sealed class HomingLasers(BossModule module) : Components.SpreadFromIcon(module, (uint)IconID.HomingLasers, (uint)AID.HomingLasers, 6f, 4.9d);
-sealed class HighPoweredHomingLasers(BossModule module) : Components.StackWithIcon(module, (uint)IconID.HighPoweredHomingLasers, (uint)AID.HighPoweredHomingLasers, 6f, 5.5d, 4, maxCasts: 2);
+sealed class HighPoweredHomingLasers(BossModule module) : Components.StackWithIcon(module, (uint)IconID.HighPoweredHomingLasers, (uint)AID.HighPoweredHomingLasers, 6f, 5.5d, 4);
 sealed class RubyDynamics(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RubyDynamics, new AOEShapeDonut(8.5f, 40f));
 sealed class Bradamante(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Bradamante, new AOEShapeRect(40f, 3f));
 sealed class Liquefaction(BossModule module) : Components.CastHint(module, (uint)AID.Liquefaction, "Quicksand: stand on the cracks!");

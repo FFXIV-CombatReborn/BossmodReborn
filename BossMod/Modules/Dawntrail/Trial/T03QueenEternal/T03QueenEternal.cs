@@ -11,6 +11,14 @@ abstract class RepeatedRaidwide(BossModule module, uint aidStart, uint[] aidHits
 {
     private int _hits;
 
+    public override void Update()
+    {
+        if (Activation != default && Activation.AddSeconds(5d) < WorldState.CurrentTime)
+        {
+            Activation = default;
+        }
+    }
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == aidStart)

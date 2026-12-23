@@ -76,7 +76,6 @@ public sealed class FRUConfig() : ConfigNode()
     [PropertyDisplay("NAUR P4 Akh Morn", depends: nameof(UseNAUR))]
     public NAURAkhMorn NAURAkhMornStrategy = NAURAkhMorn.TankOut;
 
-    // TODO: fixed tethers option
     [PropertyDisplay("P1 Bound of Faith (light party tethers): group assignments & flex priority (lower number flexes)", separator: true)]
     [GroupDetails(["N prio 1", "N prio 2", "N prio 3", "N prio 4", "S prio 1", "S prio 2", "S prio 3", "S prio 4"])]
     [GroupPreset("Supports N, DD S", [0, 1, 2, 3, 4, 5, 6, 7])]

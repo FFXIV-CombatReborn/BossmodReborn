@@ -12,7 +12,7 @@ sealed class P6MortalVow : Components.UniformStackSpread
     public P6MortalVow(BossModule module) : base(module, 5f, 5f, 2, 2, false)
     {
         // prepare for initial application on random DD
-        AddSpreads(Array.FindAll(Raid.WithoutSlot(true, true, true), p => p.Class.IsDD())); // TODO: activation
+        AddSpreads(Array.FindAll(Raid.WithoutSlot(true, true, true), p => p.Class.IsDD()), WorldState.FutureTime(7.2d));
     }
 
     public void ShowNextPass()

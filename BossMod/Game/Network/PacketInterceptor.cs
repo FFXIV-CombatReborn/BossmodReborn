@@ -31,6 +31,7 @@ internal sealed class PacketInterceptor : IDisposable
     public delegate void ClientIPCSentDelegate(uint opcode, Span<byte> payload);
     public event ClientIPCSentDelegate? ClientIPCSent;
 
+    [return: MarshalAs(UnmanagedType.U1)]
     private unsafe delegate bool FetchReceivedPacketDelegate(void* self, ReceivedPacket* outData);
     private readonly HookAddress<FetchReceivedPacketDelegate>? _fetchHook;
 
@@ -81,7 +82,10 @@ internal sealed class PacketInterceptor : IDisposable
             _fetchHook = new(fetchAddress, FetchReceivedPacketDetour, false);
         }
 
-        _sendHook = new("48 89 5C 24 ?? 48 89 74 24 ?? 4C 89 64 24 ?? 55 41 56 41 57 48 8B EC 48 83 EC 70", SendPacketDetour, false);
+        if (Service.SigScanner.TryScanText("48 89 5C 24 ?? 48 89 74 24 ?? 4C 89 64 24 ?? 55 41 56 41 57 48 8B EC 48 83 EC 70", out var sendAddress))
+        {
+            _sendHook = new(sendAddress, SendPacketDetour, false);
+        }
 
         // potentially useful sigs from dalamud:
         // server ipc handler: 40 53 56 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 44 24 ?? 8B F2 --- void(void* self, uint targetId, void* dataPtr)
@@ -95,23 +99,42 @@ internal sealed class PacketInterceptor : IDisposable
 
     private unsafe bool FetchReceivedPacketDetour(void* self, ReceivedPacket* outData)
     {
+        var previous = outData->IPC;
         var res = _fetchHook!.Original(self, outData);
-        if (outData->IPC != null)
+        var ipc = outData->IPC;
+        if (ipc != null && (res || ipc != previous) && ipc->PacketData != null && ipc->PacketSize >= (ulong)sizeof(ServerIPC.IPCHeader))
         {
-            ServerIPCReceived?.Invoke(
-                DateTimeOffset.FromUnixTimeMilliseconds(outData->SendTimestamp).DateTime,
-                outData->IPC->SourceActor,
-                outData->IPC->TargetActor,
-                outData->IPC->PacketData->MessageType,
-                outData->IPC->PacketData->Epoch,
-                new(outData->IPC->PacketData + 1, (int)outData->IPC->PacketSize - sizeof(ServerIPC.IPCHeader)));
+            try
+            {
+                ServerIPCReceived?.Invoke(
+                    DateTimeOffset.FromUnixTimeMilliseconds(outData->SendTimestamp).DateTime,
+                    ipc->SourceActor,
+                    ipc->TargetActor,
+                    ipc->PacketData->MessageType,
+                    ipc->PacketData->Epoch,
+                    new(ipc->PacketData + 1, (int)ipc->PacketSize - sizeof(ServerIPC.IPCHeader)));
+            }
+            catch (Exception ex)
+            {
+                Service.Log($"[NPI] Failed to handle received packet: {ex}");
+            }
         }
         return res;
     }
 
     private unsafe byte SendPacketDetour(void* self, SentIPCHeader* packet, int* a3, byte a4)
     {
-        ClientIPCSent?.Invoke(packet->Opcode, new((byte*)packet + 0x20, (int)packet->PayloadSize - 0x10));
+        if (packet->PayloadSize >= 0x10)
+        {
+            try
+            {
+                ClientIPCSent?.Invoke(packet->Opcode, new((byte*)packet + 0x20, (int)packet->PayloadSize - 0x10));
+            }
+            catch (Exception ex)
+            {
+                Service.Log($"[NPI] Failed to handle sent packet: {ex}");
+            }
+        }
         return _sendHook!.Original(self, packet, a3, a4);
     }
 }

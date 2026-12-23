@@ -230,6 +230,11 @@ class FlagrantFire(BossModule module) : Components.UniformStackSpread(module, 6.
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        if (Active)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), activation, Stacks.Count != 0 ? AIHints.PredictedDamageType.Shared : AIHints.PredictedDamageType.Raidwide);
+        }
+
         addAIHintSafeSpots(slot, actor, assignment, hints);
     }
 

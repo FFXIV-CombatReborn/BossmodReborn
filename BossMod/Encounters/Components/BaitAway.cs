@@ -142,7 +142,7 @@ public class GenericBaitAway(BossModule module, uint aid = default, bool alwaysD
         for (var i = 0; i < PartyState.MaxAllies; ++i)
         {
             var actor = Raid[i];
-            if (actor != null && !actor.IsDead && actor != bait.Target
+            if (actor != null && !actor.IsDead && actor != bait.Target && (AllowPetTargets || actor.Type != ActorType.Pet)
                 && Module.ActorMatchesArenaProjectionLayer(actor, layer, bait.RestrictToArenaProjectionLayer)
                 && bait.Shape.Check(actor.Position, origin, bait.Rotation))
             {
@@ -160,7 +160,7 @@ public class GenericBaitAway(BossModule module, uint aid = default, bool alwaysD
         for (var i = 0; i < len; ++i)
         {
             var actor = actors[i];
-            if (actor != bait.Target
+            if (actor != bait.Target && (AllowPetTargets || actor.Type != ActorType.Pet)
                 && Module.ActorMatchesArenaProjectionLayer(actor, bait.ResolveArenaProjectionLayer(Module), bait.RestrictToArenaProjectionLayer)
                 && bait.Shape.Check(actor.Position, BaitOrigin(ref bait), bait.Rotation))
             {
@@ -521,7 +521,7 @@ public class BaitAwayTethers(BossModule module, AOEShape shape, uint tetherID, u
         var (player, enemy) = DetermineTetherSides(source, tether);
         if (player != null && enemy != null && (EnemyOID == default || enemy.OID == EnemyOID))
         {
-            if (activation == default)
+            if (activation == default || CurrentBaits.Count == 0 && activation.AddSeconds(1d) < WorldState.CurrentTime)
             {
                 activation = WorldState.FutureTime(ActivationDelay); // TODO: not optimal if tethers do not appear at the same time...
             }
@@ -622,7 +622,7 @@ public class BaitAwayIcon(BossModule module, AOEShape shape, uint iconID, uint a
         for (var i = count; i >= 0; --i)
         {
             ref var b = ref CurrentBaits.Ref(i);
-            if (b.Target.IsDead)
+            if (b.Target.IsDead || b.Activation != default && b.Activation.AddSeconds(10d) < WorldState.CurrentTime)
             {
                 CurrentBaits.RemoveAt(i);
             }
@@ -976,6 +976,37 @@ public class GenericBaitProximity(BossModule module, bool alwaysDrawOtherBaits =
 
         return result;
     }
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var baits = CollectionsMarshal.AsSpan(ActiveBaits);
+        var len = baits.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref var b = ref baits[i];
+            if (b.DamageType == AIHints.PredictedDamageType.None || !BaitAppliesToArenaProjectionLayer(actor, b))
+            {
+                continue;
+            }
+
+            BitMask predictedDamage = default;
+            var targets = GetTargets(b);
+            var tarLen = targets.Length;
+            for (var j = 0; j < tarLen; ++j)
+            {
+                var targetSlot = Raid.FindSlot(targets[j].InstanceID);
+                if (targetSlot >= 0)
+                {
+                    predictedDamage.Set(targetSlot);
+                }
+            }
+
+            if (predictedDamage != default)
+            {
+                hints.AddPredictedDamage(predictedDamage, b.Activation, b.DamageType);
+            }
+        }
+    }
+
     public bool IsBaitTarget(ref Bait bait, Actor target)
     {
         var targets = GetTargets(bait);

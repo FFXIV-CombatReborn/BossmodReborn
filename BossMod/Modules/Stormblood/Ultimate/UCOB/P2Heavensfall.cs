@@ -14,12 +14,18 @@ abstract class Heavensfall(BossModule module) : Components.GenericKnockback(modu
             return _oneKnockback;
         }
     }
+
+    public override void AddAIHints(int slot, Actor actor, Assignment assignment, AIHints hints)
+    {
+        hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Activation);
+    }
 }
 
 sealed class P2Heavensfall(BossModule module) : Heavensfall(module)
 {
     public override void AddAIHints(int slot, Actor actor, Assignment assignment, AIHints hints)
     {
+        base.AddAIHints(slot, actor, assignment, hints);
         hints.AddForbiddenZone(new SDPrecisePosition(new WPos(0f, 9f), new(0f, 1f), 0.5f, actor.Position, 0.1f), Activation);
     }
 }
@@ -77,7 +83,7 @@ abstract class MeteorStream(BossModule module) : Components.UniformStackSpread(m
                 if (spreads[i].Target.InstanceID == id)
                 {
                     Spreads.RemoveAt(i);
-                    return;
+                    break;
                 }
             }
             // update activation time for second set
@@ -85,7 +91,7 @@ abstract class MeteorStream(BossModule module) : Components.UniformStackSpread(m
             {
                 spreads = CollectionsMarshal.AsSpan(Spreads);
                 var act = WorldState.FutureTime(3.1d);
-                for (var i = 0; i < 4; ++i)
+                for (var i = 0; i < spreads.Length; ++i)
                 {
                     spreads[i].Activation = act;
                 }
@@ -119,6 +125,7 @@ sealed class P2MeteorStream : MeteorStream
             };
 
             hints.AddForbiddenZone(new SDInvertedCircle(Arena.Center + angle.ToDirection() * dist, 2f), Spreads.Ref(0).Activation);
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), Spreads.Ref(0).Activation);
         }
         else
         {
@@ -127,7 +134,7 @@ sealed class P2MeteorStream : MeteorStream
     }
 }
 
-sealed class P2HeavensfallDalamudDive(BossModule module) : Components.GenericBaitAway(module, (uint)AID.DalamudDive, true, true)
+sealed class P2HeavensfallDalamudDive(BossModule module) : Components.GenericBaitAway(module, (uint)AID.DalamudDive, true, true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
     private readonly Actor? _target = module.WorldState.Actors.Find(module.PrimaryActor.TargetID);
 
@@ -137,7 +144,7 @@ sealed class P2HeavensfallDalamudDive(BossModule module) : Components.GenericBai
     {
         if (_target != null)
         {
-            CurrentBaits.Add(new(_target, _target, _shape));
+            CurrentBaits.Add(new(_target, _target, _shape, WorldState.FutureTime(2.8d)));
         }
     }
 
@@ -157,6 +164,10 @@ sealed class P2HeavensfallDalamudDive(BossModule module) : Components.GenericBai
         if (!isTarget)
         {
             base.AddAIHints(slot, actor, assignment, hints);
+        }
+        else
+        {
+            hints.AddPredictedDamage(BitMask.Build(slot), baits[0].Activation, AIHints.PredictedDamageType.Tankbuster);
         }
 
         // preposition close to nael

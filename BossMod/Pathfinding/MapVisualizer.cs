@@ -1,5 +1,6 @@
 ﻿using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Utility.Raii;
+using System.Diagnostics;
 
 namespace BossMod.Pathfinding;
 
@@ -15,14 +16,6 @@ public sealed class MapVisualizer
     public Map Map;
     public WPos StartPos;
     public float ScreenPixelSize = 12f;
-    public List<(WPos center, float ir, float or, Angle dir, Angle halfWidth)> Sectors = [];
-    public List<(WPos origin, float lenF, float lenB, float halfWidth, Angle dir)> Rects = [];
-    public List<(WPos origin, WPos dest)> Lines = [];
-
-    // Teleporter overlay toggles
-    public bool ShowTeleEntrances = true;
-    public bool ShowTeleShadow = true;
-    public bool ShowTeleConnections = true;
 
     private ThetaStar _pathfind;
     private float _lastExecTime;
@@ -31,9 +24,6 @@ public sealed class MapVisualizer
     {
         Map = map;
         StartPos = startPos;
-        ShowTeleEntrances = MapVizPrefs.ShowTeleEntrances;
-        ShowTeleShadow = MapVizPrefs.ShowTeleShadow;
-        ShowTeleConnections = MapVizPrefs.ShowTeleConnections;
         _pathfind = BuildPathfind();
         ExecTimed(() => _pathfind.Execute());
     }
@@ -135,31 +125,6 @@ public sealed class MapVisualizer
         // path
         DrawPath(dl, tl, hoverNode >= 0 ? hoverNode : _pathfind.BestIndex());
 
-        // shapes
-        foreach (var c in Sectors)
-        {
-            DrawSector(dl, tl, c.center, c.ir, c.or, c.dir, c.halfWidth);
-        }
-
-        foreach (var r in Rects)
-        {
-            var direction = r.dir.ToDirection();
-            var side = r.halfWidth * direction.OrthoR();
-            var front = r.origin + r.lenF * direction;
-            var back = r.origin - r.lenB * direction;
-            dl.AddQuad(
-                tl + Map.WorldToGridFrac(front + side) * ScreenPixelSize,
-                tl + Map.WorldToGridFrac(front - side) * ScreenPixelSize,
-                tl + Map.WorldToGridFrac(back - side) * ScreenPixelSize,
-                tl + Map.WorldToGridFrac(back + side) * ScreenPixelSize,
-                Colors.PathfindingColor3
-            );
-        }
-        foreach (var l in Lines)
-        {
-            dl.AddLine(tl + Map.WorldToGridFrac(l.origin) * ScreenPixelSize, tl + Map.WorldToGridFrac(l.dest) * ScreenPixelSize, Colors.PathfindingColor3);
-        }
-
         // right column
         ImGui.TableNextColumn();
 
@@ -197,9 +162,8 @@ public sealed class MapVisualizer
                     for (var i = 0; i < len; ++i)
                     {
                         ref readonly var e = ref edges[i];
-                        var d = e.DestIndex;
-                        var (dx, dy) = Map.IndexToGrid(d);
-                        ImGui.TextUnformatted($"  → {dx}x{dy}  (Use={edges[i].UseTime:F2}, NB={edges[i].NotBeforeG:F2})");
+                        var (dx, dy) = Map.IndexToGrid(e.DestIndex);
+                        ImGui.TextUnformatted($"  → {dx}x{dy}  (Use={e.UseTime:F2}, NB={e.NotBeforeG:F2})");
                     }
                 }
             }
@@ -209,11 +173,6 @@ public sealed class MapVisualizer
             {
                 var (parentX, parentY) = Map.IndexToGrid(pfNode.ParentIndex);
                 ImGui.TextUnformatted($"PF: g={pfNode.GScore:f3}, h={pfNode.HScore:f3}, g+h={pfNode.FScore:f3}, score={pfNode.Score}, parent={parentX}x{parentY}, index={pfNode.OpenHeapIndex}, leeway={pfNode.PathLeeway}");
-                //if (ImGui.IsMouseClicked(ImGuiMouseButton.Left))
-                //{
-                //    var res = _pathfind.IsLeftBetter(ref _pathfind.NodeByIndex(hoverNode), ref Map.Pixels[hoverNode], ref _pathfind.NodeByIndex(_pathfind.BestIndex), ref Map.Pixels[_pathfind.BestIndex]);
-                //}
-
                 ref var pfParent = ref _pathfind.NodeByIndex(pfNode.ParentIndex);
                 var (grandParentX, grandParentY) = Map.IndexToGrid(pfParent.ParentIndex);
                 var gpGScore = _pathfind.NodeByIndex(pfParent.ParentIndex).GScore;
@@ -331,34 +290,9 @@ public sealed class MapVisualizer
 
     private void ExecTimed(Action action)
     {
-        var now = DateTime.Now;
+        var start = Stopwatch.GetTimestamp();
         action();
-        _lastExecTime = (float)(DateTime.Now - now).TotalSeconds;
-    }
-
-    private void DrawSector(ImDrawListPtr dl, Vector2 tl, WPos center, float ir, float or, Angle dir, Angle halfWidth)
-    {
-        if (halfWidth.Rad <= 0 || or <= 0 || ir >= or)
-        {
-            return;
-        }
-
-        var sCenter = tl + Map.WorldToGridFrac(center) * ScreenPixelSize;
-        if (halfWidth.Rad >= MathF.PI)
-        {
-            dl.AddCircle(sCenter, or / Map.Resolution * ScreenPixelSize, Colors.PathfindingColor3);
-            if (ir > 0)
-            {
-                dl.AddCircle(sCenter, ir / Map.Resolution * ScreenPixelSize, Colors.PathfindingColor3);
-            }
-        }
-        else
-        {
-            var sDir = Angle.HalfPi - dir.Rad;
-            dl.PathArcTo(sCenter, ir / Map.Resolution * ScreenPixelSize, sDir + halfWidth.Rad, sDir - halfWidth.Rad);
-            dl.PathArcTo(sCenter, or / Map.Resolution * ScreenPixelSize, sDir - halfWidth.Rad, sDir + halfWidth.Rad);
-            dl.PathStroke(Colors.PathfindingColor3, ImDrawFlags.Closed, 1f);
-        }
+        _lastExecTime = (float)Stopwatch.GetElapsedTime(start).TotalSeconds;
     }
 
     private void DrawPath(ImDrawListPtr dl, Vector2 tl, int startingIndex)
@@ -467,45 +401,26 @@ public sealed class MapVisualizer
 
         if (MapVizPrefs.ShowTeleEntrances)
         {
-            var idx = 0;
-            for (var y = 0; y < h; ++y)
+            foreach (var idx in Map.TeleEntrances)
             {
-                for (var x = 0; x < w; ++x, ++idx)
-                {
-                    if (!Map.HasTeleEdges(idx))
-                    {
-                        continue;
-                    }
-                    var p0 = tl + new Vector2(x, y) * sp;
-                    dl.AddRect(p0, p0 + new Vector2(sp, sp), Colors.PathfindingColor7, default, ImDrawFlags.None, 2f);
-                }
+                var (x, y) = Map.IndexToGrid(idx);
+                var p0 = tl + new Vector2(x, y) * sp;
+                dl.AddRect(p0, p0 + new Vector2(sp, sp), Colors.PathfindingColor7, default, ImDrawFlags.None, 2f);
             }
         }
 
-        if (MapVizPrefs.ShowTeleConnections && Map.HasTeleporters)
+        if (MapVizPrefs.ShowTeleConnections)
         {
-            var idx = 0;
-            for (var y = 0; y < h; ++y)
+            foreach (var idx in Map.TeleEntrances)
             {
-                for (var x = 0; x < w; ++x, ++idx)
+                var (x, y) = Map.IndexToGrid(idx);
+                var ec = CellCenterScreen(tl, x, y);
+                foreach (ref readonly var e in Map.TeleEdgesForIndex(idx))
                 {
-                    if (!Map.HasTeleEdges(idx))
-                    {
-                        continue;
-                    }
-                    var edges = Map.TeleEdgesForIndex(idx);
-                    var ec = CellCenterScreen(tl, x, y);
-                    var len = edges.Length;
-                    for (var i = 0; i < len; ++i)
-                    {
-                        ref readonly var e = ref edges[i];
-                        var d = e.DestIndex;
-                        var dx = d % w;
-                        var dy = d / w;
-                        var dc = CellCenterScreen(tl, dx, dy);
-                        dl.AddLine(ec, dc, Colors.PathfindingColor5, 2f);
-                        dl.AddCircle(dc, sp * 0.3f, Colors.PathfindingColor6, 12, 2f);
-                    }
+                    var (dx, dy) = Map.IndexToGrid(e.DestIndex);
+                    var dc = CellCenterScreen(tl, dx, dy);
+                    dl.AddLine(ec, dc, Colors.PathfindingColor5, 2f);
+                    dl.AddCircle(dc, sp * 0.3f, Colors.PathfindingColor6, 12, 2f);
                 }
             }
         }
@@ -514,36 +429,22 @@ public sealed class MapVisualizer
     private void CountTele(out int cntShadow, out int cntEntrances, out int cntEdges)
     {
         cntShadow = 0;
-        cntEntrances = 0;
-        cntEdges = 0;
-
-        var idx = 0;
-        var h = Map.Height;
-        var w = Map.Width;
-        for (var y = 0; y < h; ++y)
+        var numCells = Map.Width * Map.Height;
+        for (var i = 0; i < numCells; ++i)
         {
-            for (var x = 0; x < w; ++x, ++idx)
+            if (Map.IsTeleShadow(i))
             {
-                if (Map.IsTeleShadow(idx))
-                {
-                    ++cntShadow;
-                }
+                ++cntShadow;
             }
         }
 
-        idx = 0;
-        for (var y = 0; y < Map.Height; ++y)
+        cntEntrances = Map.TeleEntrances.Length;
+        cntEdges = 0;
+        foreach (var idx in Map.TeleEntrances)
         {
-            for (var x = 0; x < Map.Width; ++x, ++idx)
-            {
-                if (!Map.HasTeleEdges(idx))
-                {
-                    continue;
-                }
-                ++cntEntrances;
-                cntEdges += Map.TeleEdgesForIndex(idx).Length;
-            }
+            cntEdges += Map.TeleEdgesForIndex(idx).Length;
         }
     }
+
     private Vector2 CellCenterScreen(Vector2 tl, int x, int y) => tl + new Vector2(x + 0.5f, y + 0.5f) * ScreenPixelSize;
 }

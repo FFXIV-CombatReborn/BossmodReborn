@@ -123,19 +123,19 @@ sealed class P4FateCalibrationBetaDebuffs(BossModule module) : P4ForcedMarchDebu
     }
 }
 
-sealed class P4FateCalibrationBetaJJump(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true)
+sealed class P4FateCalibrationBetaJJump(BossModule module) : Components.GenericBaitAway(module, centerAtTarget: true, damageType: AIHints.PredictedDamageType.Raidwide)
 {
-    private bool _enabled;
+    private DateTime _activation;
     private readonly List<Actor> _jumpers = [];
 
     private readonly AOEShapeCircle _shape = new(10f);
 
-    public void Show() => _enabled = true;
+    public void Show() => _activation = WorldState.FutureTime(8.1d);
 
     public override void Update()
     {
         CurrentBaits.Clear();
-        if (!_enabled)
+        if (_activation == default)
         {
             return;
         }
@@ -145,7 +145,7 @@ sealed class P4FateCalibrationBetaJJump(BossModule module) : Components.GenericB
             var target = Raid.WithoutSlot(false, true, true).FarthestFrom(source.Position);
             if (target != null)
             {
-                CurrentBaits.Add(new(source, target, _shape));
+                CurrentBaits.Add(new(source, target, _shape, _activation));
             }
         }
     }
@@ -225,18 +225,18 @@ sealed class P4FateCalibrationBetaOpticalSight(BossModule module) : Components.U
 sealed class P4FateCalibrationBetaRadiantSacrament(BossModule module) : Components.GenericAOEs(module)
 {
     private Actor? _caster;
-    private bool _enabled;
+    private DateTime _activation;
 
     private readonly AOEShapeDonut _shape = new(8f, 60f);
 
-    public void Show() => _enabled = true;
+    public void Show() => _activation = WorldState.FutureTime(5d);
 
     private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        if (_enabled && _caster != null)
+        if (_activation != default && _caster != null)
         {
-            _oneAOEInstance[0] = new(_shape, _caster.Position);
+            _oneAOEInstance[0] = new(_shape, _caster.Position, default, _activation);
             return _oneAOEInstance;
         }
         return [];

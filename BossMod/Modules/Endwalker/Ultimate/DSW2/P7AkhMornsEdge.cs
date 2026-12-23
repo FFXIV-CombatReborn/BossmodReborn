@@ -7,7 +7,7 @@ sealed class P7AkhMornsEdge(BossModule module) : Components.GenericTowers(module
     {
         if (spell.Action.ID is (uint)AID.AkhMornsEdgeAOEFirstNormal1 or (uint)AID.AkhMornsEdgeAOEFirstNormal2 or (uint)AID.AkhMornsEdgeAOEFirstTanks)
         {
-            Towers.Add(new(spell.LocXZ, 4f, 1, 6));
+            Towers.Add(new(spell.LocXZ, 4f, 1, 6, activation: Module.CastFinishAt(spell)));
         }
     }
 
@@ -16,6 +16,10 @@ sealed class P7AkhMornsEdge(BossModule module) : Components.GenericTowers(module
         if (spell.Action.ID is (uint)AID.AkhMornsEdgeAOEFirstTanks or (uint)AID.AkhMornsEdgeAOERestTanks)
         {
             ++NumCasts;
+            foreach (ref var t in Towers.AsSpan())
+            {
+                t.Activation = WorldState.FutureTime(NumCasts == 1 ? 2.2d : 1.1d);
+            }
         }
     }
 }

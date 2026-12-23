@@ -6,21 +6,30 @@ sealed class P1ProteanWaveLiquid(BossModule module) : Components.SimpleAOEGroups
 sealed class P1ProteanWaveLiquidInvisFixed(BossModule module) : Components.GenericAOEs(module, (uint)AID.ProteanWaveLiquidInvisBoss)
 {
     private readonly AOEShapeCone cone = new(40f, 15f.Degrees());
+    private DateTime _activation = module.WorldState.FutureTime(2.1d);
 
     private readonly AOEInstance[] _oneAOEInstance = new AOEInstance[1];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
+        _oneAOEInstance[0] = new(cone, Module.PrimaryActor.Position, Module.PrimaryActor.Rotation, _activation);
+        return _oneAOEInstance;
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
         {
-            _oneAOEInstance[0] = new(cone, Module.PrimaryActor.Position, Module.PrimaryActor.Rotation);
-            return _oneAOEInstance;
+            _activation = WorldState.FutureTime(3.1d);
         }
     }
 }
 
 // proteans baited on 4 closest targets
-sealed class P1ProteanWaveLiquidInvisBaited(BossModule module) : Components.GenericBaitAway(module, (uint)AID.ProteanWaveLiquidInvisHelper)
+sealed class P1ProteanWaveLiquidInvisBaited(BossModule module) : Components.GenericBaitAway(module, (uint)AID.ProteanWaveLiquidInvisHelper, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private readonly AOEShapeCone cone = new(40f, 15f.Degrees());
+    private DateTime _activation = module.WorldState.FutureTime(2.1d);
 
     public override void Update()
     {
@@ -29,7 +38,16 @@ sealed class P1ProteanWaveLiquidInvisBaited(BossModule module) : Components.Gene
         Raid.WithoutSlot(false, true, true).SortedByRange(Module.PrimaryActor.Position, sorted);
         for (var i = 0; i < sorted.Count && i < 4; ++i)
         {
-            CurrentBaits.Add(new(Module.PrimaryActor, sorted[i], cone));
+            CurrentBaits.Add(new(Module.PrimaryActor, sorted[i], cone, _activation));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
+        {
+            _activation = WorldState.FutureTime(3.1d);
         }
     }
 }

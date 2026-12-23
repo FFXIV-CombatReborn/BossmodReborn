@@ -30,6 +30,6 @@ public abstract class SimpleBossModule(WorldState ws, Actor primary) : BossModul
 public abstract class OpenWorldFate(WorldState ws, Actor primary) : SimpleBossModule(ws, primary)
 {
     // only activate module when close and deactivate it if player leaves area
-    protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && player.Position.InCircle(Arena.Center, 30f);
-    public override bool CheckReset() => base.CheckReset() || Raid.Player() is not Actor player || !player.Position.InCircle(Arena.Center, 40f);
+    protected override bool CheckPull() => base.CheckPull() && Raid.Player() is Actor player && player.Position.InCircle(PrimaryActor.Position, 30f);
+    public override bool CheckReset() => base.CheckReset() || Raid.Player() is not Actor player || !player.Position.InCircle(PrimaryActor.Position, 40f);
 }

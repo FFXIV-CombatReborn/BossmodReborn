@@ -13,6 +13,7 @@ public sealed class SpatialIndex
     private readonly Edge[] _edges;
     private readonly int _minX, _minY, _gridWidth, _gridHeight;
     private const float InvGridSize = 1f / 5f;
+    public const float Margin = 1f;
 
     public SpatialIndex(Edge[] edges)
     {
@@ -34,10 +35,10 @@ public sealed class SpatialIndex
             var bx = ax + edge.Dx;
             var by = ay + edge.Dy;
 
-            var ex0 = (int)MathF.Floor(Math.Min(ax, bx) * InvGridSize);
-            var ex1 = (int)MathF.Floor(Math.Max(ax, bx) * InvGridSize);
-            var ey0 = (int)MathF.Floor(Math.Min(ay, by) * InvGridSize);
-            var ey1 = (int)MathF.Floor(Math.Max(ay, by) * InvGridSize);
+            var ex0 = (int)MathF.Floor((Math.Min(ax, bx) - Margin) * InvGridSize);
+            var ex1 = (int)MathF.Floor((Math.Max(ax, bx) + Margin) * InvGridSize);
+            var ey0 = (int)MathF.Floor((Math.Min(ay, by) - Margin) * InvGridSize);
+            var ey1 = (int)MathF.Floor((Math.Max(ay, by) + Margin) * InvGridSize);
 
             minX = Math.Min(minX, ex0);
             minY = Math.Min(minY, ey0);
@@ -65,10 +66,10 @@ public sealed class SpatialIndex
             var edgeAy = edge.Ay;
             var edgeAxDx = edgeAx + edge.Dx;
             var edgeAydy = edgeAy + edge.Dy;
-            var minX = Math.Min(edgeAx, edgeAxDx);
-            var maxX = Math.Max(edgeAx, edgeAxDx);
-            var minY = Math.Min(edgeAy, edgeAydy);
-            var maxY = Math.Max(edgeAy, edgeAydy);
+            var minX = Math.Min(edgeAx, edgeAxDx) - Margin;
+            var maxX = Math.Max(edgeAx, edgeAxDx) + Margin;
+            var minY = Math.Min(edgeAy, edgeAydy) - Margin;
+            var maxY = Math.Max(edgeAy, edgeAydy) + Margin;
 
             var x0 = (int)MathF.Floor(minX * InvGridSize) - _minX;
             var x1 = (int)MathF.Floor(maxX * InvGridSize) - _minX;

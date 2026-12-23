@@ -277,7 +277,6 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
             return default;
         }
 
-        // TODO: rethink all this... ai module should set forced target if it wants to switch... figure out positioning and stuff
         // now give class module a chance to improve targeting
         // typically it would switch targets for multidotting, or to hit more targets with AOE
         // in case of ties, it should prefer to return original target - this would prevent useless switches
@@ -404,7 +403,6 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
             return null;
         }
 
-        // TODO: remove this once all rotation modules are fixed
         if (hints.GoalZones.Count == 0 && targeting.Target != null)
         {
             hints.GoalZones.Add(AIHints.GoalSingleTarget(targeting.Target.Actor, targeting.PreferredPosition, targeting.PreferredRange));
