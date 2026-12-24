@@ -81,6 +81,7 @@ public enum SID : uint
     LitFuseLong = 4016, // none->LitFuse, extra=0x2E0
     LitFuseShortBurning = 4017, // none->LitFuse, extra=0x2E1
     LitFuseLongBurning = 4018, // none->LitFuse, extra=0x2E2
+    Doped = 4021, // Boss->Boss, extra=0x0
 }
 
 public enum IconID : uint

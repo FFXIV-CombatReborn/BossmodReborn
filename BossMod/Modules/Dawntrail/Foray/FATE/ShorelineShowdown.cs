@@ -101,7 +101,8 @@ sealed class GlacipotentOrb(BossModule module) : Components.GenericAOEs(module)
     private readonly List<AOEInstance> _aoesBuffer = [];
     private readonly List<Actor> iceOrbs = [];
     private readonly AOEShapeCircle shape = new(12f);
-    private bool active = false;
+    private bool active;
+    private DateTime activation;
 
     public override void OnActorCreated(Actor actor)
     {
@@ -129,6 +130,7 @@ sealed class GlacipotentOrb(BossModule module) : Components.GenericAOEs(module)
         if (spell.Action.ID == (uint)AID.TheRamsVoice)
         {
             active = true;
+            activation = Module.CastFinishAt(spell, 2d);
         }
     }
 
@@ -143,7 +145,7 @@ sealed class GlacipotentOrb(BossModule module) : Components.GenericAOEs(module)
         aoes.Clear();
         foreach (var orb in iceOrbs)
         {
-            aoes.Add(new(shape, orb.Position, orb.Rotation));
+            aoes.Add(new(shape, orb.Position, orb.Rotation, activation));
         }
 
         return CollectionsMarshal.AsSpan(aoes);
@@ -306,7 +308,6 @@ sealed class RegnantChimeraStates : StateMachineBuilder
     public RegnantChimeraStates(BossModule module) : base(module)
     {
         TrivialPhase()
-            .ActivateOnEnter<Breath>()
             .ActivateOnEnter<TheRamsVoice>()
             .ActivateOnEnter<GlacipotentOrb>()
             .ActivateOnEnter<TheDragonsVoice>()

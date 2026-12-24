@@ -32,6 +32,10 @@ sealed class WickedHypercannon(BossModule module) : Components.GenericAOEs(modul
                 _aoe = [];
                 NumCasts = 0;
             }
+            else if (_aoe.Length != 0)
+            {
+                _aoe[0].Activation = WorldState.FutureTime(1.1d);
+            }
         }
     }
 

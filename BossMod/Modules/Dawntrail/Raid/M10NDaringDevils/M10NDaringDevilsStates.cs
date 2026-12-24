@@ -30,7 +30,6 @@ sealed class M10NDaringDevilsStates : StateMachineBuilder
             .ActivateOnEnter<SickSwellKB>()
 
             .ActivateOnEnter<PyrotationStack>()
-            .ActivateOnEnter<PyrotationPuddles>()
             .ActivateOnEnter<XtremeSpectacularRaidwide>()
             .ActivateOnEnter<XtremeSpectacularEdge>()
 

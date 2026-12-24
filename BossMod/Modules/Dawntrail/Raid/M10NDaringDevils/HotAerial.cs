@@ -6,7 +6,7 @@ sealed class HotAerialTowers(BossModule module) : Components.CastTowers(
     (uint)AID.HotAerial2,
     radius: 6f,
     minSoakers: 1,
-    maxSoakers: 1,
+    maxSoakers: 8,
     damageType: AIHints.PredictedDamageType.Raidwide);
 
 // Persistent fire puddles left behind after Red Hot jumps to each tower location.
@@ -19,6 +19,10 @@ sealed class HotAerialFirePuddles(BossModule module) : TrackedVoidzones(module, 
         if (spell.Action.ID == (uint)AID.HotAerial1)
         {
             Predict(spell.TargetXZ, default, WorldState.FutureTime(1.5d));
+        }
+        else if (spell.Action.ID == (uint)AID.Pyrotation1 && WorldState.Actors.Find(spell.MainTargetID) is Actor target)
+        {
+            Predict(target.Position, default, WorldState.CurrentTime);
         }
     }
 }

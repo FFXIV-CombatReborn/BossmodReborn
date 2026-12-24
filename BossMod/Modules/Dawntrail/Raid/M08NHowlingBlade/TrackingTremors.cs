@@ -8,7 +8,7 @@ sealed class TrackingTremors(BossModule module) : Components.UniformStackSpread(
     {
         if (iconID == (uint)IconID.TrackingTremors)
         {
-            AddStack(actor, WorldState.FutureTime(5d));
+            AddStack(actor, WorldState.FutureTime(5.9d));
         }
     }
 
@@ -20,6 +20,10 @@ sealed class TrackingTremors(BossModule module) : Components.UniformStackSpread(
             {
                 Stacks.Clear();
                 numCasts = 0;
+            }
+            else if (Stacks.Count != 0)
+            {
+                Stacks.Ref(0).Activation = WorldState.FutureTime(1.1d);
             }
         }
     }

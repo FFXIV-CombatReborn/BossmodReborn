@@ -104,6 +104,8 @@ sealed class BurningCourtMoatKeepBattlements(BossModule module) : Components.Gen
 
 sealed class EchoesOfAgony(BossModule module) : Components.StackWithIcon(module, (uint)IconID.EchoesOfAgony, (uint)AID.EchoesOfAgonyAOE, 5f, 9.2d, PartyState.MaxAllianceSize, PartyState.MaxAllianceSize)
 {
+    public int ExpectedHits = 5;
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.EchoesOfAgony)
@@ -116,9 +118,13 @@ sealed class EchoesOfAgony(BossModule module) : Components.StackWithIcon(module,
     {
         if (spell.Action.ID == StackAction)
         {
-            if (++NumFinishedStacks >= 5)
+            if (++NumFinishedStacks >= ExpectedHits)
             {
                 Stacks.Clear();
+            }
+            else if (Stacks.Count != 0)
+            {
+                Stacks.Ref(0).Activation = WorldState.FutureTime(1.1d);
             }
         }
     }

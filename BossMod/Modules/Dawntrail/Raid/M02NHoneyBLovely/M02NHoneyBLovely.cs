@@ -6,7 +6,7 @@ sealed class HoneyBeeline(BossModule module) : Components.SimpleAOEGroups(module
 
 sealed class HoneyedBreeze(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeCone(40f, 15f.Degrees()), (uint)IconID.HoneyedBreezeTB, (uint)AID.HoneyedBreeze, 5f, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 
-sealed class HoneyBLive(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.HoneyBLiveVisual, (uint)AID.HoneyBLive, 8.3f);
+sealed class HoneyBLive(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.HoneyBLiveVisual, (uint)AID.HoneyBLive, 6.3d);
 sealed class Heartsore(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.Heartsore, 6f);
 sealed class Heartsick(BossModule module) : Components.StackWithCastTargets(module, (uint)AID.Heartsick, 6f, 4, 4);
 sealed class Loveseeker(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Loveseeker, 10f);

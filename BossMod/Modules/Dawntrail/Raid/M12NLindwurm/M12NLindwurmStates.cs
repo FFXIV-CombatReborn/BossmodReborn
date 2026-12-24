@@ -17,11 +17,11 @@ sealed class M12NLindwurmStates : StateMachineBuilder
             .ActivateOnEnter<SplitScourge>()
             .ActivateOnEnter<VenomousScourge>()
             .ActivateOnEnter<GrandEntrance>()
+            .ActivateOnEnter<BurstingGrotesquerie>()
             .ActivateOnEnter<MindlessFlesh>()
             .ActivateOnEnter<MindlessFleshBig>()
             .ActivateOnEnter<FleshTele>()
             .ActivateOnEnter<CruelCoil>()
-            .ActivateOnEnter<BurstingGrotesquerie>()
             .ActivateOnEnter<SharedGrotesquerie>()
             .ActivateOnEnter<DirectedGrotesquerie>();
     }

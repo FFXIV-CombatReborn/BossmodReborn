@@ -24,7 +24,7 @@ sealed class DominionSlash(BossModule module) : Components.GenericAOEs(module)
             var pos = caster.Position;
             for (var i = AOEs.Count - 1; i >= 0; --i)
             {
-                if (AOEs[i].Origin == pos)
+                if (AOEs[i].Origin.AlmostEqual(pos, 1f))
                 {
                     AOEs.RemoveAt(i);
                 }
