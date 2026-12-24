@@ -74,6 +74,12 @@ public enum AID : uint
     BarbedBurst = 45885, // 4ADE->self, 16.0s cast, range 60 circle
 }
 
+public enum SID : uint
+{
+    BlastBeat = 1957, // none->VampetteFatale, extra=0x25/0x33/0x37
+    Satisfied = 4727, // none->VampFatale, extra=0x1/0x2
+}
+
 public enum IconID : uint
 {
     BrutalRain = 305, // player->self

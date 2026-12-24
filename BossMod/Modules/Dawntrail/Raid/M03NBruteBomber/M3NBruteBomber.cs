@@ -1,6 +1,36 @@
 ﻿namespace BossMod.Dawntrail.Raid.M03NBruteBomber;
 
-sealed class BrutalImpact(BossModule module) : Components.RaidwideCast(module, (uint)AID.BrutalImpactFirst);
+sealed class BrutalImpact(BossModule module) : Components.RaidwideInstant(module, (uint)AID.BrutalImpactRest, 1.1d)
+{
+    private int _remaining;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.BrutalImpactFirst)
+        {
+            _remaining = caster.FindStatus((uint)SID.Doped) != null ? 6 : 4;
+            Activation = Module.CastFinishAt(spell);
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID is (uint)AID.BrutalImpactFirst or (uint)AID.BrutalImpactRest)
+        {
+            ++NumCasts;
+            Activation = --_remaining > 0 ? WorldState.FutureTime(Delay) : default;
+        }
+    }
+
+    public override void Update()
+    {
+        if (Activation != default && Activation.AddSeconds(2d) < WorldState.CurrentTime)
+        {
+            Activation = default;
+        }
+    }
+}
+
 sealed class KnuckleSandwich(BossModule module) : Components.CastSharedTankbuster(module, (uint)AID.KnuckleSandwich, 6f);
 sealed class BrutalLariat(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.BrutalLariat1, (uint)AID.BrutalLariat2], new AOEShapeRect(50f, 17f));
 

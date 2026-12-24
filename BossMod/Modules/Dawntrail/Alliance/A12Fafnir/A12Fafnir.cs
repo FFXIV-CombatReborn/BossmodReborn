@@ -7,7 +7,24 @@ sealed class DarkMatterBlast(BossModule module) : Components.RaidwideCast(module
 
 sealed class HurricaneWingRW(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.HurricaneWingRaidwide, (uint)AID.HurricaneWingRaidwideAOE1, 2.7d, "Raidwide x9")
 {
+    private static readonly double[] delays = [1.9d, 1.4d, 1d, 0.7d, 0.4d, 0.5d, 1.2d, 1.4d];
     public override bool KeepOnPhaseChange => true;
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        var id = spell.Action.ID;
+        var hit = id switch
+        {
+            >= (uint)AID.HurricaneWingRaidwideAOE1 and <= (uint)AID.HurricaneWingRaidwideAOE5 => (int)(id - (uint)AID.HurricaneWingRaidwideAOE1),
+            >= (uint)AID.HurricaneWingRaidwideAOE6 and <= (uint)AID.HurricaneWingRaidwideAOE9 => (int)(id - (uint)AID.HurricaneWingRaidwideAOE6) + 5,
+            _ => -1
+        };
+        if (hit >= 0)
+        {
+            ++NumCasts;
+            Activation = hit < 8 ? WorldState.FutureTime(delays[hit]) : default;
+        }
+    }
 }
 
 sealed class PestilentSphere(BossModule module) : Components.SingleTargetCast(module, (uint)AID.PestilentSphere)
@@ -39,6 +56,16 @@ sealed class WingedTerror(BossModule module) : Components.SimpleAOEs(module, (ui
 sealed class BalefulBreath(BossModule module) : Components.LineStack(module, (uint)IconID.BalefulBreath, (uint)AID.BalefulBreathAOERest, 8.2d, 70f, 3f, PartyState.MaxAllianceSize, PartyState.MaxAllianceSize, 3, false, null)
 {
     public override bool KeepOnPhaseChange => true;
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        var id = spell.Action.ID;
+        if (CurrentBaits.Count != 0 && id is (uint)AID.BalefulBreathAOEFirst or (uint)AID.BalefulBreathAOERest)
+        {
+            CurrentBaits.Ref(0).Activation = WorldState.FutureTime(id == (uint)AID.BalefulBreathAOEFirst ? 2.1d : 1.6d);
+        }
+    }
 }
 
 sealed class SharpSpike(BossModule module) : Components.BaitAwayIcon(module, 4f, (uint)IconID.SharpSpike, (uint)AID.SharpSpikeAOE, 6.2d)

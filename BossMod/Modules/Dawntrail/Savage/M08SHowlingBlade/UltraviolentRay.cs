@@ -76,12 +76,22 @@ sealed class UltraviolentRay(BossModule module) : Components.GenericBaitAway(mod
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        var playerBait = ActiveBaitsOn(actor);
-        if (playerBait.Count != 0)
+        var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+        var len = baits.Length;
+        if (len == 0)
         {
-            var baits = CollectionsMarshal.AsSpan(CurrentBaits);
-            var len = baits.Length;
+            return;
+        }
+        BitMask targets = default;
+        for (var i = 0; i < len; ++i)
+        {
+            targets.Set(Raid.FindSlot(baits[i].Target.InstanceID));
+        }
+        hints.AddPredictedDamage(targets, baits[0].Activation);
+        if (targets[slot])
+        {
             Span<int> playersPerPlatform = stackalloc int[5];
+            playersPerPlatform.Clear();
             var pos = actor.Position;
             var playerPlatform = -1;
             for (var i = 0; i < len; ++i)

@@ -8,7 +8,7 @@ sealed class M08SHowlingBladeStates : StateMachineBuilder
     {
         _module = module;
         SimplePhase(default, Phase1, "P1")
-            .Raw.Update = () => Module.PrimaryActor.IsDestroyed || Module.PrimaryActor.HPMP.CurHP <= 1u;
+            .Raw.Update = () => Module.PrimaryActor.IsDestroyed || Module.PrimaryActor.HPMP.CurHP <= 1u && Module.Enemies((uint)OID.HowlingBladePart).Count != 0;
         SimplePhase(1u, Phase2, "P2")
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
             .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed && (_module.BossP2()?.IsDeadOrDestroyed ?? true);
@@ -40,7 +40,7 @@ sealed class M08SHowlingBladeStates : StateMachineBuilder
 
     private void Phase2(uint id)
     {
-        ActorTargetable(id, _module.BossP2, true, 45.5f, "Boss targetable")
+        ActorTargetable(id, _module.BossP2, true, 40.7f, "Boss targetable")
             .ActivateOnEnter<ArenaChanges>()
             .ActivateOnEnter<Teleporters>()
             .SetHint(StateMachine.StateHint.DowntimeEnd);
@@ -141,7 +141,7 @@ sealed class M08SHowlingBladeStates : StateMachineBuilder
         ComponentCondition<Gust>(id + 0x30u, 0.4f, static comp => comp.NumFinishedSpreads == 4, "Spreads 1 resolve");
         ComponentCondition<BreathOfDecay>(id + 0x40u, 1.5f, static comp => comp.NumCasts == 2, "Line AOE 2");
         ComponentCondition<BreathOfDecay>(id + 0x50u, 2f, static comp => comp.NumCasts == 3, "Line AOE 3");
-        ComponentCondition<Gust>(id + 0x60u, 1.5f, static comp => comp.NumFinishedSpreads == 8, "Spreads 2 resolve")
+        ComponentCondition<Gust>(id + 0x60u, 1.5f, static comp => comp.Spreads.Count == 0, "Spreads 2 resolve")
             .DeactivateOnExit<Gust>();
         ComponentCondition<BreathOfDecay>(id + 0x70u, 0.5f, static comp => comp.NumCasts == 4, "Line AOE 4");
         ComponentCondition<BreathOfDecay>(id + 0x80u, 2f, static comp => comp.NumCasts == 5, "Line AOE 5")

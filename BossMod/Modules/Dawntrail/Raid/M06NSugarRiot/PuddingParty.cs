@@ -24,6 +24,10 @@ sealed class PuddingParty(BossModule module) : Components.UniformStackSpread(mod
                 numCasts = 0;
                 first = false;
             }
+            else if (Stacks.Count != 0)
+            {
+                Stacks.Ref(0).Activation = WorldState.FutureTime(1.1d);
+            }
         }
     }
 }

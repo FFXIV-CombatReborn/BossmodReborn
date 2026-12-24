@@ -7,6 +7,7 @@ sealed class M09NVampFataleStates : StateMachineBuilder
         TrivialPhase()
             .ActivateOnEnter<ArenaChanges>()
             .ActivateOnEnter<KillerVoice>()
+            .ActivateOnEnter<SadisticScreech>()
             .ActivateOnEnter<HalfMoon>()
             .ActivateOnEnter<VampStomp>()
             .ActivateOnEnter<Hardcore>()

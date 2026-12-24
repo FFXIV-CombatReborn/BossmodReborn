@@ -30,8 +30,8 @@ sealed class LariatCombo(BossModule module) : Components.GenericAOEs(module)
         {
             var rotation = spell.Rotation;
             var position = caster.Position;
-            _aoes.Add(new(shape1, position, rotation, Module.CastFinishAt(spell)));
-            _aoes.Add(new(shape2, position, rotation, Module.CastFinishAt(spell, 4.4f)));
+            _aoes.Add(new(shape1, position, rotation, Module.CastFinishAt(spell, 1.2d)));
+            _aoes.Add(new(shape2, position, rotation, Module.CastFinishAt(spell, 5.5d)));
         }
     }
 

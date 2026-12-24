@@ -1,7 +1,42 @@
 namespace BossMod.Dawntrail.Raid.M07NBruteAbombinator;
 
-sealed class BrutalImpactRevengeOfTheVines1NeoBombarianSpecial(BossModule module) : Components.RaidwideCasts(module,
-[(uint)AID.BrutalImpactVisual, (uint)AID.RevengeOfTheVines1, (uint)AID.NeoBombarianSpecial]);
+sealed class RevengeOfTheVines1NeoBombarianSpecial(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.RevengeOfTheVines1, (uint)AID.NeoBombarianSpecial]);
+
+sealed class BrutalImpact(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.BrutalImpactVisual, (uint)AID.BrutalImpact, 0.2d)
+{
+    private int _remaining;
+    private bool _finalArena;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        base.OnCastStarted(caster, spell);
+        if (spell.Action.ID == ActionVisual)
+        {
+            _remaining = _finalArena ? 6 : 3;
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            ++NumCasts;
+            Activation = --_remaining > 0 ? WorldState.FutureTime(1.1d) : default;
+        }
+        else if (spell.Action.ID == (uint)AID.Powerslam)
+        {
+            _finalArena = true;
+        }
+    }
+
+    public override void Update()
+    {
+        if (Activation != default && Activation.AddSeconds(2d) < WorldState.CurrentTime)
+        {
+            Activation = default;
+        }
+    }
+}
 
 sealed class Powerslam(BossModule module) : Components.RaidwideCast(module, (uint)AID.Powerslam);
 sealed class Slaminator(BossModule module) : Components.CastTowers(module, (uint)AID.Slaminator, 8f, 8, 8);
@@ -17,10 +52,11 @@ sealed class Sporesplosion : Components.SimpleAOEs
     }
 }
 
-sealed class Explosion : Components.SimpleAOEs
+sealed class Explosion : Components.ProximityAOEs
 {
-    public Explosion(BossModule module) : base(module, (uint)AID.Explosion, 25f, 2)
+    public Explosion(BossModule module) : base(module, (uint)AID.Explosion, 25f)
     {
+        MaxCasts = 2;
         MaxDangerColor = 1;
     }
 }

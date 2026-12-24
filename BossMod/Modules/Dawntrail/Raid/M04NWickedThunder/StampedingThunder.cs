@@ -18,7 +18,7 @@ sealed class StampedingThunder(BossModule module) : Components.GenericAOEs(modul
         {
             AddAOE(new(105f, 80f));
         }
-        void AddAOE(WPos position) => _aoe = [new(rect, position.Quantized(), caster.Rotation, WorldState.FutureTime(9.4d))];
+        void AddAOE(WPos position) => _aoe = [new(rect, position.Quantized(), caster.Rotation, WorldState.FutureTime(2.3d))];
     }
 
     public override void OnMapEffect(byte index, uint state)

@@ -113,7 +113,8 @@ sealed class A14ShadowLordStates : StateMachineBuilder
 
     private void EchoesOfAgony(uint id, float delay, int numCasts)
     {
-        CastStart(id, AID.EchoesOfAgony, delay);
+        CastStart(id, AID.EchoesOfAgony, delay)
+            .ExecOnEnter<EchoesOfAgony>(comp => comp.ExpectedHits = numCasts);
         CastEnd(id + 1u, 8f);
         ComponentCondition<EchoesOfAgony>(id + 2u, 1.1f, static comp => comp.NumFinishedStacks > 0, "Stack 1");
         ComponentCondition<EchoesOfAgony>(id + 0x10u, numCasts == 7 ? 6.4f : 4.3f, comp => comp.NumFinishedStacks >= numCasts, $"Stack {numCasts}")

@@ -31,7 +31,7 @@ public enum OID : uint
 public enum AID : uint
 {
     AutoAttack = 42222, // Boss->player, no cast, single-target
-    AutoAttackAdd1 = 42225, // WolfOfWind1->player, no cast, single-target
+    AutoAttackAdd1 = 42225, // WolfOfWind2->player, no cast, single-target
     AutoAttackAdd2 = 42226, // WolfOfStone2->player, no cast, single-target
     Teleport = 41871, // Boss->location, no cast, single-target
 
@@ -101,10 +101,10 @@ public enum AID : uint
     TacticalPackStart = 42886, // Boss->self, no cast, single-target
     TacticalPack = 41928, // Boss->self, 3.0s cast, single-target
     TacticalPackVisual = 41929, // Boss->self, no cast, single-target, model state changes to 31
-    HowlingHavocVisual1 = 41947, // WolfOfWind1->self, 5.0s cast, single-target
+    HowlingHavocVisual1 = 41947, // WolfOfWind2->self, 5.0s cast, single-target
     HowlingHavocVisual2 = 41948, // WolfOfStone2->self, 5.0s cast, single-target
     HowlingHavoc = 41949, // Helper->self, 5.0s cast, range 40 circle
-    PackPredation = 41932, // WolfOfWind1/WolfOfStone2->self, 5.0s cast, single-target
+    PackPredation = 41932, // WolfOfWind2/WolfOfStone2->self, 5.0s cast, single-target
     AlphaWind = 41933, // Helper->self, no cast, range 40 90-degree cone
     StalkingWind = 41935, // Helper->self, no cast, range 40 width 6 rect
     AlphaStone = 41954, // Helper->self, no cast, range 40 90-degree cone
@@ -272,7 +272,7 @@ public enum TetherID : uint
     WindsOfDecayBad = 57, // WolfOfWind->player
     WindsOfDecayGood = 1, // WolfOfWind->player
     Stonetether = 335, // player->WolfOfStone2
-    Windtether = 336, // player->WolfOfWind1
+    Windtether = 336, // player->WolfOfWind2
     TwofoldTempest = 84, // BossP2->player
     GreenChains = 317, // player->player
     BlueChains = 318 // player->player

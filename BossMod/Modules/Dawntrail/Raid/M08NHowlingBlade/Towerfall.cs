@@ -22,7 +22,7 @@ sealed class Towerfall(BossModule module) : Components.GenericAOEs(module)
     {
         if (spell.Action.ID == (uint)AID.TerrestrialTitans)
         {
-            _aoes.Add(new(rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, 7f)));
+            _aoes.Add(new(rect, spell.LocXZ, spell.Rotation, Module.CastFinishAt(spell, _aoes.Count < 3 ? 9.6d : 7d)));
         }
     }
 

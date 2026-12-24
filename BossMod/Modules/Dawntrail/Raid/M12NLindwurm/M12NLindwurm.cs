@@ -104,6 +104,7 @@ sealed class MindlessFlesh(BossModule module) : Components.SimpleAOEGroups(modul
 sealed class MindlessFleshBig(BossModule module) : Components.SimpleAOEs(module, (uint)AID.MindlessFleshBig, new AOEShapeRect(30f, 17.5f))
 {
     private readonly MindlessFlesh _lanes = module.FindComponent<MindlessFlesh>()!;
+    private readonly BurstingGrotesquerie _spreads = module.FindComponent<BurstingGrotesquerie>()!;
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
@@ -115,6 +116,7 @@ sealed class MindlessFleshBig(BossModule module) : Components.SimpleAOEs(module,
 
         var aoes = CollectionsMarshal.AsSpan(Casters);
         ref var big = ref aoes[0];
+        big.Risky = _spreads.Spreads.Count == 0;
         if (big.Activation.AddSeconds(-9d) < WorldState.CurrentTime)
         {
             return aoes;

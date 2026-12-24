@@ -7,9 +7,25 @@ sealed class A13ArkAngelsStates : StateMachineBuilder
     public A13ArkAngelsStates(A13ArkAngels module) : base(module)
     {
         _module = module;
-        DeathPhase(default, SinglePhase)
+        SimplePhase(default, Phase1, "P1: Until intermission")
             .ActivateOnEnter<DecisiveBattle>()
             .ActivateOnEnter<ArenaChange>()
+            .ActivateOnEnter<Cloudsplitter>()
+            .ActivateOnEnter<TachiYukikaze>()
+            .ActivateOnEnter<TachiGekko>()
+            .ActivateOnEnter<TachiKasha>()
+            .ActivateOnEnter<ConcertedDissolution>()
+            .ActivateOnEnter<LightsChain>()
+            .ActivateOnEnter<CrossReaver>()
+            .ActivateOnEnter<Meteor>()
+            .ActivateOnEnter<HavokSpiral>()
+            .ActivateOnEnter<SpiralFinish>()
+            .ActivateOnEnter<Dragonfall>()
+            .ActivateOnEnter<Guillotine>()
+            .Raw.Update = () => !Module.PrimaryActor.IsTargetable || _module.BossHM() is { IsTargetable: true };
+        SimplePhase(1u, _ => Phase2(default), "P2: All bosses")
+            .SetHint(StateMachine.PhaseHint.StartWithDowntime)
+            .OnEnter(() => _module.Arena.Bounds = new ArenaBoundsCircle(25f))
             .ActivateOnEnter<Cloudsplitter>()
             .ActivateOnEnter<TachiYukikaze>()
             .ActivateOnEnter<TachiGekko>()
@@ -33,7 +49,7 @@ sealed class A13ArkAngelsStates : StateMachineBuilder
             .Raw.Update = () => AllDeadOrDestroyed(A13ArkAngels.Bosses);
     }
 
-    private void SinglePhase(uint id)
+    private void Phase1(uint id)
     {
         DecisiveBattle(id, 0.2f);
         Cloudsplitter(id + 0x10000u, 4.2f);
@@ -42,12 +58,17 @@ sealed class A13ArkAngelsStates : StateMachineBuilder
         HavocSpiral(id + 0x40000u, 3.2f);
         Dragonfall(id + 0x50000u, 5.6f);
         Guillotine(id + 0x60000u, 2.4f);
+        SimpleState(id + 0x100000u, 2.1f, "Bosses disappear");
+    }
 
-        Intermission(id + 0x100000u, 2.1f);
+    private void Phase2(uint id)
+    {
+        ActorTargetable(id + 0x100001u, _module.BossHM, true, 4.3f, "Bosses appear")
+            .SetHint(StateMachine.StateHint.DowntimeEnd);
         UtsusemiDominionSlash(id + 0x110000u, 3.2f);
         Holy(id + 0x120000u, 4.2f);
         MijinGakure(id + 0x130000u, 7.9f);
-        Rampage(id + 0x140000u, 5.8f);
+        Rampage(id + 0x140000u, 10.5f);
         Guillotine(id + 0x150000u, 6.0f);
         MeikyoShisuiCrossReaverMeteor(id + 0x160000u, 4.4f);
         ArroganceIncarnate(id + 0x170000u, 4.2f);
@@ -140,15 +161,6 @@ sealed class A13ArkAngelsStates : StateMachineBuilder
             .ExecOnExit<Guillotine>(static comp => comp.NumCasts = 0);
     }
 
-    private void Intermission(uint id, float delay)
-    {
-        Targetable(id, false, delay, "Bosses disappear")
-            .DeactivateOnExit<ArenaChange>()
-            .DeactivateOnExit<DecisiveBattle>();
-        ActorTargetable(id + 1u, _module.BossHM, true, 4.3f, "Bosses appear")
-            .SetHint(StateMachine.StateHint.DowntimeEnd);
-    }
-
     private void UtsusemiDominionSlash(uint id, float delay)
     {
         ActorCast(id, _module.BossHM, AID.Utsusemi, delay, 3);
@@ -172,7 +184,7 @@ sealed class A13ArkAngelsStates : StateMachineBuilder
     private void MijinGakure(uint id, float delay)
     {
         ActorTargetable(id, _module.BossEV, false, delay, "Shield");
-        ActorCast(id + 0x10u, _module.BossHM, AID.MijinGakure, 1f, 30f, true, "Interrupt", true);
+        ActorCast(id + 0x10u, _module.BossHM, AID.MijinGakure, 1f, 13.5f, true, "Interrupt");
     }
 
     private void Rampage(uint id, float delay)

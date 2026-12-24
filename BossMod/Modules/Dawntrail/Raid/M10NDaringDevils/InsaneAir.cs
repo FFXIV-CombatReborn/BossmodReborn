@@ -14,100 +14,34 @@ static class InsaneAirData
 
 // Dynamic tracking cones during Insane Air: origin = closest surfboard marker, aim = marked player (updates every frame).
 
-sealed class InsaneAirSnaps(BossModule module) : Components.GenericAOEs(module)
+sealed class InsaneAirSnaps(BossModule module) : Components.GenericBaitAway(module, damageType: AIHints.PredictedDamageType.Raidwide)
 {
-    private struct Pair(ulong o, ulong t, uint icon)
-    {
-        public ulong OriginID = o;
-        public ulong TargetID = t;
-        public uint Icon = icon; // 651 (blue) or 665 (red)
-    }
-
-    private readonly List<Pair> _pairs = [];
-    private readonly List<AOEInstance> _active = [];
-
-    private const uint IconBlue = 651;
-    private const uint IconRed = 665;
-
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
-    {
-        _active.Clear();
-
-        foreach (var p in _pairs)
-        {
-            var origin = WorldState.Actors.Find(p.OriginID);
-            var target = WorldState.Actors.Find(p.TargetID);
-            if (origin == null || target == null)
-            {
-                continue;
-            }
-
-            var rot = Angle.FromDirection(target.Position - origin.Position);
-            var color = (p.Icon == IconRed) ? Colors.AOE : Colors.AOE;
-
-            _active.Add(new(InsaneAirData.SnapCone, origin.Position, rot, WorldState.CurrentTime, color, true, origin.InstanceID));
-        }
-
-        return CollectionsMarshal.AsSpan(_active);
-    }
-
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
-        if (iconID is not IconBlue and not IconRed)
+        if (iconID is (uint)IconID._Gen_Icon_m0982trg_d0c or (uint)IconID._Gen_Icon_m0982trg_f0c && actor.OID == (uint)OID._Gen_ && WorldState.Actors.Find(targetID) is Actor target)
         {
-            return;
+            CurrentBaits.Add(new(actor, target, InsaneAirData.SnapCone, WorldState.FutureTime(2.4d)));
         }
-
-        if (actor.OID != (uint)OID._Gen_)
-        {
-            return;
-        }
-
-        var target = WorldState.Actors.Find(targetID);
-        if (target == null)
-        {
-            return;
-        }
-
-        // Optional (but good): enforce the expected snake status mapping
-        if (iconID == IconBlue && target.FindStatus((uint)SID.Watersnaking) == null)
-        {
-            return;
-        }
-
-        if (iconID == IconRed && target.FindStatus((uint)SID.Firesnaking) == null)
-        {
-            return;
-        }
-
-        _pairs.Add(new(actor.InstanceID, targetID, iconID));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        // When the snaps resolve, clear that color’s current pairs
-        if (spell.Action.ID == (uint)AID.PlungingSnap1)      // water cone resolves
+        switch (spell.Action.ID)
         {
-            RemoveIcon(IconBlue);
-        }
-        else if (spell.Action.ID == (uint)AID.BlastingSnap1) // fire cone resolves
-        {
-            RemoveIcon(IconRed);
-        }
-        else if (spell.Action.ID is (uint)AID.DiversDare or (uint)AID.DiversDare1)
-        {
-            _pairs.Clear();
-        }
-    }
-
-    private void RemoveIcon(uint icon)
-    {
-        for (var i = _pairs.Count - 1; i >= 0; --i)
-        {
-            if (_pairs[i].Icon == icon)
-            {
-                _pairs.RemoveAt(i);
-            }
+            case (uint)AID.PlungingSnap1:
+            case (uint)AID.BlastingSnap1:
+                for (var i = CurrentBaits.Count - 1; i >= 0; --i)
+                {
+                    if (CurrentBaits[i].Source.Position.AlmostEqual(caster.Position, 1f))
+                    {
+                        CurrentBaits.RemoveAt(i);
+                    }
+                }
+                break;
+            case (uint)AID.DiversDare:
+            case (uint)AID.DiversDare1:
+                CurrentBaits.Clear();
+                break;
         }
     }
 }

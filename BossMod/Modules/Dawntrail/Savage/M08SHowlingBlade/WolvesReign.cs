@@ -69,7 +69,7 @@ sealed class WolvesReignConeCircle(BossModule module) : Components.GenericAOEs(m
 
     private List<WPos> SafeSpots(int slot, Actor actor)
     {
-        if (jumpLoc == default && _config.ReignHints == M08SHowlingBladeConfig.ReignStrategy.Disabled)
+        if (jumpLoc == default || _config.ReignHints == M08SHowlingBladeConfig.ReignStrategy.Disabled)
         {
             return [];
         }
@@ -127,7 +127,12 @@ sealed class WolvesReignConeCircle(BossModule module) : Components.GenericAOEs(m
 
             if (strategy == M08SHowlingBladeConfig.ReignStrategy.Inverse)
             {
-                lp = lp == 1 ? 2 : 1;
+                lp = lp switch
+                {
+                    1 => 2,
+                    2 => 1,
+                    _ => 0
+                };
             }
 
             return lp;

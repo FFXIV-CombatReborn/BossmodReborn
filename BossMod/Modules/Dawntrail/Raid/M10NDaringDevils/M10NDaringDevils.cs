@@ -56,24 +56,24 @@ sealed class SickSwellKB(BossModule module) : Components.SimpleKnockbacks(
             return;
         }
 
-        var square = (ArenaBoundsSquare)Arena.Bounds;
+        var halfWidth = ((ArenaBoundsSquare)Arena.Bounds).HalfWidth - 1f;
 
         var center = Arena.Center;
-        var dir = 15f * c.Direction.ToDirection(); // includes distance, not normalized
+        var dir = 10f * c.Direction.ToDirection(); // includes distance, not normalized
 
         var origins = BuildDangerCircleOrigins(slot, actor, act);
 
         if (origins.Length > 0)
         {
             hints.AddForbiddenZone(
-                new SDKnockbackInAABBSquareFixedDirectionPlusAOECircles(center, dir, square.HalfWidth, origins, DangerRadius, origins.Length),
+                new SDKnockbackInAABBSquareFixedDirectionPlusAOECircles(center, dir, halfWidth, origins, DangerRadius, origins.Length),
                 act);
         }
         else
         {
             // Still forbid getting knocked out of bounds even if no circles are active.
             hints.AddForbiddenZone(
-                new SDKnockbackInAABBSquareFixedDirection(center, dir, square.HalfWidth),
+                new SDKnockbackInAABBSquareFixedDirection(center, dir, halfWidth),
                 act);
         }
     }
@@ -83,7 +83,6 @@ sealed class SickSwellKB(BossModule module) : Components.SimpleKnockbacks(
         var res = new List<WPos>(32);
 
         AddCircleOriginsFrom(Module.FindComponent<HotAerialFirePuddles>(), slot, actor, act, res);
-        AddCircleOriginsFrom(Module.FindComponent<PyrotationPuddles>(), slot, actor, act, res);
         AddCircleOriginsFrom(Module.FindComponent<AlleyOopInfernoPuddles>(), slot, actor, act, res);
 
         return res.Count > 0 ? [.. res] : [];
@@ -118,49 +117,6 @@ sealed class SickSwellKB(BossModule module) : Components.SimpleKnockbacks(
 // Pyrotation stack marker (helper->players, no cast, range 6 circle).
 sealed class PyrotationStack(BossModule module) : Components.StackWithIcon(module, (uint)IconID.FireStack, (uint)AID.Pyrotation1, 6f, 5d, 8, 8);
 
-// Persistent puddles created when Pyrotation resolves; cleared by Divers' Dare.
-sealed class PyrotationPuddles(BossModule module) : Components.GenericAOEs(module)
-{
-    private readonly List<AOEInstance> _puddles = [];
-    private static readonly AOEShapeCircle Shape = new(6f);
-
-    private Actor? _stackTarget; // icon-marked player (659)
-
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
-        => CollectionsMarshal.AsSpan(_puddles);
-
-    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
-    {
-        if (iconID == (uint)IconID.FireStack) // 659
-        {
-            _stackTarget = actor;
-        }
-    }
-
-    public override void OnEventCast(Actor caster, ActorCastEvent spell)
-    {
-        switch (spell.Action.ID)
-        {
-            case (uint)AID.Pyrotation1:
-                {
-                    var t = _stackTarget;
-                    if (t != null)
-                    {
-                        _puddles.Add(new(Shape, t.Position, default, WorldState.CurrentTime, Colors.AOE, true));
-                    }
-
-                    _stackTarget = null; // consume
-                    break;
-                }
-
-            case (uint)AID.DiversDare:
-            case (uint)AID.DiversDare1:
-                _puddles.Clear();
-                _stackTarget = null;
-                break;
-        }
-    }
-}
 sealed class SteamBurst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SteamBurst, 9f);
 // Xtreme Spectacular “no cast” hits (these appear as event casts).
 // Xtreme Spectacular edge - Proximity AOE so set it to 18 to mark the last safe spot in the 40-width rect.

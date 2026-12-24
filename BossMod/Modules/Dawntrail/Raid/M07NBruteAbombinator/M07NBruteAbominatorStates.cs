@@ -6,7 +6,8 @@ class M07NBruteAbombinatorStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<ArenaChanges>()
-            .ActivateOnEnter<BrutalImpactRevengeOfTheVines1NeoBombarianSpecial>()
+            .ActivateOnEnter<RevengeOfTheVines1NeoBombarianSpecial>()
+            .ActivateOnEnter<BrutalImpact>()
             .ActivateOnEnter<Stoneringer>()
             .ActivateOnEnter<BrutishSwingCircle2>()
             .ActivateOnEnter<BrutishSwingDonut>()
