@@ -16,7 +16,7 @@ public enum AID : uint
     DarkWave = 736, // Boss->self, no cast, range 6+R circle
     EvilEye = 750, // Boss->self, 3.0s cast, range 100+R 120-degree cone
     HellSlash = 341, // Platinal->player, no cast, single-target
-    MiasmaBreath = 735, // Boss->self, no cast, range 8+R ?-degree cone
+    MiasmaBreath = 735, // Boss->self, no cast, range 8+R 120-degree cone
     SoulDouse = 746, // Platinal->self, no cast, ???
     Stone = 970, // RottingEye->player, 1.0s cast, single-target
     ChaosBreath = 751, // Boss->self, no cast, range 12+R ?-degree cone

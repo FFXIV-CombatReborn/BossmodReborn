@@ -27,6 +27,10 @@ sealed class AsuranFists(BossModule module) : Components.GenericTowers(module)
             {
                 Towers.Clear();
             }
+            else if (Towers.Count != 0)
+            {
+                Towers.Ref(0).Activation = WorldState.FutureTime(1.2d);
+            }
         }
     }
 }

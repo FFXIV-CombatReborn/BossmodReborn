@@ -175,6 +175,7 @@ public class StandardChasingAOEs(BossModule module, AOEShape shape, uint actionF
     public readonly double ActivationDelay = activationDelay;
     public readonly bool ResetTargets = resetTargets;
     public readonly List<Actor> Targets = [];
+    private readonly List<(WPos Position, DateTime Activation, DateTime Expiration)> _pendingStarts = [];
     public BitMask TargetsMask; // to keep track of the icon before mechanic starts for handling custom forbidden zones
     public DateTime Activation;
 
@@ -189,6 +190,77 @@ public class StandardChasingAOEs(BossModule module, AOEShape shape, uint actionF
                 Chasers.RemoveAt(i);
             }
         }
+
+        if (_pendingStarts.Count != 0)
+        {
+            AssignPendingStarts();
+        }
+    }
+
+    private void AssignPendingStarts()
+    {
+        var now = WorldState.CurrentTime;
+        for (var i = _pendingStarts.Count - 1; i >= 0; --i)
+        {
+            if (_pendingStarts[i].Expiration < now)
+            {
+                _pendingStarts.RemoveAt(i);
+            }
+        }
+
+        while (_pendingStarts.Count != 0)
+        {
+            Actor? target = null;
+            var start = -1;
+            var minDistance = float.MaxValue;
+            for (var i = 0; i < _pendingStarts.Count; ++i)
+            {
+                var candidate = FindClosestTarget(_pendingStarts[i].Position, out var distanceSq);
+                if (candidate != null && distanceSq < minDistance)
+                {
+                    minDistance = distanceSq;
+                    target = candidate;
+                    start = i;
+                }
+            }
+            if (target == null)
+            {
+                return;
+            }
+            var (position, activation, _) = _pendingStarts[start];
+            _pendingStarts.RemoveAt(start);
+            StartChaser(target, position, activation);
+        }
+    }
+
+    private Actor? FindClosestTarget(WPos position, out float minDistanceSq)
+    {
+        Actor? target = null;
+        minDistanceSq = float.MaxValue;
+
+        var count = Targets.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var t = Targets[i];
+            if (!ArenaProjectionLayerParticipantApplies(t, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
+            {
+                continue;
+            }
+            var distanceSq = (t.Position - position).LengthSq();
+            if (distanceSq < minDistanceSq)
+            {
+                minDistanceSq = distanceSq;
+                target = t;
+            }
+        }
+        return target;
+    }
+
+    private void StartChaser(Actor target, WPos position, DateTime activation)
+    {
+        Targets.Remove(target);
+        TargetsMask.Clear(Raid.FindSlot(target.InstanceID));
+        Chasers.Add(new(Shape, target, position, 0, MaxCasts, activation, SecondsBetweenActivations, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer)); // initial cast does not move anywhere
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
@@ -209,29 +281,14 @@ public class StandardChasingAOEs(BossModule module, AOEShape shape, uint actionF
         if (spell.Action.ID == ActionFirst)
         {
             var pos = spell.LocXZ;
-            Actor? target = null;
-            var minDistance = float.MaxValue;
-
-            var count = Targets.Count;
-            for (var i = 0; i < count; ++i)
+            var activation = Module.CastFinishAt(spell);
+            if (FindClosestTarget(pos, out _) is Actor target)
             {
-                var t = Targets[i];
-                if (!ArenaProjectionLayerParticipantApplies(t, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
-                {
-                    continue;
-                }
-                var distanceSq = (t.Position - pos).LengthSq();
-                if (distanceSq < minDistance)
-                {
-                    minDistance = distanceSq;
-                    target = t;
-                }
+                StartChaser(target, pos, activation);
             }
-            if (target != null)
+            else if (Icon != default)
             {
-                Targets.Remove(target);
-                TargetsMask.Clear(Raid.FindSlot(target.InstanceID));
-                Chasers.Add(new(Shape, target, pos, 0, MaxCasts, Module.CastFinishAt(spell), SecondsBetweenActivations, arenaProjectionLayer: ArenaProjectionLayer, restrictToArenaProjectionLayer: RestrictToArenaProjectionLayer)); // initial cast does not move anywhere
+                _pendingStarts.Add((pos, activation, WorldState.FutureTime(1d)));
             }
         }
     }

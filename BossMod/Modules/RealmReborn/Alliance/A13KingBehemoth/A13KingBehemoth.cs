@@ -25,16 +25,19 @@ class EclipticMeteor(BossModule module) : Components.CastLineOfSightAOE(module, 
 
         var actors = _actorsBuffer;
         actors.Clear();
+        var boss = Module.PrimaryActor;
         for (var i = 0; i < count; ++i)
         {
             var b = boulders[i];
-            if (!b.IsDead)
+            if (!b.IsDead && !b.Position.InCircle(boss.Position, boss.HitboxRadius))
             {
                 actors.Add(b);
             }
         }
         return CollectionsMarshal.AsSpan(actors);
     }
+
+    protected override float BlockerRadius(Actor blocker) => 1.8f;
 }
 class SelfDestruct(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SelfDestruct, 8.4f);
 sealed class Trounce(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Trounce, new AOEShapeCone(108.7f, 30f.Degrees()));

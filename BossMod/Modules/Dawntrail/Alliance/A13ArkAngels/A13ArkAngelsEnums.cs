@@ -55,9 +55,9 @@ public enum AID : uint
     SpiralFinishAOE = 41069, // Helper->self, 11.5s cast, range 100 circle, knockback 16
     Dragonfall = 41086, // BossGK->self, 9.0s cast, single-target, visual (party stacks)
     DragonfallAOE = 41087, // BossGK->players, no cast, range 6 circle stack
-    Guillotine = 41063, // BossTT->self, 10.5s cast, range 40 270-degree cone
-    GuillotineAOE = 41064, // Helper->self, no cast, range 40 270-degree cone, hits 1-3
-    GuillotineAOELast = 41065, // Helper->self, no cast, range 40 270-degree cone, hit 4
+    Guillotine = 41063, // BossTT->self, 10.5s cast, range 40 240-degree cone
+    GuillotineAOE = 41064, // Helper->self, no cast, range 40 240-degree cone, hits 1-3
+    GuillotineAOELast = 41065, // Helper->self, no cast, range 40 240-degree cone, hit 4
 
     Utsusemi = 41088, // BossHM->self, 3.0s cast, single-target, visual (create clones to be kited)
     MightyStrikesClones = 41089, // CloneHM/BossHM->self, 5.0s cast, single-target, gain mighty strikes buff
@@ -98,7 +98,10 @@ public enum IconID : uint
     Cloudsplitter = 464, // player->self
     RotateCW = 167, // BossMR->self
     RotateCCW = 168, // BossMR->self
-    ArroganceIncarnate = 305 // player->self
+    ArroganceIncarnate = 305, // player->self
+    Dragonfall1 = 557, // player->self
+    Dragonfall2 = 566, // player->self
+    Dragonfall3 = 567 // player->self
 }
 
 public enum TetherID : uint

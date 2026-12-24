@@ -123,7 +123,8 @@ sealed class A11PrisheStates : StateMachineBuilder
     {
         CastStart(id, AID.CrystallineThorns, delay);
         CastEnd(id + 1u, 4f);
-        ComponentCondition<ArenaChanges>(id + 2u, 1.1f, static comp => comp.NumCasts > 0, "Spikes");
+        ComponentCondition<ArenaChanges>(id + 2u, 1.1f, static comp => comp.NumCasts > 0, "Spikes")
+            .ExecOnExit<ArenaChanges>(static comp => comp.NumCasts = 0);
         CastMulti(id + 0x10u, [AID.AuroralUppercut1, AID.AuroralUppercut2, AID.AuroralUppercut3], 3.1f, 11.4f);
         ComponentCondition<AuroralUppercut>(id + 0x12u, 4.6f, static comp => comp.NumCasts > 0, "Knockback")
             .ExecOnExit<AuroralUppercut>(static comp => comp.NumCasts = 0);
@@ -167,7 +168,8 @@ sealed class A11PrisheStates : StateMachineBuilder
         ComponentCondition<Explosion>(id + 0x10u, 7.8f, static comp => comp.NumCasts > 0, "Explosions start");
         CastStart(id + 0x20u, AID.CrystallineThorns, 1.6f);
         CastEnd(id + 0x21u, 4f);
-        ComponentCondition<ArenaChanges>(id + 0x22u, 1.1f, static comp => comp.NumCasts > 0, "Spikes");
+        ComponentCondition<ArenaChanges>(id + 0x22u, 1.1f, static comp => comp.NumCasts > 0, "Spikes")
+            .ExecOnExit<ArenaChanges>(static comp => comp.NumCasts = 0);
         CastStartMulti(id + 0x30u, [AID.AuroralUppercut1, AID.AuroralUppercut2, AID.AuroralUppercut3], 3.1f);
         ComponentCondition<Explosion>(id + 0x31u, 2.2f, static comp => comp.NumCasts >= 41, "Explosions end")
             .ExecOnExit<Explosion>(static comp => comp.NumCasts = 0);
@@ -201,7 +203,8 @@ sealed class A11PrisheStates : StateMachineBuilder
         ComponentCondition<BanishStorm>(id + 0x10u, 2.7f, static comp => comp.Lines.Count != 0);
         CastStart(id + 0x20u, AID.CrystallineThorns, 1.7f);
         CastEnd(id + 0x21u, 4f);
-        ComponentCondition<ArenaChanges>(id + 0x22u, 1.1f, static comp => comp.NumCasts > 0, "Spikes");
+        ComponentCondition<ArenaChanges>(id + 0x22u, 1.1f, static comp => comp.NumCasts > 0, "Spikes")
+            .ExecOnExit<ArenaChanges>(static comp => comp.NumCasts = 0);
         ComponentCondition<BanishStorm>(id + 0x30u, 2.4f, static comp => comp.NumCasts > 0, "Exaflares start");
         CastMulti(id + 0x40u, [AID.AuroralUppercut1, AID.AuroralUppercut2, AID.AuroralUppercut3], 0.7f, 11.4f)
             .ExecOnExit<AuroralUppercut>(static comp => comp.NumCasts = 0);

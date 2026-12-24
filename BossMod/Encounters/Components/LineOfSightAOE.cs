@@ -155,6 +155,7 @@ public abstract class CastLineOfSightAOE : GenericLineOfSightAOE
     protected CastLineOfSightAOE(BossModule module, uint aid, float maxRange, bool blockersImpassable = false, bool rect = false, bool safeInsideHitbox = true, int? arenaProjectionLayer = null, bool? restrictToArenaProjectionLayer = false) : base(module, aid, maxRange, blockersImpassable, rect, safeInsideHitbox, arenaProjectionLayer, restrictToArenaProjectionLayer) => Refresh();
 
     public abstract ReadOnlySpan<Actor> BlockerActors();
+    protected virtual float BlockerRadius(Actor blocker) => blocker.HitboxRadius;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -204,7 +205,7 @@ public abstract class CastLineOfSightAOE : GenericLineOfSightAOE
             ref readonly var b = ref blockers[i];
             if (ArenaProjectionLayerParticipantApplies(b, ArenaProjectionLayer, RestrictToArenaProjectionLayer))
             {
-                blockerData.Add((b.Position, b.HitboxRadius));
+                blockerData.Add((b.Position, BlockerRadius(b)));
             }
         }
         Modify(position, blockerData, Module.CastFinishAt(caster?.CastInfo));

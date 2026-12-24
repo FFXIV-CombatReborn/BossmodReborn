@@ -8,8 +8,43 @@ sealed class Dragonfall(BossModule module) : Components.UniformStackSpread(modul
     {
         if (tether.ID == (uint)TetherID.Dragonfall)
         {
-            AddStack(source, WorldState.FutureTime(9.5d));
+            SetStack(source, 9.3d);
         }
+    }
+
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
+    {
+        var delay = iconID switch
+        {
+            (uint)IconID.Dragonfall1 => 9.3d,
+            (uint)IconID.Dragonfall2 => 11.6d,
+            (uint)IconID.Dragonfall3 => 13.9d,
+            _ => default
+        };
+        if (delay != default)
+        {
+            SetStack(actor, delay);
+        }
+    }
+
+    private void SetStack(Actor target, double delay)
+    {
+        var activation = WorldState.FutureTime(delay);
+        var stacks = CollectionsMarshal.AsSpan(Stacks);
+        var len = stacks.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref var stack = ref stacks[i];
+            if (stack.Target == target)
+            {
+                if (stack.Activation < activation)
+                {
+                    stack.Activation = activation;
+                }
+                return;
+            }
+        }
+        AddStack(target, activation);
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)

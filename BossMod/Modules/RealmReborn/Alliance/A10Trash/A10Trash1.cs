@@ -20,12 +20,12 @@ public enum AID : uint
     Aero = 969, // WindHomunculus->player, 1.0s cast, single-target
     Stone = 970, // EarthHomunculus->player, 1.0s cast, single-target
     Water = 971, // WaterHomunculus->player, 1.0s cast, single-target
-    RottenBreath = 1790, // 11y 90° cone
+    RottenBreath = 1790, // Valefor->self, 1.0s cast, range 6+R 120-degree cone
     TheLook = 1791, // Valefor->self, no cast, range 6+R ?-degree cone
     TailDrive = 1792 // 35y 90° cone
 }
 
-sealed class RottenBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RottenBreath, new AOEShapeCone(11f, 45f.Degrees()));
+sealed class RottenBreath(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RottenBreath, new AOEShapeCone(11f, 60f.Degrees()));
 sealed class TailDrive(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailDrive, new AOEShapeCone(35f, 45f.Degrees()));
 sealed class TheLook(BossModule module) : Components.Cleave(module, (uint)AID.TheLook, new AOEShapeCone(11f, 60f.Degrees()), [(uint)OID.Valefor]);
 
