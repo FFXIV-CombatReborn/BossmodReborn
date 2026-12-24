@@ -11,7 +11,22 @@ sealed class Raidwides(BossModule module) : Components.RaidwideCasts(module, [(u
 (uint)AID.CurseOfDarknessAOE, (uint)AID.LoomingChaosAOE, (uint)AID.FloodOfDarkness2]);
 sealed class LoomingChaos(BossModule module) : Components.CastCounter(module, (uint)AID.LoomingChaosAOE);
 sealed class Phaser(BossModule module) : Components.SimpleAOEGroupsByTimewindow(module, [(uint)AID.Phaser], new AOEShapeCone(23f, 30f.Degrees()));
-sealed class FeintParticleBeam(BossModule module) : Components.StandardChasingAOEs(module, 3f, (uint)AID.FeintParticleBeamAOEFirst, (uint)AID.FeintParticleBeamAOERest, 2.1f, 0.4d, 18, icon: (uint)IconID.FeintParticleBeam);
+sealed class FeintParticleBeam(BossModule module) : Components.StandardChasingAOEs(module, 3f, (uint)AID.FeintParticleBeamAOEFirst, (uint)AID.FeintParticleBeamAOERest, 2.1f, 0.4d, 18, icon: (uint)IconID.FeintParticleBeam)
+{
+    public override void Update()
+    {
+        var count = Chasers.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var chaser = Chasers[i];
+            if ((chaser.Target.IsDead || chaser.Target.IsDestroyed) && Raid.WithoutSlot().ClosestTo(chaser.PrevPos) is Actor target)
+            {
+                chaser.Target = target;
+            }
+        }
+        base.Update();
+    }
+}
 
 // TODO: tankswap hints component for phase1
 // TODO: phase 2 teleport zones?

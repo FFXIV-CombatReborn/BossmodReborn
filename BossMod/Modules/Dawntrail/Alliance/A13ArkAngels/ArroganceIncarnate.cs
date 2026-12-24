@@ -20,4 +20,12 @@ sealed class ArroganceIncarnate(BossModule module) : Components.StackWithIcon(mo
             }
         }
     }
+
+    public override void OnActorDeath(Actor actor)
+    {
+        if (actor.OID == (uint)OID.BossEV)
+        {
+            Stacks.Clear();
+        }
+    }
 }
