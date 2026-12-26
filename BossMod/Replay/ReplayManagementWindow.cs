@@ -238,7 +238,7 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
             listener.Dispose();
         _listeners.Clear();
         UpdateAutomatic();
-        if (_config.ImportantDutyAlert && _duty.Missing && !IsRecording())
+        if (_config.ImportantDutyAlert && _duty is { Missing: true, Excluded: false } && !IsRecording())
         {
             _startLinkPayload ??= Service.ChatGui.AddChatLinkHandler(0u, (id, str) =>
             {
@@ -429,7 +429,7 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
             Service.Log($"Failed to finish recording: {ex}");
             return;
         }
-        if (notify && _config.ImportantDutyAlert && session.Duty.ForFate(summary.Fate).Missing && !summary.Mixed)
+        if (notify && _config.ImportantDutyAlert && session.Duty.ForFate(summary.Fate) is { Missing: true, Excluded: false } && !summary.Mixed)
         {
             _uploadLinkPayload ??= Service.ChatGui.AddChatLinkHandler(1u, (id, str) =>
             {
@@ -523,7 +523,7 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
         {
             return null;
         }
-        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var info in BossModuleRegistry.OrderedModules)
         {
             if (info.GroupID != cfcId || info.GroupType is BossModuleInfo.GroupType.None or BossModuleInfo.GroupType.ForayFATE or BossModuleInfo.GroupType.Quest
                 or BossModuleInfo.GroupType.Fate or BossModuleInfo.GroupType.Hunt or BossModuleInfo.GroupType.GoldSaucer)

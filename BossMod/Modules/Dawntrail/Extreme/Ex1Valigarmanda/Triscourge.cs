@@ -40,10 +40,10 @@ sealed class FireScourgeOfFire(BossModule module) : Components.UniformStackSprea
             var id = spell.MainTargetID;
             for (var i = 0; i < count; ++i)
             {
+                Stacks.Ref(i).Activation = WorldState.FutureTime(3.1d);
                 if (Stacks[i].Target.InstanceID == id)
                 {
                     --_remainingCasts[i];
-                    break;
                 }
             }
         }

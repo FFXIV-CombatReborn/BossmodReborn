@@ -5,7 +5,8 @@ sealed class M09SVampFataleStates : StateMachineBuilder
     public M09SVampFataleStates(M09SVampFatale module) : base(module)
     {
         DeathPhase(default, SinglePhase)
-            .ActivateOnEnter<ArenaChanges>();
+            .ActivateOnEnter<ArenaChanges>()
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)
@@ -55,7 +56,7 @@ sealed class M09SVampFataleStates : StateMachineBuilder
         // tp to middle 30.6s
         // stack icon appears 41.6s, same time as last 5 vampettes finish
         // activate BrutalRain component at same time as Bombyre?
-        CastStart(id, AID.VampStomp, delay)
+        CastStart(id, AID._Ability_VampStomp, delay)
             .ActivateOnEnter<VampStomp>()
             .ActivateOnEnter<BombpyreRing>()
             .ActivateOnEnter<BlastBeat>()
@@ -258,6 +259,7 @@ sealed class M09SVampFataleStates : StateMachineBuilder
             .ActivateOnEnter<CharnelCells>()
             .ActivateOnExit<UltrasonicSpreadTank>()
             .ActivateOnExit<UltrasonicSpreadRest>()
+            .ActivateOnExit<UltrasonicSpreadDPS>()
             .ActivateOnExit<UltrasonicAmp>()
             .DeactivateOnExit<PulpingPulse>();
 
@@ -272,6 +274,7 @@ sealed class M09SVampFataleStates : StateMachineBuilder
             .DeactivateOnExit<CharnelCells>()
             .DeactivateOnExit<UltrasonicSpreadTank>()
             .DeactivateOnExit<UltrasonicSpreadRest>()
+            .DeactivateOnExit<UltrasonicSpreadDPS>()
             .DeactivateOnExit<UltrasonicAmp>();
 
         // spawns 2 vampettes 440.106 to use later for sanguince scratch

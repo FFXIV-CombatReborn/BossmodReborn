@@ -51,7 +51,7 @@ sealed class SmiteOfGloom(BossModule module) : Components.GenericStackSpread(mod
             var party = Raid.WithoutSlot(true, false, false);
             var len = party.Length;
             Spreads.Capacity = 8;
-            var act = WorldState.FutureTime(7.1d);
+            var act = WorldState.FutureTime(12.1d);
             for (var i = 0; i < len; ++i)
             {
                 Spreads.Add(new(party[i], 10f, act));

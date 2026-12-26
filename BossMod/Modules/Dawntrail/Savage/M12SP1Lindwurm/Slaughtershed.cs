@@ -1,224 +1,144 @@
 namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
-sealed class FourthWallFusion1(BossModule module) : Components.StackWithIcon(module, (uint)IconID.FourthWallFusion1_Icon, (uint)AID.FourthWallFusion1, 6f, 5d, 4, 4);
-sealed class FourthWallFusion2(BossModule module) : Components.StackWithIcon(module, (uint)IconID.FourthWallFusion2_Icon, (uint)AID.FourthWallFusion2, 6f, 5d, 6, 6);
-sealed class VisceralBurst(BossModule module) : Components.SpreadFromIcon(module, (uint)IconID.VisceralBurst_Icon, (uint)AID.VisceralBurst, 6f, 5d);
-sealed class DramaticLysis(BossModule module) : Components.SpreadFromIcon(module, (uint)IconID.DramaticLysis_Icon, (uint)AID.DramaticLysis4, 6f, 5d);
-sealed class Slaughtershed(BossModule module) : Components.RaidwideCast(module, (uint)AID.Slaughtershed2);
-sealed class SerpentineScourge(BossModule module) : Components.GenericAOEs(module)
+sealed class SlaughtershedStackSpread(BossModule module) : Components.IconStackSpread(module, (uint)IconID.SlaughtershedStack, (uint)IconID.SlaughtershedSpread, (uint)AID.SlaughtershedStack, (uint)AID.SlaughtershedSpread, 6f, 6f, 5.1d, 4, 4)
 {
-    private static readonly AOEShapeRect Shape = new(30f, 10f);
+    public BitMask SpreadTargets;
 
-    private static readonly WPos West = new(90f, 85f);
-    private static readonly WPos East = new(110f, 85f);
-
-    private const float FirstDelay = 15f;
-    private const float SecondDelay = 17f;
-
-    private const float Preview = 8f; // how early to show
-    private string? _hintText;
-
-    private readonly List<AOEInstance> _aoes = [with(4)];
-
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
-        if (_aoes.Count == 0)
+        base.OnEventIcon(actor, iconID, targetID);
+        if (iconID == SpreadIcon)
         {
-            return [];
+            SpreadTargets.Set(Raid.FindSlot(actor.InstanceID));
         }
-
-        var now = WorldState.CurrentTime;
-
-        var span = CollectionsMarshal.AsSpan(_aoes);
-
-        var bestIndex = -1;
-        var bestTime = double.MaxValue;
-
-        for (var i = 0; i < span.Length; ++i)
+        var stacks = CollectionsMarshal.AsSpan(Stacks);
+        var len = stacks.Length;
+        for (var i = 0; i < len; ++i)
         {
-            var dt = (span[i].Activation - now).TotalSeconds;
-
-            // ignore far-future AOEs
-            if (dt > Preview)
-            {
-                continue;
-            }
-
-            if (dt < bestTime)
-            {
-                bestTime = dt;
-                bestIndex = i;
-            }
+            stacks[i].ForbiddenPlayers = SpreadTargets;
         }
+    }
+}
 
-        return bestIndex >= 0 ? span.Slice(bestIndex, 1) : [];
+sealed class SerpentineScourge(BossModule module) : Components.GenericAOEs(module, (uint)AID.SerpentineScourge)
+{
+    private static readonly AOEShapeRect _rect = new(30f, 10f);
+    private readonly List<AOEInstance> _aoes = [with(2)];
+    private string _order = "";
+    public bool Draw;
+
+    public WPos? NextOrigin => _aoes.Count != 0 ? _aoes[0].Origin : null;
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => Draw && _aoes.Count != 0 ? CollectionsMarshal.AsSpan(_aoes)[..1] : [];
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (_aoes.Count != 0)
+        {
+            hints.Add(_order);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        WPos first, second;
-
         switch (spell.Action.ID)
         {
-            case (uint)AID.SerpentineScourge_WestEast:
-                first = West;
-                second = East;
-                _hintText = "Next: Cleave West -> East";
+            case (uint)AID.SerpentineScourgeWestEast:
+                AddCleaves(90f, 110f, "Cleaves: west -> east");
                 break;
-
-            case (uint)AID.SerpentineScourge_EastWest:
-                first = East;
-                second = West;
-                _hintText = "Next: Cleave East -> West";
+            case (uint)AID.SerpentineScourgeEastWest:
+                AddCleaves(110f, 90f, "Cleaves: east -> west");
                 break;
-
-            case (uint)AID.SerpentineScourge2:
-                if (_aoes.Count > 0)
+            case (uint)AID.SerpentineScourge:
+                ++NumCasts;
+                if (_aoes.Count != 0)
                 {
                     _aoes.RemoveAt(0);
                 }
-
-                _hintText = null;
-                return;
-
-            default:
-                return;
+                break;
         }
-
-        var now = WorldState.CurrentTime;
-
-        _aoes.Add(new(Shape, first, default, now.AddSeconds(FirstDelay)));
-        _aoes.Add(new(Shape, second, default, now.AddSeconds(SecondDelay)));
     }
-    public override void AddHints(int slot, Actor actor, TextHints hints)
+
+    private void AddCleaves(float first, float second, string order)
     {
-        if (_hintText != null)
-        {
-            hints.Add(_hintText);
-        }
+        _order = order;
+        _aoes.Clear();
+        _aoes.Add(new(_rect, new(first, 85f), default, WorldState.FutureTime(13.6d)));
+        _aoes.Add(new(_rect, new(second, 85f), default, WorldState.FutureTime(18.2d)));
     }
 }
 
-sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(module)
+sealed class RaptorKnuckles(BossModule module) : Components.GenericKnockback(module, (uint)AID.RaptorKnuckles)
 {
-    private static readonly WPos West = new(82f, 89f);
-    private static readonly WPos East = new(118f, 89f);
-    private static readonly WPos SafeWest = new(84f, 89f);
-    private static readonly WPos SafeEast = new(116f, 89f);
-
-    private const float SafeRadius = 2f;
-
     private const float Distance = 30f;
-    private const float FirstDelay = 15f;
-    private const float SecondDelay = 17f;
-    private const float Preview = 8f; // how early to show
-    private string? _hintText;
+    private readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
+    private readonly List<Knockback> _knockbacks = [with(2)];
+    private string _order = "";
+    public bool Draw;
 
-    private readonly List<Knockback> _kbs = [with(4)];
+    public WPos? NextOrigin => _knockbacks.Count != 0 ? _knockbacks[0].Origin : null;
 
-    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
+    public static WPos StandSpot(WPos origin) => origin + (origin.X < 100f ? new WDir(3.1f, 1.1f) : new WDir(-3.1f, 1.1f));
+
+    public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => Draw && _knockbacks.Count != 0 ? CollectionsMarshal.AsSpan(_knockbacks)[..1] : [];
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        if (_kbs.Count == 0)
+        if (_knockbacks.Count != 0)
         {
-            return [];
+            hints.Add(_order);
         }
+    }
 
-        var now = WorldState.CurrentTime;
-        var span = CollectionsMarshal.AsSpan(_kbs);
-
-        var bestIndex = -1;
-        var bestTime = double.MaxValue;
-
-        for (var i = 0; i < span.Length; ++i)
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!Draw || _knockbacks.Count == 0)
         {
-            var dt = (span[i].Activation - now).TotalSeconds;
-
-            if (dt > Preview)
-            {
-                continue;
-            }
-
-            if (dt < bestTime)
-            {
-                bestTime = dt;
-                bestIndex = i;
-            }
+            return;
         }
+        ref var kb = ref _knockbacks.Ref(0);
+        if (!IsImmune(slot, kb.Activation))
+        {
+            hints.AddForbiddenZone(new SDKnockbackInAABBRectAwayFromOrigin(Arena.Center, kb.Origin, Distance, 19f, 14f), kb.Activation);
+        }
+    }
 
-        return bestIndex >= 0 ? span.Slice(bestIndex, 1) : [];
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+        if (Draw && !_config.UseWTFDIG && NextOrigin is { } origin)
+        {
+            Arena.ZoneCircleOutline(StandSpot(origin), 1f, Colors.Safe);
+        }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        WPos first, second;
-
         switch (spell.Action.ID)
         {
-            // Ordering events (boss)
-            case (uint)AID.RaptorKnuckles_WestEast:
-                first = West;
-                second = East;
-                _hintText = "Next: Knockback West -> East";
+            case (uint)AID.RaptorKnucklesWestEast:
+                AddKnockbacks(82f, 118f, "Knockbacks: west -> east");
                 break;
-
-            case (uint)AID.RaptorKnuckles_EastWest:
-                first = East;
-                second = West;
-                _hintText = "Next: Knockback East -> West";
+            case (uint)AID.RaptorKnucklesEastWest:
+                AddKnockbacks(118f, 82f, "Knockbacks: east -> west");
                 break;
-
-            // Actual knockback execution (helper)
-            case (uint)AID.RaptorKnuckles2:
-                if (_kbs.Count > 0)
-                {
-                    _kbs.RemoveAt(0);
-                }
-
+            case (uint)AID.RaptorKnuckles:
                 ++NumCasts;
-                _hintText = null;
-                return;
-
-            default:
-                return;
-        }
-
-        var now = WorldState.CurrentTime;
-
-        _kbs.Add(new(first, Distance, now.AddSeconds(FirstDelay)));
-        _kbs.Add(new(second, Distance, now.AddSeconds(SecondDelay)));
-    }
-    public override void AddHints(int slot, Actor actor, TextHints hints)
-    {
-        if (_hintText != null)
-        {
-            hints.Add(_hintText);
+                if (_knockbacks.Count != 0)
+                {
+                    _knockbacks.RemoveAt(0);
+                }
+                break;
         }
     }
-    public override void DrawArenaForeground(int pcSlot, Actor pc)
+
+    private void AddKnockbacks(float first, float second, string order)
     {
-        // we want to add hints but not override the knockback line drawings
-        base.DrawArenaForeground(pcSlot, pc);
-
-        if (_kbs.Count == 0)
-        {
-            return;
-        }
-
-        var now = WorldState.CurrentTime;
-        var span = CollectionsMarshal.AsSpan(_kbs);
-
-        var dt = (span[0].Activation - now).TotalSeconds;
-
-        if (dt > Preview)
-        {
-            return;
-        }
-
-        ref var kb = ref span[0];
-
-        // Determine side by origin X
-        var safe = kb.Origin.X < Module.Center.X ? SafeWest : SafeEast;
-
-        Arena.ZoneCircleOutline(safe, SafeRadius, Colors.Safe);
+        _order = order;
+        _knockbacks.Clear();
+        _knockbacks.Add(new(new(first, 89f), Distance, WorldState.FutureTime(13.4d)));
+        _knockbacks.Add(new(new(second, 89f), Distance, WorldState.FutureTime(18d)));
     }
 }
+
+sealed class ArmCounter(BossModule module) : Components.CastCounterMulti(module, [(uint)AID.SerpentineScourge, (uint)AID.RaptorKnuckles]);

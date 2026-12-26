@@ -3,17 +3,17 @@ namespace BossMod.Dawntrail.Savage.M08SHowlingBlade;
 sealed class MoonbeamsBite(BossModule module) : Components.GenericAOEs(module)
 {
     private static readonly AOEShapeRect rect = new(40f, 10f);
-    private readonly List<AOEInstance> _aoes = [with(4)];
+    public readonly List<AOEInstance> AOEs = [with(4)];
     private readonly List<Actor> casters = [with(4)];
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
-        var count = _aoes.Count;
+        var count = AOEs.Count;
         if (count == 0)
         {
             return [];
         }
-        var aoes = CollectionsMarshal.AsSpan(_aoes);
+        var aoes = CollectionsMarshal.AsSpan(AOEs);
         var max = count > 2 ? 2 : count;
         if (count > 1)
         {
@@ -40,7 +40,7 @@ sealed class MoonbeamsBite(BossModule module) : Components.GenericAOEs(module)
             if (c.LastFrameMovementVec4 == default) // depending on server ticks or latency the actor can still be moving and/or rotate when the model state changes
             {
                 var rot = c.Rotation;
-                _aoes.Add(new(rect, (c.Position + (c.ModelState.ModelState == 7 ? 1f : -1f) * 10f * (rot + 90f.Degrees()).ToDirection()).Quantized(), rot, WorldState.FutureTime(11.1d + 1d * _aoes.Count), actorID: c.InstanceID));
+                AOEs.Add(new(rect, (c.Position + (c.ModelState.ModelState == 7 ? 1f : -1f) * 10f * (rot + 90f.Degrees()).ToDirection()).Quantized(), rot, WorldState.FutureTime(11.1d + 1d * AOEs.Count), actorID: c.InstanceID));
                 casters.RemoveAt(i);
             }
         }
@@ -51,8 +51,8 @@ sealed class MoonbeamsBite(BossModule module) : Components.GenericAOEs(module)
         // ensure pixel perfectness (even though the prediction should have less than 0.001y error)
         if (spell.Action.ID is (uint)AID.MoonbeamsBite1 or (uint)AID.MoonbeamsBite2)
         {
-            var count = _aoes.Count;
-            var aoes = CollectionsMarshal.AsSpan(_aoes);
+            var count = AOEs.Count;
+            var aoes = CollectionsMarshal.AsSpan(AOEs);
             var id = caster.InstanceID;
             for (var i = 0; i < count; ++i)
             {
@@ -73,9 +73,9 @@ sealed class MoonbeamsBite(BossModule module) : Components.GenericAOEs(module)
         if (spell.Action.ID is (uint)AID.MoonbeamsBite1 or (uint)AID.MoonbeamsBite2)
         {
             ++NumCasts;
-            if (_aoes.Count != 0)
+            if (AOEs.Count != 0)
             {
-                _aoes.RemoveAt(0);
+                AOEs.RemoveAt(0);
             }
         }
     }

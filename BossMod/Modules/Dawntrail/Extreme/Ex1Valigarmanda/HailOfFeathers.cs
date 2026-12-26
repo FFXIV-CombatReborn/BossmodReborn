@@ -7,6 +7,15 @@ sealed class HailOfFeathers : Components.SimpleAOEGroups
     {
         MaxDangerColor = 1;
     }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (Casters.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), Casters.Ref(0).Activation);
+        }
+    }
 }
 
 sealed class FeatherOfRuin(BossModule module) : Components.Adds(module, (uint)OID.FeatherOfRuin);

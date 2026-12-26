@@ -11,7 +11,7 @@ sealed class AetherlettingCone : Components.SimpleAOEs
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
-        if (!_config.EnableStaticAetherlettingPuddle)
+        if (!_config.EnableStaticAetherlettingPuddle && !_config.UseWTFDIG)
         {
             base.AddAIHints(slot, actor, assignment, hints);
             return;

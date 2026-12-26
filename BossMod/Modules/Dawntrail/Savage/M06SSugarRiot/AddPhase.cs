@@ -9,7 +9,7 @@ sealed class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.M
     public int CountFeatherRay;
     public int CountJabberwock;
     public int CountGimmeCat;
-    private int phase = 1;
+    public int Phase = 1;
 
     private static readonly M06SSugarRiotConfig _config = Service.Config.Get<M06SSugarRiotConfig>();
     private static readonly WPos featherRayNW = new(90f, 95f), featherRayNE = new(110f, 95f), featherRaySW = new(90f, 105f), featherRaySE = new(110f, 105f);
@@ -33,21 +33,21 @@ sealed class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.M
             switch (e)
             {
                 case 0: priorities[0] = prio; break; // Boss
-                case 1 when phase == 1: priorities[1] = prio; break; // Mu P1
-                case 2 when phase <= 2: priorities[2] = prio; break; // Yan P1
-                case 3 when phase <= 2: priorities[3] = prio; break; // Gimme Cat P1
-                case 4 when phase is >= 2 and not 4: priorities[1] = prio; break; // Mu P2
+                case 1 when Phase == 1: priorities[1] = prio; break; // Mu P1
+                case 2 when Phase <= 2: priorities[2] = prio; break; // Yan P1
+                case 3 when Phase <= 2: priorities[3] = prio; break; // Gimme Cat P1
+                case 4 when Phase is >= 2 and not 4: priorities[1] = prio; break; // Mu P2
                 case 5: priorities[4] = prio; break; // FeatherRay NW
                 case 6: priorities[5] = prio; break; // FeatherRay NE
-                case 7 when phase == 3: priorities[2] = prio; break; // Yan P3
-                case 8 when phase == 3: priorities[3] = prio; break; // Gimme Cat P3
-                case 9 when phase == 3: priorities[6] = prio; break; // Jabberwock P3
+                case 7 when Phase == 3: priorities[2] = prio; break; // Yan P3
+                case 8 when Phase == 3: priorities[3] = prio; break; // Gimme Cat P3
+                case 9 when Phase == 3: priorities[6] = prio; break; // Jabberwock P3
                 case 10: priorities[7] = prio; break; // FeatherRay SW
                 case 11: priorities[8] = prio; break; // FeatherRay SE
-                case 12 when phase == 4: priorities[1] = prio; break; // Mu P4
-                case 13 when phase == 4: priorities[3] = prio; break; // Gimme Cat P4
-                case 14 when phase == 4: priorities[6] = prio; break; // Jabberwock P4
-                case 15 when phase == 4: priorities[2] = prio; break; // Yan P4
+                case 12 when Phase == 4: priorities[1] = prio; break; // Mu P4
+                case 13 when Phase == 4: priorities[3] = prio; break; // Gimme Cat P4
+                case 14 when Phase == 4: priorities[6] = prio; break; // Jabberwock P4
+                case 15 when Phase == 4: priorities[2] = prio; break; // Yan P4
             }
         }
 
@@ -102,12 +102,12 @@ sealed class Adds(BossModule module) : Components.AddsMulti(module, [(uint)OID.M
                     break;
             }
             var total = CountMu + CountYan + CountJabberwock + CountFeatherRay + CountGimmeCat;
-            phase = total switch
+            Phase = total switch
             {
                 8 => 2,
                 11 => 3,
                 18 => 4,
-                _ => phase
+                _ => Phase
             };
         }
     }

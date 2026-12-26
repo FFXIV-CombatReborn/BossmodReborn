@@ -8,6 +8,24 @@ sealed class SingleDoubleStyle1(BossModule module) : Components.GenericAOEs(modu
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(AOEs);
 
+    private static bool BeforeDash(Actor actor) => actor.FindStatus((uint)SID.Wingmark) != null;
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!BeforeDash(actor))
+        {
+            base.AddHints(slot, actor, hints);
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!BeforeDash(actor))
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+        }
+    }
+
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
     {
         if (tether.ID is (uint)TetherID.ActivateMechanicDoubleStyle1 or (uint)TetherID.ActivateMechanicDoubleStyle2)

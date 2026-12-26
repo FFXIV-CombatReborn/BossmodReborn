@@ -87,7 +87,7 @@ sealed class UltraviolentRay(BossModule module) : Components.GenericBaitAway(mod
         {
             targets.Set(Raid.FindSlot(baits[i].Target.InstanceID));
         }
-        hints.AddPredictedDamage(targets, baits[0].Activation);
+        hints.AddPredictedDamage(Raid.WithSlot().Mask(), baits[0].Activation);
         if (targets[slot])
         {
             Span<int> playersPerPlatform = stackalloc int[5];

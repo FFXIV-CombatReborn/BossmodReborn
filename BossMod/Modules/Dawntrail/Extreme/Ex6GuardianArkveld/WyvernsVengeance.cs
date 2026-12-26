@@ -49,7 +49,7 @@ sealed class WyvernsRadianceCrackedCrystal(BossModule module) : Components.Gener
     {
         if (!aoesAdded && iconID == (uint)IconID.WyvernsWeal)
         {
-            AddAOEs(WorldState.FutureTime(8.1d));
+            AddAOEs(WorldState.FutureTime(10.1d));
         }
     }
 

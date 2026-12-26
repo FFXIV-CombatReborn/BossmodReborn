@@ -26,6 +26,7 @@ sealed class TwofoldTempestVoidzone(BossModule module) : Components.GenericAOEs(
 
 sealed class TwofoldTempestTetherAOE(BossModule module) : Components.InterceptTetherAOE(module, (uint)AID.TwofoldTempestCircle, (uint)TetherID.TwofoldTempest, 6f)
 {
+    private readonly M08SHowlingBladeConfig _config = Service.Config.Get<M08SHowlingBladeConfig>();
     private BitMask vulnerability;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -68,7 +69,18 @@ sealed class TwofoldTempestTetherAOE(BossModule module) : Components.InterceptTe
         var target = Tethers[0].Player;
         if (Activation != default)
         {
-            hints.AddPredictedDamage(new BitMask().WithBit(Raid.FindSlot(target.InstanceID)), Activation);
+            BitMask hit = default;
+            var party = Raid.WithSlot(false, true, true);
+            var len = party.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                ref readonly var p = ref party[i];
+                if (p.Item2.Position.InCircle(target.Position, Radius))
+                {
+                    hit.Set(p.Item1);
+                }
+            }
+            hints.AddPredictedDamage(hit, Activation);
         }
         if (target == actor)
         {
@@ -77,7 +89,7 @@ sealed class TwofoldTempestTetherAOE(BossModule module) : Components.InterceptTe
                 hints.AddForbiddenZone(new SDCircle(new(100f, 100f), 23.5f), Activation);
             }
         }
-        else
+        else if (!_config.UseWTFDIG || vulnerability[slot])
         {
             base.AddAIHints(slot, actor, assignment, hints);
         }

@@ -2,8 +2,11 @@ namespace BossMod.Dawntrail.Extreme.Ex6GuardianArkveld;
 
 sealed class GuardianResonanceTowers(BossModule module) : Components.GenericTowers(module)
 {
+    private readonly Ex6GuardianArkveldConfig _config = Service.Config.Get<Ex6GuardianArkveldConfig>();
     private BitMask forbidden = GetTanks(module);
     private bool aoesStarted, aoesEnded;
+    private int _waves;
+    private DateTime _waveEnd;
 
     private static BitMask GetTanks(BossModule module)
     {
@@ -21,11 +24,40 @@ sealed class GuardianResonanceTowers(BossModule module) : Components.GenericTowe
         return forbidden;
     }
 
+    private BitMask SpareHealers()
+    {
+        var party = Raid.WithSlot(false, true, true);
+        var len = party.Length;
+        BitMask healers = default;
+        var damageDealers = 0;
+        for (var i = 0; i < len; ++i)
+        {
+            ref var p = ref party[i];
+            if (p.Item2.Role == Role.Healer)
+            {
+                healers.Set(p.Item1);
+            }
+            else if (p.Item2.Role is Role.Melee or Role.Ranged)
+            {
+                ++damageDealers;
+            }
+        }
+        return damageDealers >= 4 ? healers : default;
+    }
+
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Towers.Count != 0)
         {
             hints.Add("Bait 3 AOEs before going into the towers!");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!_config.UseWTFDIG || _waves >= 2)
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
         }
     }
 
@@ -46,6 +78,11 @@ sealed class GuardianResonanceTowers(BossModule module) : Components.GenericTowe
         }
         else if (id == (uint)AID.GuardianResonanceAOE)
         {
+            if (WorldState.CurrentTime > _waveEnd)
+            {
+                ++_waves;
+                _waveEnd = WorldState.FutureTime(1d);
+            }
             if (!aoesStarted)
             {
                 aoesStarted = true;
@@ -61,10 +98,11 @@ sealed class GuardianResonanceTowers(BossModule module) : Components.GenericTowe
             {
                 var towers = CollectionsMarshal.AsSpan(Towers);
                 var len = towers.Length;
+                var small = _config.UseWTFDIG ? forbidden | SpareHealers() : forbidden;
                 for (var i = 0; i < len; ++i)
                 {
                     ref var t = ref towers[i];
-                    t.ForbiddenSoakers = t.ActorID == 2ul ? forbidden : ~forbidden;
+                    t.ForbiddenSoakers = t.ActorID == 2ul ? small : ~forbidden;
                 }
                 aoesEnded = true;
             }

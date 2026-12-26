@@ -223,12 +223,43 @@ sealed class Rush(BossModule module) : Components.GenericBaitAway(module)
 
 sealed class IceDart(BossModule module) : Components.BaitAwayTethers(module, 16f, (uint)TetherID.IceDart, (uint)AID.IceDart)
 {
+    private readonly Ex3QueenEternalConfig _config = Service.Config.Get<Ex3QueenEternalConfig>();
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!_config.UseWTFDIG)
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+            return;
+        }
+
+        var taker = NumCasts < 2 ? Role.Melee : Role.Tank;
+        BitMask targets = default;
+        var count = CurrentBaits.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            ref var bait = ref CurrentBaits.Ref(i);
+            targets.Set(Raid.FindSlot(bait.Target.InstanceID));
+            if (bait.Target != actor && bait.Target.Role == taker)
+            {
+                hints.AddForbiddenZone(new SDCircle(bait.Target.Position, 16f), bait.Activation);
+            }
+        }
+        if (targets != default)
+        {
+            hints.AddPredictedDamage(targets, CurrentBaits.Ref(0).Activation, AIHints.PredictedDamageType.Tankbuster);
+        }
+    }
+
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == WatchedAction)
         {
             ++NumCasts;
-            ForbiddenPlayers[Raid.FindSlot(spell.MainTargetID)] = true;
+            if (!_config.UseWTFDIG || WorldState.Actors.Find(spell.MainTargetID)?.Role != Role.Tank)
+            {
+                ForbiddenPlayers[Raid.FindSlot(spell.MainTargetID)] = true;
+            }
         }
     }
 }

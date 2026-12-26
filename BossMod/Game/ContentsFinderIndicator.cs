@@ -565,7 +565,7 @@ internal sealed unsafe class ContentsFinderIndicator : IDisposable
         var bossMin = _bossConfig.MinMaturity;
         var zoneMin = _zoneConfig.MinMaturity;
         var byCFC = new Dictionary<uint, BossModuleInfo.Maturity>();
-        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var info in BossModuleRegistry.OrderedModules)
         {
             if (info.GroupID == 0 || info.Maturity < bossMin || !_bossConfig.IsModuleEnabled(info.PrimaryActorOID)
                 || info.GroupType is not (BossModuleInfo.GroupType.CFC or BossModuleInfo.GroupType.MaskedCarnivale or BossModuleInfo.GroupType.CrucibleOfTheUnbroken))

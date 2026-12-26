@@ -10,6 +10,14 @@ sealed class BrutalSwing(BossModule module) : Components.GenericAOEs(module)
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_aoe.Length != 0 && !WTFDIGPositions.SeedsDropFirst(Module, _aoe[0].Activation))
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+        }
+    }
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         AOEShape? shape = spell.Action.ID switch

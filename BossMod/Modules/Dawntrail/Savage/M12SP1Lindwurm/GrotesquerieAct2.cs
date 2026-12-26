@@ -1,333 +1,332 @@
 namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
-// players get BondsOfFlesh (Alpha or Beta) + position status (1st/2nd/3rd/4th in Line)
-// blood Vessels spawn and become towers that must be soaked
-// alpha players soak "boss towers" (first 4 that become visible, indices 0-3)
-// beta players soak "chain towers" (next 4 that become visible, indices 4-7)
-// tower order: 1st in line -> 3rd tower, 2nd -> 4th, 3rd -> 1st, 4th -> 2nd
-sealed class GrotesquerieAct2(BossModule module) : Components.GenericTowers(module)
-{
-    private const float TowerRadius = 3f;
+sealed class PhagocyteSpotlightFixed(BossModule module) : Components.SimpleAOEs(module, (uint)AID.PhagocyteSpotlightFixed, 5f);
 
-    private readonly ulong[] _vesselBySpawnIndex = new ulong[8];
-    private int _nextSpawnIndex;
-    private readonly bool[] _towerSoaked = new bool[8];
-    private readonly int[] _alphaBeta = [-1, -1, -1, -1, -1, -1, -1, -1]; // debuff tracking: -1 = unknown/none, 0 = beta, 1 = alpha
-    private readonly int[] _position = new int[8];
-    private readonly int[] _playerAssignedSpawnIndex = [-1, -1, -1, -1, -1, -1, -1, -1]; // which player slot should soak which spawn index (-1 = no assignment)
+sealed class Act2Assignments(BossModule module) : BossComponent(module)
+{
+    public readonly int[] Order = new int[PartyState.MaxPartySize];
+    public BitMask Alpha;
+    public BitMask Beta;
+
+    public bool Assigned(int slot) => Order[slot] != 0 && (Alpha[slot] || Beta[slot]);
+
+    public int FindSlot(int order, bool alpha)
+    {
+        for (var i = 0; i < PartyState.MaxPartySize; ++i)
+        {
+            if (Order[i] == order && (alpha ? Alpha : Beta)[i])
+            {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    public int PartnerSlot(int slot) => Assigned(slot) ? FindSlot(Order[slot], !Alpha[slot]) : -1;
+
+    public static int TowerOrder(int chainOrder) => (chainOrder + 1) % 4 + 1;
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (Assigned(slot))
+        {
+            var alpha = Alpha[slot];
+            hints.Add($"Chain {Order[slot]} {(alpha ? "outside" : "inside")}, {(alpha ? "blob" : "chain")} tower {TowerOrder(Order[slot])}", false);
+        }
+    }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        var slot = Raid.FindSlot(actor.InstanceID);
-        if (slot < 0 || slot >= 8)
+        if (Raid.FindSlot(actor.InstanceID) is not (>= 0 and < PartyState.MaxPartySize and var slot))
         {
             return;
         }
-
-        // got alpha/beta
-        if (status.ID == (uint)SID.BondsOfFleshAlpha)
+        switch (status.ID)
         {
-            _alphaBeta[slot] = 1;
-        }
-        else if (status.ID == (uint)SID.BondsOfFleshBeta)
-        {
-            _alphaBeta[slot] = 0;
-        }
-
-        // got X in line
-        if (status.ID == (uint)SID.FirstInLine)
-        {
-            _position[slot] = 1;
-        }
-        else if (status.ID == (uint)SID.SecondInLine)
-        {
-            _position[slot] = 2;
-        }
-        else if (status.ID == (uint)SID.ThirdInLine)
-        {
-            _position[slot] = 3;
-        }
-        else if (status.ID == (uint)SID.FourthInLine)
-        {
-            _position[slot] = 4;
-        }
-
-        if (_alphaBeta[slot] >= 0 && _position[slot] > 0)
-        {
-            var spawnIndex = DetermineTowerIndex(_alphaBeta[slot] == 1, _position[slot]);
-            _playerAssignedSpawnIndex[slot] = spawnIndex;
-        }
-
-        // player soaked their tower, clear assignment
-        if (status.ID == (uint)SID.PoisonResistanceDownII)
-        {
-            _playerAssignedSpawnIndex[slot] = -1;
-        }
-    }
-
-    public override void OnStatusLose(Actor actor, ref ActorStatus status)
-    {
-        var slot = Raid.FindSlot(actor.InstanceID);
-        if (slot < 0 || slot >= 8)
-        {
-            return;
-        }
-
-        if (status.ID == (uint)SID.BondsOfFleshAlpha || status.ID == (uint)SID.BondsOfFleshBeta)
-        {
-            _alphaBeta[slot] = -1;
-        }
-
-        if (status.ID is (uint)SID.FirstInLine or (uint)SID.SecondInLine or (uint)SID.ThirdInLine or (uint)SID.FourthInLine)
-        {
-            _position[slot] = 0;
-        }
-    }
-
-    // returns which tower (0-7) a player should soak based on their debuffs
-    private static int DetermineTowerIndex(bool isAlpha, int position)
-    {
-        // alpha soaks boss-spawned towers (indices 0-3), beta soaks chain-spawned towers (indices 4-7)
-        var baseOffset = isAlpha ? 0 : 4;
-        return position switch
-        {
-            1 => baseOffset + 2, // 1st in line -> 3rd tower
-            2 => baseOffset + 3, // 2nd in line -> 4th tower
-            3 => baseOffset + 0, // 3rd in line -> 1st tower
-            4 => baseOffset + 1, // 4th in line -> 2nd tower
-            _ => -1
-        };
-    }
-
-    // returns which position should soak a tower at given index within its set (0-3)?
-    private static int GetRequiredPosition(int towerIndexInSet)
-    {
-        return towerIndexInSet switch
-        {
-            0 => 3, // 1st tower -> 3rd in line
-            1 => 4, // 2nd tower -> 4th in line
-            2 => 1, // 3rd tower -> 1st in line
-            3 => 2, // 4th tower -> 2nd in line
-            _ => 0
-        };
-    }
-
-    private static bool IsVesselVisible(Actor vessel)
-    {
-        return (vessel.Renderflags & 0x800u) == 0 && (vessel.Renderflags & 0x4000u) == 0;
-    }
-
-    private void UpdateVesselTracking()
-    {
-        // check if any vessels exist at all
-        var anyVessel = false;
-        foreach (var actor in Module.Enemies((uint)OID.BloodVessel))
-        {
-            if (!actor.IsDestroyed)
-            {
-                anyVessel = true;
+            case (uint)SID.BondsOfFleshAlpha:
+                Alpha.Set(slot);
                 break;
-            }
+            case (uint)SID.BondsOfFleshBeta:
+                Beta.Set(slot);
+                break;
+            case (uint)SID.FirstInLine:
+                Order[slot] = 1;
+                break;
+            case (uint)SID.SecondInLine:
+                Order[slot] = 2;
+                break;
+            case (uint)SID.ThirdInLine:
+                Order[slot] = 3;
+                break;
+            case (uint)SID.FourthInLine:
+                Order[slot] = 4;
+                break;
         }
+    }
+}
 
-        if (!anyVessel)
+sealed class RoilingMass(BossModule module) : Components.GenericTowers(module)
+{
+    private const double SoakWindow = 5d;
+    private readonly Act2Assignments _assignments = module.FindComponent<Act2Assignments>()!;
+    private readonly WPos[] _blobs = new WPos[4];
+    private int _spawned;
+
+    public int BlobCasts;
+    public int ChainCasts;
+
+    public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
+    {
+        if (id != 0x2488 || actor.OID != (uint)OID.BloodVessel || _spawned >= 8)
         {
-            ResetTracking();
             return;
         }
 
-        // track newy vessels and assign them spawn indices
-        foreach (var actor in Module.Enemies((uint)OID.BloodVessel))
+        var blob = _spawned < 4;
+        var towerOrder = _spawned++ % 4 + 1;
+        if (blob)
         {
-            if (actor.IsDestroyed || !IsVesselVisible(actor))
-            {
-                continue;
-            }
-
-            var alreadyTracked = false;
-            for (var i = 0; i < 8; ++i)
-            {
-                if (_vesselBySpawnIndex[i] == actor.InstanceID)
-                {
-                    alreadyTracked = true;
-                    break;
-                }
-            }
-
-            if (!alreadyTracked && _nextSpawnIndex < 8)
-            {
-                _vesselBySpawnIndex[_nextSpawnIndex] = actor.InstanceID;
-                _nextSpawnIndex++;
-            }
+            _blobs[towerOrder - 1] = actor.Position;
         }
-
-        RebuildTowers();
+        var activation = blob ? WorldState.FutureTime(23.1d) : WorldState.FutureTime(4d);
+        if (blob && Towers.Count != 0)
+        {
+            activation = Towers[^1].Activation.AddSeconds(5d);
+        }
+        BitMask forbidden = default;
+        if (_assignments.FindSlot(Act2Assignments.TowerOrder(towerOrder), blob) is >= 0 and var soaker)
+        {
+            forbidden = Raid.WithSlot(true, true, true).Mask();
+            forbidden.Clear(soaker);
+        }
+        Towers.Add(new(actor.Position, 3f, 1, 1, forbidden, activation, actor.InstanceID));
     }
 
-    private void ResetTracking()
+    public WPos? BlobPosition(int order) => order > 0 && order <= Math.Min(_spawned, 4) ? _blobs[order - 1] : null;
+
+    public Tower? TowerFor(int slot)
     {
-        for (var i = 0; i < 8; ++i)
+        var towers = CollectionsMarshal.AsSpan(Towers);
+        var len = towers.Length;
+        for (var i = 0; i < len; ++i)
         {
-            _vesselBySpawnIndex[i] = 0;
-            _towerSoaked[i] = false;
-            _playerAssignedSpawnIndex[i] = -1;
+            if (!towers[i].ForbiddenSoakers[slot])
+            {
+                return towers[i];
+            }
         }
-        _nextSpawnIndex = 0;
-        Towers.Clear();
-    }
-
-    private void RebuildTowers()
-    {
-        Towers.Clear();
-
-        for (var spawnIndex = 0; spawnIndex < _nextSpawnIndex; ++spawnIndex)
-        {
-            if (_towerSoaked[spawnIndex])
-            {
-                continue;
-            }
-
-            var vesselId = _vesselBySpawnIndex[spawnIndex];
-            if (vesselId == 0)
-            {
-                continue;
-            }
-
-            Actor? vessel = null;
-            foreach (var actor in Module.Enemies((uint)OID.BloodVessel))
-            {
-                if (actor.InstanceID == vesselId && !actor.IsDestroyed && IsVesselVisible(actor))
-                {
-                    vessel = actor;
-                    break;
-                }
-            }
-
-            if (vessel == null)
-            {
-                continue;
-            }
-
-            var isAlphaTower = spawnIndex < 4;
-            var towerIndexInSet = spawnIndex % 4;
-            var requiredPosition = GetRequiredPosition(towerIndexInSet);
-
-            // find the player who should soak this tower and forbid everyone else
-            BitMask forbidden = new();
-            for (var slot = 0; slot < 8; ++slot)
-            {
-                var playerIsAlpha = _alphaBeta[slot] == 1;
-                var playerPosition = _position[slot];
-                var shouldSoak = isAlphaTower == playerIsAlpha &&
-                                 playerPosition == requiredPosition &&
-                                 _playerAssignedSpawnIndex[slot] == spawnIndex;
-
-                if (!shouldSoak)
-                {
-                    forbidden.Set(slot);
-                }
-            }
-
-            Towers.Add(new(vessel.Position, TowerRadius, 1, 1, forbidden, default, vesselId));
-        }
-    }
-
-    public override void Update()
-    {
-        UpdateVesselTracking();
-    }
-
-    public override void OnEventCast(Actor caster, ActorCastEvent spell)
-    {
-        if (spell.Action.ID is (uint)AID.RoilingMass0 or (uint)AID.RoilingMass1)
-        {
-            var castPos = caster.Position;
-            foreach (var actor in Module.Enemies((uint)OID.BloodVessel))
-            {
-                if (actor.Position.InCircle(castPos, 1f))
-                {
-                    for (var i = 0; i < 8; ++i)
-                    {
-                        if (_vesselBySpawnIndex[i] == actor.InstanceID)
-                        {
-                            _towerSoaked[i] = true;
-                            break;
-                        }
-                    }
-                    break;
-                }
-            }
-            RebuildTowers();
-        }
+        return null;
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (Towers.Count == 0)
-        {
-            return;
-        }
-
-        base.AddHints(slot, actor, hints);
-
-        var spawnIndex = _playerAssignedSpawnIndex[slot];
-        if (spawnIndex < 0)
-        {
-            return;
-        }
-
-        var towerNum = spawnIndex % 4 + 1;
-        var towerType = spawnIndex < 4 ? "Boss" : "Chain";
-
-        hints.Add($"Soak {towerType} Tower #{towerNum}", false);
-    }
-
-    public override void DrawArenaBackground(int pcSlot, Actor pc)
-    {
         var towers = CollectionsMarshal.AsSpan(Towers);
         var len = towers.Length;
-
+        var soon = WorldState.FutureTime(SoakWindow);
         for (var i = 0; i < len; ++i)
         {
-            ref readonly var t = ref towers[i];
-
-            if (IsPlayerAssignedTower(pcSlot, t.ActorID))
+            ref var tower = ref towers[i];
+            if (tower.Activation > soon)
             {
                 continue;
             }
-
-            t.Shape.Draw(Arena, t.Position, t.Rotation);
+            var inside = tower.IsInside(actor);
+            if (tower.ForbiddenSoakers[slot])
+            {
+                if (inside)
+                {
+                    hints.Add("GTFO from tower!");
+                }
+            }
+            else
+            {
+                hints.Add("Soak the tower!", !inside);
+            }
         }
     }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var towers = CollectionsMarshal.AsSpan(Towers);
+        var len = towers.Length;
+        var soon = WorldState.FutureTime(SoakWindow);
+        for (var i = 0; i < len; ++i)
+        {
+            ref var tower = ref towers[i];
+            if (tower.Activation > soon)
+            {
+                continue;
+            }
+            hints.AddForbiddenZone(tower.ForbiddenSoakers[slot] ? new SDCircle(tower.Position, 3f) : new SDInvertedCircle(tower.Position, 2.5f), tower.Activation);
+
+            var party = Raid.WithSlot(false, true, true);
+            var count = party.Length;
+            BitMask inside = default;
+            for (var j = 0; j < count; ++j)
+            {
+                var (s, p) = party[j];
+                if (!tower.ForbiddenSoakers[s] && tower.IsInside(p))
+                {
+                    inside.Set(s);
+                }
+            }
+            if (inside != default)
+            {
+                hints.AddPredictedDamage(inside, tower.Activation, DamageType);
+            }
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        switch (spell.Action.ID)
+        {
+            case (uint)AID.RoilingMassBlob:
+                ++BlobCasts;
+                break;
+            case (uint)AID.RoilingMassChain:
+                ++ChainCasts;
+                break;
+            default:
+                return;
+        }
+
+        ++NumCasts;
+        for (var i = Towers.Count - 1; i >= 0; --i)
+        {
+            if (Towers[i].Position.AlmostEqual(caster.Position, 1f))
+            {
+                Towers.RemoveAt(i);
+            }
+        }
+    }
+}
+
+sealed class CellChainSpread(BossModule module) : Components.GenericStackSpread(module, false)
+{
+    public override void OnTethered(Actor source, in ActorTetherInfo tether)
+    {
+        if (tether.ID != (uint)TetherID.CellChain)
+        {
+            return;
+        }
+        var activation = WorldState.FutureTime(4d);
+        Spreads.Add(new(source, 4f, activation));
+        if (WorldState.Actors.Find(tether.Target) is { } target)
+        {
+            Spreads.Add(new(target, 4f, activation));
+        }
+    }
+
+    public override void OnUntethered(Actor source, in ActorTetherInfo tether)
+    {
+        if (tether.ID != (uint)TetherID.CellChain)
+        {
+            return;
+        }
+        for (var i = Spreads.Count - 1; i >= 0; --i)
+        {
+            var id = Spreads[i].Target.InstanceID;
+            if (id == source.InstanceID || id == tether.Target)
+            {
+                Spreads.RemoveAt(i);
+            }
+        }
+    }
+}
+
+sealed class CellChains(BossModule module) : Components.Chains(module, (uint)TetherID.CellChain, default, 14f)
+{
+    private readonly Act2Assignments _assignments = module.FindComponent<Act2Assignments>()!;
+    private readonly CruelCoil _coil = module.FindComponent<CruelCoil>()!;
+    private readonly DateTime[] _chainedAt = new DateTime[PartyState.MaxPartySize];
+    private BitMask _chained;
+    private BitMask _broken;
+
+    public int NumChains;
+
+    public bool AllBroken => _chained == default;
+
+    public bool Chained(int slot) => _chained[slot];
+    public bool Broken(int slot) => _broken[slot];
+
+    public Actor? Partner(int slot, double window) => _chainedAt[slot] is var at && at > WorldState.CurrentTime && at < WorldState.FutureTime(window) && _assignments.PartnerSlot(slot) is >= 0 and var partner ? Raid[partner] : null;
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (Partner(slot, 4d) is { } partner)
+        {
+            hints.Add("Stack with partner!", !actor.Position.InCircle(partner.Position, 2f));
+        }
+        else if (_chained[slot])
+        {
+            hints.Add(_assignments.Alpha[slot] ? "Break the chain: run out of the coil!" : "Break the chain: stay inside, opposite of the opening!");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Partner(slot, 2.5d) is { } partner)
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(partner.Position, 2f), _chainedAt[slot]);
+        }
+        else if (_chained[slot] && _coil.Gap is { } gap)
+        {
+            hints.AddForbiddenZone(new SDInvertedCircle(BreakSpot(gap, _assignments.Alpha[slot]), 1.5f), WorldState.FutureTime(3d));
+        }
+    }
+
+    public WPos BreakSpot(Angle gap, bool outside) => Arena.Center + (outside ? 14.2f : -8f) * gap.ToDirection();
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        var towers = CollectionsMarshal.AsSpan(Towers);
-        var len = towers.Length;
-
-        for (var i = 0; i < len; ++i)
+        base.DrawArenaForeground(pcSlot, pc);
+        if (Partner(pcSlot, 4d) is { } partner)
         {
-            ref readonly var t = ref towers[i];
-
-            if (!IsPlayerAssignedTower(pcSlot, t.ActorID))
-            {
-                continue;
-            }
-
-            var isInside = t.IsInside(pc);
-            var color = isInside ? Colors.Danger : Colors.Safe;
-            t.Shape.Outline(Arena, t.Position, t.Rotation, color, 2f);
+            Arena.ZoneCircleOutline(partner.Position, 2f, Colors.Safe);
+        }
+        else if (_chained[pcSlot] && _coil.Gap is { } gap)
+        {
+            Arena.ZoneCircleOutline(BreakSpot(gap, _assignments.Alpha[pcSlot]), 1.5f, Colors.Safe);
         }
     }
 
-    private bool IsPlayerAssignedTower(int slot, ulong towerActorID)
+    public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        var assignedSpawnIndex = _playerAssignedSpawnIndex[slot];
-        if (assignedSpawnIndex < 0 || assignedSpawnIndex >= 8)
+        if (status.ID is (uint)SID.BondsOfFleshAlpha or (uint)SID.BondsOfFleshBeta && Raid.FindSlot(actor.InstanceID) is >= 0 and < PartyState.MaxPartySize and var slot)
         {
-            return false;
+            _chainedAt[slot] = status.ExpireAt;
         }
+    }
 
-        return _vesselBySpawnIndex[assignedSpawnIndex] == towerActorID;
+    public override void OnTethered(Actor source, in ActorTetherInfo tether)
+    {
+        base.OnTethered(source, tether);
+        if (tether.ID == TID)
+        {
+            ++NumChains;
+            SetChained(source.InstanceID, true);
+            SetChained(tether.Target, true);
+        }
+    }
+
+    public override void OnUntethered(Actor source, in ActorTetherInfo tether)
+    {
+        base.OnUntethered(source, tether);
+        if (tether.ID == TID)
+        {
+            SetChained(source.InstanceID, false);
+            SetChained(tether.Target, false);
+        }
+    }
+
+    private void SetChained(ulong id, bool chained)
+    {
+        if (Raid.FindSlot(id) is >= 0 and < PartyState.MaxPartySize and var slot)
+        {
+            _broken[slot] |= !chained;
+            _chained[slot] = chained;
+            _chainedAt[slot] = default;
+        }
     }
 }

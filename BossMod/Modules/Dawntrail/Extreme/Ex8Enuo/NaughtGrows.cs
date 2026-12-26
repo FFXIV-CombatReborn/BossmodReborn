@@ -13,6 +13,7 @@ sealed class NaughtGrowsWildCharge(BossModule module) : Components.InverseWildCh
 
         var single = iconID == (uint)IconID.NaughtGrowsWildChargeSingle;
         Source = actor;
+        Activation = WorldState.FutureTime(9d);
         var party = Raid.WithSlot(true, false, false);
         var len = party.Length;
         var max = PlayerRoles.Length;

@@ -6,6 +6,7 @@ sealed class Ex4ZeleniaStates : StateMachineBuilder
     {
         // splitting fight into 3 parts since you will likely be able to skip mechs in phase 1 once item lvl goes up
         SimplePhase(default, Phase1, "P1")
+            .ActivateOnEnter<WTFDIGPositions>()
             .ActivateOnEnter<ThornedCatharsisRaidwide>()
             .ActivateOnEnter<PerfumedQuietusRaidwide>()
             .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed || (Module.PrimaryActor.CastInfo?.Action.ID ?? 0u) == (uint)AID.BlessedBarricade;
@@ -88,7 +89,9 @@ sealed class Ex4ZeleniaStates : StateMachineBuilder
         ComponentCondition<SpecterOfTheLost>(id, delay, static comp => comp.Active, "Tank tethers appear")
             .ActivateOnEnter<SpecterOfTheLost>();
         ComponentCondition<SpecterOfTheLost>(id + 0x10u, 7.7f, static comp => comp.NumCasts != 0, "Tankbusters")
+            .ActivateOnEnter<SpecterOfTheLostAOE>()
             .SetHint(StateMachine.StateHint.Tankbuster)
+            .DeactivateOnExit<SpecterOfTheLostAOE>()
             .DeactivateOnExit<SpecterOfTheLost>();
     }
 

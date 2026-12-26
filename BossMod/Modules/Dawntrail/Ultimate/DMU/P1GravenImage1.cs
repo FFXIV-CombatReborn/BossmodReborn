@@ -7,6 +7,7 @@ sealed class PulseWave(BossModule module) : Components.GenericKnockback(module, 
     public const float KnockbackDistance = 13.0f;
     public BitMask affectedPlayers;
     public Actor? tetherSource = null;
+    public bool Resolved => active && affectedPlayers.None();
     private readonly DMUConfig dmuConfig = Service.Config.Get<DMUConfig>();
 
     public override void OnTethered(Actor source, in ActorTetherInfo tether)
@@ -20,16 +21,27 @@ sealed class PulseWave(BossModule module) : Components.GenericKnockback(module, 
         }
     }
 
-    public override void OnUntethered(Actor source, in ActorTetherInfo tether)
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (tether.ID == (uint)TetherID.GravenImageTether && Raid.FindSlot(tether.Target) is var slot && slot >= 0)
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction && Raid.FindSlot(spell.MainTargetID) is var slot && slot >= 0)
         {
-            affectedPlayers[slot] = false;
-            NumCasts++;
+            affectedPlayers.Clear(slot);
+        }
+    }
 
-            if (NumCasts == 4)
+    public override void Update()
+    {
+        if (affectedPlayers.None())
+        {
+            return;
+        }
+
+        for (var i = 0; i < PartyState.MaxPartySize; ++i)
+        {
+            if (affectedPlayers[i] && Raid[i] is not { IsDead: false })
             {
-                active = false;
+                affectedPlayers.Clear(i);
             }
         }
     }

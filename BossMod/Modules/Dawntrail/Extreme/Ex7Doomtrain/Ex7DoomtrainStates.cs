@@ -7,6 +7,7 @@ sealed class Ex7DoomtrainStates : StateMachineBuilder
         var aether = Module.Enemies((uint)OID.Aether);
         SimplePhase(default, Phase1, "Cars 1-3 + intermission")
             .ActivateOnEnter<ArenaChanges>()
+            .ActivateOnEnter<WTFDIGPositions>()
             .Raw.Update = () =>
             {
                 var count = aether.Count;
@@ -58,11 +59,11 @@ sealed class Ex7DoomtrainStates : StateMachineBuilder
             .DeactivateOnExit<PlasmaBeam>();
         ComponentCondition<DeadMansOverdraught>(id + 0x30u, 3.1f, static comp => comp.Counter == 1u, "Spread/stack resolves");
         CastMulti(id + 0x40u, [AID.DeadMansOverdraughtSpread, AID.DeadMansOverdraughtStack], 2f, 4f, "Select spread/stack");
-        ComponentCondition<DeadMansWindpipe>(id + 0x50u, 8.1f, static comp => comp.NumCasts != 0, "Pull")
+        ComponentCondition<DeadMansWindpipe>(id + 0x50u, 9f, static comp => comp.NumCasts != 0, "Pull")
             .ActivateOnEnter<DeadMansBlastpipe>()
-            .ExecOnEnter<DeadMansOverdraught>(static comp => comp.AddStackSpread(5.1d))
             .ActivateOnEnter<DeadMansWindpipe>()
             .DeactivateOnExit<DeadMansWindpipe>()
+            .ExecOnExit<DeadMansOverdraught>(static comp => comp.AddStackSpread(4.1d))
             .SetHint(StateMachine.StateHint.Knockback);
         ComponentCondition<DeadMansBlastpipe>(id + 0x60u, 2f, static comp => comp.NumCasts != 0, "Rect AOE")
             .DeactivateOnExit<DeadMansBlastpipe>();

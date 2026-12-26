@@ -402,7 +402,7 @@ public sealed class UIPresetEditor
     private ModuleCategory BuildAvailableModules()
     {
         ModuleCategory res = new();
-        foreach (var m in RotationModuleRegistry.Modules)
+        foreach (var m in RotationModuleRegistry.OrderedModules)
         {
             if (m.Value.Definition.RelatedBossModule != null || !RotationModuleRegistry.IsPresetModule(m.Key))
             {

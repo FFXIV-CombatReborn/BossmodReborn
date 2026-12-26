@@ -105,12 +105,8 @@ sealed class AIConfig : ConfigNode
     [PropertyDisplay("Use obstacle maps", tooltip: "Obstacle maps tell pathfinding where walls and ledges are. Only turn this off if movement gets stuck, e.g. in some deep dungeons.")]
     public bool UseObstacleMaps = true;
 
-#if DEBUG
     [PropertyDisplay("Use NavReborn for dynamic obstacle avoidance", tooltip: "When no module or obstacle map covers the area, use NavReborn's walkable terrain to plan around walls and ledges. Requires NavReborn to be loaded.", depends: nameof(UseObstacleMaps))]
-    public bool UseNavReborn = true;
-#else
-    public bool UseNavReborn => false;
-#endif
+    public bool UseNavReborn = false;
 
     [PropertyDisplay("Broadcast keypresses to other game windows", tooltip: "Only useful for multiboxing. Can cause hitching on some computers, so leave it off unless you need it.")]
     public bool BroadcastToSlaves = false;

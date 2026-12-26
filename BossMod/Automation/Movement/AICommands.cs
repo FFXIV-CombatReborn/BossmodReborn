@@ -71,9 +71,7 @@ sealed class AICommands : IDisposable
         new("FORBIDACTIONS", "Forbid actions", c => !c.AllowActions, (c, v) => c.AllowActions = !v),
         new("MANUALTARGET", "Manual targeting", c => c.ManualTarget2, (c, v) => c.ManualTarget2 = v),
         new("OBSTACLEMAPS", "Obstacle maps", c => c.UseObstacleMaps, (c, v) => c.UseObstacleMaps = v),
-#if DEBUG
         new("NAVREBORN", "NavReborn obstacle avoidance", c => c.UseNavReborn, (c, v) => c.UseNavReborn = v),
-#endif
     ];
 
     private static readonly Number[] _numbers =

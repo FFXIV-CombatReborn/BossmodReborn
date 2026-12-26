@@ -14,9 +14,11 @@ sealed class DMUStates : StateMachineBuilder
             .Raw.Update = () => !Module.PrimaryActor.IsTargetable;
         SimplePhase(1u, Phase2, "P2")
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
+            .ActivateOnEnter<P1Enrage>()
             .Raw.Update = () => _module.BossP2() is { IsTargetable: false, HPRatio: < 1 };
         SimplePhase(2u, Phase3, "P3")
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
+            .ActivateOnEnter<P2Enrage>()
             .Raw.Update = () => _module.ChaosP3()?.IsDeadOrDestroyed == true && _module.ExdeathP3()?.IsDeadOrDestroyed == true;
         SimplePhase(3u, Phase4, "P4")
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
@@ -54,7 +56,7 @@ sealed class DMUStates : StateMachineBuilder
         CastStart(id + 0x20, AID.MysteryMagic, 3.2f, "MysteryMagic")
             .ActivateOnEnter<BlizzardIIIBlowoutGravenImage1>()
             .ActivateOnEnter<FlagrantFire>();
-        ComponentCondition<PulseWave>(id + 0x30, 2.6f, static o => o.NumCasts >= 4, "PulseWave Knockbacks")
+        ComponentCondition<PulseWave>(id + 0x30, 2.6f, static o => o.Resolved, "PulseWave Knockbacks")
             .DeactivateOnExit<PulseWave>()
             .ExecOnExit<BlizzardIIIBlowoutGravenImage1>(o => o.Risky = true);
         ComponentCondition<BlizzardIIIBlowoutGravenImage1>(id + 0x40, 2.4f, static o => o.NumCasts > 0, "BlizzardIII Blowout")
@@ -74,11 +76,11 @@ sealed class DMUStates : StateMachineBuilder
         CastStart(id + 0x90u, AID.MysteryMagic, 2.7f)
             .ActivateOnEnter<LightningSafeSpots>()
             .ActivateOnEnter<BlizzardIIIBlowout>();
-        ComponentCondition<DoubleTroubleTrapStacks>(id + 0x100, 1.0f, static o => o.NumCasts == 2, "Stacks + Knockbacks")
+        ComponentCondition<DoubleTroubleTrapStacks>(id + 0x100, 1.1f, static o => o.Resolved, "Stacks + Knockbacks")
             .ExecOnExit<DoubleTroubleTrapStacks>(static o => o.resolving = false)
             .ExecOnExit<BlizzardIIIBlowout>(static o => o.Risky = true)
             .ExecOnExit<LightningSafeSpots>(static o => o.Risky = true);
-        ComponentCondition<BlizzardIIIBlowout>(id + 0x110, 4.0f, static o => o.NumCasts > 0, "Blizzard + Lightning safe spots")
+        ComponentCondition<BlizzardIIIBlowout>(id + 0x110, 3.9f, static o => o.NumCasts > 0, "Blizzard + Lightning safe spots")
             .DeactivateOnExit<DoubleTroubleTrapStacks>() // Has to be deactivated later since it contains AI movement
             .DeactivateOnExit<DoubleTroubleTrapKnockback>() // Has to be deactivated later since it contains AI movement
             .DeactivateOnExit<LightningSafeSpots>()
@@ -139,7 +141,7 @@ sealed class DMUStates : StateMachineBuilder
             .ExecOnEnter<DoubleTroubleTrapStacksGravitas>(static o => o.resolving = true)
             .DeactivateOnExit<GravitationalWave>();
 
-        ComponentCondition<DoubleTroubleTrapKnockback>(id + 0x120, 3.8f, static o => o.NumCasts == 2, "Stacks + Knockbacks")
+        ComponentCondition<DoubleTroubleTrapStacksGravitas>(id + 0x120, 3.8f, static o => o.Resolved, "Stacks + Knockbacks")
             .ExecOnExit<DoubleTroubleTrapStacksGravitas>(static o => o.resolving = false);
 
         ComponentCondition<GravitasPuddles>(id + 0x130, 3.0f, static o => o.Puddles.Count == 0, "Puddle explosions")
@@ -160,7 +162,7 @@ sealed class DMUStates : StateMachineBuilder
             .ActivateOnExit<DoubleTroubleTrapStacksTeleTrouncing>()
             .ActivateOnExit<DoubleTroubleTrapKnockback>()
             .ExecOnExit<DoubleTroubleTrapStacksTeleTrouncing>(static o => o.resolving = true);
-        ComponentCondition<DoubleTroubleTrapKnockback>(id + 0x50u, 5.4f, static o => o.NumCasts == 2, "Stacks + Knockbacks")
+        ComponentCondition<DoubleTroubleTrapStacksTeleTrouncing>(id + 0x50u, 5.4f, static o => o.Resolved, "Stacks + Knockbacks")
             .ExecOnExit<DoubleTroubleTrapStacksTeleTrouncing>(static o => o.resolving = false)
             .ActivateOnExit<TeleTrouncingTethers>();
 

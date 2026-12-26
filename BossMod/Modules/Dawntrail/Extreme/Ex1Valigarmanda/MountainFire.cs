@@ -25,7 +25,7 @@ sealed class MountainFire(BossModule module) : Components.GenericTowers(module, 
     {
         if (spell.Action.ID == WatchedAction)
         {
-            Towers.Add(new(spell.LocXZ, 3f, forbiddenSoakers: _nonTanks | _lastSoakers));
+            Towers.Add(new(spell.LocXZ, 3f, forbiddenSoakers: _nonTanks | _lastSoakers, activation: Module.CastFinishAt(spell)));
         }
     }
 

@@ -27,18 +27,37 @@ public class VoidzoneShape(BossModule module, uint OID, AOEShape shape) : Compon
 sealed class FlameFloaterPuddle(BossModule module) : VoidzoneShape(module, (uint)OID.PuddleFlameFloater, new AOEShapeRect(60f, 4f));
 sealed class AlleyOopInfernoPuddle(BossModule module) : VoidzoneShape(module, (uint)OID.PuddleAlleyOopInferno, 5f);
 sealed class CutbackBlazePuddle(BossModule module) : VoidzoneShape(module, (uint)OID.PuddleCutbackBlaze, new AOEShapeCone(60f, 165f.Degrees()));
-sealed class Pyrorotation(BossModule module) : Components.StackWithIcon(module, (uint)IconID.PyrorotationStack, (uint)AID.Pyrotation, 6f, 5d, 6, 8, 3);
+sealed class Pyrorotation(BossModule module) : Components.StackWithIcon(module, (uint)IconID.PyrorotationStack, (uint)AID.Pyrotation, 6f, 5.3d, 6, 8, 3)
+{
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == StackAction && Stacks.Count != 0)
+        {
+            Stacks.Ref(0).Activation = WorldState.FutureTime(2d);
+        }
+    }
+}
 sealed class PyrorotationPuddle(BossModule module) : VoidzoneShape(module, (uint)OID.PuddlePyrorotation, 6f);
 sealed class BlastingSnapPuddle(BossModule module) : VoidzoneShape(module, (uint)OID.PuddleInsaneAirCone, new AOEShapeCone(60f, 22.5f.Degrees()));
 sealed class HotImpact(BossModule module) : Components.CastSharedTankbuster(module, (uint)AID.HotImpact, 6f);
 sealed class CutbackBlaze(BossModule module) : Components.CastCounter(module, (uint)AID.CutbackBlaze)
 {
     private readonly DebuffTracker _debuff = module.FindComponent<DebuffTracker>()!;
-    private bool _active = false;
+    public bool Active;
+    private DateTime _activation;
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Active)
+        {
+            hints.AddPredictedDamage(_debuff.FirePlayers.Any() ? _debuff.FirePlayers : Raid.WithSlot().Mask(), _activation);
+        }
+    }
 
     public override void DrawArenaBackground(int pcSlot, Actor pc)
     {
-        if (!_active)
+        if (!Active)
         {
             return;
         }
@@ -61,7 +80,8 @@ sealed class CutbackBlaze(BossModule module) : Components.CastCounter(module, (u
     {
         if (spell.Action.ID == (uint)AID.CutbackBlazeCast)
         {
-            _active = true;
+            Active = true;
+            _activation = Module.CastFinishAt(spell, 0.8d);
         }
     }
 
@@ -70,7 +90,7 @@ sealed class CutbackBlaze(BossModule module) : Components.CastCounter(module, (u
         if (spell.Action.ID == WatchedAction)
         {
             NumCasts++;
-            _active = false;
+            Active = false;
         }
     }
 
@@ -273,21 +293,40 @@ sealed class HotAerial(BossModule module) : Components.GenericStackSpread(module
 {
     private readonly DebuffTracker _debuffs = module.FindComponent<DebuffTracker>()!;
     private bool _active = false;
+    private DateTime _activation;
+    private Actor? _jumpTarget;
+    public int NumJumps;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         if (spell.Action.ID == (uint)AID.HotAeriaCast)
         {
             _active = true;
+            _activation = Module.CastFinishAt(spell, 1.6d);
         }
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID == (uint)AID.HotAerial4)
+        switch (spell.Action.ID)
         {
-            _active = false;
-            Spreads.Clear();
+            case (uint)AID.HotAerialJump:
+                _jumpTarget = WorldState.Actors.Find(spell.MainTargetID);
+                _activation = WorldState.FutureTime(1.1d);
+                break;
+            case (uint)AID.HotAerial1:
+            case (uint)AID.HotAerial2:
+            case (uint)AID.HotAerial3:
+                ++NumJumps;
+                _jumpTarget = null;
+                _activation = WorldState.FutureTime(2.1d);
+                break;
+            case (uint)AID.HotAerial4:
+                ++NumJumps;
+                _jumpTarget = null;
+                _active = false;
+                Spreads.Clear();
+                break;
         }
     }
 
@@ -300,13 +339,13 @@ sealed class HotAerial(BossModule module) : Components.GenericStackSpread(module
 
         Spreads.Clear();
 
-        var target = FindActorByDistance(false);
+        var target = _jumpTarget ?? FindActorByDistance(false);
         if (target == null)
         {
             return;
         }
 
-        Spreads.Add(new(target, 6f));
+        Spreads.Add(new(target, 6f, _activation));
     }
 
     private Actor? FindActorByDistance(bool findClosest)
@@ -331,7 +370,7 @@ sealed class HotAerial(BossModule module) : Components.GenericStackSpread(module
         return selected;
     }
 }
-sealed class FreakyPyrotation(BossModule module) : Components.StackWithIcon(module, (uint)IconID.FreakyPyrotation, (uint)AID.FreakyPyrotation, 6f, 5f, 2, 2);
+sealed class FreakyPyrotation(BossModule module) : Components.StackWithIcon(module, (uint)IconID.FreakyPyrotation, (uint)AID.FreakyPyrotation, 6f, 5.2d, 2, 2);
 sealed class FlameFloaterSplit(BossModule module) : Components.SimpleAOEs(module, (uint)AID.FlameFloaterSplit, new AOEShapeRect(60f, 4f))
 {
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)

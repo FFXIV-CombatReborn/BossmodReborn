@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace BossMod;
 
 internal sealed class EnumMetadata(string[] names, ulong[] rawValues, Array? values, string[]? displayNames,
@@ -29,7 +31,7 @@ internal sealed class EnumMetadata(string[] names, ulong[] rawValues, Array? val
 // and member attributes.
 internal static partial class GeneratedEnumMetadata
 {
-    private static readonly Dictionary<Type, Lazy<EnumMetadata>> _byType = Build();
+    private static readonly FrozenDictionary<Type, Lazy<EnumMetadata>> _byType = Build();
 
     private static class Cache<T> where T : struct, Enum
     {
@@ -37,11 +39,11 @@ internal static partial class GeneratedEnumMetadata
         public static readonly EnumMetadata Metadata = Get(typeof(T));
     }
 
-    private static Dictionary<Type, Lazy<EnumMetadata>> Build()
+    private static FrozenDictionary<Type, Lazy<EnumMetadata>> Build()
     {
         Dictionary<Type, Lazy<EnumMetadata>> result = [];
         Register(result);
-        return result;
+        return result.ToFrozenDictionary();
     }
 
     private static partial void Register(Dictionary<Type, Lazy<EnumMetadata>> metadata);

@@ -16,7 +16,7 @@ public static class PlanFactory
     public static Plan Create(BossModuleRegistry.Info encounter, Class cls, string name)
     {
         var plan = new Plan(name, encounter.ModuleType) { Guid = Guid.NewGuid().ToString(), Class = cls, Level = encounter.PlanLevel };
-        foreach (var (type, entry) in RotationModuleRegistry.Modules)
+        foreach (var (type, entry) in RotationModuleRegistry.OrderedModules)
         {
             var def = entry.Definition;
             if (def.Category != UtilityCategory || def.PvP == PvPCompatibility.PvPOnly || def.Classes.Raw == ~0ul || !def.Classes[(int)cls] || def.MinLevel > plan.Level)

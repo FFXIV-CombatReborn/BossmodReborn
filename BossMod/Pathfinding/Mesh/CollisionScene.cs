@@ -259,7 +259,7 @@ public sealed class CollisionScene
     {
         try
         {
-            if (!_data.FileExists(p) || _data.GetFile<Lumina.Data.Files.MdlFile>(p) is not { } mdl)
+            if (!_data.FileExists(p) || _data.GetFile<MdlFile>(p) is not { } mdl)
             {
                 return null;
             }

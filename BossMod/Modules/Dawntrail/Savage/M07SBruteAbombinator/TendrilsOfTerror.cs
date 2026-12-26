@@ -58,7 +58,12 @@ sealed class TendrilsOfTerrorPrediction(BossModule module) : Components.GenericA
                 var pos = WorldState.Actors.Find(caster.CastInfo!.TargetID)?.Position;
                 if (pos is WPos position)
                 {
-                    var act = Module.CastFinishAt(spell, 4f);
+                    var act = Module.CastFinishAt(spell, spell.Action.ID switch
+                    {
+                        (uint)AID.SinisterSeedsSpread => Arena.Center.Z > 50f ? 4.7d : 6.6d,
+                        (uint)AID.StrangeSeeds => Arena.InBounds(Arena.Center + new WDir(16f, default)) ? 5.1d : 4.6d,
+                        _ => 4.7d
+                    });
                     AddAOE();
                     AddAOE(45f.Degrees());
                     void AddAOE(Angle rotation = default) => _aoes.Add(new(TendrilsOfTerror.Cross, position, rotation, act));

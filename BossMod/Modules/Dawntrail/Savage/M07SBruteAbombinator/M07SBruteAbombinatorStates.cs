@@ -6,7 +6,8 @@ sealed class M07SBruteAbombinatorStates : StateMachineBuilder
 
     public M07SBruteAbombinatorStates(BossModule module) : base(module)
     {
-        DeathPhase(default, SinglePhase);
+        DeathPhase(default, SinglePhase)
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)

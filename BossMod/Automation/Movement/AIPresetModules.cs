@@ -209,7 +209,7 @@ sealed class AIPresetModules(AutomovementHost host, PlanManager planner) : IDisp
             PvPCompatibility.PvPOnly => pvp,
             _ => true
         };
-        if (!compatible)
+        if (!compatible || !Integrity.Accept(data.Type, data.Builder))
         {
             return;
         }

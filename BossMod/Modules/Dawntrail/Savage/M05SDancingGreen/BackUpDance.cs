@@ -3,7 +3,7 @@ namespace BossMod.Dawntrail.Savage.M05SDancingGreen;
 sealed class BackUpDance(BossModule module) : Components.GenericBaitAway(module, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private DateTime _activation;
-    private readonly List<Actor> sources = [with(4)];
+    public readonly List<Actor> Sources = [with(4)];
     private readonly AOEShapeCone cone = new(60f, 22.5f.Degrees());
 
     public override void Update()
@@ -12,11 +12,11 @@ sealed class BackUpDance(BossModule module) : Components.GenericBaitAway(module,
         if (_activation != default)
         {
             var party = Raid.WithoutSlot(false, true, true);
-            var count = sources.Count;
+            var count = Sources.Count;
             var len = party.Length;
             for (var i = 0; i < count; ++i)
             {
-                var source = sources[i];
+                var source = Sources[i];
                 Actor? closest = null;
                 var closestDistSq = float.MaxValue;
 
@@ -43,7 +43,7 @@ sealed class BackUpDance(BossModule module) : Components.GenericBaitAway(module,
     {
         if (spell.Action.ID == (uint)AID.BackUpDanceVisual)
         {
-            sources.Add(caster);
+            Sources.Add(caster);
             _activation = Module.CastFinishAt(spell, 0.6d);
         }
     }
@@ -54,7 +54,7 @@ sealed class BackUpDance(BossModule module) : Components.GenericBaitAway(module,
         {
             ++NumCasts;
             CurrentBaits.Clear();
-            sources.Clear();
+            Sources.Clear();
             _activation = default;
         }
     }

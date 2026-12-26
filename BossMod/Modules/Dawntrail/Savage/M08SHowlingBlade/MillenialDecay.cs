@@ -18,6 +18,7 @@ sealed class AeroIII(BossModule module) : Components.SimpleKnockbacks(module, (u
         {
             ref readonly var c = ref Casters.Ref(0);
             var act = c.Activation;
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), act);
             if (!IsImmune(slot, act))
             {
                 hints.AddForbiddenZone(new SDInvertedCircle(c.Origin, 4f), act);

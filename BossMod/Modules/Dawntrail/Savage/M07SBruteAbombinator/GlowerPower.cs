@@ -13,7 +13,7 @@ sealed class GlowerPower(BossModule module) : Components.GenericAOEs(module)
         {
             case (uint)AID.BrutishSwingCone1:
             case (uint)AID.BrutishSwingDonutSegment2:
-                AddAOE(spell, 4.8d);
+                AddAOE(spell, 3d);
                 break;
             case (uint)AID.GlowerPower1:
             case (uint)AID.GlowerPower2:
@@ -32,7 +32,7 @@ sealed class GlowerPower(BossModule module) : Components.GenericAOEs(module)
                 break;
             case (uint)AID.BrutishSwingCone2:
             case (uint)AID.BrutishSwingDonutSegment1:
-                AddAOE(spell, 3d);
+                AddAOE(spell, 4.8d);
                 break;
         }
     }

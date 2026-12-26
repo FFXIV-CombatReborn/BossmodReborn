@@ -45,11 +45,11 @@ public struct NavigationDecision
             // make local copies of forbidden zones and goals to ensure no race conditions during async pathfinding
             if (hints.TemporaryObstacles.Count != 0)
             {
-                RasterizeVoidzones(ctx.Map, hints.TemporaryObstacles.ToArray());
+                RasterizeVoidzones(ctx.Map, [.. hints.TemporaryObstacles]);
             }
             if (hints.ForbiddenZones.Count != 0)
             {
-                RasterizeForbiddenZones(ctx.Map, hints.ForbiddenZones.ToArray(), currentTime);
+                RasterizeForbiddenZones(ctx.Map, [.. hints.ForbiddenZones], currentTime);
             }
             if (hints.GoalZonesEnabled && player.CastInfo == null) // don't rasterize goal zones if casting or if inside a very dangerous pixel
             {
@@ -59,7 +59,7 @@ public struct NavigationDecision
                 {
                     if (hints.GoalZones.Count != 0)
                     {
-                        RasterizeGoalZones(ctx.Map, hints.GoalZones.ToArray());
+                        RasterizeGoalZones(ctx.Map, [.. hints.GoalZones]);
                     }
                     if (forbiddenZoneCushion > 0f)
                     {

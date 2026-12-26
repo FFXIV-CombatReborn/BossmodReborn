@@ -8,6 +8,7 @@ sealed class M08SHowlingBladeStates : StateMachineBuilder
     {
         _module = module;
         SimplePhase(default, Phase1, "P1")
+            .ActivateOnEnter<WTFDIGPositions>()
             .Raw.Update = () => Module.PrimaryActor.IsDestroyed || Module.PrimaryActor.HPMP.CurHP <= 1u && Module.Enemies((uint)OID.HowlingBladePart).Count != 0;
         SimplePhase(1u, Phase2, "P2")
             .SetHint(StateMachine.PhaseHint.StartWithDowntime)
@@ -29,7 +30,7 @@ sealed class M08SHowlingBladeStates : StateMachineBuilder
         TacticalPack(id + 0xA0000u, 9.2f);
         TerrestrialRage(id + 0xB0000u, 14.5f);
         WolvesReign3(id + 0xC0000u, 4.1f);
-        GreatDivide(id + 0xD0000u, 5.4f);
+        GreatDivide(id + 0xD0000u, 9f);
         BeckonMoonlight(id + 0xE0000u, 11.3f);
         WindfangStonefang2(id + 0xF0000u, 3.3f);
         TrackingTremors(id + 0x100000u, 10f);

@@ -4,6 +4,20 @@
 [ConfigDisplay(Order = 0x140, Parent = typeof(DawntrailConfig))]
 public sealed class M09SVampFataleConfig : ConfigNode
 {
+    public enum WTFDIGStrat
+    {
+        [PropertyDisplay("Toxic Friends/Hector (NA/EU/OCE)")]
+        Toxic,
+        [PropertyDisplay("Game8 (JP)")]
+        Game8
+    }
+
+    [PropertyDisplay("Use WTFDIG strats (wtfdig.info/74/m9s)", tooltip: "Draws your positions and shows hint text for the selected strat. Needs party roles to be assigned.")]
+    public bool UseWTFDIG;
+
+    [PropertyDisplay("WTFDIG strat", depends: nameof(UseWTFDIG))]
+    public WTFDIGStrat WTFDIGStrategy = WTFDIGStrat.Toxic;
+
     //[PropertyDisplay("Enable force targetting adds", tooltip: "Prioritizes Deadly Doornail; melee move to flails once puddle is too big")]
     //public bool EnableForcedTarget = false;
 

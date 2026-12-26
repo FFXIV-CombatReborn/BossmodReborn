@@ -13,6 +13,7 @@ sealed class FlameFloater(BossModule module) : Components.GenericAOEs(module)
     private const float _tetherDist = 13.5f;
     private const float _baitRadius = 1.5f;
     private WPos _bossStartPos = default;
+    private DateTime _activation;
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
@@ -42,6 +43,7 @@ sealed class FlameFloater(BossModule module) : Components.GenericAOEs(module)
         if (spell.Action.ID == (uint)AID.FlameFloaterCast)
         {
             _bossStartPos = caster.Position;
+            _activation = Module.CastFinishAt(spell, 0.4d);
         }
     }
 
@@ -99,6 +101,7 @@ sealed class FlameFloater(BossModule module) : Components.GenericAOEs(module)
         }
 
         NumCasts++;
+        _activation = WorldState.FutureTime(3.2d);
 
         if (NumCasts == 4)
         {
@@ -146,6 +149,16 @@ sealed class FlameFloater(BossModule module) : Components.GenericAOEs(module)
         if (dist < _tetherDist)
         {
             hints.Add("Stretch tether further!");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+
+        if (Active && _activation != default && NumCasts < 4 && _baitTargets[NumCasts] is var target && target >= 0)
+        {
+            hints.AddPredictedDamage(new BitMask().WithBit(target), _activation);
         }
     }
 
@@ -257,7 +270,7 @@ sealed class FlameFloater(BossModule module) : Components.GenericAOEs(module)
         return false;
     }
 
-    private int BaitOrder(int slot)
+    public int BaitOrder(int slot)
     {
         for (var i = NumCasts; i < _baitTargets.Length; ++i)
         {

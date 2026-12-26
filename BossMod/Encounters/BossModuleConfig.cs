@@ -1,5 +1,4 @@
 ﻿using Dalamud.Interface;
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace BossMod;
@@ -262,7 +261,7 @@ public sealed class BossModuleConfig : ConfigNode
     {
         var set = DisabledModuleOIDSet();
         var changed = false;
-        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var info in BossModuleRegistry.OrderedModules)
         {
             if (info.Expansion != expansion || !IncludeInSupportedFightControls(info))
             {
@@ -282,7 +281,7 @@ public sealed class BossModuleConfig : ConfigNode
     {
         var set = DisabledModuleOIDSet();
         var changed = false;
-        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var info in BossModuleRegistry.OrderedModules)
         {
             if (info.Category != category || !IncludeInSupportedFightControls(info))
             {
@@ -327,7 +326,7 @@ public sealed class BossModuleConfig : ConfigNode
         }
 
         var set = DisabledModuleOIDSet();
-        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var info in BossModuleRegistry.OrderedModules)
         {
             if (!IncludeInSupportedFightControls(info))
             {
@@ -335,14 +334,14 @@ public sealed class BossModuleConfig : ConfigNode
             }
             var enabled = !set.Contains(info.PrimaryActorOID);
             var ei = (int)info.Expansion;
-            if ((uint)ei < (uint)expCount)
+            if ((uint)ei < expCount)
             {
                 expAny[ei] = true;
                 expStates[ei].anyEnabled |= enabled;
                 expStates[ei].allEnabled &= enabled;
             }
             var ci = (int)info.Category;
-            if ((uint)ci < (uint)catCount)
+            if ((uint)ci < catCount)
             {
                 catAny[ci] = true;
                 catStates[ci].anyEnabled |= enabled;

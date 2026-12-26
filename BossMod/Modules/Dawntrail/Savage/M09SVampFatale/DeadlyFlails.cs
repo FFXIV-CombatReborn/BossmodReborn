@@ -4,7 +4,39 @@
 // prioritize doornail 1st for all, then lower priority for melees once outside of melee range
 sealed class DeadlyDoornail(BossModule module) : Components.Adds(module, (uint)OID.DeadlyDoornail, 3);
 // prioritize for melees once doornail outside melee range
-sealed class FatalFlail(BossModule module) : Components.Adds(module, (uint)OID.FatalFlail, 2);
+sealed class FatalFlail(BossModule module) : Components.Adds(module, (uint)OID.FatalFlail, 2)
+{
+    private readonly M09SVampFataleConfig _config = Service.Config.Get<M09SVampFataleConfig>();
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (!_config.UseWTFDIG)
+        {
+            return;
+        }
+        var melee = _config.WTFDIGStrategy == M09SVampFataleConfig.WTFDIGStrat.Game8;
+        var north = assignment is PartyRolesConfig.Assignment.MT || melee && assignment is PartyRolesConfig.Assignment.M1;
+        if (!north && assignment is not PartyRolesConfig.Assignment.OT && !(melee && assignment is PartyRolesConfig.Assignment.M2))
+        {
+            return;
+        }
+        Actor? own = null;
+        var count = Actors.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var flail = Actors[i];
+            if (flail.IsTargetable && !flail.IsDead && (own == null || flail.Position.Z < own.Position.Z == north))
+            {
+                own = flail;
+            }
+        }
+        if (own != null)
+        {
+            hints.SetPriority(own, 4);
+        }
+    }
+}
 sealed class Plummet(BossModule module) : Components.CastTowers(module, (uint)AID.Plummet, 3f)
 {
     private BitMask _nonTanks;
@@ -20,11 +52,11 @@ sealed class Plummet(BossModule module) : Components.CastTowers(module, (uint)AI
                 ref readonly var p = ref party[i];
                 if (p.Item2.Role != Role.Tank)
                 {
-                    _nonTanks.Set(i);
+                    _nonTanks.Set(p.Item1);
                 }
             }
 
-            Towers.Add(new(spell.LocXZ, 3f, forbiddenSoakers: _nonTanks, actorID: caster.InstanceID));
+            Towers.Add(new(spell.LocXZ, 3f, forbiddenSoakers: _nonTanks, activation: Module.CastFinishAt(spell), actorID: caster.InstanceID));
         }
     }
 }

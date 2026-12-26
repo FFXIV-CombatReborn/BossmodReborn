@@ -104,10 +104,8 @@ sealed class AIManagementWindow : UIWindow
                     modified = true;
                 }
                 modified |= M3Widgets.RowSwitch($"{AIControls.Label(nameof(AIConfig.UseObstacleMaps))}###ai_obstacles", ref _config.UseObstacleMaps);
-#if DEBUG
                 modified |= M3Widgets.RowSwitch($"{AIControls.Label(nameof(AIConfig.UseNavReborn))}###ai_navreborn", ref _config.UseNavReborn, enabled: _config.UseObstacleMaps);
                 M3Tooltip.Hovered(AIControls.Tooltip(nameof(AIConfig.UseNavReborn)));
-#endif
                 modified |= AIControls.DistanceThresholdRows(_config, full && _config.FollowTarget);
             }
         }

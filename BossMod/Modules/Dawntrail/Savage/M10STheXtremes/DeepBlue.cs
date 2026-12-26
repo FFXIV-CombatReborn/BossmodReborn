@@ -3,7 +3,7 @@
 sealed class SickestTakeOff(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SickestTakeOff, new AOEShapeRect(50f, 7.5f));
 sealed class SickSwell1(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.SickSwell1, 10f, kind: Kind.DirForward);
 
-sealed class AwesomeSplashSlab(BossModule module) : Components.GenericStackSpread(module, false)
+sealed class AwesomeSplashSlab(BossModule module) : Components.GenericStackSpread(module)
 {
     private readonly DebuffTracker _debuff = module.FindComponent<DebuffTracker>()!;
     private readonly FreakyPyrotation _freaky = module.FindComponent<FreakyPyrotation>()!;
@@ -121,7 +121,7 @@ sealed class AwesomeSplashSlab(BossModule module) : Components.GenericStackSprea
     }
 }
 
-sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(module, alwaysDrawOtherBaits: true)
+sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(module, alwaysDrawOtherBaits: true, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     private readonly DebuffTracker _debuff = module.FindComponent<DebuffTracker>()!;
     private readonly M10STheXtremesConfig _config = Service.Config.Get<M10STheXtremesConfig>();
@@ -139,7 +139,7 @@ sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(modul
 
             for (var i = 0; i < len; ++i)
             {
-                CurrentBaits.Add(new(caster, targets[i], new AOEShapeCone(60f, 15f.Degrees()), Module.CastFinishAt(spell)));
+                CurrentBaits.Add(new(caster, targets[i], new AOEShapeCone(60f, 15f.Degrees()), Module.CastFinishAt(spell, 0.6d)));
             }
         }
     }
@@ -366,7 +366,7 @@ sealed class AlleyOopWater(BossModule module) : Components.GenericBaitAway(modul
 sealed class AlleyOopWaterAfter(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly List<AOEInstance> _aoes = [];
-    private readonly double _delay = 2.8f;
+    private readonly double _delay = 2.6d;
     private readonly Angle _offset = 22.5f.Degrees();
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
@@ -450,11 +450,9 @@ sealed class DiversDareBlue(BossModule module) : Components.RaidwideCast(module,
 sealed class DeepVarial(BossModule module) : Components.SimpleAOEs(module, (uint)AID.DeepVarial, new AOEShapeCone(60f, 60f.Degrees()))
 {
     private readonly M10STheXtremesConfig _config = Service.Config.Get<M10STheXtremesConfig>();
-    AOEInstance _aoe;
-
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
-        if (actor.OID == (uint)OID.SickSwell && id == 0x2487)
+        if (_config.ShowDeepVarialEarly && actor.OID == (uint)OID.SickSwell && id == 0x2487)
         {
             var enemies = Module.Enemies((uint)OID.DeepBlue);
             if (enemies.Count == 0)
@@ -466,12 +464,7 @@ sealed class DeepVarial(BossModule module) : Components.SimpleAOEs(module, (uint
             var rotation = actor.Rotation + 180f.Degrees();
             var origin = Arena.Center - rotation.ToDirection() * 20f;
             var activation = WorldState.FutureTime(14.2d);
-            _aoe = new(Shape, origin, rotation, activation, actorID: deepblue.InstanceID, shapeDistance: Shape.Distance(origin, rotation));
-
-            if (_config.ShowDeepVarialEarly)
-            {
-                Casters.Add(_aoe);
-            }
+            Casters.Add(new(Shape, origin, rotation, activation, actorID: deepblue.InstanceID, shapeDistance: Shape.Distance(origin, rotation)));
         }
     }
 
@@ -479,10 +472,8 @@ sealed class DeepVarial(BossModule module) : Components.SimpleAOEs(module, (uint
     {
         if (spell.Action.ID == WatchedAction)
         {
-            if (!_config.ShowDeepVarialEarly && ActiveCasters.Length == 0)
-            {
-                Casters.Add(_aoe);
-            }
+            Casters.Clear();
+            base.OnCastStarted(caster, spell);
         }
     }
 }
@@ -519,11 +510,11 @@ sealed class AwesomeSplashSlabAerial(BossModule module) : Components.GenericStac
                 case 0x00800040:
                     if (player.Role == Role.Healer)
                     {
-                        Stacks.Add(new(player, 6f, 4, 4, WorldState.FutureTime(4.7d), _debuff.FirePlayers));
+                        Stacks.Add(new(player, 6f, 4, 4, WorldState.FutureTime(9.8d), _debuff.FirePlayers));
                     }
                     break;
                 case 0x08000400:
-                    Spreads.Add(new(player, 5f, WorldState.FutureTime(4.7d)));
+                    Spreads.Add(new(player, 5f, WorldState.FutureTime(9.8d)));
                     break;
             }
             /*

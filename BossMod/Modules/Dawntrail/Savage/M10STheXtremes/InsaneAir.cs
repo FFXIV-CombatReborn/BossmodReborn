@@ -3,7 +3,8 @@
 // test bait proximity component
 sealed class InsaneAirTest(BossModule module) : Components.GenericBaitProximity(module)
 {
-    private readonly List<Ability> _abilities = [];
+    private readonly DebuffTracker _debuffs = module.FindComponent<DebuffTracker>()!;
+    public readonly List<Ability> Abilities = [];
     private int _order = 0;
 
     public override void OnMapEffect(byte index, uint state)
@@ -19,12 +20,14 @@ sealed class InsaneAirTest(BossModule module) : Components.GenericBaitProximity(
             return;
         }
 
-        _abilities.Add(ability);
+        var first = Abilities.Count < 2;
+        ability.Activation = WorldState.FutureTime(_debuffs.FirePlayers.Any() || _debuffs.WaterPlayers.Any() ? first ? 9.9d : 11.6d : first ? 8.9d : 8.7d);
+        Abilities.Add(ability);
         // only show 1st 2, add others later
-        //if (_abilities.Count <= 2)
+        //if (Abilities.Count <= 2)
         if (CurrentBaits.Count < 2)
         {
-            CurrentBaits.Add(CreateBait(_abilities[_order++]));
+            CurrentBaits.Add(CreateBait(Abilities[_order++]));
         }
     }
 
@@ -33,22 +36,64 @@ sealed class InsaneAirTest(BossModule module) : Components.GenericBaitProximity(
         // roughly 8.6 - 9s between casts
         if (spell.Action.ID is (uint)AID.BlastingSnap or (uint)AID.ReEntryBlast or (uint)AID.VerticalBlast or (uint)AID.PlungingSnap or (uint)AID.ReEntryPlunge or (uint)AID.VerticalPlunge)
         {
-            var abilities = CollectionsMarshal.AsSpan(_abilities);
+            var abilities = CollectionsMarshal.AsSpan(Abilities);
             var len = abilities.Length;
             for (var i = 0; i < len; ++i)
             {
                 ref var ability = ref abilities[i];
                 if (caster.Position.AlmostEqual(ability.Position, 1f))
                 {
+                    ability.Resolved = true;
                     RemoveBaitNear(caster.Position, 1f);
-                    if (_order < _abilities.Count && CurrentBaits.Count < 2)
+                    if (_order < Abilities.Count && CurrentBaits.Count < 2)
                     {
-                        CurrentBaits.Add(CreateBait(_abilities[_order++]));
+                        CurrentBaits.Add(CreateBait(Abilities[_order++]));
                     }
                     return;
                 }
             }
         }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        var baits = CollectionsMarshal.AsSpan(ActiveBaits);
+        var len = baits.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref var bait = ref baits[i];
+            if (!bait.IsStack || GetTargets(bait) is not [var target, ..])
+            {
+                continue;
+            }
+            BitMask stacked = default;
+            var clipped = PlayersClippedBy(ref bait, target);
+            var count = clipped.Count;
+            for (var j = 0; j < count; ++j)
+            {
+                stacked.Set(Raid.FindSlot(clipped[j].InstanceID));
+            }
+            if (stacked != default)
+            {
+                hints.AddPredictedDamage(stacked, bait.Activation, AIHints.PredictedDamageType.Shared);
+            }
+        }
+    }
+
+    public Ability? Current(bool blue)
+    {
+        var abilities = CollectionsMarshal.AsSpan(Abilities);
+        var len = abilities.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref var ability = ref abilities[i];
+            if (!ability.Resolved && ability.IsBlue == blue)
+            {
+                return ability;
+            }
+        }
+        return null;
     }
 
     public Bait CreateBait(Ability ability)
@@ -59,7 +104,13 @@ sealed class InsaneAirTest(BossModule module) : Components.GenericBaitProximity(
         var isStack = mechanic == Mechanic.Stack;
         var stackNum = mechanic == Mechanic.Stack ? 4 : 1;
         var centered = mechanic == Mechanic.Tankbuster;
-        Bait bait = new(ability.Position, shape, default, targetNum, true, isStack, stackNum, stackNum, centered, centered);
+        var damage = mechanic switch
+        {
+            Mechanic.Stack => AIHints.PredictedDamageType.Shared,
+            Mechanic.Tankbuster => AIHints.PredictedDamageType.Tankbuster,
+            _ => AIHints.PredictedDamageType.Raidwide
+        };
+        Bait bait = new(ability.Position, shape, ability.Activation, targetNum, true, isStack, stackNum, stackNum, centered, centered, damageType: damage);
         return bait;
     }
 
@@ -115,10 +166,11 @@ sealed class InsaneAirTest(BossModule module) : Components.GenericBaitProximity(
 
     public class Ability
     {
-        // IsBlue unnecessary? insane air always proximity regardless of color debuff
         public bool IsBlue;
         public Mechanic Mechanic;
         public WPos Position;
+        public DateTime Activation;
+        public bool Resolved;
     }
 
     public enum Mechanic

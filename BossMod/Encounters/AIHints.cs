@@ -565,7 +565,7 @@ public sealed class AIHints
                     var baseX = bx << 3;
                     while (b != 0)
                     {
-                        var bit = BitOperations.LeadingZeroCount((uint)b) - 24;
+                        var bit = BitOperations.LeadingZeroCount(b) - 24;
                         b &= (byte)~(0x80u >> bit);
                         var index = dstRowBase + baseX + bit;
                         pixelMaxG[index] = -1000f;

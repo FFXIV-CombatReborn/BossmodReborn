@@ -74,6 +74,68 @@ sealed class MightyMagicTopTierSlamFirstBait(BossModule module)
         }
     }
 
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        var isSpread = IsSpreadTarget(actor);
+        if (!isSpread && !IsStackTarget(actor))
+        {
+            return;
+        }
+
+        var partners = 0;
+        var otherBaiter = false;
+        var party = Raid.WithoutSlot(false, true, true);
+        var len = party.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            var p = party[i];
+            if (p != actor && p.Position.InCircle(actor.Position, 5f))
+            {
+                ++partners;
+                otherBaiter |= IsSpreadTarget(p) || IsStackTarget(p);
+            }
+        }
+        if (isSpread)
+        {
+            hints.Add("Spread!", otherBaiter);
+        }
+        else
+        {
+            hints.Add(StackHint, otherBaiter || partners != 1);
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var isBaiter = IsSpreadTarget(actor) || IsStackTarget(actor);
+        BitMask targets = default;
+        var activation = DateTime.MaxValue;
+        var casters = CollectionsMarshal.AsSpan(_casters);
+        for (var i = 0; i < casters.Length; ++i)
+        {
+            activation = activation < casters[i].Activation ? activation : casters[i].Activation;
+        }
+        var party = Raid.WithSlot(false, true, true);
+        var len = party.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            var (s, p) = party[i];
+            if (!IsSpreadTarget(p) && !IsStackTarget(p))
+            {
+                continue;
+            }
+            targets.Set(s);
+            if (isBaiter && p != actor)
+            {
+                hints.AddForbiddenZone(new SDCircle(p.Position, 5.5f), activation);
+            }
+        }
+        if (targets != default)
+        {
+            hints.AddPredictedDamage(targets, activation);
+        }
+    }
+
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
         switch ((AID)spell.Action.ID)
@@ -322,6 +384,8 @@ class WingedScourgeSecond(BossModule module) : Components.GenericAOEs(module)
     readonly List<(WPos Source, DateTime Activation)> _sources = [];
     readonly List<AOEInstance> _aoes = [];
 
+    public bool Vertical => _orientation == default;
+
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
     {
         if (!_draw || _sources.Count == 0)
@@ -531,7 +595,7 @@ class MightyMagicTopTierSlamSecondBait(BossModule module)
                         if (clone.Actor == caster && clone.Element != Replication1SecondBait.Assignment.None)
                         {
                             var isStack = clone.Element == Replication1SecondBait.Assignment.Fire;
-                            _sources.Add(new(spell.TargetXZ, isStack, WorldState.FutureTime(10))); // FIXME timing
+                            _sources.Add(new(spell.TargetXZ, isStack, WorldState.FutureTime(isStack ? 6.4d : 7.5d)));
                             break;
                         }
                     }
@@ -565,7 +629,7 @@ class MightyMagicTopTierSlamSecondBait(BossModule module)
     }
 }
 
-sealed class DoubleSobatBuster(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeCone(40, 90.Degrees()), (uint)IconID.DoubleSobat)
+sealed class DoubleSobatBuster(BossModule module) : Components.IconSharedTankbuster(module, (uint)IconID.DoubleSobat, default, new AOEShapeCone(40f, 90f.Degrees()), 5.5d)
 {
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
@@ -576,7 +640,7 @@ sealed class DoubleSobatBuster(BossModule module) : Components.BaitAwayIcon(modu
             case AID.DoubleSobatBuster3:
             case AID.DoubleSobatBuster4:
                 ++NumCasts;
-                CurrentBaits.Clear();
+                Source = Target = null;
                 break;
         }
     }
@@ -589,7 +653,7 @@ sealed class EsotericFinisher : Components.GenericBaitAway
     static readonly AOEShapeCircle _shape = new(10);
 
     public EsotericFinisher(BossModule module)
-        : base(module, (uint)AID.EsotericFinisher, centerAtTarget: true)
+        : base(module, (uint)AID.EsotericFinisher, centerAtTarget: true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster)
     {
         var party = module.Raid.WithoutSlot();
         var len = party.Length;
@@ -638,7 +702,7 @@ sealed class EsotericFinisher : Components.GenericBaitAway
             }
         }
 
-        var activation = WorldState.FutureTime(10);
+        var activation = WorldState.FutureTime(7.1d);
 
         if (first != null)
         {
@@ -675,6 +739,7 @@ sealed class Replication1Guidance : BossComponent
     readonly Replication1SecondBait _bait;
     readonly PartyRolesConfig _prc = Service.Config.Get<PartyRolesConfig>();
     readonly PartyRolesConfig.Assignment[] _assignments;
+    readonly M12S2LindwurmConfig _config = Service.Config.Get<M12S2LindwurmConfig>();
     readonly M12S2LindwurmConfig.Replication1Effective _rep1;
 
     // Cached on first non-null hit so we don't pay FindComponent's type-lookup every frame. The two components are
@@ -714,6 +779,11 @@ sealed class Replication1Guidance : BossComponent
     static readonly WDir StaticRangedDark = StaticWaymarkRadius * new WDir(-1f, -1f).Normalized(); // rel-SW behind-left  = C@4
     static readonly WDir StaticMeleeFire = new(0f, 1.5f); // baits fire: stack on the center box's north line
 
+    static readonly WDir StaticMeleeDark = new(7.1f, -2.8f);
+
+    static readonly WDir[] CaroInitial = [new(-6.2f, -6.4f), new(-5.5f, -5.7f), new(-9.6f, 6.7f), new(-7.1f, 9.2f), new(6.1f, 6.2f), new(6.7f, 6.8f), new(6.9f, -9.7f), new(9.6f, -7.1f)];
+    static readonly WDir[] BananaInitial = [new(-5.4f, -8.2f), new(-8.2f, -5.4f), new(5.4f, -8.2f), new(8.2f, -5.4f), new(8.2f, 5.4f), new(5.4f, 8.2f), new(-8.2f, 5.4f), new(-5.4f, 8.2f)];
+
     public Replication1Guidance(BossModule module) : base(module)
     {
         _bait = module.FindComponent<Replication1SecondBait>()!;
@@ -750,11 +820,24 @@ sealed class Replication1Guidance : BossComponent
         {
             return StaticInitialPosition(a);
         }
+        else if ((_rep1.IsCaro || _rep1.IsBananaCodex) && a < PartyRolesConfig.Assignment.Unassigned)
+        {
+            return Center + (_rep1.IsCaro ? CaroInitial : BananaInitial)[(int)a];
+        }
         else
         {
             return CloneRelativeOrDNInitialPosition(a);
         }
     }
+
+    public bool BaitsAssigned => DebuffsAssigned();
+
+    public bool ClonesReady => TryGetFormation(out _, out _, out _, out _);
+
+    public bool TakesFire(Actor actor) => BaitType(actor) == Replication1SecondBait.Assignment.Fire;
+
+    public WPos? Position(int slot, Actor actor, PartyRolesConfig.Assignment assignment)
+        => !DebuffsAssigned() ? InitialPosition(assignment) : _assignments.Length == 8 ? FinalPosition(slot, actor) : null;
 
     WPos CloneRelativeOrDNInitialPosition(PartyRolesConfig.Assignment a)
     {
@@ -983,7 +1066,43 @@ sealed class Replication1Guidance : BossComponent
         }
 
         return _rep1.IsStatic ? StaticFinalPosition(slot, actor, farDark, nearDark)
+            : _rep1.IsCaro || _rep1.IsBananaCodex ? CaroOrBananaFinalPosition(slot, actor, nearFire, farFire, nearDark, farDark)
                               : CloneRelativeOrDNFinalPosition(slot, actor, nearFire, farFire, nearDark, farDark);
+    }
+
+    WPos? CaroOrBananaFinalPosition(int slot, Actor actor, WPos nearFire, WPos farFire, WPos nearDark, WPos farDark)
+    {
+        var assignment = _assignments[slot];
+        if (assignment >= PartyRolesConfig.Assignment.Unassigned)
+        {
+            return null;
+        }
+
+        var fire = TakesFire(actor);
+        var inner = IsMeleeOrTank(assignment);
+        var first = ((int)assignment & 1) == 0;
+        _wingedScourgeSecond ??= Module.FindComponent<WingedScourgeSecond>();
+        var vertical = _wingedScourgeSecond?.Vertical ?? false;
+        var clone = (inner ? fire ? nearFire : nearDark : fire ? farFire : farDark) - Center;
+        var x = clone.X < 0f ? -1f : 1f;
+        var z = clone.Z < 0f ? -1f : 1f;
+
+        if (!inner)
+        {
+            var (along, across) = fire ? (16.5f, 8.2f) : first ? (16.2f, 9.4f) : (14.9f, 2.2f);
+            return Center + (vertical ? new WDir(along * x, across * z) : new WDir(across * x, along * z));
+        }
+
+        if (_rep1.IsBananaCodex)
+        {
+            return Center + (fire || first ? new WDir(0f, 6.5f * z) : new WDir(7f * x, 0f));
+        }
+
+        if (fire)
+        {
+            return Center + (vertical ? new WDir(-x, 8f * z) : new WDir(7.7f * x, -z));
+        }
+        return Center + (first ? vertical ? new WDir(0.7f * x, 1.5f * z) : new WDir(1.4f * x, 0.4f * z) : vertical ? new WDir(0f, 7.9f * z) : new WDir(8.5f * x, 0f));
     }
 
     WPos? CloneRelativeOrDNFinalPosition(int slot, Actor actor, WPos nearFire, WPos farFire, WPos nearDark, WPos farDark)
@@ -1115,6 +1234,19 @@ sealed class Replication1Guidance : BossComponent
         if (baitsDark && IsMeleeOrTank(assignment))
         {
             var side = assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.M1 ? -1f : 1f;
+            var boxSpot = Center + side * StaticMeleeDark.X * east + StaticMeleeDark.Z * north;
+            var cones = ActiveConeFields(slot, actor);
+            for (var r = 0f; r <= 3f; r += 0.5f)
+            {
+                for (var k = 0; k < 16; ++k)
+                {
+                    var candidate = boxSpot + r * (22.5f * k).Degrees().ToDirection();
+                    if (IsClearOf(cones, candidate, 0.5f))
+                    {
+                        return candidate;
+                    }
+                }
+            }
             return MeleeBaitDarkSpot(nearDark, farDark, side, slot, actor);
         }
 
@@ -1237,7 +1369,7 @@ sealed class Replication1Guidance : BossComponent
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        if (_assignments.Length != 8)
+        if (_assignments.Length != 8 || _config.UseWTFDIG)
         {
             return;
         }
@@ -1267,7 +1399,7 @@ sealed class Replication1Guidance : BossComponent
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (!DebuffsAssigned())
+        if (_config.UseWTFDIG || !DebuffsAssigned())
         {
             return;
         }

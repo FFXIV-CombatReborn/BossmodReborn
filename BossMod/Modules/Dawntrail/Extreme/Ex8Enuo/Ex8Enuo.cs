@@ -36,7 +36,17 @@ sealed class VacuumArc2(BossModule module) : Components.SimpleAOEs(module, (uint
 sealed class VacuumArc3(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SilentTorrentArc3, new AOEShapeDonutSector(17f, 19f, 10f.Degrees()));
 sealed class VacuumTelegraph(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.SilentTorrentDash, (uint)AID.SilentTorrentDash2, (uint)AID.SilentTorrentDash3], new AOEShapeCircle(7f));
 
-sealed class DeepFreezeFlares(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.DeepFreeze, 10f);
+sealed class DeepFreezeFlares(BossModule module) : Components.SpreadFromCastTargets(module, (uint)AID.DeepFreeze, 10f)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (Spreads.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), Spreads.Ref(0).Activation);
+        }
+    }
+}
 
 sealed class DeepFreeze(BossModule module) : Components.StayMove(module)
 {
@@ -66,7 +76,18 @@ sealed class DeepFreeze(BossModule module) : Components.StayMove(module)
     }
 }
 
-sealed class LightlessWorld(BossModule module) : Components.RaidwideCast(module, (uint)AID.LightlessWorldCastbar);
+sealed class LightlessWorld(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.LightlessWorldCastbar, (uint)AID.LightlessWorld2, 1.1d, "Raidwide x6")
+{
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == (uint)AID.LightlessWorld1)
+        {
+            ++NumCasts;
+            Activation = WorldState.FutureTime(0.5d);
+        }
+    }
+}
 
 sealed class PassageOfNaught(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.PassageOfNaught, (uint)AID.PassageOfNaught2, (uint)AID.PassageOfNaught1], new AOEShapeRect(80f, 8f));
 
@@ -74,7 +95,18 @@ sealed class ShroudedHoly(BossModule module) : Components.StackWithCastTargets(m
 
 sealed class DimensionZero(BossModule module) : Components.GenericBaitStack(module, (uint)AID.DimensionZeroHits)
 {
-    private int hits = 0;
+    private int maxHits = 2;
+    private int hits;
+
+    public override void Update()
+    {
+        if (CurrentBaits.Count != 0 && CurrentBaits.Ref(0).Activation.AddSeconds(2d) < WorldState.CurrentTime)
+        {
+            CurrentBaits.Clear();
+        }
+        base.Update();
+    }
+
     public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
     {
         if (iconID == (uint)IconID.DimensionZeroTarget)
@@ -82,8 +114,9 @@ sealed class DimensionZero(BossModule module) : Components.GenericBaitStack(modu
             var p = WorldState.Actors.Find(targetID);
             if (p != null)
             {
-                hits = 0; //reset your counter, dummy.
-                CurrentBaits.Add(new(Module.PrimaryActor, p, new AOEShapeRect(60f, 4f)));
+                hits = 0;
+                ++maxHits;
+                CurrentBaits.Add(new(Module.PrimaryActor, p, new AOEShapeRect(60f, 4f), WorldState.FutureTime(5.5d)));
             }
         }
     }
@@ -91,10 +124,14 @@ sealed class DimensionZero(BossModule module) : Components.GenericBaitStack(modu
     {
         if (spell.Action.ID == (uint)AID.DimensionZeroHits)
         {
-            hits++;
-            if (hits >= 3)
+            ++hits;
+            if (hits >= maxHits)
             {
                 CurrentBaits.Clear();
+            }
+            else if (CurrentBaits.Count != 0)
+            {
+                CurrentBaits.Ref(0).Activation = WorldState.FutureTime(1.4d);
             }
         }
     }

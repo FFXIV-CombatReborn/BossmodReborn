@@ -2,12 +2,12 @@ namespace BossMod.Dawntrail.Savage.M06SSugarRiot;
 
 sealed class ColorClash(BossModule module) : Components.GenericStackSpread(module, raidwideOnResolve: false)
 {
-    private bool? partnerStack;
+    public bool? PartnerStack;
     private DateTime activation;
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        if (partnerStack is bool stack)
+        if (PartnerStack is bool stack)
         {
             hints.Add($"Stored: {(stack ? "Partner" : "Light party")} stack");
         }
@@ -17,14 +17,14 @@ sealed class ColorClash(BossModule module) : Components.GenericStackSpread(modul
     {
         if (spell.Action.ID is (uint)AID.ColorClashVisual1 or (uint)AID.ColorClashVisual2)
         {
-            partnerStack = spell.Action.ID == (uint)AID.ColorClashVisual1;
-            activation = WorldState.FutureTime(21.1d);
+            PartnerStack = spell.Action.ID == (uint)AID.ColorClashVisual1;
+            activation = WorldState.FutureTime(24d);
         }
     }
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        if (Stacks.Count == 0 && status.ID == (uint)SID.Stun && partnerStack is bool kind)
+        if (Stacks.Count == 0 && status.ID == (uint)SID.Stun && PartnerStack is bool kind)
         {
             var party = Raid.WithoutSlot(true, false, false);
             var len = party.Length;
@@ -57,7 +57,7 @@ sealed class ColorClash(BossModule module) : Components.GenericStackSpread(modul
     {
         if (spell.Action.ID is (uint)AID.ColorClash1 or (uint)AID.ColorClash2)
         {
-            partnerStack = null;
+            PartnerStack = null;
             Stacks.Clear();
         }
     }

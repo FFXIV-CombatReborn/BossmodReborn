@@ -14,9 +14,28 @@ sealed class StockBreak(BossModule module) : Components.GenericStackSpread(modul
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID is (uint)AID.StockBreak1 or (uint)AID.StockBreak4)
+        switch (spell.Action.ID)
         {
-            ++NumCasts;
+            case (uint)AID.StockBreak1:
+                ++NumCasts;
+                UpdateActivation();
+                break;
+            case (uint)AID.StockBreak2:
+            case (uint)AID.StockBreak3:
+                UpdateActivation();
+                break;
+            case (uint)AID.StockBreak4:
+                ++NumCasts;
+                Stacks.Clear();
+                break;
+        }
+
+        void UpdateActivation()
+        {
+            if (Stacks.Count != 0)
+            {
+                Stacks.Ref(0).Activation = WorldState.FutureTime(1.1d);
+            }
         }
     }
 }

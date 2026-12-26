@@ -116,16 +116,39 @@ sealed class FlipToABSide(BossModule module) : Components.GenericBaitStack(modul
 {
     private readonly AOEShapeCone cone = new(60f, 22.5f.Degrees());
     private readonly AOEShapeRect rect = new(50f, 4f);
+    private readonly M05SDancingGreenConfig _config = Service.Config.Get<M05SDancingGreenConfig>();
     public Actor? Source;
-    private bool _lightparty;
+    public bool LightParty;
     private bool active;
     private DateTime activation;
+
+    private bool FixedSpots => _config.UseWTFDIG && _config.WTFDIGStrategy is M05SDancingGreenConfig.WTFDIGStrat.Game8 or M05SDancingGreenConfig.WTFDIGStrat.MR;
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!FixedSpots)
+        {
+            base.AddHints(slot, actor, hints);
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!FixedSpots)
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+        }
+        else if (CurrentBaits.Count != 0)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot(false, true, true).Mask(), CurrentBaits.Ref(0).Activation, AIHints.PredictedDamageType.Shared);
+        }
+    }
 
     public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
         if (Source != null && CurrentBaits.Count == 0)
         {
-            hints.Add($"Stored: {(_lightparty ? "Light party" : "Role")} stack");
+            hints.Add($"Stored: {(LightParty ? "Light party" : "Role")} stack");
         }
     }
 
@@ -136,11 +159,11 @@ sealed class FlipToABSide(BossModule module) : Components.GenericBaitStack(modul
             case (uint)AID.FlipToASide:
                 Source = caster;
                 ++NumCasts;
-                _lightparty = false;
+                LightParty = false;
                 break;
             case (uint)AID.FlipToBSide:
                 Source = caster;
-                _lightparty = true;
+                LightParty = true;
                 ++NumCasts;
                 break;
         }
@@ -152,7 +175,7 @@ sealed class FlipToABSide(BossModule module) : Components.GenericBaitStack(modul
         {
             var party = Raid.WithSlot(true, true, true);
             var len = party.Length;
-            if (_lightparty)
+            if (LightParty)
             {
                 for (var i = 0; i < len; ++i)
                 {
@@ -242,7 +265,7 @@ sealed class FlipToABSide(BossModule module) : Components.GenericBaitStack(modul
 
     public override PlayerPriority CalcPriority(int pcSlot, Actor pc, int playerSlot, Actor player, ref uint customColor)
     {
-        if (_lightparty || Source == null)
+        if (LightParty || Source == null)
         {
             return PlayerPriority.Irrelevant;
         }
