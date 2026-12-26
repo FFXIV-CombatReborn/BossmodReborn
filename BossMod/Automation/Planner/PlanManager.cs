@@ -238,7 +238,7 @@ public sealed class PlanManager : IRotationModuleHost, IDisposable
                     _ => true
                 };
 
-                if (!compat)
+                if (!compat || !Integrity.Accept(modules[i].Type, modules[i].Builder))
                 {
                     continue;
                 }

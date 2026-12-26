@@ -1,88 +1,126 @@
-using BossMod.Components;
 namespace BossMod.Dawntrail.Savage.M11STheTyrant;
 
-sealed class RawSteelTrophyAxe(BossModule module) : GenericStackSpread(module, false)
+sealed class RawSteelTrophyCounter(BossModule module) : Components.CastCounterMulti(module, [(uint)AID.RawSteel_Impact, (uint)AID.RawSteel_TankCones]);
+
+sealed class RawSteelTrophyAxe(BossModule module) : Components.GenericStackSpread(module)
 {
-    public int NumCasts;
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID == (uint)AID.RawSteelTrophyAxe)
+        if (spell.Action.ID != (uint)AID.RawSteelTrophyAxe)
         {
-            var activation = Module.CastFinishAt(spell, 0.1d);
-            var party = Module.WorldState.Party.WithoutSlot();
-            var len = party.Length;
-            var tankAssigned = false;
+            return;
+        }
 
-            for (var i = 0; i < len; ++i)
+        var party = Raid.WithSlot();
+        var len = party.Length;
+        var spread = WorldState.FutureTime(9.4d);
+        BitMask nonTanks = default;
+        Actor? tank = null;
+        for (var i = 0; i < len; ++i)
+        {
+            var (slot, p) = party[i];
+            if (p.Role != Role.Tank)
             {
-                var p = party[i];
-                if (p.IsDead)
-                {
-                    continue;
-                }
-
-                if (p.Role == Role.Tank)
-                {
-                    if (!tankAssigned)
-                    {
-                        Stacks.Add(new(p, 6f, 2, 2, activation));
-                        tankAssigned = true;
-                    }
-                    continue;
-                }
-                Spreads.Add(new(p, 6f, activation));
+                nonTanks.Set(slot);
+                Spreads.Add(new(p, 6f, spread));
+            }
+            else if (tank == null || p.InstanceID == Module.PrimaryActor.TargetID)
+            {
+                tank = p;
             }
         }
+        if (tank != null)
+        {
+            Stacks.Add(new(tank, 6f, 2, 2, WorldState.FutureTime(8.3d), nonTanks));
+        }
     }
+
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID is (uint)AID.RawSteel_TankStack or (uint)AID.RawSteel_Impact)
+        switch (spell.Action.ID)
         {
-            Stacks.Clear();
-            Spreads.Clear();
-            NumCasts++;
+            case (uint)AID.RawSteel_TankStack:
+                Stacks.Clear();
+                break;
+            case (uint)AID.RawSteel_Impact:
+                Spreads.Clear();
+                break;
         }
     }
 }
-sealed class RawSteelTrophyScythe(BossModule module) : GenericBaitAway(module, damageType: AIHints.PredictedDamageType.Raidwide)
+
+sealed class RawSteelTrophyScythe(BossModule module) : Components.GenericBaitAway(module, (uint)AID.RawSteel_TankCones, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster)
 {
-    private readonly AOEShapeCone tankCone = new(60f, 45.Degrees());
-    private readonly AOEShapeCone healerCone = new(60f, 15.Degrees());
+    private static readonly AOEShapeCone _cone = new(60f, 45f.Degrees());
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID == (uint)AID.RawSteelTrophyScythe)
+        if (spell.Action.ID != (uint)AID.RawSteelTrophyScythe)
         {
-            var act = Module.CastFinishAt(spell, 0.1d);
-            var party = Module.WorldState.Party.WithoutSlot();
-            var len = party.Length;
-            var maxhealers = 0;
-            for (var i = 0; i < len; ++i)
-            {
-                var p = party[i];
-                if (p.IsDead)
-                {
-                    continue;
-                }
+            return;
+        }
 
-                if (p.Role == Role.Tank)
-                {
-                    CurrentBaits.Add(new(caster, p, tankCone, act));
-                }
-                else if (p.Role == Role.Healer && maxhealers < 1)
-                {
-                    CurrentBaits.Add(new(caster, p, healerCone, act));
-                    maxhealers++;
-                }
+        var party = Raid.WithoutSlot();
+        var len = party.Length;
+        var activation = WorldState.FutureTime(9.4d);
+        for (var i = 0; i < len; ++i)
+        {
+            if (party[i].Role == Role.Tank)
+            {
+                CurrentBaits.Add(new(Module.PrimaryActor, party[i], _cone, activation));
             }
         }
     }
+
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID is (uint)AID.RawSteel_TankCones or (uint)AID.RawSteel_HeavyHitter)
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
         {
             CurrentBaits.Clear();
-            ++NumCasts;
+        }
+    }
+}
+
+sealed class RawSteelTrophyScytheStack(BossModule module) : Components.GenericBaitStack(module, (uint)AID.RawSteel_HeavyHitter)
+{
+    private static readonly AOEShapeCone _cone = new(60f, 22.5f.Degrees());
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID != (uint)AID.RawSteelTrophyScythe)
+        {
+            return;
+        }
+
+        var party = Raid.WithSlot();
+        var len = party.Length;
+        BitMask tanks = default;
+        Actor? target = null;
+        for (var i = 0; i < len; ++i)
+        {
+            var (slot, p) = party[i];
+            if (p.Role == Role.Tank)
+            {
+                tanks.Set(slot);
+            }
+            else if (target == null || p.Role == Role.Healer && target.Role != Role.Healer)
+            {
+                target = p;
+            }
+        }
+        if (target != null)
+        {
+            CurrentBaits.Add(new(Module.PrimaryActor, target, _cone, WorldState.FutureTime(9.4d), tanks));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == WatchedAction)
+        {
+            CurrentBaits.Clear();
         }
     }
 }

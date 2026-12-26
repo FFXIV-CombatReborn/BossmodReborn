@@ -4,7 +4,8 @@ sealed class Ex1ValigarmandaStates : StateMachineBuilder
 {
     public Ex1ValigarmandaStates(BossModule module) : base(module)
     {
-        DeathPhase(default, SinglePhase);
+        DeathPhase(default, SinglePhase)
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)
@@ -123,6 +124,8 @@ sealed class Ex1ValigarmandaStates : StateMachineBuilder
     private void Triscourge(uint id, float delay)
     {
         Cast(id, AID.Triscourge, delay, 3f, "Raidwide")
+            .ActivateOnEnter<Triscourge>()
+            .DeactivateOnExit<Triscourge>()
             .SetHint(StateMachine.StateHint.Raidwide);
     }
 
@@ -402,6 +405,8 @@ sealed class Ex1ValigarmandaStates : StateMachineBuilder
     private void RuinForetold(uint id, float delay)
     {
         Cast(id, AID.RuinForetold, delay, 5f, "Raidwide")
+            .ActivateOnEnter<RuinForetold>()
+            .DeactivateOnExit<RuinForetold>()
             .SetHint(StateMachine.StateHint.Raidwide);
         Targetable(id + 0x10u, false, 0.9f, "Boss disappears");
         ComponentCondition<Beacons>(id + 0x11, 1.0f, static comp => comp.AnyActive(), "Adds appear")

@@ -44,7 +44,7 @@ public sealed unsafe class ActionManagerEx : IDisposable
     public Event<ulong, ActorCastEvent> ActionEffectReceived = new();
 
     public static readonly ActionTweaksConfig Config = Service.Config.Get<ActionTweaksConfig>();
-    public static ActionManagerEx? Instance;
+    private static ActionManagerEx? Instance;
     public ActionQueue.Entry AutoQueue;
     public bool MoveMightInterruptCast; // if true, moving now might cause cast interruption (for current or queued cast)
     public readonly CastTracker CastTracker = new();

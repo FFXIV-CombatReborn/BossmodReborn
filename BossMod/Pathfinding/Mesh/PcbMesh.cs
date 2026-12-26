@@ -4,20 +4,13 @@ namespace BossMod.Pathfinding.Mesh;
 
 public readonly record struct CollisionTriangle(Vector3 A, Vector3 B, Vector3 C, ulong Material);
 
-public sealed class PcbMesh
+public sealed class PcbMesh(CollisionTriangle[] triangles, Vector3 boundsMin, Vector3 boundsMax)
 {
     public static readonly PcbMesh Empty = new([], new(float.MaxValue), new(float.MinValue));
 
-    public readonly CollisionTriangle[] Triangles;
-    public readonly Vector3 BoundsMin;
-    public readonly Vector3 BoundsMax;
-
-    public PcbMesh(CollisionTriangle[] triangles, Vector3 boundsMin, Vector3 boundsMax)
-    {
-        Triangles = triangles;
-        BoundsMin = boundsMin;
-        BoundsMax = boundsMax;
-    }
+    public readonly CollisionTriangle[] Triangles = triangles;
+    public readonly Vector3 BoundsMin = boundsMin;
+    public readonly Vector3 BoundsMax = boundsMax;
 
     public static PcbMesh Parse(ReadOnlySpan<byte> data)
     {

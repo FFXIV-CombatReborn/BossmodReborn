@@ -1,353 +1,325 @@
 namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
-sealed class GrotesquerieAct3(BossModule module) : Components.GenericAOEs(module)
+sealed class GrandEntrance(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.GrandEntranceAppear1, (uint)AID.GrandEntranceAppear2, (uint)AID.GrandEntranceAppear3, (uint)AID.GrandEntranceDisappear], 2f);
+sealed class BringDownTheHouseSmall(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BringDownTheHouseSmall, new AOEShapeRect(10f, 5f));
+sealed class BringDownTheHouseMedium(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BringDownTheHouseMedium, new AOEShapeRect(10f, 7.5f));
+sealed class BringDownTheHouseLarge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.BringDownTheHouseLarge, new AOEShapeRect(10f, 10f));
+
+sealed class BringDownTheHouse(BossModule module) : Components.GenericAOEs(module)
 {
-    public enum Pattern { Unknown, CardinalSafe, IntercardinalSafe }
-    public enum ArenaPhase { Normal, Disconnected, PartiallyConnected }
+    public enum Pattern { None, Cardinals, Intercardinals }
 
-    private const ushort DirNorth = 1078;
-    private const ushort DirEast = 1079;
-    private const ushort DirSouth = 1080;
-    private const ushort DirWest = 1081;
-    private static readonly float SafeSpotRadius = 1f;
-    private static readonly WPos CardinalNorthSupp = new(96f, 86f);
-    private static readonly WPos CardinalNorthDPS = new(104f, 94f);
-    private static readonly WPos CardinalSouthSupp = new(96f, 106f);
-    private static readonly WPos CardinalSouthDPS = new(104f, 114f);
-    private static readonly WPos CardinalEastSupp = new(111f, 104f);
-    private static readonly WPos CardinalEastDPS = new(119f, 96f);
-    private static readonly WPos CardinalWestSupp = new(81f, 104f);
-    private static readonly WPos CardinalWestDPS = new(89f, 96f);
-    private static readonly WPos IntercardNESupp = new(111f, 94f);
-    private static readonly WPos IntercardNEDPS = new(119f, 86f);
-    private static readonly WPos IntercardSWSupp = new(81f, 114f);
-    private static readonly WPos IntercardSWDPS = new(89f, 106f);
-    private static readonly WPos IntercardSESupp = new(111f, 114f);
-    private static readonly WPos IntercardSEDPS = new(119f, 106f);
-    private static readonly WPos IntercardNWSupp = new(81f, 94f);
-    private static readonly WPos IntercardNWDPS = new(89f, 86f);
+    private static readonly AOEShapeRect _half = new(10f, 10f);
+    private static readonly AOEShapeRect _corner = new(10f, 7.5f);
+    private static readonly WPos _center = new(100f, 100f);
+    private static readonly Rectangle[] _arena = [new(_center, 20f, 15f)];
+    private static readonly Rectangle[] _cardinals = [new(new(100f, 90f), 5f, 5f), new(new(100f, 110f), 5f, 5f), new(new(85f, 100f), 5f, 5f), new(new(115f, 100f), 5f, 5f)];
+    private static readonly Rectangle[] _intercardinals = [new(new(85f, 90f), 5f, 5f), new(new(115f, 90f), 5f, 5f), new(new(85f, 110f), 5f, 5f), new(new(115f, 110f), 5f, 5f)];
+    private static readonly ArenaBoundsCustom _cardinalPlatforms = new([.. _cardinals]);
+    private static readonly ArenaBoundsCustom _intercardinalPlatforms = new([.. _intercardinals]);
+    private static readonly ArenaBoundsCustom _cross = new([.. _arena], [.. _intercardinals]);
+    private static readonly ArenaBoundsCustom _hourglass = new([.. _arena], [.. _cardinals]);
 
-    private Pattern _pattern = Pattern.Unknown;
-    private ArenaPhase _arenaPhase = ArenaPhase.Normal;
-    private readonly List<AOEInstance> _aoes = [];
+    private AOEInstance[] _aoes = [];
+    public Pattern Safe;
+    public bool Platforms;
 
-    private readonly ushort[] _direction = new ushort[8];
-    private readonly DateTime[] _mitoticExpire = new DateTime[8];
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoes;
 
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
-
-    public override void OnStatusGain(Actor actor, ref ActorStatus status)
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
     {
-        var slot = Raid.FindSlot(actor.InstanceID);
-        if (slot is < 0 or >= 8)
+        if (_aoes.Length != 0 || Platforms)
         {
-            return;
-        }
-
-        if (status.ID == (uint)SID._Gen_Direction && status.Extra is >= DirNorth and <= DirWest)
-        {
-            _direction[slot] = status.Extra;
-        }
-
-        if (status.ID == (uint)SID.MitoticPhase)
-        {
-            _mitoticExpire[slot] = status.ExpireAt;
-        }
-    }
-
-    public override void OnStatusLose(Actor actor, ref ActorStatus status)
-    {
-        var slot = Raid.FindSlot(actor.InstanceID);
-        if (slot is < 0 or >= 8)
-        {
-            return;
-        }
-
-        if (status.ID == (uint)SID._Gen_Direction)
-        {
-            _direction[slot] = 0;
-        }
-
-        if (status.ID == (uint)SID.MitoticPhase)
-        {
-            _mitoticExpire[slot] = default;
+            hints.Add(Safe == Pattern.Cardinals ? "Cardinals safe" : "Intercardinals safe");
         }
     }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (_pattern == Pattern.Unknown)
+        switch (spell.Action.ID)
         {
-            if (spell.Action.ID == (uint)AID.GrandEntrance1)
-            {
-                _pattern = Pattern.CardinalSafe;
-                QueueDestructionAOEs();
-            }
-            else if (spell.Action.ID == (uint)AID.GrandEntrance2)
-            {
-                _pattern = Pattern.IntercardinalSafe;
-                QueueDestructionAOEs();
-            }
-        }
-
-        if (spell.Action.ID == (uint)AID.FeralFission && _pattern != Pattern.Unknown)
-        {
-            QueueDestructionAOEs();
-        }
-
-        if (spell.Action.ID is (uint)AID.BringDownTheHouse0 or (uint)AID.BringDownTheHouse1 or (uint)AID.BringDownTheHouse2)
-        {
-            _aoes.Clear();
+            case (uint)AID.GrandEntranceAppear1 or (uint)AID.GrandEntranceAppear2 or (uint)AID.GrandEntranceAppear3 when Safe == Pattern.None:
+                var offset = caster.Position - _center;
+                Safe = Math.Abs(offset.X) > 10f && Math.Abs(offset.Z) > 5f ? Pattern.Cardinals : Pattern.Intercardinals;
+                var act = Module.CastFinishAt(spell, 4.3d);
+                _aoes = Safe == Pattern.Cardinals
+                    ? [new(_corner, new(87.5f, 85f), default, act), new(_corner, new(112.5f, 85f), default, act), new(_corner, new(87.5f, 105f), default, act), new(_corner, new(112.5f, 105f), default, act),
+                        new(_half, new(100f, 95f), default, act)]
+                    : [new(_half, new(100f, 85f), default, act), new(_half, new(90f, 95f), default, act), new(_half, new(110f, 95f), default, act), new(_half, new(100f, 105f), default, act)];
+                break;
+            case (uint)AID.BringDownTheHouseSmall or (uint)AID.BringDownTheHouseMedium or (uint)AID.BringDownTheHouseLarge:
+                _aoes = [];
+                break;
         }
     }
 
     public override void OnMapEffect(byte index, uint state)
     {
-        if (index != 0)
+        if (index != 0x00)
         {
             return;
         }
-
         switch (state)
         {
-            // Normal -> Disconnected
-            case 0x02000100u:
             case 0x00020001u:
-                if (_pattern != Pattern.Unknown)
-                {
-                    _arenaPhase = ArenaPhase.Disconnected;
-                    UpdateArenaBounds();
-                }
+                SetPlatforms(Pattern.Cardinals, _cardinalPlatforms);
                 break;
-
-            // Disconnected -> PartiallyConnected
-            case 0x08000400u:
+            case 0x02000100u:
+                SetPlatforms(Pattern.Intercardinals, _intercardinalPlatforms);
+                break;
             case 0x00200010u:
-                if (_pattern != Pattern.Unknown)
-                {
-                    _arenaPhase = ArenaPhase.PartiallyConnected;
-                    UpdateArenaBounds();
-                }
+                Platforms = false;
+                Arena.Bounds = _cross;
                 break;
-
-            // PartiallyConnected -> Normal
-            case 0x00080004u:
-            case 0x10000004u:
+            case 0x08000400u:
+                Platforms = false;
+                Arena.Bounds = _hourglass;
+                break;
+            case 0x00080004u or 0x10000004u:
+                Platforms = false;
                 Arena.Bounds = M12SLindwurm.DefaultBounds;
-                _pattern = Pattern.Unknown;
-                _arenaPhase = ArenaPhase.Normal;
-                _aoes.Clear();
                 break;
         }
     }
 
-    private void QueueDestructionAOEs()
+    private void SetPlatforms(Pattern safe, ArenaBoundsCustom bounds)
     {
-        if (_arenaPhase != ArenaPhase.Normal)
+        _aoes = [];
+        Safe = safe;
+        Platforms = true;
+        Arena.Bounds = bounds;
+    }
+}
+
+sealed class MetamitosisPreview(BossModule module) : BossComponent(module)
+{
+    private readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
+    private readonly BringDownTheHouse _house = module.FindComponent<BringDownTheHouse>()!;
+    public readonly WDir[] Directions = new WDir[PartyState.MaxPartySize];
+
+    public static WPos PlatformSpot(BringDownTheHouse.Pattern safe, WDir direction, bool support)
+    {
+        var cardinals = safe == BringDownTheHouse.Pattern.Cardinals;
+        var platform = cardinals ? new WDir(-15f * direction.X, -10f * direction.Z) : new WDir(15f * (direction.Z - direction.X), -10f * (direction.X + direction.Z));
+        var corner = cardinals && direction.X == 0f ? new WDir(-4.3f, -4.2f) : new WDir(-4.3f, 4.2f);
+        return new WPos(100f, 100f) + platform + (support ? corner : -corner);
+    }
+
+    public static WPos TowerSpot(WPos position, WDir direction) => position + (direction.X != 0f ? 30f : 20f) * direction;
+
+    private static string Name(WDir direction) => direction.X != 0f ? direction.X > 0f ? "east" : "west" : direction.Z > 0f ? "south" : "north";
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        var direction = Directions[slot];
+        if (direction == default)
         {
             return;
         }
-
-        _aoes.Clear();
-        var activation = WorldState.FutureTime(10f);
-
-        if (_pattern == Pattern.CardinalSafe)
+        hints.Add($"Your tower flies {Name(direction)}", false);
+        if (_house.Platforms && !Arena.InBounds(TowerSpot(actor.Position, direction)))
         {
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(100f, 95f), default, activation)); // c
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(85f, 85f), default, activation)); // nw
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(115f, 85f), default, activation)); // ne
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(85f, 105f), default, activation)); // sw
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(115f, 105f), default, activation)); // se
-        }
-        else if (_pattern == Pattern.IntercardinalSafe)
-        {
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(100f, 85f), default, activation)); // n
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(100f, 95f), default, activation)); // c
-            _aoes.Add(new(new AOEShapeRect(10f, 10f), new WPos(100f, 105f), default, activation)); // s
-            _aoes.Add(new(new AOEShapeRect(10f, 5f), new WPos(85f, 95f), default, activation)); // w
-            _aoes.Add(new(new AOEShapeRect(10f, 5f), new WPos(115f, 95f), default, activation)); // e
-        }
-    }
-
-    private void UpdateArenaBounds()
-    {
-        if (_arenaPhase == ArenaPhase.Disconnected)
-        {
-            if (_pattern == Pattern.CardinalSafe)
-            {
-                Arena.Bounds = new ArenaBoundsCustom(
-                [
-                    new Rectangle(new WPos(100f, 90f), 5f, 5f),   // n
-                    new Rectangle(new WPos(100f, 110f), 5f, 5f),  // s
-                    new Rectangle(new WPos(85f, 100f), 5f, 5f),   // w
-                    new Rectangle(new WPos(115f, 100f), 5f, 5f),  // e
-                ],
-                []);
-            }
-            else if (_pattern == Pattern.IntercardinalSafe)
-            {
-                Arena.Bounds = new ArenaBoundsCustom(
-                [
-                    new Rectangle(new WPos(85f, 90f), 5f, 5f),   // nw
-                    new Rectangle(new WPos(115f, 90f), 5f, 5f),  // ne
-                    new Rectangle(new WPos(85f, 110f), 5f, 5f),  // sw
-                    new Rectangle(new WPos(115f, 110f), 5f, 5f), // se
-                ],
-                []);
-            }
-        }
-        else if (_arenaPhase == ArenaPhase.PartiallyConnected)
-        {
-            if (_pattern == Pattern.CardinalSafe)
-            {
-                Arena.Bounds = new ArenaBoundsCustom(
-                [
-                    new Rectangle(new WPos(100f, 100f), 10f, 5f),  // c
-                    new Rectangle(new WPos(100f, 90f), 10f, 5f),   // n
-                    new Rectangle(new WPos(100f, 110f), 10f, 5f),  // s
-                    new Rectangle(new WPos(85f, 100f), 5f, 5f),   // w
-                    new Rectangle(new WPos(115f, 100f), 5f, 5f),  // e
-                ],
-                []);
-            }
-            else if (_pattern == Pattern.IntercardinalSafe)
-            {
-                Arena.Bounds = new ArenaBoundsCustom(
-                [
-                    new Rectangle(new WPos(92.5f, 100f), 2.5f, 15f),  // w
-                    new Rectangle(new WPos(107.5f, 100f), 2.5f, 15f), // e
-                    new Rectangle(new WPos(100f, 100f), 5f, 5f),      // c
-                    new Rectangle(new WPos(85f, 90f), 5f, 5f),        // nw
-                    new Rectangle(new WPos(115f, 90f), 5f, 5f),       // ne
-                    new Rectangle(new WPos(85f, 110f), 5f, 5f),       // sw
-                    new Rectangle(new WPos(115f, 110f), 5f, 5f),      // se
-                ],
-                []);
-            }
-        }
-    }
-
-    public override void AddGlobalHints(Actor actor, GlobalHints hints)
-    {
-        if (_pattern != Pattern.Unknown)
-        {
-            hints.Add(_pattern == Pattern.CardinalSafe ? "Cardinals Safe" : "Intercardinals Safe");
+            hints.Add("Your tower misses the platforms!");
         }
     }
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        if (_pattern == Pattern.Unknown)
+        var party = Raid.WithSlot(false, true, true);
+        var len = party.Length;
+        for (var i = 0; i < len; ++i)
         {
-            return;
-        }
-
-        //DrawAllSafeSpots();
-
-        var dir = _direction[pcSlot];
-        if (dir == 0)
-        {
-            return;
-        }
-
-        var isSupport = pc.Class.IsSupport();
-        var safeSpot = GetSafeSpot(dir, isSupport);
-        if (safeSpot != default)
-        {
-            var isInside = pc.Position.InCircle(safeSpot, SafeSpotRadius);
-            Arena.ZoneCircleOutline(safeSpot, SafeSpotRadius, isInside ? Colors.Danger : Colors.Safe);
-        }
-
-        DrawAllDefamations();
-
-        var towerPos = GetTowerPosition(pc.Position, dir);
-        Arena.ZoneCircleOutline(towerPos, 3f, Colors.Object);
-    }
-
-    private void DrawAllDefamations()
-    {
-        foreach (var actor in Raid.WithoutSlot(false, true, true))
-        {
-            var status = actor.FindStatus((uint)SID.MitoticPhase);
-            if (status == null)
+            var (slot, player) = party[i];
+            var direction = Directions[slot];
+            if (direction == default)
             {
                 continue;
             }
-
-            var remaining = StatusDuration(status.Value.ExpireAt);
-            if (remaining is > 0 and < 3)
+            var tower = TowerSpot(player.Position, direction);
+            if (slot == pcSlot)
             {
-                Arena.ZoneCircleOutline(actor.Position, 9f, Colors.Danger); // DramaticLysis1
+                Arena.AddLine(player.Position, tower, Colors.Danger);
+            }
+            Arena.ZoneCircleOutline(tower, 3f, slot == pcSlot ? Colors.Danger : Colors.Object);
+        }
+
+        if (!_config.UseWTFDIG && _house.Safe != BringDownTheHouse.Pattern.None && Directions[pcSlot] is var own && own != default)
+        {
+            Arena.ZoneCircleOutline(PlatformSpot(_house.Safe, own, pc.Class.IsSupport()), 1f, Colors.Safe);
+        }
+    }
+
+    public override void OnStatusGain(Actor actor, ref ActorStatus status)
+    {
+        if (status.ID == (uint)SID.Direction && status.Extra is >= 0x436 and <= 0x439 && Raid.FindSlot(actor.InstanceID) is >= 0 and < PartyState.MaxPartySize and var slot)
+        {
+            Directions[slot] = status.Extra switch
+            {
+                0x436 => new(0f, -1f),
+                0x437 => new(1f, 0f),
+                0x438 => new(0f, 1f),
+                _ => new(-1f, 0f)
+            };
+        }
+    }
+
+    public override void OnStatusLose(Actor actor, ref ActorStatus status)
+    {
+        if (status.ID == (uint)SID.MitoticPhase && Raid.FindSlot(actor.InstanceID) is >= 0 and < PartyState.MaxPartySize and var slot)
+        {
+            Directions[slot] = default;
+        }
+    }
+}
+
+sealed class MitoticPhase(BossModule module) : Components.GenericStackSpread(module)
+{
+    public int NumCasts;
+
+    public override void OnStatusGain(Actor actor, ref ActorStatus status)
+    {
+        if (status.ID == (uint)SID.MitoticPhase)
+        {
+            Spreads.Add(new(actor, 9f, status.ExpireAt.AddSeconds(1.7d)));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.MitoticPhase)
+        {
+            ++NumCasts;
+            Spreads.Clear();
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        if (EnableHints)
+        {
+            base.DrawArenaForeground(pcSlot, pc);
+        }
+    }
+}
+
+sealed class Metamitosis(BossModule module) : Components.CastTowers(module, (uint)AID.Metamitosis, 3f);
+
+sealed class SplitScourge(BossModule module) : Components.GenericBaitAway(module, (uint)AID.SplitScourge, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster)
+{
+    private static readonly AOEShapeRect _rect = new(60f, 5f);
+    private readonly List<(Actor Head, DateTime Activation)> _heads = [with(2)];
+
+    public WPos? HeadPosition(bool west)
+    {
+        var count = _heads.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var position = _heads[i].Head.Position;
+            if (position.X < Arena.Center.X == west)
+            {
+                return position;
+            }
+        }
+        return null;
+    }
+
+    public override void Update()
+    {
+        CurrentBaits.Clear();
+        ForbiddenPlayers = default;
+        var party = Raid.WithSlot(false, true, true);
+        var len = party.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            var (slot, player) = party[i];
+            ForbiddenPlayers[slot] = player.Role != Role.Tank;
+        }
+        var count = _heads.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var (head, activation) = _heads[i];
+            Actor? closest = null;
+            var closestDist = float.MaxValue;
+            for (var j = 0; j < len; ++j)
+            {
+                var player = party[j].Item2;
+                var dist = (player.Position - head.Position).LengthSq();
+                if (dist < closestDist)
+                {
+                    closestDist = dist;
+                    closest = player;
+                }
+            }
+            if (closest != null)
+            {
+                CurrentBaits.Add(new(head, closest, _rect, activation));
             }
         }
     }
 
-    private float StatusDuration(DateTime expireAt) => Math.Max(0, (float)(expireAt - WorldState.CurrentTime).TotalSeconds);
-
-    private WPos GetSafeSpot(ushort direction, bool isSupport)
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        if (_pattern == Pattern.CardinalSafe)
+        base.DrawArenaForeground(pcSlot, pc);
+        var count = _heads.Count;
+        for (var i = 0; i < count; ++i)
         {
-            return direction switch
-            {
-                DirSouth => isSupport ? CardinalNorthSupp : CardinalNorthDPS,
-                DirNorth => isSupport ? CardinalSouthSupp : CardinalSouthDPS,
-                DirWest => isSupport ? CardinalEastSupp : CardinalEastDPS,
-                DirEast => isSupport ? CardinalWestSupp : CardinalWestDPS,
-                _ => default
-            };
-        }
-        else // IntercardinalSafe
-        {
-            return direction switch
-            {
-                DirSouth => isSupport ? IntercardNESupp : IntercardNEDPS,
-                DirNorth => isSupport ? IntercardSWSupp : IntercardSWDPS,
-                DirWest => isSupport ? IntercardSESupp : IntercardSEDPS,
-                DirEast => isSupport ? IntercardNWSupp : IntercardNWDPS,
-                _ => default
-            };
+            var head = _heads[i].Head;
+            Arena.ActorInsideBounds(Arena.ClampToBounds(head.Position), head.Rotation, Colors.Object);
         }
     }
 
-    private static WPos GetTowerPosition(WPos playerPos, ushort direction)
+    public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {
-        return direction switch
+        if (id == 0x11D3 && actor.OID == (uint)OID.SnakeHead)
         {
-            DirNorth => playerPos + new WDir(0, -20f),
-            DirEast => playerPos + new WDir(20f, 0),
-            DirSouth => playerPos + new WDir(0, 20f),
-            DirWest => playerPos + new WDir(-20f, 0),
-            _ => playerPos
-        };
+            _heads.Add((actor, WorldState.FutureTime(7.4d)));
+        }
     }
 
-    public override void AddHints(int slot, Actor actor, TextHints hints)
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        base.AddHints(slot, actor, hints);
-
-        if (_arenaPhase == ArenaPhase.Normal || _pattern == Pattern.Unknown)
+        if (spell.Action.ID == WatchedAction)
         {
-            return;
+            ++NumCasts;
+            _heads.Clear();
         }
+    }
+}
 
-        var dir = _direction[slot];
-        if (dir == 0)
+sealed class VenomousScourge : Components.GenericStackSpread
+{
+    private readonly DateTime _activation;
+    private readonly List<Actor> _party = [with(PartyState.MaxPartySize)];
+    public int NumCasts;
+
+    public VenomousScourge(BossModule module) : base(module)
+    {
+        _activation = WorldState.FutureTime(2.4d);
+    }
+
+    public override void Update()
+    {
+        Spreads.Clear();
+        _party.Clear();
+        _party.AddRange(Raid.WithoutSlot(false, true, true));
+        _party.Sort(static (a, b) => a.Position.X.CompareTo(b.Position.X));
+        var count = _party.Count;
+        for (var i = 0; i < count; ++i)
         {
-            return;
+            var player = _party[i];
+            var x = player.Position.X - Arena.Center.X;
+            if (i < 3 && x < 0f || i >= count - 3 && x > 0f)
+            {
+                Spreads.Add(new(player, 5f, _activation));
+            }
         }
+    }
 
-        var dirName = dir switch
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.VenomousScourge)
         {
-            DirNorth => "North",
-            DirEast => "East",
-            DirSouth => "South",
-            DirWest => "West",
-            _ => "?"
-        };
-
-        var isSupport = actor.Class.IsSupport();
-        var role = isSupport ? "Support" : "DPS";
-        hints.Add($"Add facing {dirName}, {role}", false);
+            ++NumCasts;
+        }
     }
 }

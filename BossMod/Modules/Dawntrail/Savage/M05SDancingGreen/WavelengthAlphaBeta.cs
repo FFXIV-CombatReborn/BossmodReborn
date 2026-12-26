@@ -6,6 +6,9 @@ sealed class WavelengthAlphaBeta(BossModule module) : BossComponent(module)
     private int numCasts;
     private DateTime firstActivation;
 
+    public int Order(int slot) => numCasts == 8 ? expirationBySlot[slot].Order : 0;
+    public double Remaining(int slot) => (expirationBySlot[slot].Expiration - WorldState.CurrentTime).TotalSeconds;
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         if (numCasts == 8)

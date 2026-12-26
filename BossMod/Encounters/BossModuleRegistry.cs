@@ -1,4 +1,6 @@
-﻿namespace BossMod;
+﻿using System.Collections.Frozen;
+
+namespace BossMod;
 
 public static class BossModuleRegistry
 {
@@ -56,24 +58,33 @@ public static class BossModuleRegistry
         }
     }
 
-    public static readonly Dictionary<uint, Info> RegisteredModules = []; // [primary-actor-oid] = module info
-    private static readonly Dictionary<Type, Info> _modulesByType = []; // [module-type] = module info
-    private static readonly Dictionary<string, Info> _modulesByName = []; // [module-type-full-name] = module info
+    public static readonly FrozenDictionary<uint, Info> RegisteredModules; // [primary-actor-oid] = module info
+    public static readonly ImmutableArray<Info> OrderedModules;
+    private static readonly FrozenDictionary<Type, Info> _modulesByType; // [module-type] = module info
+    private static readonly FrozenDictionary<string, Info> _modulesByName; // [module-type-full-name] = module info
 
-    static BossModuleRegistry() => GeneratedRegistries.RegisterBossModules(Register);
-
-    private static void Register(Info info)
+    static BossModuleRegistry()
     {
-        var type = info.ModuleType;
-        _modulesByType[type] = info;
-        if (type.FullName is { } fullName)
+        Dictionary<uint, Info> byOID = [];
+        Dictionary<Type, Info> byType = [];
+        Dictionary<string, Info> byName = [];
+        GeneratedRegistries.RegisterBossModules(info =>
         {
-            _modulesByName[fullName] = info;
-        }
-        if (!RegisteredModules.TryAdd(info.PrimaryActorOID, info))
-        {
-            Service.Log($"[ModuleRegistry] Two boss modules have same primary actor OID: {type.FullName} and {RegisteredModules[info.PrimaryActorOID].ModuleType.FullName}");
-        }
+            var type = info.ModuleType;
+            byType[type] = info;
+            if (type.FullName is { } fullName)
+            {
+                byName[fullName] = info;
+            }
+            if (!byOID.TryAdd(info.PrimaryActorOID, info))
+            {
+                Service.Log($"[ModuleRegistry] Two boss modules have same primary actor OID: {type.FullName} and {byOID[info.PrimaryActorOID].ModuleType.FullName}");
+            }
+        });
+        RegisteredModules = byOID.ToFrozenDictionary();
+        OrderedModules = [.. byOID.Values];
+        _modulesByType = byType.ToFrozenDictionary();
+        _modulesByName = byName.ToFrozenDictionary();
     }
 
     public static Info? FindByOID(uint oid) => RegisteredModules.GetValueOrDefault(oid);
@@ -84,7 +95,7 @@ public static class BossModuleRegistry
         return _modulesByName.GetValueOrDefault(assemblySeparator >= 0 ? typeName[..assemblySeparator].Trim() : typeName);
     }
 
-    public static BossModule? CreateModule(Info? info, WorldState ws, Actor primary) => info?.ModuleFactory(ws, primary);
+    public static BossModule? CreateModule(Info? info, WorldState ws, Actor primary) => info != null && Integrity.Accept(info.ModuleType, info.ModuleFactory, info.StateMachineFactory) ? info.ModuleFactory(ws, primary) : null;
 
     public static BossModule? CreateModuleForActor(WorldState ws, Actor primary)
     {

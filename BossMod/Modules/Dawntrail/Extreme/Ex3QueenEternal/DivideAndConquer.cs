@@ -32,6 +32,14 @@ sealed class DivideAndConquerAOE(BossModule module) : Components.GenericAOEs(mod
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(AOEs);
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (AOEs.Count == 8 || AOEs.Count != 0 && AOEs.Ref(0).Activation < WorldState.FutureTime(4.5d))
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+        }
+    }
+
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         if (spell.Action.ID == WatchedAction)

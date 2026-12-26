@@ -714,7 +714,7 @@ public sealed class ThetaStar
                     var d = pixelPriority[rowBase + x] == maxPriority ? 0 : dist[x] + 1;
                     dist[x] = d;
                     var m = Math.Min((int)colDist[rowBase + x], d);
-                    colDist[rowBase + x] = m >= height ? INFf : (float)(m * m);
+                    colDist[rowBase + x] = m >= height ? INFf : m * m;
                 }
             }
 

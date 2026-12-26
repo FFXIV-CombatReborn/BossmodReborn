@@ -50,7 +50,7 @@ internal sealed class PlansPage(PlanDatabase db, WorldState ws, Func<BossModuleR
             if (_encounters == null)
             {
                 _encounters = [];
-                foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+                foreach (var info in BossModuleRegistry.OrderedModules)
                 {
                     if (info.PlanLevel > 0)
                     {

@@ -4,7 +4,8 @@ class M12S2LindwurmStates : StateMachineBuilder
 {
     public M12S2LindwurmStates(BossModule module) : base(module)
     {
-        DeathPhase(0u, SinglePhase);
+        DeathPhase(0u, SinglePhase)
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)
@@ -192,7 +193,7 @@ class M12S2LindwurmStates : StateMachineBuilder
         // twisted vision resummons stored AOEs
         // clones pick tethers during cast
         CastStart(id + 0x140u, AID.TwistedVision, 15.5f)
-            .ExecOnExit<IdyllicDreamPowerGusherSnakingKick>(static comp => comp.Visible = true);
+            .ExecOnExit<IdyllicDreamPowerGusherSnakingKick>(static comp => comp.Show(8.4d));
         ComponentCondition<IdyllicDreamStaging>(id + 0x141u, 3.9f, static comp => comp.WurmsAssigned, "Clone tethers")
             .ExecOnExit<IdyllicDreamPowerGusherSnakingKick>(static comp => comp.Risky = true);
         CastEnd(id + 0x142u, 0.1f);
@@ -277,12 +278,7 @@ class M12S2LindwurmStates : StateMachineBuilder
             .ExecOnExit<IdyllicDreamArena>(static comp => comp.Predict(6.7d));
         // platform transform, jumpy clones
         Cast(id + 0x330u, AID.TwistedVision, 1.5f, 4f)
-            // TODO: fix aoe activation time, im tired
-            .ExecOnEnter<IdyllicDreamPowerGusherSnakingKick>(static comp =>
-            {
-                comp.Visible = true;
-                comp.Reset();
-            });
+            .ExecOnEnter<IdyllicDreamPowerGusherSnakingKick>(static comp => comp.Show(8.5d));
         ComponentCondition<IdyllicDreamArena>(id + 0x332u, 1.3f, static comp => comp.State == 1, "Platforms appear");
 
         CastStart(id + 0x340u, AID.TwistedVision, 2.3f);
@@ -297,11 +293,7 @@ class M12S2LindwurmStates : StateMachineBuilder
             .DeactivateOnExit<IdyllicDreamManaBurstPlayer>()
             .DeactivateOnExit<IdyllicDreamHeavySlamPlayer>()
             .DeactivateOnExit<IdyllicDreamStaging>()
-            .ExecOnExit<IdyllicDreamPowerGusherSnakingKick>(static comp =>
-            {
-                comp.Visible = true;
-                comp.Reset();
-            });
+            .ExecOnExit<IdyllicDreamPowerGusherSnakingKick>(static comp => comp.Show(4.8d));
 
         ComponentCondition<IdyllicDreamPowerGusherSnakingKick>(id + 0x352u, 4.8f, static comp => comp.NumCasts > 0, "Stored AOE")
             .DeactivateOnExit<IdyllicDreamPowerGusherSnakingKick>();

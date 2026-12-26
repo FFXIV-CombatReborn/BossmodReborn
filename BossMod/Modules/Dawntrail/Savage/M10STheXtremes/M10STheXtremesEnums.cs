@@ -9,6 +9,8 @@ public enum OID : uint
     SickSwell = 0x4B5A, // R1.000, x?
     TheXtremes = 0x4BDF, // R1.000, x?
     WateryGrave = 0x4B5C, // R4.000, x0 (spawn during fight)
+    WateryGraveHelper = 0x4AC0, // R1.000, x4
+    _Gen_Actor4ae7 = 0x4AE7, // R1.000, x4
     PuddleFlameFloater = 0x1EBF30, // R0.500, x0 (spawn during fight), EventObj type (FLameFloater puddles)
     PuddleAlleyOopInferno = 0x1EBF31, // R0.500, x0 (spawn during fight), EventObj type (AlleyOppInferno puddles)
     PuddlePyrorotation = 0x1EBF32, // R0.500, x0 (spawn during fight), EventObj type (Pyrorotation puddles)
@@ -19,6 +21,10 @@ public enum OID : uint
 public enum AID : uint
 {
     // Red Hot
+    AutoAttackRed = 48639, // 4B57->player, no cast, single-target
+    RedJump = 46456, // 4B57->location, no cast, single-target
+    _Ability_ = 46460, // 4B57->self, no cast, single-target
+    EpicBrotherhoodRed = 46458, // 4B57->4B58, no cast, single-target
     HotImpact = 46518, // 4B57->players, 5.0s cast, range 6 circle
     FlameFloaterCast = 46522, // 4B57->self, 7.0s cast, single-target
     FlameFloater1 = 46523, // 4B57->location, no cast, range 60 width 8 rect
@@ -34,6 +40,11 @@ public enum AID : uint
     DiversDareRed = 46520, // 4B57->self, 5.0s cast, range 60 circle
 
     // Deep Blue
+    AutoAttackBlue = 48640, // 4B58->player, no cast, single-target
+    _Ability_1 = 46461, // 4B58->self, no cast, single-target
+    EpicBrotherhoodBlue = 46459, // 4B58->4B57, no cast, single-target
+    SickSwellCast = 46539, // 4B58->self, 3.0s cast, single-target
+    SickestTakeOffCast = 46541, // 4B58->self, 4.0s cast, single-target
     BlueJump = 46457, // DeepBlue->location, no cast, single-target
     SickestTakeOff = 46542, // 233C->self, 7.0s cast, range 50 width 15 rect (unsafe lane)
     SickSwell1 = 46540, // 233C->self, 7.0s cast, range 50 width 50 rect (raidwide + knockback)
@@ -96,6 +107,7 @@ public enum AID : uint
     ScathingSteam = 44487, // 4B5C->self, 1.0s cast, range 60 circle (XtremeWaveRed going through orb)
     _Weaponskill_ImpactZone = 46572, // 4B5C->self, no cast, range 60 circle (wipe if orb isn't killed)
     _Weaponskill_ImpactZone1 = 46571, // 4AC0->self, no cast, range 60 circle
+    WateryGraveAttract = 46570, // 4AC0->player, no cast, single-target (pulls the targets into the orb)
     FlameFloaterSplitCast = 46548, // 4B57->self, 5.0s cast, single-target
     FlameFloaterSplit = 46527, // 4B57->location, no cast, range 60 width 8 rect
     FreakyPyrotationCast = 46486, // 4B57->self, 4.3+0.7s cast, single-target
@@ -104,6 +116,8 @@ public enum AID : uint
     XtremeFiresnaking = 46510, // RedHot->self, 5.0s cast, range 60 circle
     XtremeInsaneAirRed = 46566, // RedHot->self, 6.9+1.5s cast, single-target
     XtremeInsaneAirBlue = 46567, // DeepBlue->self, 6.9+1.5s cast, single-target
+    XtremeInsaneAirRedRest = 46568, // RedHot->self, 6.9+1.5s cast, single-target
+    XtremeInsaneAirBlueRest = 46569, // DeepBlue->self, 6.9+1.5s cast, single-target
     Bailout1 = 46512, // Helper->players, 1.0s cast, range 15 circle
     Bailout2 = 46513, // Helper->players, 1.0s cast, range 15 circle
     OverTheFallsRed = 46588, // RedHot->self, 9.0s cast, range 60 circle
@@ -126,6 +140,13 @@ public enum SID : uint
     WateryGrave = 4829, // none->player, extra=0x12C
     XtremeFiresnaking = 4827, // none->player, extra=0x0
     XtremeWatersnaking = 4828, // none->player, extra=0x0
+    FireResistanceDownII = 2937, // RedHot/Helper->player, extra=0x0
+    MagicVulnerabilityUp = 2941, // Helper/RedHot/DeepBlue->player, extra=0x0
+    DamageDown = 2911, // Helper->player, extra=0x0
+    Stun = 2656, // none->player, extra=0x0
+    VulnerabilityDown = 929, // none->WateryGrave, extra=0x0
+    Covered = 2413, // RedHot->DeepBlue, extra=0x1
+    Cover = 2412, // none->RedHot, extra=0x64
 }
 
 public enum IconID : uint

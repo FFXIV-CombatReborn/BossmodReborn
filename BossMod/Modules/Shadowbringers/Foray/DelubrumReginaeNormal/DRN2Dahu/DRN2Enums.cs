@@ -30,6 +30,7 @@ public enum AID : uint
 
     HeatBreath = 22374, // Boss->self/players, 4.0s cast, range 10 90-degree cone, tankbuster
     TailSwing = 22367, // Boss->self, 4.0s cast, range 10 circle
+    TailSmash = 22366, // Boss->self, 4.0s cast, range 12 90-degree cone
     RipperClaw = 22365 // Boss->self, 4.0s cast, range 10 90-degree cone
 }
 

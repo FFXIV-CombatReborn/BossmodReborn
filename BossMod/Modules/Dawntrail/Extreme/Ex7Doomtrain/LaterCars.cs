@@ -16,9 +16,25 @@ sealed class DerailmentSiege(BossModule module) : Components.GenericTowers(modul
 {
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID is (uint)AID.DerailmentSiegeVisual5 or (uint)AID.DerailmentSiegeVisual6 or (uint)AID.DerailmentSiegeVisual7 or (uint)AID.DerailmentSiegeVisual8)
+        switch (spell.Action.ID)
         {
-            Towers.Add(new(spell.LocXZ, 5f, 1, PartyState.MaxPartySize, activation: WorldState.FutureTime(7.1d)));
+            case (uint)AID.DerailmentSiegeVisual5:
+            case (uint)AID.DerailmentSiegeVisual6:
+            case (uint)AID.DerailmentSiegeVisual7:
+            case (uint)AID.DerailmentSiegeVisual8:
+                Towers.Add(new(spell.LocXZ, 5f, 1, PartyState.MaxPartySize, activation: WorldState.FutureTime(7.1d)));
+                break;
+            case (uint)AID.DerailmentSiege2:
+                UpdateActivation(Module.CastFinishAt(spell));
+                break;
+        }
+    }
+
+    private void UpdateActivation(DateTime activation)
+    {
+        if (Towers.Count != 0)
+        {
+            Towers.Ref(0).Activation = activation;
         }
     }
 
@@ -35,6 +51,10 @@ sealed class DerailmentSiege(BossModule module) : Components.GenericTowers(modul
                 break;
             case (uint)AID.DerailmentSiege1:
                 ++NumCasts;
+                UpdateActivation(WorldState.FutureTime(1d));
+                break;
+            case (uint)AID.DerailmentSiege2:
+                Towers.Clear();
                 break;
         }
     }
@@ -254,6 +274,8 @@ sealed class HailOfThunder(BossModule module) : Components.GenericAOEs(module)
     private DateTime _nextActivation;
     private int _advance;
     private int _lastPos;
+
+    public int NextPosition => _aoe.Length != 0 ? _lastPos : -1;
 
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => _aoe;
 

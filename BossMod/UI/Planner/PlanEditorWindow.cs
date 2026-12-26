@@ -16,8 +16,8 @@ public sealed class PlanEditorWindow : RebornPanelWindow
         public float Value;
     }
 
-    private static M3Tab[] Tabs =>
-    [
+    private static M3Tab[] Tabs
+    => [
         new(Loc.T("Timeline"), FontAwesomeIcon.Stream, Tooltip: Loc.T("Drag cooldowns along a timeline of the fight")),
         new(Loc.T("Mechanic sheet"), FontAwesomeIcon.Table, Tooltip: Loc.T("One row per mechanic and one column per cooldown; click a cell to place or remove that cooldown"))
     ];
@@ -553,7 +553,7 @@ public sealed class PlanEditorWindow : RebornPanelWindow
 
         M3Menu.Divider();
         M3Menu.Heading(Loc.T("Available"));
-        foreach (var (mt, m) in RotationModuleRegistry.Modules)
+        foreach (var (mt, m) in RotationModuleRegistry.OrderedModules)
         {
             if (m.Definition.RelatedBossModule != null && m.Definition.RelatedBossModule != plan.Encounter || !m.Definition.Classes[(int)plan.Class] || plan.Modules.Exists(pm => pm.Type == mt))
             {

@@ -4,6 +4,7 @@ sealed class AuroralUppercut(BossModule module) : Components.GenericKnockback(mo
 {
     private Knockback[] _kb = [];
     private RelSimplifiedComplexPolygon? poly;
+    private bool _airborne;
 
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor) => _kb;
 
@@ -34,12 +35,21 @@ sealed class AuroralUppercut(BossModule module) : Components.GenericKnockback(mo
         }
     }
 
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        if (spell.Action.ID == (uint)AID.AuroralUppercut4)
+        {
+            _kb = [];
+            _airborne = true;
+        }
+    }
+
     public override void OnStatusLose(Actor actor, ref ActorStatus status)
     {
-        if (_kb.Length != 0 && status.ID == (uint)SID.Knockback)
+        if (_airborne && status.ID == (uint)SID.Knockback)
         {
             NumCasts = 1;
-            _kb = [];
+            _airborne = false;
         }
     }
 
@@ -123,9 +133,9 @@ sealed class AuroralUppercutHint(BossModule module) : Components.GenericAOEs(mod
         void SetAOE(AOEShapeCustom shape) => _aoe = [new(shape, center, default, Module.CastFinishAt(spell, 1.6d), Colors.SafeFromAOE, shapeDistance: shape.Distance(center, default))];
     }
 
-    public override void OnStatusLose(Actor actor, ref ActorStatus status)
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (_aoe.Length != 0 && status.ID == (uint)SID.Knockback)
+        if (spell.Action.ID == (uint)AID.AuroralUppercut4)
         {
             _aoe = [];
         }

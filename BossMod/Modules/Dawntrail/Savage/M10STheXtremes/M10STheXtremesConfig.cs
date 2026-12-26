@@ -15,6 +15,44 @@ public enum Strategy
 [ConfigDisplay(Order = 0x150, Parent = typeof(DawntrailConfig))]
 public class M10STheXtremesConfig : ConfigNode
 {
+    public enum WTFDIGStrat
+    {
+        [PropertyDisplay("Toxic Friends")]
+        Toxic,
+        [PropertyDisplay("Hector (NA/EU)")]
+        Hector,
+        [PropertyDisplay("MR (OCE)")]
+        OCE
+    }
+
+    public enum WTFDIGSnaking
+    {
+        [PropertyDisplay("Default for the selected strat")]
+        Default,
+        [PropertyDisplay("Toxic")]
+        Toxic,
+        [PropertyDisplay("nomnom")]
+        Nomnom,
+        [PropertyDisplay("OCE")]
+        OCE
+    }
+
+    [PropertyDisplay("Use WTFDIG strats (wtfdig.info/74/m10s)", tooltip: "Draws your positions and shows hint text for the selected strat. Needs party roles to be assigned.")]
+    public bool UseWTFDIG;
+
+    [PropertyDisplay("WTFDIG strat", depends: nameof(UseWTFDIG))]
+    public WTFDIGStrat WTFDIGStrategy = WTFDIGStrat.Hector;
+
+    [PropertyDisplay("WTFDIG Fire/Watersnaking", depends: nameof(UseWTFDIG))]
+    public WTFDIGSnaking WTFDIGSnakingStrategy = WTFDIGSnaking.Default;
+
+    public WTFDIGSnaking Snaking => WTFDIGSnakingStrategy != WTFDIGSnaking.Default ? WTFDIGSnakingStrategy : WTFDIGStrategy switch
+    {
+        WTFDIGStrat.Hector => WTFDIGSnaking.Nomnom,
+        WTFDIGStrat.OCE => WTFDIGSnaking.OCE,
+        _ => WTFDIGSnaking.Toxic
+    };
+
     [PropertyDisplay("Select which strat to use for hints")]
     public Strategy HintOption = Strategy.Hector;
 

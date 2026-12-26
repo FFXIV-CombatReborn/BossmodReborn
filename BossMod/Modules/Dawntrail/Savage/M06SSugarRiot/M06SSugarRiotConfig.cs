@@ -6,6 +6,55 @@ namespace BossMod.Dawntrail.Savage.M06SSugarRiot;
 [ConfigDisplay(Order = 0x110, Parent = typeof(DawntrailConfig))]
 public sealed class M06SSugarRiotConfig() : ConfigNode
 {
+    public enum WTFDIGStrat
+    {
+        [PropertyDisplay("Hector (NA/EU)")]
+        Hector,
+        [PropertyDisplay("Toxic Friends (NA/EU)")]
+        Toxic,
+        [PropertyDisplay("Game8 (JP)")]
+        Game8,
+        [PropertyDisplay("MR (OCE)")]
+        MR,
+        [PropertyDisplay("Latte")]
+        Latte
+    }
+
+    public enum WTFDIGAdds
+    {
+        [PropertyDisplay("Default for the selected strat")]
+        Default,
+        [PropertyDisplay("Cleavemaxxing (NA/EU)")]
+        Cleave,
+        [PropertyDisplay("Game8 (JP)")]
+        Game8,
+        [PropertyDisplay("MR (OCE)")]
+        MR,
+        [PropertyDisplay("Hector/Toxic")]
+        Toxic,
+        [PropertyDisplay("Latte")]
+        Latte,
+        [PropertyDisplay("Yukizuri")]
+        Yukizuri
+    }
+
+    [PropertyDisplay("Use WTFDIG strats (wtfdig.info/72/m6s)", tooltip: "Draws your positions and shows hint text for the selected strat. Needs party roles to be assigned.")]
+    public bool UseWTFDIG;
+
+    [PropertyDisplay("WTFDIG strat", depends: nameof(UseWTFDIG))]
+    public WTFDIGStrat WTFDIGStrategy = WTFDIGStrat.Hector;
+
+    [PropertyDisplay("WTFDIG Adds", depends: nameof(UseWTFDIG))]
+    public WTFDIGAdds WTFDIGAddsStrategy = WTFDIGAdds.Default;
+
+    public WTFDIGAdds Adds => WTFDIGAddsStrategy != WTFDIGAdds.Default ? WTFDIGAddsStrategy : WTFDIGStrategy switch
+    {
+        WTFDIGStrat.Game8 => WTFDIGAdds.Game8,
+        WTFDIGStrat.MR => WTFDIGAdds.MR,
+        WTFDIGStrat.Latte => WTFDIGAdds.Latte,
+        _ => WTFDIGAdds.Cleave
+    };
+
     [PropertyDisplay("Enable custom priority list", tooltip: "If disabled the add phase priority list below will not be used.")]
     public bool EnablePriorityList = true;
 

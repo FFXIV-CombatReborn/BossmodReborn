@@ -1,373 +1,263 @@
 namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
-// Mortal Slayer hints using the 'Roles' solution
-// Green orbs (Lindwurm6/0x4B01) and purple TB orbs (Lindwurm5/0x4B00) spawn in waves
-// Purple side (TH): 2 green + 2 purple orbs; Healers bait green, Tanks bait purple in H1/H2; MT/OT order
-// Green side (DPS): 4 green orbs; DPS bait all in M1/M2/R1/R2 order
-sealed class MortalSlayer(BossModule module) : Components.GenericAOEs(module)
+using static PartyRolesConfig;
+
+sealed class MortalSlayer(BossModule module) : Components.GenericStackSpread(module, false)
 {
-    private static readonly AOEShapeCircle _shape = new(6f);
-    private static readonly PartyRolesConfig _partyConfig = Service.Config.Get<PartyRolesConfig>();
-    private readonly List<AOEInstance> _aoes = [];
-    private record struct OrbInfo(Actor Orb, bool IsPurple, bool IsLeft, int WaveIndex, DateTime SpawnTime, bool Baited);
-    private readonly List<OrbInfo> _allOrbs = [];
-    private bool? _purpleSideIsLeft;
-    private const double WaveGroupingThresholdMs = 200.0; // I dunno, this worked
-    private DateTime _lastOrbSpawnTime;
-    private int _currentWaveIndex;
+    public readonly record struct Orb(Actor Actor, bool Tank, bool West);
 
-    // baits per group for role order display
-    private int _dpsGreenBaited;
-    private int _healerGreenBaited;
-    private int _tankPurpleBaited;
+    private static readonly Assignment[] _conga = [Assignment.H1, Assignment.M1, Assignment.R1, Assignment.R2, Assignment.M2, Assignment.H2];
+    private static readonly Assignment[] _healers = [Assignment.H1, Assignment.H2];
+    private static readonly Assignment[] _dps = [Assignment.M1, Assignment.M2, Assignment.R1, Assignment.R2];
 
-    private DateTime _mechanicActivation;
+    public readonly List<Orb> Orbs = [with(8)];
+    public int NumCasts;
+    private readonly DateTime[] _poisoned = new DateTime[PartyState.MaxPartySize];
+    private DateTime _firstHit;
+    private BitMask _tankTargets;
 
-    private static readonly PartyRolesConfig.Assignment[] DPSOrder = [
-        PartyRolesConfig.Assignment.M1,
-        PartyRolesConfig.Assignment.M2,
-        PartyRolesConfig.Assignment.R1,
-        PartyRolesConfig.Assignment.R2
-    ];
+    public int CurrentPair => NumCasts / 2;
+    public DateTime NextHit => _firstHit.AddSeconds(3d * CurrentPair);
 
-    private static readonly PartyRolesConfig.Assignment[] HealerOrder = [
-        PartyRolesConfig.Assignment.H1,
-        PartyRolesConfig.Assignment.H2
-    ];
-
-    private static readonly PartyRolesConfig.Assignment[] TankOrder = [
-        PartyRolesConfig.Assignment.MT,
-        PartyRolesConfig.Assignment.OT
-    ];
-
-    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor) => CollectionsMarshal.AsSpan(_aoes);
-
-    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    public float PurpleSide
     {
-        // MortalSlayer1/2 are the instant damage abilities cast by orbs when baited
-        if (spell.Action.ID is (uint)AID.MortalSlayer1 or (uint)AID.MortalSlayer2)
+        get
         {
-            for (var i = 0; i < _allOrbs.Count; ++i)
+            var westGreen = 0;
+            var eastGreen = 0;
+            var count = Orbs.Count;
+            for (var i = 0; i < count; ++i)
             {
-                var orb = _allOrbs[i];
-                if (orb.Orb.InstanceID == caster.InstanceID && !orb.Baited)
+                var orb = Orbs[i];
+                if (orb.Tank)
                 {
-                    _allOrbs[i] = orb with { Baited = true };
-
-                    if (orb.IsPurple)
-                    {
-                        _tankPurpleBaited++;
-                    }
-                    else if (IsOnPurpleSide(orb))
-                    {
-                        _healerGreenBaited++;
-                    }
-                    else
-                    {
-                        _dpsGreenBaited++;
-                    }
-                    break;
+                    return orb.West ? -1f : 1f;
+                }
+                if (orb.West)
+                {
+                    ++westGreen;
+                }
+                else
+                {
+                    ++eastGreen;
                 }
             }
+            return westGreen > 2 ? 1f : eastGreen > 2 ? -1f : 0f;
+        }
+    }
+
+    public Assignment Soaker(int index, bool conga)
+    {
+        var orb = Orbs[index];
+        var earlier = 0;
+        for (var i = 0; i < index; ++i)
+        {
+            var other = Orbs[i];
+            if (other.Tank == orb.Tank && (orb.Tank || other.West == orb.West))
+            {
+                ++earlier;
+            }
+        }
+        if (orb.Tank)
+        {
+            return earlier == 0 ? Assignment.MT : Assignment.OT;
+        }
+        if (conga)
+        {
+            return earlier < _conga.Length ? _conga[orb.West ? earlier : _conga.Length - 1 - earlier] : Assignment.Unassigned;
+        }
+        var order = PurpleSide switch
+        {
+            0f => [],
+            < 0f => orb.West ? _healers : _dps,
+            _ => orb.West ? _dps : _healers
+        };
+        return earlier < order.Length ? order[earlier] : Assignment.Unassigned;
+    }
+
+    public override void Update()
+    {
+        Spreads.Clear();
+        _tankTargets = default;
+        var pair = CurrentPair * 2;
+        if (pair + 1 >= Orbs.Count || NextHit > WorldState.FutureTime(5d))
+        {
+            return;
+        }
+        AddTargets(pair, true);
+        AddTargets(pair, false);
+    }
+
+    private void AddTargets(int pair, bool west)
+    {
+        BitMask taken = default;
+        for (var i = pair; i < pair + 2; ++i)
+        {
+            var orb = Orbs[i];
+            if (orb.West != west)
+            {
+                continue;
+            }
+            var best = -1;
+            var bestDist = float.MaxValue;
+            var party = Raid.WithSlot(false, true, true);
+            var len = party.Length;
+            for (var j = 0; j < len; ++j)
+            {
+                var (slot, player) = party[j];
+                var dist = (player.Position - Module.PrimaryActor.Position).LengthSq();
+                if (!taken[slot] && player.Position.X < Arena.Center.X == west && dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = slot;
+                }
+            }
+            if (best < 0)
+            {
+                return;
+            }
+            taken.Set(best);
+            _tankTargets[best] = orb.Tank;
+            Spreads.Add(new(Raid[best]!, 6f, NextHit));
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        var pair = CurrentPair * 2;
+        for (var i = pair; i < pair + 4 && i + 1 < Orbs.Count; i += 2)
+        {
+            hints.Add($"{(i == pair ? "Next" : "Then")}: {Describe(Orbs[i])}, {Describe(Orbs[i + 1])}");
+        }
+    }
+
+    private static string Describe(Orb orb) => $"{(orb.West ? "west" : "east")} {(orb.Tank ? "tank" : "spread")}";
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (IsSpreadTarget(actor))
+        {
+            if (_poisoned[slot] > NextHit)
+            {
+                hints.Add("Avoid baiting!");
+                return;
+            }
+            if (_tankTargets[slot] != (actor.Role == Role.Tank))
+            {
+                hints.Add(_tankTargets[slot] ? "You are baiting a tank orb!" : "Leave the green orb!");
+                return;
+            }
+        }
+        base.AddHints(slot, actor, hints);
+    }
+
+    public override void AddAIHints(int slot, Actor actor, Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        BitMask spread = default;
+        var spreads = CollectionsMarshal.AsSpan(Spreads);
+        var len = spreads.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            var target = Raid.FindSlot(spreads[i].Target.InstanceID);
+            if (!_tankTargets[target])
+            {
+                spread.Set(target);
+            }
+        }
+        if (spread != default)
+        {
+            hints.AddPredictedDamage(spread, NextHit, AIHints.PredictedDamageType.Raidwide);
+        }
+        if (_tankTargets != default)
+        {
+            hints.AddPredictedDamage(_tankTargets, NextHit, AIHints.PredictedDamageType.Tankbuster);
+        }
+    }
+
+    public override void DrawArenaForeground(int pcSlot, Actor pc)
+    {
+        base.DrawArenaForeground(pcSlot, pc);
+        var pair = CurrentPair * 2;
+        for (var i = pair; i < pair + 2 && i < Orbs.Count; ++i)
+        {
+            var orb = Orbs[i];
+            Arena.ActorInsideBounds(Arena.ClampToBounds(orb.Actor.Position), orb.Actor.Rotation, orb.Tank ? Colors.Vulnerable : Colors.Safe);
         }
     }
 
     public override void OnActorCreated(Actor actor)
     {
-        if (actor.OID is (uint)OID.Lindwurm5 or (uint)OID.Lindwurm6)
-        {
-            var bossPos = Module.PrimaryActor.Position;
-            var isLeft = actor.Position.X < bossPos.X;
-            var isPurple = actor.OID == (uint)OID.Lindwurm5;
-
-            // determine purple side when first purple orb spawns
-            if (isPurple && _purpleSideIsLeft == null)
-            {
-                _purpleSideIsLeft = isLeft;
-            }
-
-            // orbs within WaveGroupingThresholdMs are in the same wave
-            var now = WorldState.CurrentTime;
-            if (_lastOrbSpawnTime != default && (now - _lastOrbSpawnTime).TotalMilliseconds > WaveGroupingThresholdMs)
-            {
-                _currentWaveIndex++;
-            }
-
-            _lastOrbSpawnTime = now;
-
-            _allOrbs.Add(new OrbInfo(actor, isPurple, isLeft, _currentWaveIndex, now, false));
-        }
-    }
-
-    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
-    {
-        if (spell.Action.ID == (uint)AID.MortalSlayer0)
-        {
-            _allOrbs.Clear();
-            _aoes.Clear();
-            _purpleSideIsLeft = null;
-            _lastOrbSpawnTime = default;
-            _currentWaveIndex = 0;
-            _dpsGreenBaited = 0;
-            _healerGreenBaited = 0;
-            _tankPurpleBaited = 0;
-            _mechanicActivation = Module.CastFinishAt(spell);
-        }
-    }
-
-    public override void Update()
-    {
-        _aoes.Clear();
-
-        if (_mechanicActivation == default)
+        var tank = actor.OID == (uint)OID.RedOrb;
+        if (!tank && actor.OID != (uint)OID.GreenOrb)
         {
             return;
         }
 
-        // build list of active non-destroyed, non-baited orbs for prediction
-        var activeOrbs = _activeOrbs;
-        activeOrbs.Clear();
-        foreach (var orb in _allOrbs)
+        var count = Orbs.Count;
+        if (count == 0)
         {
-            if (IsOrbActive(orb))
-            {
-                activeOrbs.Add(orb.Orb);
-            }
+            _firstHit = WorldState.FutureTime(10.7d);
         }
-
-        // reset when orbs have spawned and all are now baited/destroyed
-        if (activeOrbs.Count == 0 && _allOrbs.Count > 0)
+        Orbs.Add(new(actor, tank, actor.Position.X < Arena.Center.X));
+        if ((count & 1) != 0 && Orbs[count - 1] is var first && first.West == Orbs[count].West && Math.Abs(first.Actor.Position.X - Arena.Center.X) < Math.Abs(actor.Position.X - Arena.Center.X))
         {
-            _mechanicActivation = default;
-            return;
-        }
-
-        // find closest player to each orb
-        var party = Raid.WithoutSlot(false, true, true);
-        foreach (var orb in activeOrbs)
-        {
-            var closest = ClosestTo(party, orb.Position);
-            if (closest != null)
-            {
-                _aoes.Add(new(_shape, closest.Position, default, _mechanicActivation));
-            }
+            (Orbs[count - 1], Orbs[count]) = (Orbs[count], Orbs[count - 1]);
         }
     }
 
-    private readonly List<Actor> _activeOrbs = [];
-    private readonly List<OrbInfo> _waveOrbs = [];
-
-    private static Actor? ClosestTo(Actor[] party, WPos origin, bool farthest = false)
+    public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
-        Actor? best = null;
-        var bestDistSq = farthest ? float.MinValue : float.MaxValue;
-        for (var i = 0; i < party.Length; ++i)
+        if (status.ID == (uint)SID.PoisonResistanceDownII && Raid.FindSlot(actor.InstanceID) is >= 0 and < PartyState.MaxPartySize and var slot)
         {
-            var distSq = (party[i].Position - origin).LengthSq();
-            if (farthest ? distSq > bestDistSq : distSq < bestDistSq)
-            {
-                bestDistSq = distSq;
-                best = party[i];
-            }
+            _poisoned[slot] = status.ExpireAt;
         }
-        return best;
     }
 
-    private static bool IsOrbActive(OrbInfo orb) => !orb.Orb.IsDestroyed && !orb.Baited;
-
-    private int GetCurrentWaveIndex()
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        var minWave = int.MaxValue;
-        foreach (var orb in _allOrbs)
+        if (spell.Action.ID is (uint)AID.MortalSlayerSpread or (uint)AID.MortalSlayerTank)
         {
-            if (IsOrbActive(orb) && orb.WaveIndex < minWave)
-            {
-                minWave = orb.WaveIndex;
-            }
-        }
-
-        return minWave == int.MaxValue ? -1 : minWave;
-    }
-
-    private bool IsOnPurpleSide(OrbInfo orb) => _purpleSideIsLeft != null && orb.IsLeft == _purpleSideIsLeft.Value;
-
-    private (bool isDPS, bool isHealer, bool isTank) GetRoleInfo(int slot, Actor actor)
-    {
-        var assignment = _partyConfig[Raid.Members[slot].ContentId];
-        var isDPS = assignment is PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2
-                                or PartyRolesConfig.Assignment.R1 or PartyRolesConfig.Assignment.R2;
-        var isHealer = assignment is PartyRolesConfig.Assignment.H1 or PartyRolesConfig.Assignment.H2;
-        var isTank = assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT;
-
-        if (!isDPS && !isHealer && !isTank)
-        {
-            isDPS = actor.Role is Role.Melee or Role.Ranged;
-            isHealer = actor.Role == Role.Healer;
-            isTank = actor.Role == Role.Tank;
-        }
-        return (isDPS, isHealer, isTank);
-    }
-
-    private bool IsBaitDangerous(Actor player, OrbInfo orb, int playerSlot, List<OrbInfo> waveOrbs)
-    {
-        // danger if player already has the debuff
-        if (player.FindStatus((uint)SID.PoisonResistanceDownII) != null)
-        {
-            return true;
-        }
-
-        var (isDPS, isHealer, isTank) = GetRoleInfo(playerSlot, player);
-
-        // if TH side has 1 purple + 1 green, assume correct targeting
-        if (IsOnPurpleSide(orb))
-        {
-            var purpleCount = 0;
-            var greenCount = 0;
-            foreach (var o in waveOrbs)
-            {
-                if (IsOnPurpleSide(o))
-                {
-                    if (o.IsPurple)
-                    {
-                        ++purpleCount;
-                    }
-                    else
-                    {
-                        ++greenCount;
-                    }
-                }
-            }
-            if (purpleCount == 1 && greenCount == 1)
-            {
-                // assume tank gets purple, healer gets green regardless of distance
-                return false;
-            }
-        }
-
-        // DPS should only bait green on DPS side
-        if (isDPS && (orb.IsPurple || IsOnPurpleSide(orb)))
-        {
-            return true;
-        }
-
-        // healer should only bait green on purple side
-        if (isHealer && orb.IsPurple)
-        {
-            return true;
-        }
-
-        // tank should only bait purple
-        if (isTank && !orb.IsPurple)
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    public override void DrawArenaForeground(int pcSlot, Actor pc)
-    {
-        if (_mechanicActivation == default)
-        {
-            return;
-        }
-
-        var currentWave = GetCurrentWaveIndex();
-        if (currentWave < 0)
-        {
-            return;
-        }
-
-        var party = Raid.WithoutSlot(false, true, true);
-        if (party.Length == 0)
-        {
-            return;
-        }
-
-        // collect active orbs in current wave
-        var waveOrbs = _waveOrbs;
-        waveOrbs.Clear();
-        foreach (var orb in _allOrbs)
-        {
-            if (IsOrbActive(orb) && orb.WaveIndex == currentWave)
-            {
-                waveOrbs.Add(orb);
-            }
-        }
-
-        // for each orb, find the closest player (who will bait it)
-        // then draw circle with appropriate color
-        foreach (var orb in waveOrbs)
-        {
-            var closest = ClosestTo(party, orb.Orb.Position);
-            if (closest == null)
-            {
-                continue;
-            }
-
-            var isSelf = closest.InstanceID == pc.InstanceID;
-            var playerSlot = Raid.FindSlot(closest.InstanceID);
-            var isDangerous = playerSlot >= 0 && IsBaitDangerous(closest, orb, playerSlot, waveOrbs);
-
-            // self: safe unless dangerous, others: always danger
-            var color = isSelf ? (isDangerous ? Colors.Danger : Colors.Safe) : Colors.Danger;
-            Arena.ZoneCircleOutline(closest.Position, _shape.Radius, color);
+            ++NumCasts;
         }
     }
+}
+
+sealed class MortalSlayerRoleHints(BossModule module) : BossComponent(module)
+{
+    private readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
+    private readonly PartyRolesConfig _roles = Service.Config.Get<PartyRolesConfig>();
+    private readonly MortalSlayer _slayer = module.FindComponent<MortalSlayer>()!;
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        base.AddHints(slot, actor, hints);
-
-        if (_purpleSideIsLeft == null)
+        if (_config.UseWTFDIG || slot is < 0 or >= PartyState.MaxPartySize || _slayer.PurpleSide is var purple && purple == 0f)
         {
             return;
         }
 
-        var currentWave = GetCurrentWaveIndex();
-        if (currentWave < 0)
+        var assignment = _roles[Raid.Members[slot].ContentId];
+        var support = assignment != Assignment.Unassigned ? assignment <= Assignment.H2 : actor.Class.IsSupport();
+        var side = support ? purple : -purple;
+        if (side * (actor.Position.X - Arena.Center.X) < 0f)
         {
-            return;
+            hints.Add($"Go {(side < 0f ? "west" : "east")}!");
         }
 
-        var (isDPS, isHealer, isTank) = GetRoleInfo(slot, actor);
-
-        // check if player is on correct side
-        var bossPos = Module.PrimaryActor.Position;
-        var playerIsLeft = actor.Position.X < bossPos.X;
-        var playerOnPurpleSide = playerIsLeft == _purpleSideIsLeft.Value;
-        var shouldBeOnPurpleSide = isHealer || isTank;
-
-        if (playerOnPurpleSide != shouldBeOnPurpleSide)
+        var tank = assignment != Assignment.Unassigned ? assignment <= Assignment.OT : actor.Role == Role.Tank;
+        var order = "";
+        var count = _slayer.Orbs.Count;
+        for (var i = _slayer.NumCasts; i < count; ++i)
         {
-            var targetIsLeft = shouldBeOnPurpleSide ? _purpleSideIsLeft.Value : !_purpleSideIsLeft.Value;
-            hints.Add($"Go {(targetIsLeft ? "left" : "right")}!", true);
-            return;
+            var orb = _slayer.Orbs[i];
+            if (orb.Tank == tank && (tank || orb.West == side < 0f))
+            {
+                order += $"{(order.Length != 0 ? " > " : "")}{_slayer.Soaker(i, false)}";
+            }
         }
-
-        // show bait order
-        if (isDPS && _dpsGreenBaited < DPSOrder.Length)
+        if (order.Length != 0)
         {
-            hints.Add($"Order: {BuildRemainingOrder(DPSOrder, _dpsGreenBaited)}", false);
+            hints.Add($"Order: {order}", false);
         }
-        else if (isHealer && _healerGreenBaited < HealerOrder.Length)
-        {
-            hints.Add($"Order: {BuildRemainingOrder(HealerOrder, _healerGreenBaited)}", false);
-        }
-        else if (isTank && _tankPurpleBaited < TankOrder.Length)
-        {
-            hints.Add($"Order: {BuildRemainingOrder(TankOrder, _tankPurpleBaited)}", false);
-        }
-    }
-
-    private static string BuildRemainingOrder(PartyRolesConfig.Assignment[] order, int baited)
-    {
-        var parts = new List<string>();
-        for (var i = baited; i < order.Length; ++i)
-        {
-            parts.Add(order[i].ToString());
-        }
-
-        return string.Join(" > ", parts);
     }
 }

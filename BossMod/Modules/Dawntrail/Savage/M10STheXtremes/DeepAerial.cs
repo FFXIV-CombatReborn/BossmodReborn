@@ -24,6 +24,19 @@ sealed class WateryGrave(BossModule module) : Components.Adds(module, (uint)OID.
 // could merge into 1 component? reduce duplicate code
 sealed class RedTether(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeRect(60f, 4f), (uint)IconID.TetherRed, (uint)AID.XtremeWaveRed)
 {
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (CurrentBaits.Count == 0 || CurrentBaits.Ref(0) is var bait && bait.Target != actor)
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+            return;
+        }
+        var source = bait.Source.Position;
+        var orb = Arena.Center - source;
+        hints.AddForbiddenZone(new SDCircle(source, 30f), bait.Activation);
+        hints.AddForbiddenZone(new SDInvertedCone(source, 60f, orb.ToAngle(), Angle.Asin(Math.Min(7f / orb.Length(), 1f))), bait.Activation);
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         // no hints for people inside bubble
@@ -80,6 +93,20 @@ sealed class BlueTether(BossModule module) : Components.BaitAwayIcon(module, new
 
         return enemies[0];
     }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        base.AddAIHints(slot, actor, assignment, hints);
+        if (CurrentBaits.Count == 0 || CurrentBaits.Ref(0) is var bait && bait.Target != actor)
+        {
+            return;
+        }
+        var source = bait.Source.Position;
+        var orb = Arena.Center - source;
+        hints.AddForbiddenZone(new SDCircle(source, 30f), bait.Activation);
+        hints.AddForbiddenZone(new SDCone(source, 60f, orb.ToAngle(), Angle.Asin(Math.Min(9f / orb.Length(), 1f))), bait.Activation);
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         // no hints for people inside bubble

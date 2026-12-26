@@ -319,14 +319,14 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
         westTowers.Sort(static (a, b) =>
         {
             var distA = Math.Abs(a.meteor.Actor.PosRot.X - 100);
-            var distB = Math.Abs(a.meteor.Actor.PosRot.X - 100);
+            var distB = Math.Abs(b.meteor.Actor.PosRot.X - 100);
             return distA.CompareTo(distB);
         });
 
         eastTowers.Sort(static (a, b) =>
         {
             var distA = Math.Abs(a.meteor.Actor.PosRot.X - 100);
-            var distB = Math.Abs(a.meteor.Actor.PosRot.X - 100);
+            var distB = Math.Abs(b.meteor.Actor.PosRot.X - 100);
             return distA.CompareTo(distB);
         });
 
@@ -1116,6 +1116,7 @@ sealed class IdyllicDreamLindwurmsDarkII(BossModule module) : Components.Generic
         if (spell.Action.ID is (uint)AID.LindwurmsDarkII or (uint)AID.CosmicKiss)
         {
             _sources.Clear();
+            CurrentBaits.Clear();
             _initialized = false;
         }
     }
@@ -1128,7 +1129,7 @@ sealed class IdyllicDreamLindwurmsDarkII(BossModule module) : Components.Generic
 
 sealed class IdyllicDreamDoom(BossModule module) : BossComponent(module)
 {
-    readonly BitMask _doomSlots;
+    BitMask _doomSlots;
 
     // --------------------------------------------------------
     // Status Tracking
@@ -1336,12 +1337,17 @@ sealed class IdyllicDreamHotBlooded : Components.StayMove
             return;
         }
 
-        _resolved = true;
+        if (!_resolved)
+        {
+            _resolved = true;
+            Array.Clear(PlayerStates);
+        }
 
         var slot = Raid.FindSlot(actor.InstanceID);
         if (slot >= 0)
         {
-            ClearState(slot, PriorityHotBlooded);
+            var state = new PlayerState(Requirement.Stay2, WorldState.CurrentTime, PriorityHotBlooded, status.ExpireAt);
+            SetState(slot, ref state);
         }
     }
 
@@ -1391,8 +1397,6 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
 
     readonly List<Portent> _sources = [];
     readonly Dictionary<int, WPos> _assignedPositions = [];
-    readonly BitMask _nearbyPortentSlots = new();
-    readonly BitMask _farawayPortentSlots = new();
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
@@ -1411,7 +1415,6 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
                     Far = true,
                     Expire = status.ExpireAt
                 });
-                _farawayPortentSlots.Set(slot);
                 break;
 
             case (uint)SID.NearbyPortent:
@@ -1421,7 +1424,6 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
                     Far = false,
                     Expire = status.ExpireAt
                 });
-                _nearbyPortentSlots.Set(slot);
                 break;
         }
     }
@@ -1540,13 +1542,27 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
         }
     }
 
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var soon = WorldState.FutureTime(5.5d);
+        var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+        for (var i = 0; i < baits.Length; ++i)
+        {
+            ref var bait = ref baits[i];
+            if (bait.Activation < soon && bait.Source != actor && bait.Target != actor)
+            {
+                hints.AddForbiddenZone(bait.Shape, bait.Source.Position, bait.Rotation, bait.Activation);
+            }
+        }
+    }
+
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
         base.AddHints(slot, actor, hints);
 
         // Add positional hint if config enabled
         var config = Service.Config.Get<M12S2LindwurmConfig>();
-        if (config.ShowLindwurmsPortentHints && _assignedPositions.TryGetValue(slot, out var assignedPos))
+        if (config.ShowLindwurmsPortentHints && !config.UseWTFDIG && _assignedPositions.TryGetValue(slot, out var assignedPos))
         {
             var dist = (actor.Position - assignedPos).Length();
             if (dist > 1.5f)
@@ -1562,7 +1578,7 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
 
         // Draw only the assigned position for this player if config enabled
         var config = Service.Config.Get<M12S2LindwurmConfig>();
-        if (config.ShowLindwurmsPortentHints && _assignedPositions.TryGetValue(pcSlot, out var assignedPos))
+        if (config.ShowLindwurmsPortentHints && !config.UseWTFDIG && _assignedPositions.TryGetValue(pcSlot, out var assignedPos))
         {
             Arena.ZoneCircleOutline(assignedPos, 1, Colors.Safe);
             Arena.AddLine(pc.Position, assignedPos, Colors.Safe);
@@ -1579,7 +1595,5 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
         NumCasts++;
         _sources.Clear();
         _assignedPositions.Clear();
-        _nearbyPortentSlots.Reset();
-        _farawayPortentSlots.Reset();
     }
 }

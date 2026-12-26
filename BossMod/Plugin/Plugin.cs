@@ -39,6 +39,8 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private CancelCastTweak _cancelCastTweak = null!;
     private PluginCommands _commands = null!;
     private FrameUpdate _frame = null!;
+    private IntegrityMonitor _integrity = null!;
+    private bool _integrityWarned;
     private WorldOverlayNode? _worldOverlayNode;
     private ContentsFinderIndicator? _contentsFinderIndicator;
     private uint _cachedTerritoryId;
@@ -119,6 +121,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         _cancelCastTweak = new(_ws, _hints);
         _bossmod = new(_ws);
         _zonemod = new(_ws);
+        _integrity = new(_bossmod, _zonemod);
         _hintsBuilder = new(_ws, _bossmod, _zonemod, _rsr);
         _movementOverride = new(_dalamud);
         _amex = new(_ws, _hints, _movementOverride, _rsr);
@@ -149,6 +152,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
         _dalamud.UiBuilder.DisableAutomaticUiHide = true;
         _dalamud.UiBuilder.Draw += _frame.Run;
         _dalamud.UiBuilder.Draw += UpdateConfig;
+        _dalamud.UiBuilder.Draw += CheckIntegrity;
         _dalamud.ActivePluginsChanged += OnActivePluginsChanged;
         _dalamud.UiBuilder.OpenMainUi += () => OpenSettings("");
         _dalamud.UiBuilder.OpenConfigUi += () => OpenSettings("");
@@ -163,6 +167,7 @@ public sealed class Plugin : IAsyncDalamudPlugin
                 _dalamud.UiBuilder.Draw -= _frame.Run;
             }
             _dalamud.UiBuilder.Draw -= UpdateConfig;
+            _dalamud.UiBuilder.Draw -= CheckIntegrity;
             _dalamud.ActivePluginsChanged -= OnActivePluginsChanged;
             _wndBossmod?.Dispose();
             Service.Condition.ConditionChange -= OnConditionChanged;
@@ -203,6 +208,27 @@ public sealed class Plugin : IAsyncDalamudPlugin
     }
 
     private static void UpdateConfig() => Service.Config.Update(ImGui.IsAnyItemActive());
+
+    private void CheckIntegrity()
+    {
+        if (!_integrity.Compromised() || _integrityWarned)
+        {
+            return;
+        }
+
+        _integrityWarned = true;
+        var notice = new IntegrityNotice(_dalamud, Integrity.Current!);
+        if (Service.Condition[ConditionFlag.InCombat])
+        {
+            Service.Notifications.AddNotification(new()
+            {
+                Title = Name,
+                Content = notice.Message,
+                Type = Dalamud.Interface.ImGuiNotification.NotificationType.Warning,
+                InitialDuration = TimeSpan.FromSeconds(30d),
+            });
+        }
+    }
 
     private static void OnActivePluginsChanged(IActivePluginsChangedEventArgs args)
     {

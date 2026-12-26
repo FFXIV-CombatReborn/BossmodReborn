@@ -1,6 +1,18 @@
 namespace BossMod.Dawntrail.Savage.M06SSugarRiot;
 
-sealed class MousseDripStack(BossModule module) : Components.UniformStackSpread(module, 5f, default, 4, 4)
+enum Island { NW, NE, S }
+
+static class Islands
+{
+    public static Island At(WPos position) => Angle.FromDirection(position - new WPos(99.5f, 99f)).Deg switch
+    {
+        > -60.5f and < 57.3f => Island.S,
+        >= 57.3f and < 166f => Island.NE,
+        _ => Island.NW
+    };
+}
+
+sealed class MousseDripStack(BossModule module) : Components.UniformStackSpread(module, 5f, default, 2, 2)
 {
     public int NumCasts;
 
@@ -8,7 +20,19 @@ sealed class MousseDripStack(BossModule module) : Components.UniformStackSpread(
     {
         if (iconID == (uint)IconID.MousseDrip)
         {
-            AddStack(actor, WorldState.FutureTime(5.1d));
+            BitMask elsewhere = default;
+            var island = Islands.At(actor.Position);
+            var party = Raid.WithSlot(true, true, true);
+            var len = party.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                ref var p = ref party[i];
+                if (Islands.At(p.Item2.Position) != island)
+                {
+                    elsewhere.Set(p.Item1);
+                }
+            }
+            AddStack(actor, WorldState.FutureTime(5.1d), elsewhere);
         }
     }
 
@@ -19,6 +43,12 @@ sealed class MousseDripStack(BossModule module) : Components.UniformStackSpread(
             if (++NumCasts == 8)
             {
                 Stacks.Clear();
+                return;
+            }
+            var next = WorldState.FutureTime(2d);
+            for (var i = Stacks.Count - 1; i >= 0; --i)
+            {
+                Stacks.Ref(i).Activation = next;
             }
         }
     }
@@ -63,6 +93,14 @@ sealed class MousseDripVoidzone(BossModule module) : Components.VoidzoneAtCastTa
 
 sealed class MousseDripTowers(BossModule module) : Components.GenericTowers(module)
 {
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Towers.Count != 0 && Towers.Ref(0).Activation < WorldState.FutureTime(5d))
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+        }
+    }
+
     public override void OnMapEffect(byte index, uint state)
     {
         if (state != 0x00020001u)

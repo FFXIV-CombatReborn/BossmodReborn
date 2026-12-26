@@ -1,4 +1,6 @@
-﻿namespace BossMod;
+﻿using System.Collections.Frozen;
+
+namespace BossMod;
 
 // attribute for defining zone module's metadata; it is required by each module to be loaded
 [AttributeUsage(AttributeTargets.Class, Inherited = false)]
@@ -13,19 +15,19 @@ public static class ZoneModuleRegistry
 {
     public record class Info(Type ModuleType, ZoneModuleInfoAttribute Desc, Func<WorldState, ZoneModule> Factory);
 
-    private static readonly Dictionary<uint, Info> _modulesByCFC = [];
+    private static readonly FrozenDictionary<uint, Info> _modulesByCFC;
 
-    static ZoneModuleRegistry() => GeneratedRegistries.RegisterZoneModules(Register);
-
-    private static void Register(Info info)
+    static ZoneModuleRegistry()
     {
-        if (_modulesByCFC.TryGetValue(info.Desc.CFCID, out var existingModule))
+        Dictionary<uint, Info> byCFC = [];
+        GeneratedRegistries.RegisterZoneModules(info =>
         {
-            Service.Log($"[ZoneModuleRegistry] Two zone modules have same CFCID: {info.ModuleType.FullName} and {existingModule.ModuleType.FullName}");
-            return;
-        }
-
-        _modulesByCFC[info.Desc.CFCID] = info;
+            if (!byCFC.TryAdd(info.Desc.CFCID, info))
+            {
+                Service.Log($"[ZoneModuleRegistry] Two zone modules have same CFCID: {info.ModuleType.FullName} and {byCFC[info.Desc.CFCID].ModuleType.FullName}");
+            }
+        });
+        _modulesByCFC = byCFC.ToFrozenDictionary();
     }
 
     public static IEnumerable<(uint CFCID, BossModuleInfo.Maturity Maturity)> RegisteredCFCs()
@@ -39,5 +41,5 @@ public static class ZoneModuleRegistry
         }
     }
 
-    public static ZoneModule? CreateModule(WorldState ws, uint cfcId, BossModuleInfo.Maturity minMaturity) => cfcId != 0 && _modulesByCFC.TryGetValue(cfcId, out var info) && info.Desc.Maturity >= minMaturity ? info.Factory(ws) : null;
+    public static ZoneModule? CreateModule(WorldState ws, uint cfcId, BossModuleInfo.Maturity minMaturity) => cfcId != 0 && _modulesByCFC.TryGetValue(cfcId, out var info) && info.Desc.Maturity >= minMaturity && Integrity.Accept(info.ModuleType, info.Factory) ? info.Factory(ws) : null;
 }

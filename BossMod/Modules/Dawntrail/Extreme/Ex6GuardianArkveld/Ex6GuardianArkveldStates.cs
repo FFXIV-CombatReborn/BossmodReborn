@@ -4,7 +4,8 @@ sealed class Ex6GuardianArkveldStates : StateMachineBuilder
 {
     public Ex6GuardianArkveldStates(BossModule module) : base(module)
     {
-        DeathPhase(default, SinglePhase);
+        DeathPhase(default, SinglePhase)
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)
@@ -80,12 +81,12 @@ sealed class Ex6GuardianArkveldStates : StateMachineBuilder
             .ActivateOnEnter<WyvernsRadianceGuardianResonanceCircle>();
         ComponentCondition<WyvernsRadianceGuardianResonanceCircle>(id + 0x10u, 5f, comp => comp.NumCasts != 0, "Baited circles resolve");
         ComponentCondition<GuardianWyvernsSiegeflight>(id + 0x20u, second ? 7.3f : 8.3f, comp => comp.NumCasts != 0, "Rect AOE 1")
-            .DeactivateOnExit<WyvernsRadianceExaflare1>()
             .DeactivateOnExit<WyvernsRadianceGuardianResonanceCircle>()
             .ActivateOnEnter<GuardianWyvernsSiegeflight>()
             .ActivateOnEnter<WhiteFlash>()
             .ActivateOnEnter<Dragonspark>();
         ComponentCondition<GuardianWyvernsSiegeflight>(id + 0x30u, 3.5f, comp => comp.NumCasts >= 2, "Stacks resolve + Rect AOE 2")
+            .DeactivateOnExit<WyvernsRadianceExaflare1>()
             .DeactivateOnExit<GuardianWyvernsSiegeflight>()
             .DeactivateOnExit<WhiteFlash>()
             .DeactivateOnExit<Dragonspark>();

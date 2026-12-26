@@ -12,7 +12,7 @@ sealed class LoomingEmptinessKB(BossModule module) : Components.SimpleKnockbacks
 
 sealed class LoomingEmptinessKillZone(BossModule module) : Components.SimpleAOEs(module, (uint)AID.LoomingEmptinessKillzone, 8f);
 
-sealed class EmptyShadowTower(BossModule module) : Components.CastTowers(module, (uint)AID.EmptyShadow, 7f)
+sealed class EmptyShadowTower(BossModule module) : Components.CastTowers(module, (uint)AID.EmptyShadow, 6f)
 {
     private BitMask badsoakers;
 
@@ -22,6 +22,12 @@ sealed class EmptyShadowTower(BossModule module) : Components.CastTowers(module,
         {
             var slot = Raid.FindSlot(targetID);
             badsoakers.Set(slot);
+            var towers = CollectionsMarshal.AsSpan(Towers);
+            var len = towers.Length;
+            for (var i = 0; i < len; ++i)
+            {
+                towers[i].ForbiddenSoakers = badsoakers;
+            }
         }
     }
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -41,7 +47,7 @@ sealed class EmptyShadowTower(BossModule module) : Components.CastTowers(module,
 }
 
 //Cone halfangle is an estimate here, but 30 Degrees looks pretty close.
-sealed class VoidalTurbulanceCone(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeCone(60f, 30f.Degrees()), (uint)IconID.VoidTurbulanceCone, (uint)AID.VoidalTurbulenceCone)
+sealed class VoidalTurbulanceCone(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeCone(60f, 30f.Degrees()), (uint)IconID.VoidTurbulanceCone, (uint)AID.VoidalTurbulenceCone, 7.3d)
 {
     public override Actor? BaitSource(Actor target)
     {

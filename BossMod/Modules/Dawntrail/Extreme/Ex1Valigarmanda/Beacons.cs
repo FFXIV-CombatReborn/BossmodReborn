@@ -45,6 +45,7 @@ sealed class CalamitousCry : Components.GenericWildCharge
             case (uint)AID.CalamitousCryTargetFirst:
             case (uint)AID.CalamitousCryTargetRest:
                 Source = Module.PrimaryActor;
+                Activation = WorldState.FutureTime(spell.Action.ID == (uint)AID.CalamitousCryTargetFirst ? 6.1d : 5.1d);
                 var slot = Raid.FindSlot(spell.MainTargetID);
                 if (slot >= 0)
                 {

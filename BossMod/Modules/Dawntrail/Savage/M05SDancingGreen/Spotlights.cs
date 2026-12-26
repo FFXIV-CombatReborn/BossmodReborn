@@ -6,6 +6,7 @@ class Spotlights1(BossModule module) : Components.GenericTowers(module)
     private bool? patternENVC200010;
     public int FinishedCount;
     protected bool? spotlightSet; // true set 1, false set 2
+    protected virtual double SoakWindow => 10d;
     private static readonly WPos[] spotlightSet1 =
     [
         new(87.48f, 112.474f), new(107.5f, 102.495f), new(92.485f, 97.49f), new(112.474f, 87.48f),
@@ -19,6 +20,8 @@ class Spotlights1(BossModule module) : Components.GenericTowers(module)
     ];
 
     private readonly M05SDancingGreenConfig _config = Service.Config.Get<M05SDancingGreenConfig>();
+
+    public int Order(int slot) => _orders[slot];
 
     public override ReadOnlySpan<Tower> ActiveTowers(int slot, Actor actor)
     {
@@ -92,7 +95,7 @@ class Spotlights1(BossModule module) : Components.GenericTowers(module)
 
         var (forbiddenFirst, forbiddenSecond) = ForbiddenBitMasks;
 
-        var activation2 = WorldState.FutureTime(33.6d);
+        var activation2 = WorldState.FutureTime(29.9d);
         for (var i = 0; i < 4; ++i)  // 2nd order first to prevent allowed towers overlapping forbidden
         {
             AddTower(spotlights2[i], forbiddenSecond, activation2);
@@ -216,7 +219,7 @@ class Spotlights1(BossModule module) : Components.GenericTowers(module)
             {
                 continue;
             }
-            if (Math.Max(0d, (t.Activation - now).TotalSeconds) < 10d)
+            if (Math.Max(0d, (t.Activation - now).TotalSeconds) < SoakWindow)
             {
                 var isInside = t.IsInside(actor);
                 var numInside = t.NumInside(Module);
@@ -270,6 +273,8 @@ sealed class Spotlights2(BossModule module) : Spotlights1(module)
 {
     private static readonly WPos[] spotlightSet1 = [new(84.977f, 84.977f), new(114.977f, 84.977f), new(84.977f, 114.977f), new(114.977f, 114.977f)];
     private static readonly WPos[] spotlightSet2 = [new(84.977f, 99.992f), new(99.992f, 84.977f), new(99.992f, 114.977f), new(114.977f, 99.992f)];
+
+    protected override double SoakWindow => 8d;
 
     public override void OnActorPlayActionTimelineEvent(Actor actor, ushort id)
     {

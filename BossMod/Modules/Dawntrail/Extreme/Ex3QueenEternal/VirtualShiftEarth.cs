@@ -278,7 +278,7 @@ sealed class MeteorImpact(BossModule module) : Components.CastCounter(module, de
 sealed class WeightyBlow(BossModule module) : Components.CastCounter(module, (uint)AID.WeightyBlowAOE)
 {
     private readonly VirtualShiftEarth? _virtualShift = module.FindComponent<VirtualShiftEarth>();
-    private readonly List<Actor> _boulders = [];
+    public readonly List<Actor> Boulders = [];
     private bool _activeBaits;
 
     private const float HalfWidth = 1.5f;
@@ -296,10 +296,10 @@ sealed class WeightyBlow(BossModule module) : Components.CastCounter(module, (ui
         }
 
         var origin = BaitSource(actor);
-        var count = _boulders.Count;
+        var count = Boulders.Count;
         for (var i = 0; i < count; ++i)
         {
-            if (_boulders[i].Position.InRect(origin, actor.Position - origin, HalfWidth))
+            if (Boulders[i].Position.InRect(origin, actor.Position - origin, HalfWidth))
             {
                 return;
             }
@@ -309,7 +309,7 @@ sealed class WeightyBlow(BossModule module) : Components.CastCounter(module, (ui
 
     public override void DrawArenaForeground(int pcSlot, Actor pc)
     {
-        Arena.Actors(_boulders, Colors.Object, true);
+        Arena.Actors(Boulders, Colors.Object, true);
         if (_activeBaits)
         {
             var origin = BaitSource(pc);
@@ -332,10 +332,10 @@ sealed class WeightyBlow(BossModule module) : Components.CastCounter(module, (ui
         switch (spell.Action.ID)
         {
             case (uint)AID.MeteorImpactPlatform:
-                _boulders.Add(caster);
+                Boulders.Add(caster);
                 break;
             case (uint)AID.WeightyBlowDestroy:
-                _boulders.Remove(caster);
+                Boulders.Remove(caster);
                 break;
             case (uint)AID.WeightyBlowAOE:
                 ++NumCasts;

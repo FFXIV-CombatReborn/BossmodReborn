@@ -155,7 +155,7 @@ public sealed class CooldownPlannerColumns : Timeline.ColumnGroup
             }
         }
         ImGui.Separator();
-        foreach (var (mt, m) in RotationModuleRegistry.Modules)
+        foreach (var (mt, m) in RotationModuleRegistry.OrderedModules)
         {
             if (m.Definition.RelatedBossModule != null && m.Definition.RelatedBossModule != Plan.Encounter || !m.Definition.Classes[(int)Plan.Class] || Plan.Modules.Exists(pm => pm.Type == mt))
             {

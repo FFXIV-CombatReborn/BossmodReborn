@@ -42,14 +42,6 @@ internal static class Loc
     private static string? _dalamudLanguage;
     private static readonly Dictionary<string[], string[]> _arrays = [];
 
-    private static readonly string[] RebornMaterialTexts =
-    [
-        Loc.N("Search results"),
-        Loc.N("Clear search"),
-        Loc.N("Close search"),
-        Loc.N("Something went wrong while drawing this page: {0}"),
-    ];
-
     public static string ClientLanguage = "";
 
     public static UILanguage Current { get; private set; } = UILanguage.English;

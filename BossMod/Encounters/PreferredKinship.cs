@@ -36,7 +36,7 @@ public static class CruciblePreferredKinships
     private static List<Entry> Build()
     {
         var entries = new List<Entry>();
-        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var info in BossModuleRegistry.OrderedModules)
         {
             if (info.GroupType != BossModuleInfo.GroupType.CrucibleOfTheUnbroken)
             {

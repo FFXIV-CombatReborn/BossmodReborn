@@ -266,9 +266,9 @@ sealed class TeleTrouncingTethers(BossModule module) : Components.UniformStackSp
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID == (uint)AID.IdyllicWill)
+        if (spell.Action.ID is (uint)AID.IdyllicWill or (uint)AID.IndulgentWill)
         {
-            Spreads.RemoveAll(actor => actor.Target.InstanceID == spell.MainTargetID);
+            Spreads.Clear();
         }
     }
 

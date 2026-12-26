@@ -63,6 +63,32 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
     private record struct Debuff(Letter L, DateTime Expire);
     private readonly Debuff[] _playerAssignments = new Debuff[8];
 
+    public bool IsBeta(int slot) => _playerAssignments[slot].L == Letter.B;
+
+    public bool ShouldDelay(Sphere sphere) => sphere.Order == 0 && _closeSide >= 0 && sphere.Side != _closeSide && IsCloseShape(sphere.Shape);
+
+    public bool WaveHas(int side, int wave, Shape shape)
+    {
+        var hole = BlackHoles[side];
+        for (var i = 0; i < hole.WaveCounts[wave]; ++i)
+        {
+            if (hole.Waves[wave][i] == shape)
+            {
+                return true;
+            }
+        }
+        var count = Spheres.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            var sphere = Spheres[i];
+            if (sphere.Side == side && sphere.Order == wave && sphere.Shape == shape)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     // ============================
     // Events
     // ============================
@@ -273,10 +299,7 @@ sealed class ManaSphere(BossModule module) : BossComponent(module)
                 shape.Draw(Arena, sphere.Actor.Position, 180f.Degrees(), color);
             }
 
-            if (_playerAssignments[pcSlot].L == Letter.B &&
-                sphere.Order == 0 &&
-                sphere.Side != _closeSide &&
-                IsCloseShape(sphere.Shape))
+            if (_playerAssignments[pcSlot].L == Letter.B && ShouldDelay(sphere))
             {
                 Arena.ZoneCircleOutline(sphere.Actor.Position, 2, Colors.Safe);
             }
@@ -316,6 +339,8 @@ sealed class BloodWakeningReplay(BossModule module) : Components.GenericAOEs(mod
     private int _wave2Resolved;
 
     private int _activeWave = -1;
+
+    public int ActiveWave => _activeWave;
 
     public static readonly AOEShapeCircle Water = new(8);
     public static readonly AOEShapeDonut Aero = new(5, 60);
@@ -443,6 +468,8 @@ sealed class Netherworld(BossModule module) : Components.UniformStackSpread(modu
     private bool _far;
 
     public int NumCasts;
+
+    public bool? Far => _activation == default ? null : _far;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {

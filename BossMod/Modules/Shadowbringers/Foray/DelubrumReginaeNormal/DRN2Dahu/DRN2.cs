@@ -6,7 +6,7 @@ sealed class HotCharge(BossModule module) : Components.ChargeAOEs(module, (uint)
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         base.AddAIHints(slot, actor, assignment, hints);
-        if (((++NumCasts) & 1) == 0)
+        if ((NumCasts & 1) == 0)
         {
             return;
         }
@@ -20,6 +20,7 @@ sealed class HuntersClaw(BossModule module) : Components.SimpleAOEs(module, (uin
 sealed class HeatBreath(BossModule module) : Components.BaitAwayCast(module, (uint)AID.HeatBreath, new AOEShapeCone(10f, 45f.Degrees()), endsOnCastEvent: true, tankbuster: true, damageType: AIHints.PredictedDamageType.Tankbuster);
 sealed class RipperClaw(BossModule module) : Components.SimpleAOEs(module, (uint)AID.RipperClaw, new AOEShapeCone(10f, 45f.Degrees()));
 sealed class TailSwing(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailSwing, 10f);
+sealed class TailSmash(BossModule module) : Components.SimpleAOEs(module, (uint)AID.TailSmash, new AOEShapeCone(12f, 45f.Degrees()));
 
 [ModuleInfo(BossModuleInfo.Maturity.Verified, Contributors = "The Combat Reborn Team (Malediktus, LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 760, NameID = 9751)]
 public sealed class DRN2Dahu(WorldState ws, Actor primary) : Dahu(ws, primary)

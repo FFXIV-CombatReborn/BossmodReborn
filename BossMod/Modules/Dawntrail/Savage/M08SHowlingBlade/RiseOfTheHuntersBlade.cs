@@ -38,8 +38,8 @@ sealed class ProwlingGaleLast(BossModule module) : Components.GenericTowers(modu
                             allowed[slot] = playerRole == Role.Healer || partnerRole == Role.Healer && tether.close;
                             break;
                         case 1:
-                            allowed[slot] = pos.X > 100f ? partnerRole == Role.Tank && !tether.close
-                                : pos.Z < 100f ? partnerRole == Role.Healer && !tether.close : playerRole == Role.Tank && !tether.close;
+                            allowed[slot] = pos.Z < 100f ? partnerRole == Role.Healer && !tether.close
+                                : pos.X > 100f ? partnerRole == Role.Tank && !tether.close : playerRole == Role.Tank && !tether.close;
                             break;
 
                     }

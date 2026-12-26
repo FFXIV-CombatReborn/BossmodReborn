@@ -5,6 +5,7 @@ sealed class M06SSugarRiotStates : StateMachineBuilder
     public M06SSugarRiotStates(BossModule module) : base(module)
     {
         DeathPhase(default, SinglePhase)
+            .ActivateOnEnter<WTFDIGPositions>()
             .ActivateOnEnter<ColorRiot>();
     }
 
@@ -175,7 +176,7 @@ sealed class M06SSugarRiotStates : StateMachineBuilder
         ComponentCondition<LightningStorm>(id + 0x80u, 3.5f, static comp => comp.NumCasts != 0, "Baited AOEs 1 + big circle AOE 2");
         ComponentCondition<LightningStormHint>(id + 0x90u, 0.7f, static comp => comp.NumCasts != 0, "AOE on grass 1");
         ComponentCondition<LightningBolt>(id + 0xA0u, 3.8f, static comp => comp.NumCasts > 12, "Small circle AOEs 4");
-        ComponentCondition<LightningBolt>(id + 0xB0u, 3.8f, static comp => comp.NumCasts > 18, "Small circle AOEs 5");
+        ComponentCondition<LightningBolt>(id + 0xB0u, 2.6f, static comp => comp.NumCasts > 18, "Small circle AOEs 5");
         ComponentCondition<LightningStorm>(id + 0xC0u, 3.5f, static comp => comp.NumCasts > 2, "Baited AOEs 2 + big circle AOE 3");
         ComponentCondition<LightningStormHint>(id + 0xD0u, 0.6f, static comp => comp.NumCasts > 2, "AOE on grass 2");
         ComponentCondition<LightningBolt>(id + 0xE0u, 3.8f, static comp => comp.NumCasts > 24, "Small circle AOEs 6");

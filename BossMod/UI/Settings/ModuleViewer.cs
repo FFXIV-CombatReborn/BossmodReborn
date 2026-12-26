@@ -5,7 +5,7 @@ using System.Globalization;
 
 namespace BossMod;
 
-public sealed partial class ModuleViewer(PlanDatabase? planDB, WorldState ws) : IDisposable
+public sealed partial class ModuleViewer(PlanDatabase? planDB) : IDisposable
 {
     private readonly struct ModuleInfo
     {
@@ -67,7 +67,6 @@ public sealed partial class ModuleViewer(PlanDatabase? planDB, WorldState ws) : 
     }
 
     private readonly PlanDatabase? _planDB = planDB;
-    private readonly WorldState _ws = ws; // TODO: reconsider...
     private readonly BossModuleConfig _moduleConfig = Service.Config.Get<BossModuleConfig>();
 
     private BitMask _filterExpansions;
@@ -79,7 +78,6 @@ public sealed partial class ModuleViewer(PlanDatabase? planDB, WorldState ws) : 
     private uint _iconHunt;
     private List<ModuleGroup>?[,]? _groups;
     private bool _initialized;
-    private readonly Vector2 _iconSize = new(30f, 30f);
 
     private (string name, uint icon)[] Expansions => _expansions!;
     private (string name, uint icon)[] Categories => _categories!;
@@ -152,7 +150,7 @@ public sealed partial class ModuleViewer(PlanDatabase? planDB, WorldState ws) : 
         var groupInfoCache = new Dictionary<GroupClassificationKey, ModuleGroupInfo>();
         var groupCache = new Dictionary<(int Expansion, int Category, uint ID), ModuleGroup>();
 
-        foreach (var info in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var info in BossModuleRegistry.OrderedModules)
         {
             var expansion = (int)info.Expansion;
             var category = (int)info.Category;

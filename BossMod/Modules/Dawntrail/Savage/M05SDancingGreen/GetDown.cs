@@ -49,6 +49,32 @@ sealed class GetDownBait(BossModule module) : Components.GenericBaitAway(module,
 {
     public static readonly AOEShapeCone Cone = new(40f, 22.5f.Degrees());
     public bool First = true;
+    private Actor? _lastTarget;
+    private readonly List<Bait> _nextBaits = [with(8)];
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_lastTarget == null)
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+            return;
+        }
+
+        _nextBaits.Clear();
+        var all = CurrentBaits;
+        var count = all.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            ref var bait = ref all.Ref(i);
+            if (!ClassRole.IsSameRole(bait.Target, _lastTarget))
+            {
+                _nextBaits.Add(bait);
+            }
+        }
+        CurrentBaits = _nextBaits;
+        base.AddAIHints(slot, actor, assignment, hints);
+        CurrentBaits = all;
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -68,6 +94,7 @@ sealed class GetDownBait(BossModule module) : Components.GenericBaitAway(module,
     {
         if (First && status.ID is (uint)SID.WavelengthAlpha or (uint)SID.WavelengthBeta)
         {
+            _lastTarget = actor;
             var count = CurrentBaits.Count;
             var baits = CollectionsMarshal.AsSpan(CurrentBaits);
             for (var i = 0; i < count; ++i)
@@ -101,6 +128,11 @@ sealed class GetDownBait(BossModule module) : Components.GenericBaitAway(module,
             }
             if (!First)
             {
+                var next = WorldState.FutureTime(2.4d);
+                for (var i = CurrentBaits.Count - 1; i >= 0; --i)
+                {
+                    CurrentBaits.Ref(i).Activation = next;
+                }
                 var targets = CollectionsMarshal.AsSpan(spell.Targets);
                 var len = targets.Length;
                 var countB = CurrentBaits.Count;
@@ -113,6 +145,7 @@ sealed class GetDownBait(BossModule module) : Components.GenericBaitAway(module,
                         ref var b = ref baits[i];
                         if (b.Target.InstanceID == targ0.ID)
                         {
+                            _lastTarget = b.Target;
                             CurrentBaits.RemoveAt(i);
                             return;
                         }
@@ -147,6 +180,7 @@ sealed class GetDownBait(BossModule module) : Components.GenericBaitAway(module,
                         ref var b = ref baits[i];
                         if (b.Target == closestActor)
                         {
+                            _lastTarget = closestActor;
                             CurrentBaits.RemoveAt(i);
                             return;
                         }

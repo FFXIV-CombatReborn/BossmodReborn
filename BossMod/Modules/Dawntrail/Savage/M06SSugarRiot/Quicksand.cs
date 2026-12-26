@@ -48,7 +48,7 @@ sealed class Quicksand(BossModule module) : Components.GenericAOEs(module)
                 };
                 if (pos != default)
                 {
-                    AOE = [new(circle, pos, default, WorldState.FutureTime(6d))];
+                    AOE = [new(circle, pos, default, WorldState.FutureTime(9d))];
                 }
             }
             else if (state == 0x00080004u)

@@ -13,6 +13,8 @@ sealed class GazeOfTheVoidSoaks(BossModule module) : BossComponent(module)
         public readonly float Radius => Big ? 6f : 5f;
     }
 
+    private readonly Ex8EnuoConfig _config = Service.Config.Get<Ex8EnuoConfig>();
+    private readonly PartyRolesConfig _roles = Service.Config.Get<PartyRolesConfig>();
     private readonly List<Orb> _orbs = [with(8)];
     private readonly DateTime[] _vuln = new DateTime[PartyState.MaxPartySize];
     private bool _ordered;
@@ -88,8 +90,51 @@ sealed class GazeOfTheVoidSoaks(BossModule module) : BossComponent(module)
         _ordered = true;
     }
 
+    public bool TryGetOrb(int order, out WPos position, out bool first)
+    {
+        position = default;
+        first = false;
+        if (!_ordered)
+        {
+            return false;
+        }
+        var found = false;
+        var orbs = CollectionsMarshal.AsSpan(_orbs);
+        var len = orbs.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref readonly var o = ref orbs[i];
+            if (o.ClockOrder != order)
+            {
+                continue;
+            }
+            if (o.Imminent)
+            {
+                position = o.Actor.Position;
+                found = true;
+            }
+            else
+            {
+                first = true;
+            }
+        }
+        return found;
+    }
+
+    public bool IsVulnerable(int slot) => slot >= 0 && slot < _vuln.Length && _vuln[slot] > WorldState.CurrentTime;
+
     private bool CanSoak(int slot, Actor actor, in Orb orb)
-        => orb.Imminent && orb.Big == (actor.Role == Role.Tank) && (slot >= _vuln.Length || _vuln[slot] < WorldState.CurrentTime);
+        => orb.Imminent && orb.Big == (actor.Role == Role.Tank) && (slot >= _vuln.Length || _vuln[slot] < WorldState.CurrentTime) && IsAssigned(slot, orb);
+
+    private bool IsAssigned(int slot, in Orb orb)
+    {
+        if (!_config.UseWTFDIG || orb.ClockOrder < 0 || slot is < 0 or >= PartyState.MaxPartySize)
+        {
+            return true;
+        }
+        var assignment = _roles[Raid.Members[slot].ContentId];
+        return assignment >= PartyRolesConfig.Assignment.Unassigned || orb.ClockOrder == (int)assignment >> 1;
+    }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {

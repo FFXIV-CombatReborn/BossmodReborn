@@ -14,6 +14,7 @@ sealed class DRN2DahuStates : StateMachineBuilder
             .ActivateOnEnter<HuntersClaw>()
             .ActivateOnEnter<FeralHowl>()
             .ActivateOnEnter<TailSwing>()
+            .ActivateOnEnter<TailSmash>()
             .ActivateOnEnter<HeatBreath>()
             .ActivateOnEnter<RipperClaw>();
     }

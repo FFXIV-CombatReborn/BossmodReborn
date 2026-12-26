@@ -11,6 +11,7 @@ public sealed class BossModuleManager : IDisposable
 
     public readonly List<BossModule> PendingModules = [];
     public readonly List<BossModule> LoadedModules = [];
+    private readonly List<BossModule> _ownModules = [];
     public Event<BossModule> ModuleLoaded = new();
     public Event<BossModule> ModuleUnloaded = new();
     public Event<BossModule> ModuleActivated = new();
@@ -78,6 +79,7 @@ public sealed class BossModuleManager : IDisposable
             m.Dispose();
         }
         PendingModules.Clear();
+        _ownModules.Clear();
 
         _subsciptions.Dispose();
         RaidCooldowns.Dispose();
@@ -85,6 +87,11 @@ public sealed class BossModuleManager : IDisposable
 
     public void Update()
     {
+        if (_ownModules.Count > LoadedModules.Count + PendingModules.Count)
+        {
+            RestoreRemovedModules();
+        }
+
         // update all loaded modules, handle activation/deactivation
         var bestPriority = 0;
         BossModule? bestModule = null;
@@ -112,6 +119,7 @@ public sealed class BossModuleManager : IDisposable
                 if (prim.IsDeadOrDestroyed)
                 {
                     PendingModules.RemoveAt(i);
+                    _ownModules.Remove(m);
                     m.Dispose();
                     continue;
                 }
@@ -247,8 +255,35 @@ public sealed class BossModuleManager : IDisposable
         }
     }
 
+    private void RestoreRemovedModules()
+    {
+        for (var i = _ownModules.Count - 1; i >= 0; --i)
+        {
+            var m = _ownModules[i];
+            if (LoadedModules.Contains(m) || PendingModules.Contains(m))
+            {
+                continue;
+            }
+
+            _ownModules.RemoveAt(i);
+            if (m is DemoModule)
+            {
+                _restoreDemo = Config.ShowDemo;
+            }
+            else if (!m.PrimaryActor.IsDeadOrDestroyed)
+            {
+                if (!_quiet)
+                {
+                    Service.Log($"[BMM] Boss module '{m.GetType()}' was removed from outside, loading it again for actor {m.PrimaryActor}");
+                }
+                ActorAdded(m.PrimaryActor);
+            }
+        }
+    }
+
     private void LoadModule(BossModule m, bool oidExists = false)
     {
+        _ownModules.Add(m);
         var maxDist = Config.MaxLoadDistance;
         if (ModuleEligible(m) && !oidExists && WorldState.Party[0]?.PosRot.AsVector3() is Vector3 playerPos && m.ShouldLoad(new(playerPos.X, playerPos.Z)) && (playerPos - m.PrimaryActor.PosRot.AsVector3()).LengthSquared() <= maxDist * maxDist)
         {
@@ -293,6 +328,7 @@ public sealed class BossModuleManager : IDisposable
         }
         m.Dispose();
         LoadedModules.RemoveAt(index);
+        _ownModules.Remove(m);
     }
 
     private void MoveModuleToPending(int index)
@@ -464,6 +500,7 @@ public sealed class BossModuleManager : IDisposable
             var m = PendingModules[i];
             m.Dispose();
             PendingModules.RemoveAt(i);
+            _ownModules.Remove(m);
         }
     }
 }

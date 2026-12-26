@@ -10,9 +10,10 @@ internal readonly record struct ReplayDuty(uint Id, uint Type, bool HighEnd, str
     public bool Ultimate => Type == 28;
     public bool Field => Type is 26 or 29 or 38;
     public bool Dungeon => Type is 2 or 21 or 30;
+    public bool Excluded => Field || Type == 3;
     public bool CanClear => Type != 0 && !Dungeon && !Field;
     public bool Missing => Coverage is "Missing" or "Partial";
-    public bool Eligible => Ultimate || HighEnd || Missing;
+    public bool Eligible => !Excluded && (Ultimate || HighEnd || Missing);
 
     private static readonly Dictionary<(uint Duty, uint Fate), string> FieldCoverage = [];
     private static readonly Dictionary<uint, string> CoverageByDuty = BuildCoverage();
@@ -21,7 +22,7 @@ internal readonly record struct ReplayDuty(uint Id, uint Type, bool HighEnd, str
     {
         Dictionary<uint, string> coverage = [];
         Dictionary<uint, string> quests = [];
-        foreach (var module in BossModuleRegistry.RegisteredModules.Values)
+        foreach (var module in BossModuleRegistry.OrderedModules)
         {
             if (module.GroupType == BossModuleInfo.GroupType.Quest)
             {
@@ -47,7 +48,7 @@ internal readonly record struct ReplayDuty(uint Id, uint Type, bool HighEnd, str
         Dictionary<uint, string> instances = [];
         foreach (var (quest, status) in quests)
         {
-            if (Service.LuminaRow<Lumina.Excel.Sheets.Quest>(quest) is not { } row)
+            if (Service.LuminaRow<Quest>(quest) is not { } row)
                 continue;
             foreach (var param in row.QuestParams)
                 if (param.ScriptArg != 0 && param.ScriptInstruction.ToString().StartsWith("QUESTBATTLE", StringComparison.Ordinal))
@@ -194,9 +195,21 @@ internal sealed record ReplaySummary
         }
         return new()
         {
-            Duty = duty.Id, Zone = info.Zone, Fate = fate, Coverage = duty.ForFate(fate).Coverage, HighEnd = duty.HighEnd, Ultimate = duty.Ultimate,
-            Start = start, End = end, Pulls = Math.Max(replay.Encounters.Count, wipes + (clear > 0 ? 1 : 0)), Wipes = wipes, PullStart = pull, Clear = clear,
-            Mixed = mixed, Errors = errors, Faults = [.. faults]
+            Duty = duty.Id,
+            Zone = info.Zone,
+            Fate = fate,
+            Coverage = duty.ForFate(fate).Coverage,
+            HighEnd = duty.HighEnd,
+            Ultimate = duty.Ultimate,
+            Start = start,
+            End = end,
+            Pulls = Math.Max(replay.Encounters.Count, wipes + (clear > 0 ? 1 : 0)),
+            Wipes = wipes,
+            PullStart = pull,
+            Clear = clear,
+            Mixed = mixed,
+            Errors = errors,
+            Faults = [.. faults]
         };
     }
 }
@@ -329,9 +342,23 @@ internal sealed class RecordingSession(WorldState ws, ReplayDuty duty)
 
     public ReplaySummary Finish() => new()
     {
-        Session = Guid.NewGuid(), Plugin = typeof(ReplayRecorder).Assembly.GetName().Version?.ToString() ?? "unknown",
-        Duty = Duty.Id, Zone = _zone, Fate = _fate, Coverage = Duty.ForFate(_fate).Coverage, HighEnd = Duty.HighEnd, Ultimate = Duty.Ultimate,
-        Start = _start, End = ws.CurrentTime.Ticks, Pulls = Math.Max(_pulls, _wipes + (_clear > 0 ? 1 : 0)), Wipes = _wipes, PullStart = _pull, Clear = _clear, Mixed = Mixed,
-        Errors = _errors, Crashes = _crashes, Faults = [.. _faults]
+        Session = Guid.NewGuid(),
+        Plugin = typeof(ReplayRecorder).Assembly.GetName().Version?.ToString() ?? "unknown",
+        Duty = Duty.Id,
+        Zone = _zone,
+        Fate = _fate,
+        Coverage = Duty.ForFate(_fate).Coverage,
+        HighEnd = Duty.HighEnd,
+        Ultimate = Duty.Ultimate,
+        Start = _start,
+        End = ws.CurrentTime.Ticks,
+        Pulls = Math.Max(_pulls, _wipes + (_clear > 0 ? 1 : 0)),
+        Wipes = _wipes,
+        PullStart = _pull,
+        Clear = _clear,
+        Mixed = Mixed,
+        Errors = _errors,
+        Crashes = _crashes,
+        Faults = [.. _faults]
     };
 }

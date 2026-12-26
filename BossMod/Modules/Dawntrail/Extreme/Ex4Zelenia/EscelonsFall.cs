@@ -1,6 +1,6 @@
 namespace BossMod.Dawntrail.Extreme.Ex4Zelenia;
 
-sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module, (uint)AID.EscelonsFall)
+sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module, (uint)AID.EscelonsFall, damageType: AIHints.PredictedDamageType.Raidwide)
 {
     public enum Mechanic { None, Near, Far }
     public Mechanic CurMechanic;
@@ -83,7 +83,6 @@ sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module
     {
         if (status.ID == (uint)SID.EscelonsFall)
         {
-            _activation = status.ExpireAt.AddSeconds(12.9d);
             var distance = status.Extra switch
             {
                 0x2F6 => Mechanic.Near,
@@ -96,6 +95,7 @@ sealed class EscelonsFall(BossModule module) : Components.GenericBaitAway(module
                 if (CurMechanic == Mechanic.None)
                 {
                     CurMechanic = distance;
+                    _activation = WorldState.FutureTime(12.9d);
                 }
             }
         }

@@ -25,8 +25,12 @@ abstract class StagingAssignment<TRole>(
     public bool PlayersAssigned { get; private set; }
     public bool WurmsAssigned { get; private set; }
 
+    private readonly M12S2LindwurmConfig _positions = Service.Config.Get<M12S2LindwurmConfig>();
     private bool _wurmsOrganized;
     public bool WatchSpawns = true;
+
+    public bool HidePositions => _positions.UseWTFDIG;
+    public bool WurmsOrganized => _wurmsOrganized;
 
     public class PlayerClone(Actor actor, Angle position, int spawnOrder)
     {

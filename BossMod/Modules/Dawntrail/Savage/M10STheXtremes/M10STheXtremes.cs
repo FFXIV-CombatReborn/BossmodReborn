@@ -2,7 +2,51 @@
 
 // damage falloff based on proximity
 sealed class XtremeSpectacular(BossModule module) : Components.SimpleAOEs(module, (uint)AID.XtremeSpectacular, new AOEShapeRect(50f, 18f));
-sealed class XtremeSpectacularLast(BossModule module) : Components.CastCounter(module, (uint)AID.XtremeSpectacularLast);
+sealed class XtremeSpectacularLast(BossModule module) : Components.CastCounter(module, (uint)AID.XtremeSpectacularLast)
+{
+    private static readonly double[] _delays = [1.2d, 0.9d, 0.9d, 0.6d, 0.5d, 0.4d, 0.4d];
+    private DateTime _activation;
+    private int _numHits;
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.XtremeSpectacular)
+        {
+            _activation = Module.CastFinishAt(spell);
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        switch (spell.Action.ID)
+        {
+            case (uint)AID.XtremeSpectacular:
+            case (uint)AID.XtremeSpectacularRest:
+                _activation = WorldState.FutureTime(_delays[Math.Min(_numHits++, _delays.Length - 1)]);
+                break;
+            case (uint)AID.XtremeSpectacularLast:
+                _activation = default;
+                break;
+        }
+    }
+
+    public override void AddGlobalHints(Actor actor, GlobalHints hints)
+    {
+        if (_activation != default)
+        {
+            hints.Add("Raidwides");
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (_activation != default)
+        {
+            hints.AddPredictedDamage(Raid.WithSlot().Mask(), _activation);
+        }
+    }
+}
 sealed class SteamBurst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SteamBurst, 9f);
 sealed class DebuffTracker(BossModule module) : BossComponent(module)
 {
@@ -103,7 +147,7 @@ sealed class Firesnaking(BossModule module) : Components.RaidwideCast(module, (u
 sealed class ScathingSteam(BossModule module) : Components.RaidwideCast(module, (uint)AID.ScathingSteam);
 sealed class XtremeWatersnaking(BossModule module) : Components.RaidwideCast(module, (uint)AID.XtremeWatersnaking);
 sealed class XtremeFiresnaking(BossModule module) : Components.RaidwideCast(module, (uint)AID.XtremeFiresnaking);
-sealed class Bailout(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.Bailout1, (uint)AID.Bailout2], 15f);
+sealed class Bailout(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.Bailout1, (uint)AID.Bailout2]);
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed,
 StatesType = typeof(M10STheXtremesStates),

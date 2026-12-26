@@ -568,7 +568,7 @@ public sealed class ReplayUploader : IDisposable
             if (summary == null || _section == 0 || summary.Mixed)
                 continue;
             var duty = ReplayDuty.Get(summary.Duty).ForFate(summary.Fate);
-            if (!(_section switch { 1 => duty.Ultimate, 2 => duty.HighEnd, 3 => duty.Missing, 4 => summary.HasErrors, _ => false }))
+            if (duty.Excluded || !(_section switch { 1 => duty.Ultimate, 2 => duty.HighEnd, 3 => duty.Missing, 4 => summary.HasErrors, _ => false }))
                 continue;
             if (Redundant(summary))
                 continue;
@@ -594,7 +594,10 @@ public sealed class ReplayUploader : IDisposable
             return Loc.T("This file could not be read as a replay.");
         if (s.Mixed || s.Converted)
             return Loc.T("Only original recordings of a single duty can be submitted.");
-        if (!s.HasErrors && !ReplayDuty.Get(s.Duty).ForFate(s.Fate).Eligible)
+        var duty = ReplayDuty.Get(s.Duty).ForFate(s.Fate);
+        if (duty.Excluded)
+            return Loc.T("Field operation and guildhest recordings are not needed.");
+        if (!s.HasErrors && !duty.Eligible)
             return Loc.T("Only Ultimates, current high-end duties, incomplete modules and module errors are needed.");
         if (Redundant(s))
             return Loc.T("Use the extracted clear for this recording.");

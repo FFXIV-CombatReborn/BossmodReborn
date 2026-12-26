@@ -15,7 +15,7 @@ sealed class ClamorousChaseBait(BossModule module) : Components.GenericBaitAway(
         {
             return;
         }
-        switch (_config.LimitCutHints)
+        switch (_config.LimitCut)
         {
             case Ex6GuardianArkveldConfig.LimitCutStrategy.Circle:
                 AddBaits(4);
@@ -63,7 +63,7 @@ sealed class ClamorousChaseBait(BossModule module) : Components.GenericBaitAway(
     {
         if (o > 0)
         {
-            switch (_config.LimitCutHints)
+            switch (_config.LimitCut)
             {
                 case Ex6GuardianArkveldConfig.LimitCutStrategy.Circle:
                     if (o <= NumCasts + 4 && o > NumCasts)

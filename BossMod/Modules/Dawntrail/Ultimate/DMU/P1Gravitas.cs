@@ -46,7 +46,7 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
     {
         if (spell.Action.ID == (uint)AID.Gravitas && Stacks.Count > 0)
         {
-            Stacks.RemoveAll(actor => actor.Target.InstanceID == spell.MainTargetID);
+            Stacks.RemoveAll(actor => actor.Target.InstanceID == spell.MainTargetID || actor.Target.IsDead);
 
             if (Stacks.Count == 0)
             {
@@ -59,7 +59,7 @@ sealed class Gravitas(BossModule module) : Components.UniformStackSpread(module,
 
         if (spell.Action.ID == (uint)AID.Vitrophyre && Spreads.Count > 0)
         {
-            Spreads.RemoveAll(actor => actor.Target.InstanceID == spell.MainTargetID);
+            Spreads.RemoveAll(actor => actor.Target.InstanceID == spell.MainTargetID || actor.Target.IsDead);
         }
     }
 

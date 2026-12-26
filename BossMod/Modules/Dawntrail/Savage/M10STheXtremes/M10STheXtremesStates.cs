@@ -8,7 +8,8 @@ sealed class M10STheXtremesStates : StateMachineBuilder
         _module = module;
         DeathPhase(default, SinglePhase)
             .ActivateOnEnter<ArenaChanges>()
-            .ActivateOnEnter<DebuffTracker>();
+            .ActivateOnEnter<DebuffTracker>()
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)
@@ -106,7 +107,7 @@ sealed class M10STheXtremesStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Tankbuster);
 
         ActorCast(id + 0x60u, _module.DeepBlue, AID.DiversDareBlue, 1.4f, 5f, true, "Raidwide") // 138.67 - 143.65
-            .ActivateOnExit<DiversDareBlue>()
+            .ActivateOnEnter<DiversDareBlue>()
             .DeactivateOnExit<DiversDareBlue>()
             .SetHint(StateMachine.StateHint.Raidwide);
     }
@@ -141,6 +142,10 @@ sealed class M10STheXtremesStates : StateMachineBuilder
             .DeactivateOnExit<InsaneAirTest>();
 
         Cast(id + 0x40u, AID.DiversDareRed, 4.7f, 5.1f, "Raidwide") // 224.58 - 229.66
+            .ActivateOnEnter<DiversDareRed>()
+            .ActivateOnEnter<DiversDareBlue>()
+            .DeactivateOnExit<DiversDareRed>()
+            .DeactivateOnExit<DiversDareBlue>()
             .DeactivateOnExit<PyrorotationPuddle>()
             .DeactivateOnExit<BlastingSnapPuddle>()
             .SetHint(StateMachine.StateHint.Raidwide);
@@ -182,12 +187,13 @@ sealed class M10STheXtremesStates : StateMachineBuilder
             .SetHint(StateMachine.StateHint.Tankbuster);
 
         // change deep varial activation earlier for early detection using action timeline
-        ActorCast(id + 0x40u, _module.DeepBlue, AID.DeepVarialCast, 1.1f, 6.8f, true, "Big cone AOE") // 270.52 - 277.3
-            .ActivateOnEnter<SteamBurst>()
+        ActorCast(id + 0x40u, _module.DeepBlue, AID.DeepVarialCast, 1.1f, 5.3f, true) // 270.52 - 277.3
+            .ActivateOnEnter<SteamBurst>();
+        ComponentCondition<DeepVarial>(id + 0x48u, 1.6f, static comp => comp.NumCasts != 0, "Big cone AOE")
             .DeactivateOnExit<DeepVarial>();
 
         // inferno resolve 0.3s after stack/spread; use fire for state
-        ComponentCondition<AlleyOopInferno>(id + 0x50u, 4.9f, static comp => comp.NumFinishedSpreads > 0, "Stack/spreads") // inferno start 275.54 - water stack/spread 280.32 - fire spread 280.61 - steam burst 281.61
+        ComponentCondition<AlleyOopInferno>(id + 0x50u, 3.2f, static comp => comp.NumFinishedSpreads > 0, "Stack/spreads") // inferno start 275.54 - water stack/spread 280.32 - fire spread 280.61 - steam burst 281.61
             .ActivateOnEnter<FreakyPyrotation>() // use to hide takeoff LP stack until after freaky
             .ActivateOnEnter<AwesomeSplashSlab>()
             .DeactivateOnExit<AlleyOopInferno>()
@@ -210,6 +216,7 @@ sealed class M10STheXtremesStates : StateMachineBuilder
 
         ComponentCondition<CutbackBlaze>(id + 0x90u, 3.6f, static comp => comp.NumCasts > 0, "Bait safe cone")
             .ActivateOnEnter<CutbackBlazePuddle>()
+            .DeactivateOnExit<HotAerial>()
             .DeactivateOnExit<CutbackBlaze>();
 
         ActorCast(id + 0xA0u, _module.DeepBlue, AID.DeepImpactCast, 0.7f, 5f, true)
@@ -286,7 +293,7 @@ sealed class M10STheXtremesStates : StateMachineBuilder
             .ActivateOnExit<AlleyOopWaterAfter>()
             .DeactivateOnExit<AlleyOopInferno>();
 
-        ComponentCondition<AlleyOopWater>(id + 0x20u, 8.3f, static comp => comp.NumCasts > 0, "Cones") // cast start 425.4 - 431.06
+        ComponentCondition<AlleyOopWater>(id + 0x20u, 6.1f, static comp => comp.NumCasts > 0, "Cones") // cast start 425.4 - 431.06
             .ExecOnEnter<AlleyOopWater>(static comp => comp.CurrentState = AlleyOopWater.State.SplitArena)
             .ActivateOnEnter<FreakyPyrotation>() // use to hide takeoff LP stack until after freaky
             .ActivateOnEnter<PyrorotationPuddle>()
@@ -332,7 +339,7 @@ sealed class M10STheXtremesStates : StateMachineBuilder
             .ActivateOnEnter<PyrorotationPuddle>()
             .DeactivateOnExit<InsaneAirTest>();
 
-        Cast(id, AID.DiversDareRed, 4.7f, 5f, "Raidwide")
+        Cast(id + 0x30u, AID.DiversDareRed, 4.7f, 5f, "Raidwide")
             .ActivateOnEnter<DiversDareRed>()
             .ActivateOnEnter<DiversDareBlue>()
             .ActivateOnExit<AlleyOopWater>()

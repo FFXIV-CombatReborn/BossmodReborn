@@ -4,7 +4,8 @@ sealed class M05SDancingGreenStates : StateMachineBuilder
 {
     public M05SDancingGreenStates(BossModule module) : base(module)
     {
-        DeathPhase(default, SinglePhase);
+        DeathPhase(default, SinglePhase)
+            .ActivateOnEnter<WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)

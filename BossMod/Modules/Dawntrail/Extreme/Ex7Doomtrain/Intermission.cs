@@ -9,6 +9,8 @@ sealed class AetherocharAetherosote(BossModule module) : Components.IconStackSpr
         // for some reason, we can't use stackIcon and spreadIcon here, so we have to use the AID values directly
         if (iconID is (uint)IconID.Aetherosote or (uint)IconID.Aetherochar)
         {
+            Stacks.Clear();
+            Spreads.Clear();
             var raid = Raid.WithoutSlot(false, true, true);
             if (iconID == (uint)IconID.Aetherosote)
             {
@@ -33,6 +35,20 @@ sealed class AetherocharAetherosote(BossModule module) : Components.IconStackSpr
                 }
             }
         }
+    }
+
+    public override void Update()
+    {
+        var expired = WorldState.CurrentTime.AddSeconds(-1.5d);
+        if (Stacks.Count != 0 && Stacks.Ref(0).Activation < expired)
+        {
+            Stacks.Clear();
+        }
+        if (Spreads.Count != 0 && Spreads.Ref(0).Activation < expired)
+        {
+            Spreads.Clear();
+        }
+        base.Update();
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -82,6 +98,8 @@ sealed class AetherialRay(BossModule module) : Components.GenericBaitAway(module
     private Angle _nextRotation;
     private WPos? _nextSource;
     private DateTime _nextActivation;
+
+    public WPos? NextSource => _nextSource;
 
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {

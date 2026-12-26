@@ -1,7 +1,7 @@
 namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
 
 [ConfigKey("encounter.m12s2lindwurm")]
-[ConfigDisplay(Order = 0x160, Parent = typeof(DawntrailConfig))]
+[ConfigDisplay(Order = 0x180, Parent = typeof(DawntrailConfig))]
 public sealed class M12S2LindwurmConfig : ConfigNode
 {
     // ============================================================
@@ -23,7 +23,13 @@ public sealed class M12S2LindwurmConfig : ConfigNode
         DN,
 
         [PropertyDisplay("Static")]
-        Static
+        Static,
+
+        [PropertyDisplay("Caro/Zenith")]
+        Caro,
+
+        [PropertyDisplay("Banana Codex")]
+        BananaCodex
     }
 
     public readonly struct Replication1Effective(Replication1Strategy strat)
@@ -34,6 +40,8 @@ public sealed class M12S2LindwurmConfig : ConfigNode
         public bool IsDN => Strategy == Replication1Strategy.DN;
 
         public bool IsStatic => Strategy == Replication1Strategy.Static;
+        public bool IsCaro => Strategy == Replication1Strategy.Caro;
+        public bool IsBananaCodex => Strategy == Replication1Strategy.BananaCodex;
     }
 
     // ============================================================
@@ -67,6 +75,33 @@ public sealed class M12S2LindwurmConfig : ConfigNode
     [PropertyDisplay("Show Lindwurm's Portent positional hints based on towers taken")]
     public bool ShowLindwurmsPortentHints = true;
 
+    [PropertyDisplay("Use WTFDIG strats (wtfdig.info/74/m12s)", tooltip: "Draws your positions and shows hint text for the Replication 1 and 2 strategies selected above and the Idyllic Dream strategy below, in place of the default position hints. Needs party roles to be assigned.")]
+    public bool UseWTFDIG;
+
+    public enum IdyllicStrategy
+    {
+        [PropertyDisplay("DN")]
+        DN,
+
+        [PropertyDisplay("DN Uptime")]
+        DNUptime,
+
+        [PropertyDisplay("DN + Cozy Clone")]
+        Cozy,
+
+        [PropertyDisplay("Caro")]
+        Caro,
+
+        [PropertyDisplay("Caro Uptime (Hector)")]
+        CaroUptime,
+
+        [PropertyDisplay("Emergency Meeting")]
+        EmergencyMeeting
+    }
+
+    [PropertyDisplay("WTFDIG Idyllic Dream (replaces the clockspot roles above)", depends: nameof(UseWTFDIG))]
+    public IdyllicStrategy WTFDIGIdyllic = IdyllicStrategy.DN;
+
     // ============================================================
     // Effective Runtime Views (USED BY MODULE CODE)
     // ============================================================
@@ -77,12 +112,13 @@ public sealed class M12S2LindwurmConfig : ConfigNode
         {
             Replication2Strategy.DN => Replication2Effective.FromPreset(Replication2Presets.DN),
             Replication2Strategy.BananaCodex => Replication2Effective.FromPreset(Replication2Presets.BC),
+            Replication2Strategy.CloneZone => Replication2Effective.FromPreset(Replication2Presets.DN),
             _ => Replication2Effective.FromPreset(Replication2Presets.DN)
         };
     }
 
     public Replication3Effective GetReplication3()
-        => new(Rep3Roles);
+        => new(!UseWTFDIG ? Rep3Roles : WTFDIGIdyllic is IdyllicStrategy.Caro or IdyllicStrategy.CaroUptime ? Replication3Presets.Caro : Replication3Presets.DN);
 }
 
 //
@@ -97,7 +133,10 @@ public enum Replication2Strategy
     DN,
 
     [PropertyDisplay("Banana Codex (west = north)")]
-    BananaCodex
+    BananaCodex,
+
+    [PropertyDisplay("Clone Zone/Caro (same tethers as DN)")]
+    CloneZone
 }
 
 //
@@ -229,6 +268,57 @@ public static class Replication2Presets
     );
 }
 
+public static class Replication3Presets
+{
+    public static readonly Replication3Role[] DN =
+    [
+        Replication3Role.Stack1,
+        Replication3Role.Stack2,
+        Replication3Role.Stack3,
+        Replication3Role.Stack4,
+        Replication3Role.Defam1,
+        Replication3Role.Defam2,
+        Replication3Role.Defam3,
+        Replication3Role.Defam4
+    ];
+
+    public static readonly Replication3Role[] Caro =
+    [
+        Replication3Role.Defam1,
+        Replication3Role.Stack1,
+        Replication3Role.Stack2,
+        Replication3Role.Defam2,
+        Replication3Role.Defam3,
+        Replication3Role.Stack3,
+        Replication3Role.Stack4,
+        Replication3Role.Defam4
+    ];
+
+    public static readonly Replication3Role[] EmergencyMeetingCardinalStacks =
+    [
+        Replication3Role.Stack1,
+        Replication3Role.Stack3,
+        Replication3Role.Stack2,
+        Replication3Role.Defam2,
+        Replication3Role.Defam1,
+        Replication3Role.Defam3,
+        Replication3Role.Defam4,
+        Replication3Role.Stack4
+    ];
+
+    public static readonly Replication3Role[] EmergencyMeetingIntercardinalStacks =
+    [
+        Replication3Role.Stack3,
+        Replication3Role.Stack1,
+        Replication3Role.Stack2,
+        Replication3Role.Defam2,
+        Replication3Role.Defam3,
+        Replication3Role.Defam1,
+        Replication3Role.Defam4,
+        Replication3Role.Stack4
+    ];
+}
+
 //
 // ============================================================
 // Other Shared Types (unchanged)
@@ -273,7 +363,7 @@ public static class WurmExtensions
             var bestDist = float.MaxValue;
             for (var i = 0; i < values.Length; ++i)
             {
-                var d = Math.Abs(values[i].Angle.Rad - input.Rad);
+                var d = Math.Abs((values[i].Angle - input).Normalized().Rad);
                 if (d < bestDist)
                 {
                     bestDist = d;
