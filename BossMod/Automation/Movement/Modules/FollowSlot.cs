@@ -2,8 +2,8 @@
 
 namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class FollowSlot(IRotationModuleHost manager, Actor player) : TypedPresetModule<FollowSlot.Strategy>(manager, player)
+[AutomovementModule]
+public sealed class FollowSlot(IRotationModuleHost manager, Actor player) : TypedAutomovementModule<FollowSlot.Strategy>(manager, player)
 {
     private static readonly AIConfig _aiConfig = Service.Config.Get<AIConfig>();
 

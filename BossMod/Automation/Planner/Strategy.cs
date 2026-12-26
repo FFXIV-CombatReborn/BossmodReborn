@@ -19,15 +19,6 @@ public enum StrategyTarget
     Count
 }
 
-public enum StrategyContext
-{
-    None = 0,
-    Preset = 1 << 0,
-    Plan = 1 << 1,
-
-    All = Preset | Plan
-}
-
 // parameter for party member filtering
 public enum StrategyPartyFiltering : int
 {
@@ -56,7 +47,6 @@ public enum StrategyCondition : int
     AssignedRole = 1
 }
 
-[Renderer(typeof(OffensiveStrategyRenderer))]
 public enum OffensiveStrategy
 {
     Automatic,
@@ -64,7 +54,6 @@ public enum OffensiveStrategy
     Force
 }
 
-[Renderer(typeof(TargetingRenderer))]
 public enum Targeting
 {
     [Option("Use player's target")]
@@ -89,14 +78,12 @@ public enum AOEStrategy
     ForceST
 }
 
-[Renderer(typeof(DefaultOnRenderer))]
 public enum EnabledByDefault
 {
     Enabled,
     Disabled
 }
 
-[Renderer(typeof(DefaultOffRenderer))]
 public enum DisabledByDefault
 {
     Disabled,
@@ -122,10 +109,7 @@ public sealed class TrackAttribute() : Attribute
     public string? DisplayName { get; }
     public string? InternalName;
     public float UiPriority;
-    public Type? Renderer;
     public ActionID[] ActionIDs = [];
-
-    public StrategyContext Context = StrategyContext.All;
 
     public object Action
     {
@@ -181,12 +165,8 @@ public sealed class NumberAttribute() : Attribute
     public float UiPriority;
     public string DisplayName = "";
 
-    public Type? Renderer;
-
     public float MinValue;
     public float MaxValue = float.MaxValue;
-    public float Speed = 1;
-    public bool Slider = true;
 }
 
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Enum)]
@@ -204,7 +184,6 @@ public sealed class OptionAttribute() : Attribute
     public int MinLevel;
     public int MaxLevel;
     public float DefaultPriority;
-    public StrategyContext Context;
     public uint Color;
 
     public object OGCDPriority
@@ -222,18 +201,11 @@ public sealed class OptionAttribute() : Attribute
 public abstract record class StrategyConfig(
     string InternalName, // unique name of the config; it is used for serialization, so it can't really be changed without losing user data (or writing config converter)
     string DisplayName, // if non-empty, this name is used for all UI instead of internal name
-    float UIPriority, // tracks are sorted by UI priority for display; negative are hidden by default
-    Type Renderer // custom drawing for regular config, plan UI still uses old editor
+    float UIPriority // tracks are sorted by UI priority for display; negative are hidden by default
 )
 {
-    public int VisibleWhenTrack = -1; // if >= 0, only show this track when the dependency track's option equals VisibleWhenOption
-    public int VisibleWhenOption;
-
     public abstract StrategyValue CreateEmpty();
-    public abstract StrategyValue CreateForEditor();
 
-    public abstract bool IsDefault(StrategyValue val);
-    public abstract string ToDisplayString(StrategyValue val);
     public abstract void SerializeValue(Utf8JsonWriter writer, StrategyValue val);
 
     public string UIName => DisplayName.Length > 0 ? DisplayName : InternalName;
@@ -244,18 +216,14 @@ public record class StrategyConfigTrack(
     Type OptionEnum, // type of the enum used for options
     string InternalName,
     string DisplayName,
-    float UIPriority,
-    Type Renderer
-) : StrategyConfig(InternalName, DisplayName, UIPriority, Renderer)
+    float UIPriority
+) : StrategyConfig(InternalName, DisplayName, UIPriority)
 {
     public readonly List<StrategyOption> Options = [];
     public readonly List<ActionID> AssociatedActions = []; // these actions will be shown on the track in the planner ui
 
     public override StrategyValueTrack CreateEmpty() => new();
-    public override StrategyValueTrack CreateForEditor() => new() { Option = Options.Count > 1 ? 1 : 0 };
 
-    public override bool IsDefault(StrategyValue val) => ((StrategyValueTrack)val).Option == 0;
-    public override string ToDisplayString(StrategyValue val) => Options[((StrategyValueTrack)val).Option].UIName;
     public override void SerializeValue(Utf8JsonWriter writer, StrategyValue val)
     {
         writer.WriteString(nameof(StrategyValueTrack.Option), Options[((StrategyValueTrack)val).Option].InternalName);
@@ -267,17 +235,11 @@ public record class StrategyConfigFloat(
     string DisplayName,
     float MinValue,
     float MaxValue,
-    float UIPriority,
-    Type Renderer,
-    bool Drag = true,
-    float Speed = 1
-) : StrategyConfig(InternalName, DisplayName, UIPriority, Renderer)
+    float UIPriority
+) : StrategyConfig(InternalName, DisplayName, UIPriority)
 {
     public override StrategyValueFloat CreateEmpty() => new() { Value = MinValue };
-    public override StrategyValueFloat CreateForEditor() => new() { Value = MinValue };
 
-    public override bool IsDefault(StrategyValue val) => (((StrategyValueFloat)val).Value - MinValue) < 1e-8;
-    public override string ToDisplayString(StrategyValue val) => ((StrategyValueFloat)val).Value.ToString("f1");
     public override void SerializeValue(Utf8JsonWriter writer, StrategyValue val)
     {
         writer.WriteNumber(nameof(StrategyValueFloat.Value), ((StrategyValueFloat)val).Value);
@@ -289,17 +251,11 @@ public record class StrategyConfigInt(
     string DisplayName,
     long MinValue,
     long MaxValue,
-    float UIPriority,
-    Type Renderer,
-    bool Drag = true,
-    float Speed = 0.25f
-) : StrategyConfig(InternalName, DisplayName, UIPriority, Renderer)
+    float UIPriority
+) : StrategyConfig(InternalName, DisplayName, UIPriority)
 {
     public override StrategyValueInt CreateEmpty() => new() { Value = MinValue };
-    public override StrategyValueInt CreateForEditor() => throw new NotImplementedException();
 
-    public override bool IsDefault(StrategyValue val) => ((StrategyValueInt)val).Value == MinValue;
-    public override string ToDisplayString(StrategyValue val) => ((StrategyValueInt)val).Value.ToString();
     public override void SerializeValue(Utf8JsonWriter writer, StrategyValue val)
     {
         writer.WriteNumber(nameof(StrategyValueInt.Value), ((StrategyValueInt)val).Value);
@@ -318,7 +274,6 @@ public record class StrategyOption(string InternalName, string DisplayName)
     public int MinLevel = 1; // min character level for this option to be available
     public int MaxLevel = int.MaxValue; // max character level for this option to be available
     public float DefaultPriority = ActionQueue.Priority.Medium; // default priority that is used if no override is defined
-    public StrategyContext Context = StrategyContext.All;
     public uint Color; // used in CD planner timeline instead of default planner colors, if set
 
     public string UIName => DisplayName.Length > 0 ? DisplayName : InternalName;

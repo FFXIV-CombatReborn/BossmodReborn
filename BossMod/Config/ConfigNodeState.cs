@@ -282,7 +282,10 @@ internal static class ConfigMigrations
 {
     public delegate JsonNode Step(JsonNode node);
 
-    private static readonly Dictionary<string, Step[]> _steps = [];
+    private static readonly Dictionary<string, Step[]> _steps = new()
+    {
+        ["ai"] = [AI.AIPresetMigration.Run]
+    };
 
     public static JsonNode Run(string key, int fromVersion, JsonNode node)
         => _steps.TryGetValue(key, out var steps) && fromVersion - 1 < steps.Length

@@ -19,7 +19,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
     private readonly IDalamudPluginInterface _dalamud;
     private readonly string _gameVersion = "unknown";
 
-    private PresetDatabase _presetDB = null!;
     private PlanDatabase _planDB = null!;
     private WorldState _ws = null!;
     private AIHints _hints = null!;
@@ -95,7 +94,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
             {
                 autorotDir.Create();
             }
-            _presetDB = new(autorotDir.FullName + "/presets", new(_dalamud.AssemblyLocation.DirectoryName! + "/RebornPresets.json"));
             _planDB = new(autorotDir.FullName + "/plans");
         }, cancellationToken);
 
@@ -127,11 +125,10 @@ public sealed class Plugin : IAsyncDalamudPlugin
         _amex = new(_ws, _hints, _movementOverride, _rsr);
         _wsSync = new(_ws, _amex);
         _planner = new(_planDB, _bossmod, _hints, rotationSolverActive: () => _rsr.IsAutorotationActive);
-        _ai = new(_ws, _hints, _bossmod, _presetDB, _planner, _amex, _movementOverride);
+        _ai = new(_ws, _hints, _bossmod, _planner, _amex, _movementOverride);
         _broadcast = new();
-        _ipc = new(_bossmod, _hints, _planner, _movementOverride, _ai, _hintsBuilder.Obstacles);
         _dtr = new(_planner, _ai);
-        _mbox = new(_presetDB, _ws);
+        _mbox = new(_ws);
         _partyRoles = new(_ws);
         _wndBossmod = new(_bossmod, _zonemod);
         Service.BossModWindow = _wndBossmod;
@@ -142,17 +139,19 @@ public sealed class Plugin : IAsyncDalamudPlugin
         var defaultReplayDir = new DirectoryInfo(_dalamud.ConfigDirectory.FullName + "/replays");
         var replayDir = string.IsNullOrEmpty(config.ReplayFolder) ? defaultReplayDir.FullName : config.ReplayFolder;
         _wndReplay = new ReplayManagementWindow(_ws, _bossmod, _planDB, defaultReplayDir);
+        _ipc = new(_bossmod, _zonemod, _hints, _planner, _movementOverride, _ai, _hintsBuilder.Obstacles, _wndReplay);
         UIPlanDatabaseEditor.ReplayDirectory = new(replayDir);
-        _wndPlan = new(_planner, _amex, () => OpenSettings("Presets"));
+        _wndPlan = new(_planner, _amex, () => OpenSettings("Cooldown plans"));
         _wndDebug = new(_ws, _planner, _zonemod, _amex, _movementOverride, _hintsBuilder, _rsr);
-        RebornUI.MaterialUI.Start(_dalamud, _ws, _presetDB, _planDB, _planner, _ai, new DirectoryInfo(replayDir));
-        _commands = new(OpenSettings, _wndDebug, _wndReplay, _wndPlan, _ai, _planner);
+        RebornUI.MaterialUI.Start(_dalamud, _ws, _planDB, _planner, _ai, new DirectoryInfo(replayDir));
+        _commands = new(OpenSettings, _wndDebug, _wndReplay, _wndPlan, _planner);
         _frame = new(_ws, _hints, _wsSync, _partyRoles, _bossmod, _zonemod, _hintsBuilder, _amex, _movementOverride, _planner, _ai, _broadcast, _dtr, new(_ws, _hints, _movementOverride, _amex, _cancelCastTweak));
 
         _dalamud.UiBuilder.DisableAutomaticUiHide = true;
         _dalamud.UiBuilder.Draw += _frame.Run;
         _dalamud.UiBuilder.Draw += UpdateConfig;
         _dalamud.UiBuilder.Draw += CheckIntegrity;
+        _dalamud.UiBuilder.Draw += _ipc.SendEvents;
         _dalamud.ActivePluginsChanged += OnActivePluginsChanged;
         _dalamud.UiBuilder.OpenMainUi += () => OpenSettings("");
         _dalamud.UiBuilder.OpenConfigUi += () => OpenSettings("");
@@ -168,6 +167,11 @@ public sealed class Plugin : IAsyncDalamudPlugin
             }
             _dalamud.UiBuilder.Draw -= UpdateConfig;
             _dalamud.UiBuilder.Draw -= CheckIntegrity;
+            if (_ipc != null)
+            {
+                _dalamud.UiBuilder.Draw -= _ipc.SendEvents;
+                _ipc.Dispose();
+            }
             _dalamud.ActivePluginsChanged -= OnActivePluginsChanged;
             _wndBossmod?.Dispose();
             Service.Condition.ConditionChange -= OnConditionChanged;
@@ -190,7 +194,6 @@ public sealed class Plugin : IAsyncDalamudPlugin
         _partyRoles?.Dispose();
         _mbox?.Dispose();
         _dtr?.Dispose();
-        _ipc?.Dispose();
         _ai?.Dispose();
         _planner?.Dispose();
         await Service.Framework.RunOnFrameworkThread(() =>

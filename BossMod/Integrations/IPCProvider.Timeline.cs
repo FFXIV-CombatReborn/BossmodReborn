@@ -1,159 +1,70 @@
+using BossMod.Autorotation;
+
 namespace BossMod;
 
 sealed partial class IPCProvider
 {
-    private void RegisterTimeline(BossModuleManager bossmod)
+    private sealed record class TimelineState(string Module, int PhaseIndex, string PhaseName, uint StateID, string StateName, string[] EndHints, float TimeSincePull, float TimeInPhase, float TimeInState,
+        float Duration, float EndsIn);
+
+    private readonly record struct UpcomingState(uint StateID, string Name, string[] EndHints, float Duration, float EndsIn);
+
+    private void RegisterTimeline(PlanManager planner)
     {
-        Register("HasModuleByDataId", static (uint dataId) => BossModuleRegistry.FindByOID(dataId) != null);
+        RegisterTransition("Timeline.NextRaidwideIn", StateMachine.StateHint.Raidwide);
+        RegisterTransition("Timeline.NextTankbusterIn", StateMachine.StateHint.Tankbuster);
+        RegisterTransition("Timeline.NextKnockbackIn", StateMachine.StateHint.Knockback);
+        RegisterTransition("Timeline.NextDowntimeIn", StateMachine.StateHint.DowntimeStart);
+        RegisterTransition("Timeline.NextDowntimeEndIn", StateMachine.StateHint.DowntimeEnd);
+        RegisterTransition("Timeline.NextPositioningIn", StateMachine.StateHint.PositioningStart);
+        RegisterTransition("Timeline.NextPositioningEndIn", StateMachine.StateHint.PositioningEnd);
+        RegisterTransition("Timeline.NextVulnerableIn", StateMachine.StateHint.VulnerableStart);
+        RegisterTransition("Timeline.NextVulnerableEndIn", StateMachine.StateHint.VulnerableEnd);
 
-        // Timeline IPC endpoints for external plugin integration (e.g. RotationSolverReborn)
-        Register("HasActiveModule", () => bossmod.ActiveModule?.StateMachine.ActiveState != null);
-        Register("ActiveModuleName", () => bossmod.ActiveModule?.PrimaryActor.Name.ToString());
-        Register("ActiveModuleType", () => bossmod.ActiveModule?.GetType().FullName);
+        Register("Timeline.IsDowntime", () => CurrentStateData(planner)?.Downtime.Active ?? false);
+        Register("Timeline.IsPositioning", () => CurrentStateData(planner)?.Positioning.Active ?? false);
+        Register("Timeline.IsVulnerable", () => CurrentStateData(planner)?.Vulnerable.Active ?? false);
 
-        Register("Crucible.PreferredKinships", CruciblePreferredKinships.Json);
-        // Debug endpoint: walks the state machine and reports what it finds
-        Register("Debug.TimelineWalk", () =>
+        Register("Timeline.GetState", () =>
         {
-            var module = bossmod.ActiveModule;
-            if (module == null)
+            if (_bossmod.ActiveModule is not { StateMachine: { ActiveState: { } state } sm } module)
             {
-                return "No active module";
+                return null;
             }
-
-            var sm = module.StateMachine;
-            var activestate = sm.ActiveState;
-            if (activestate == null)
+            return ToJson(new TimelineState(TypeName(module), sm.ActivePhaseIndex, sm.ActivePhase?.Name ?? "", state.ID, state.Name, HintNames(state.EndHint), sm.TimeSinceActivation, sm.TimeSincePhaseEnter,
+                sm.TimeSinceTransition, state.Duration, state.Duration - sm.TimeSinceTransition));
+        });
+        Register("Timeline.GetUpcoming", (float lookAheadSeconds) =>
+        {
+            List<UpcomingState> result = [];
+            if (_bossmod.ActiveModule is { StateMachine: { ActiveState: not null } sm })
             {
-                return "ActiveState is null";
-            }
-
-            var sb = new StringBuilder();
-            sb.Append($"Phase={sm.ActivePhaseIndex} State={activestate.ID:X}({activestate.Name}) Dur={activestate.Duration:F1}s Hint={activestate.EndHint}");
-            var count = 0;
-            var next = activestate;
-            var foundRW = false;
-            var foundTB = false;
-            while (next != null && count < 20)
-            {
-                if (!foundRW && (next.EndHint & StateMachine.StateHint.Raidwide) != 0)
+                var start = -sm.TimeSinceTransition;
+                for (var next = sm.ActiveState; next != null && start <= lookAheadSeconds; next = next.NextStates?.Length == 1 ? next.NextStates[0] : null)
                 {
-                    foundRW = true;
-                    sb.Append($" | RW@{next.ID:X}({next.Name})");
+                    start += next.Duration;
+                    result.Add(new(next.ID, next.Name, HintNames(next.EndHint), next.Duration, start));
                 }
-                if (!foundTB && (next.EndHint & StateMachine.StateHint.Tankbuster) != 0)
-                {
-                    foundTB = true;
-                    sb.Append($" | TB@{next.ID:X}({next.Name})");
-                }
-                next = next.NextStates?.Length == 1 ? next.NextStates[0] : null;
-                ++count;
             }
-            if (!foundRW)
-            {
-                sb.Append(" | RW=NONE");
-            }
-
-            if (!foundTB)
-            {
-                sb.Append(" | TB=NONE");
-            }
-
-            if (next == null && count < 20)
-            {
-                sb.Append($" | Chain ended at {count} states");
-            }
-
-            if (count >= 20)
-            {
-                sb.Append(" | Walked 20+ states");
-            }
-
-            return sb.ToString();
+            return ToJson(result);
         });
+    }
 
-        Register("Timeline.NextRaidwideIn", () =>
+    private void RegisterTransition(string name, StateMachine.StateHint hint) => Register(name, () => SecondsUntil(_bossmod.ActiveModule?.StateMachine.NextTransitionWithFlag(hint) ?? DateTime.MaxValue));
+
+    private PlanExecution.StateData? CurrentStateData(PlanManager planner)
+        => _bossmod.ActiveModule is { StateMachine.ActiveState: not null } module && planner.Planner is { } execution && execution.Module == module ? execution.FindCurrentStateData() : null;
+
+    private static string[] HintNames(StateMachine.StateHint hints)
+    {
+        List<string> result = [];
+        foreach (var hint in Enum.GetValues<StateMachine.StateHint>())
         {
-            var module = bossmod.ActiveModule;
-            if (module?.StateMachine.ActiveState == null)
+            if (hint != StateMachine.StateHint.None && (hints & hint) != 0)
             {
-                return float.MaxValue;
+                result.Add(hint.ToString());
             }
-
-            var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.Raidwide);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
-
-        Register("Timeline.NextTankbusterIn", () =>
-        {
-            var module = bossmod.ActiveModule;
-            if (module?.StateMachine.ActiveState == null)
-            {
-                return float.MaxValue;
-            }
-
-            var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.Tankbuster);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
-
-        Register("Timeline.NextKnockbackIn", () =>
-        {
-            var module = bossmod.ActiveModule;
-            if (module?.StateMachine.ActiveState == null)
-            {
-                return float.MaxValue;
-            }
-
-            var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.Knockback);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
-
-        Register("Timeline.NextDowntimeIn", () =>
-        {
-            var module = bossmod.ActiveModule;
-            if (module?.StateMachine.ActiveState == null)
-            {
-                return float.MaxValue;
-            }
-
-            var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.DowntimeStart);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
-
-        Register("Timeline.NextDowntimeEndIn", () =>
-        {
-            var module = bossmod.ActiveModule;
-            if (module?.StateMachine.ActiveState == null)
-            {
-                return float.MaxValue;
-            }
-
-            var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.DowntimeEnd);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
-
-        Register("Timeline.NextVulnerableIn", () =>
-        {
-            var module = bossmod.ActiveModule;
-            if (module?.StateMachine.ActiveState == null)
-            {
-                return float.MaxValue;
-            }
-
-            var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.VulnerableStart);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
-
-        Register("Timeline.NextVulnerableEndIn", () =>
-        {
-            var module = bossmod.ActiveModule;
-            if (module?.StateMachine.ActiveState == null)
-            {
-                return float.MaxValue;
-            }
-
-            var next = module.StateMachine.NextTransitionWithFlag(StateMachine.StateHint.VulnerableEnd);
-            return next == DateTime.MaxValue ? float.MaxValue : (float)(next - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
+        }
+        return [.. result];
     }
 }

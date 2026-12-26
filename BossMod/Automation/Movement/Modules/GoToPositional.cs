@@ -1,7 +1,7 @@
 ﻿namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class GoToPositional(IRotationModuleHost manager, Actor player) : PresetModule(manager, player)
+[AutomovementModule]
+public sealed class GoToPositional(IRotationModuleHost manager, Actor player) : AutomovementModule(manager, player)
 {
     public enum Tracks
     {
@@ -9,7 +9,17 @@ public sealed class GoToPositional(IRotationModuleHost manager, Actor player) : 
         EdgeBuffer
     }
 
-    public enum EdgeBufferStrategy { None, Small, Medium, Large }
+    public enum EdgeBufferStrategy
+    {
+        [PropertyDisplay("None")]
+        None,
+        [PropertyDisplay("Small (0.5 y)")]
+        Small,
+        [PropertyDisplay("Medium (1.5 y)")]
+        Medium,
+        [PropertyDisplay("Large (3 y)")]
+        Large
+    }
 
     private static readonly Positional[] positionals = Enum.GetValues<Positional>();
     private static readonly AI.AIConfig _config = Service.Config.Get<AI.AIConfig>();

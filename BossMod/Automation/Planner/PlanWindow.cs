@@ -1,5 +1,4 @@
-﻿using BossMod.AI;
-using Dalamud.Bindings.ImGui;
+﻿using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility.Raii;
 
@@ -54,7 +53,7 @@ public sealed class PlanWindow : UIWindow
             return;
         }
 
-        DrawRotationSelector(_mgr, AIManager.Instance);
+        DrawSuspendToggle(_mgr);
 
         var activeModule = _mgr.Bossmods.ActiveModule;
         if (activeModule != null)
@@ -99,48 +98,6 @@ public sealed class PlanWindow : UIWindow
 
         // TODO: more fancy action history/queue...
         ImGui.TextUnformatted(Loc.F("Modules: {0}", _mgr));
-        var activePreset = AIManager.Instance?.Preset;
-        var anyTransient = false;
-        if (activePreset != null)
-        {
-            foreach (var m in activePreset.Modules)
-            {
-                if (m.TransientSettings.Count > 0)
-                {
-                    anyTransient = true;
-                    break;
-                }
-            }
-        }
-        if (anyTransient)
-        {
-            ImGui.SameLine();
-            using (ImRaii.PushColor(ImGuiCol.Text, RebornUI.MaterialUI.TextColor(0xff00ff00)))
-            {
-                UIMisc.IconText(FontAwesomeIcon.BoltLightning);
-            }
-
-            if (ImGui.IsItemHovered())
-            {
-                using var tooltip = ImRaii.Tooltip();
-                ImGui.TextUnformatted(Loc.T("Transient strategies:"));
-                foreach (var m in activePreset!.Modules)
-                {
-                    if (m.TransientSettings.Count == 0)
-                    {
-                        continue;
-                    }
-
-                    ImGui.TextUnformatted($"> {m.Type.FullName}");
-                    using var indent = ImRaii.PushIndent();
-                    foreach (var s in m.TransientSettings)
-                    {
-                        var track = m.Definition.Configs[s.Track];
-                        ImGui.TextUnformatted($"{track.InternalName} = {track.ToDisplayString(s.Value)}");
-                    }
-                }
-            }
-        }
 
         ImGui.TextUnformatted(Loc.F("GCD={0:f3}, AnimLock={1:f3}+{2:f3}, Combo={3:f3}, RBIn={4:f3}", _mgr.WorldState.Client.Cooldowns[ActionDefinitions.GCDGroup].Remaining, _amex.EffectiveAnimationLock, _amex.AnimationLockDelayEstimate, _amex.ComboTimeLeft, _mgr.Bossmods.RaidCooldowns.NextDamageBuffIn()));
         foreach (var a in _mgr.Hints.ActionsToExecute.Entries)
@@ -195,48 +152,23 @@ public sealed class PlanWindow : UIWindow
         }
     }
 
-    internal static bool DrawRotationSelector(PlanManager mgr, AIManager? ai = null)
+    internal static bool DrawSuspendToggle(PlanManager mgr)
     {
-        var modified = false;
         if (mgr.Player == null)
         {
-            return modified;
+            return false;
         }
 
-        ImGui.TextUnformatted(Loc.T("Presets:"));
-
-        ImGui.SameLine();
-
-        using (ImRaii.PushColor(ImGuiCol.Button, Colors.ButtonPushColor1, mgr.PlanSuspended))
-        using (ImRaii.PushColor(ImGuiCol.ButtonHovered, Colors.ButtonPushColor3, mgr.PlanSuspended))
-        using (ImRaii.PushColor(ImGuiCol.ButtonActive, Colors.ButtonPushColor4, mgr.PlanSuspended))
+        using var col = ImRaii.PushColor(ImGuiCol.Button, Colors.ButtonPushColor1, mgr.PlanSuspended);
+        using var colHovered = ImRaii.PushColor(ImGuiCol.ButtonHovered, Colors.ButtonPushColor3, mgr.PlanSuspended);
+        using var colActive = ImRaii.PushColor(ImGuiCol.ButtonActive, Colors.ButtonPushColor4, mgr.PlanSuspended);
+        if (!UIMisc.M3Button(mgr.PlanSuspended ? Loc.T("Resume cooldown plans") : Loc.T("Suspend cooldown plans")))
         {
-            if (UIMisc.M3Button(Loc.T("Disabled")))
-            {
-                mgr.PlanSuspended = !mgr.PlanSuspended;
-                modified |= true;
-            }
+            return false;
         }
 
-        if (ai == null)
-        {
-            return modified;
-        }
-
-        foreach (var p in ai.Presets.PresetsForClass(mgr.Player.Class))
-        {
-            ImGui.SameLine();
-            using var col = ImRaii.PushColor(ImGuiCol.Button, Colors.ButtonPushColor2, ai.Preset == p);
-            using var colHovered = ImRaii.PushColor(ImGuiCol.ButtonHovered, Colors.ButtonPushColor5, ai.Preset == p);
-            using var colActive = ImRaii.PushColor(ImGuiCol.ButtonActive, Colors.ButtonPushColor6, ai.Preset == p);
-            if (UIMisc.M3Button(p.Name))
-            {
-                ai.SetPreset(ai.Preset == p ? null : p, true);
-                modified |= true;
-            }
-        }
-
-        return modified;
+        mgr.PlanSuspended = !mgr.PlanSuspended;
+        return true;
     }
 
     private void DrawPositional()

@@ -1,7 +1,7 @@
 ﻿namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class StayWithinLeylines(IRotationModuleHost manager, Actor player) : PresetModule(manager, player)
+[AutomovementModule]
+public sealed class StayWithinLeylines(IRotationModuleHost manager, Actor player) : AutomovementModule(manager, player)
 {
     public enum Tracks
     {
@@ -12,7 +12,7 @@ public sealed class StayWithinLeylines(IRotationModuleHost manager, Actor player
     {
         RotationModuleDefinition def = new("Misc AI: Stay within leylines when active", "Black Mage movement module.", "AI", "Taurenkey", RotationModuleQuality.Basic, BitMask.Build(Class.BLM), 1000);
 
-        def.Define(Tracks.Goal).As<EnabledByDefault>("Goal", "Add goal zone to Leylines (for AI movement)", renderer: typeof(DefaultOnRenderer))
+        def.Define(Tracks.Goal).As<EnabledByDefault>("Goal", "Add goal zone to Leylines (for AI movement)")
             .AddOption(EnabledByDefault.Enabled)
             .AddOption(EnabledByDefault.Disabled);
 

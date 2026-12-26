@@ -2,12 +2,22 @@
 
 namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class AutoTarget(IRotationModuleHost manager, Actor player) : PresetModule(manager, player)
+[AutomovementModule]
+public sealed class AutoTarget(IRotationModuleHost manager, Actor player) : AutomovementModule(manager, player)
 {
     public enum Track { General, Retarget, QuestBattle, DeepDungeon, EpicEcho, Hunt, FATE, TreasureHunt, Everything, CollectFATE, Treasure, MaxTargets, Zodiac, Foray }
     public enum GeneralStrategy { Aggressive, Passive }
-    public enum RetargetStrategy { NoTarget, Hostiles, Always, Never }
+    public enum RetargetStrategy
+    {
+        [PropertyDisplay("Only when you have no target")]
+        NoTarget,
+        [PropertyDisplay("Unless you're targeting an ally")]
+        Hostiles,
+        [PropertyDisplay("Always")]
+        Always,
+        [PropertyDisplay("Never")]
+        Never
+    }
     public enum Flag { Disabled, Enabled }
 
     public static RotationModuleDefinition Definition()
@@ -24,49 +34,49 @@ public sealed class AutoTarget(IRotationModuleHost manager, Actor player) : Pres
             .AddOption(RetargetStrategy.Always, "Always switch target to the highest priority enemy")
             .AddOption(RetargetStrategy.Never, "Never switch target; only apply priority changes to enemies");
 
-        res.Define(Track.QuestBattle).As<Flag>("QuestBattle", "Prioritize bosses in quest battles", renderer: typeof(DefaultOffRenderer), uiPriority: -50)
+        res.Define(Track.QuestBattle).As<Flag>("QuestBattle", "Prioritize bosses in quest battles", uiPriority: -50)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.DeepDungeon).As<Flag>("DD", "Prioritize deep dungeon bosses (solo only)", renderer: typeof(DefaultOffRenderer), uiPriority: -60)
+        res.Define(Track.DeepDungeon).As<Flag>("DD", "Prioritize deep dungeon bosses (solo only)", uiPriority: -60)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.EpicEcho).As<Flag>("EE", "Prioritize all targets in unsynced duties", renderer: typeof(DefaultOffRenderer), uiPriority: -70)
+        res.Define(Track.EpicEcho).As<Flag>("EE", "Prioritize all targets in unsynced duties", uiPriority: -70)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.Hunt).As<Flag>("Hunt", "Prioritize hunt marks once they have been pulled", renderer: typeof(DefaultOffRenderer), uiPriority: -80)
+        res.Define(Track.Hunt).As<Flag>("Hunt", "Prioritize hunt marks once they have been pulled", uiPriority: -80)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.FATE).As<Flag>("FATE", "Prioritize mobs in the current FATE", renderer: typeof(DefaultOffRenderer), uiPriority: -90)
+        res.Define(Track.FATE).As<Flag>("FATE", "Prioritize mobs in the current FATE", uiPriority: -90)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.TreasureHunt).As<Flag>("TreasureHunt", "Prioritize mobs inside treasure hunt dungeons", renderer: typeof(DefaultOffRenderer), uiPriority: -100)
+        res.Define(Track.TreasureHunt).As<Flag>("TreasureHunt", "Prioritize mobs inside treasure hunt dungeons", uiPriority: -100)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.Everything).As<Flag>("Everything", "Prioritize EVERYTHING", renderer: typeof(DefaultOffRenderer), uiPriority: -110)
+        res.Define(Track.Everything).As<Flag>("Everything", "Prioritize EVERYTHING", uiPriority: -110)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.CollectFATE).As<Flag>("CollectFATE", "Ignore passive mobs in hand-in FATEs", renderer: typeof(DefaultOffRenderer), uiPriority: -120)
+        res.Define(Track.CollectFATE).As<Flag>("CollectFATE", "Ignore passive mobs in hand-in FATEs", uiPriority: -120)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.Treasure).As<Flag>("Treasure", "Open treasure chests", renderer: typeof(DefaultOffRenderer), uiPriority: -115)
+        res.Define(Track.Treasure).As<Flag>("Treasure", "Open treasure chests", uiPriority: -115)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
         res.DefineInt(Track.MaxTargets, "Maximum targets to pull (0 = no max)", minValue: 0, maxValue: 30, uiPriority: -130);
 
-        res.Define(Track.Zodiac).As<Flag>("Zodiac", "Prioritize mobs in the current Zodiac Book", renderer: typeof(DefaultOffRenderer), uiPriority: -95)
+        res.Define(Track.Zodiac).As<Flag>("Zodiac", "Prioritize mobs in the current Zodiac Book", uiPriority: -95)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
 
-        res.Define(Track.Foray).As<Flag>("Foray", "Prioritize Foray module targets (eg. Bozja, Occult Crescent)", renderer: typeof(DefaultOffRenderer), uiPriority: -105)
+        res.Define(Track.Foray).As<Flag>("Foray", "Prioritize Foray module targets (eg. Bozja, Occult Crescent)", uiPriority: -105)
             .AddOption(Flag.Disabled)
             .AddOption(Flag.Enabled);
         return res;
@@ -281,7 +291,7 @@ public sealed class AutoTarget(IRotationModuleHost manager, Actor player) : Pres
         // if we have target to switch to, do that
         if (changeTarget)
         {
-            Hints.SetForcedTarget(bestTarget, HintSource.Preset);
+            Hints.SetForcedTarget(bestTarget, HintSource.Module);
             primaryTarget = Hints.ForcedTarget;
         }
     }

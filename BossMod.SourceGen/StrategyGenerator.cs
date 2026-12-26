@@ -13,7 +13,6 @@ public sealed class StrategyGenerator : IIncrementalGenerator
     private const string TrackAttributeMetadataName = "BossMod.Autorotation.TrackAttribute";
     private const string NumberAttributeMetadataName = "BossMod.Autorotation.NumberAttribute";
     private const string OptionAttributeMetadataName = "BossMod.Autorotation.OptionAttribute";
-    private const string RendererAttributeMetadataName = "BossMod.Autorotation.RendererAttribute";
     private const string StrategyValueTrackMetadataName = "BossMod.Autorotation.StrategyValueTrack";
 
     private static readonly DiagnosticDescriptor MissingSymbol = new(
@@ -87,13 +86,9 @@ public sealed class StrategyGenerator : IIncrementalGenerator
         {
             result |= 1 << 3;
         }
-        if (compilation.GetTypeByMetadataName(RendererAttributeMetadataName) is null)
-        {
-            result |= 1 << 4;
-        }
         if (compilation.GetTypeByMetadataName(StrategyValueTrackMetadataName) is null)
         {
-            result |= 1 << 5;
+            result |= 1 << 4;
         }
         return result;
     }
@@ -117,10 +112,6 @@ public sealed class StrategyGenerator : IIncrementalGenerator
             context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, OptionAttributeMetadataName));
         }
         if ((missing & (1 << 4)) != 0)
-        {
-            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, RendererAttributeMetadataName));
-        }
-        if ((missing & (1 << 5)) != 0)
         {
             context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, StrategyValueTrackMetadataName));
         }
@@ -329,20 +320,9 @@ public sealed class StrategyGenerator : IIncrementalGenerator
                 SourceGenUtilities.AppendAttributeExpression(sb, trackAttr);
             }
             sb.AppendLine(";");
-            var rendererAttr = SourceGenUtilities.Attribute(enumType, RendererAttributeMetadataName);
             sb.Append("        var trackCfg_").Append(localSuffix).Append(" = new StrategyConfigTrack(typeof(").Append(SourceGenUtilities.TypeName(enumType)).Append("), trackInfo_").Append(localSuffix)
                 .Append(".InternalName ?? ").Append(nameLiteral).Append(", trackInfo_").Append(localSuffix).Append(".DisplayName ?? ").Append(nameLiteral).Append(", trackInfo_").Append(localSuffix)
-                .Append(".UiPriority, trackInfo_").Append(localSuffix).Append(".Renderer ?? ");
-            if (rendererAttr is null)
-            {
-                sb.Append("typeof(TrackRenderer)");
-            }
-            else
-            {
-                SourceGenUtilities.AppendAttributeExpression(sb, rendererAttr);
-                sb.Append(".Type");
-            }
-            sb.AppendLine(");");
+                .AppendLine(".UiPriority);");
             sb.Append("        trackCfg_").Append(localSuffix).Append(".AssociatedActions.AddRange(trackInfo_").Append(localSuffix).AppendLine(".ActionIDs);");
 
             var symbols = enumType.GetMembers();
@@ -384,7 +364,6 @@ public sealed class StrategyGenerator : IIncrementalGenerator
                 sb.Append("            MinLevel = definition.NonDefault(option_").Append(localSuffix).Append('_').Append(optionIndex).Append(".MinLevel, trackInfo_").Append(localSuffix).AppendLine(".MinLevel, 1),");
                 sb.Append("            MaxLevel = definition.NonDefault(option_").Append(localSuffix).Append('_').Append(optionIndex).Append(".MaxLevel, trackInfo_").Append(localSuffix).AppendLine(".MaxLevel, int.MaxValue),");
                 sb.Append("            DefaultPriority = definition.NonDefault(option_").Append(localSuffix).Append('_').Append(optionIndex).Append(".DefaultPriority, trackInfo_").Append(localSuffix).AppendLine(".DefaultPriority, ActionQueue.Priority.Medium),");
-                sb.Append("            Context = definition.NonDefault(option_").Append(localSuffix).Append('_').Append(optionIndex).AppendLine(".Context, StrategyContext.All),");
                 sb.Append("            Color = option_").Append(localSuffix).Append('_').Append(optionIndex).AppendLine(".Color");
                 sb.AppendLine("        });");
                 ++optionIndex;
@@ -407,14 +386,12 @@ public sealed class StrategyGenerator : IIncrementalGenerator
             if (field.Kind == StrategyFieldKind.Float)
             {
                 sb.Append("        definition.Configs.Add(new StrategyConfigFloat(").Append(nameLiteral).Append(", numberInfo_").Append(localSuffix).Append(".DisplayName, numberInfo_").Append(localSuffix)
-                    .Append(".MinValue, numberInfo_").Append(localSuffix).Append(".MaxValue, numberInfo_").Append(localSuffix).Append(".UiPriority, numberInfo_").Append(localSuffix)
-                    .Append(".Renderer ?? typeof(FloatRenderer), numberInfo_").Append(localSuffix).Append(".Slider, numberInfo_").Append(localSuffix).AppendLine(".Speed));");
+                    .Append(".MinValue, numberInfo_").Append(localSuffix).Append(".MaxValue, numberInfo_").Append(localSuffix).AppendLine(".UiPriority));");
             }
             else
             {
                 sb.Append("        definition.Configs.Add(new StrategyConfigInt(").Append(nameLiteral).Append(", numberInfo_").Append(localSuffix).Append(".DisplayName, (long)numberInfo_").Append(localSuffix)
-                    .Append(".MinValue, (long)numberInfo_").Append(localSuffix).Append(".MaxValue, numberInfo_").Append(localSuffix).Append(".UiPriority, numberInfo_").Append(localSuffix)
-                    .Append(".Renderer ?? typeof(IntRenderer), numberInfo_").Append(localSuffix).Append(".Slider, numberInfo_").Append(localSuffix).AppendLine(".Speed));");
+                    .Append(".MinValue, (long)numberInfo_").Append(localSuffix).Append(".MaxValue, numberInfo_").Append(localSuffix).AppendLine(".UiPriority));");
             }
         }
     }

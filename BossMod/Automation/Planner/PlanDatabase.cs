@@ -35,7 +35,7 @@ public sealed class PlanDatabase
         {
             try
             {
-                var data = PlanPresetConverter.PlanSchema.Load(f);
+                var data = PlanConverter.Schema.Load(f);
                 using var json = data.document;
                 var plan = data.payload.Deserialize<Plan>(serOptions);
                 if (plan != null)
@@ -233,7 +233,7 @@ public sealed class PlanDatabase
         var filename = $"{_planStore.FullName}/{plan.Guid}.json";
         try
         {
-            PlanPresetConverter.PlanSchema.Save(new(filename), jwriter => JsonSerializer.Serialize(jwriter, plan, Serialization.BuildSerializationOptions()));
+            PlanConverter.Schema.Save(new(filename), jwriter => JsonSerializer.Serialize(jwriter, plan, Serialization.BuildSerializationOptions()));
             Service.Log($"Plan saved successfully to '{filename}'");
         }
         catch (Exception ex)

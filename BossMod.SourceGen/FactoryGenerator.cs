@@ -10,7 +10,6 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 {
     private const string Category = "BossMod.SourceGen";
     private const int ChunkSize = 128;
-    private const string RendererMetadataName = "BossMod.Autorotation.IStrategyRenderer";
     private const string PropertyRendererMetadataName = "BossMod.PropertyRenderer";
     private const string UnmanagedRotationMetadataName = "BossMod.QuestBattle.UnmanagedRotation";
     private const string RotationWrapperMetadataName = "BossMod.QuestBattle.UnmanagedRotationComponent`1";
@@ -48,29 +47,25 @@ public sealed class FactoryGenerator : IIncrementalGenerator
     private static int GetMissingRequiredSymbols(Compilation compilation)
     {
         var result = 0;
-        if (compilation.GetTypeByMetadataName(RendererMetadataName) == null)
+        if (compilation.GetTypeByMetadataName(PropertyRendererMetadataName) == null)
         {
             result |= 1 << 0;
         }
-        if (compilation.GetTypeByMetadataName(PropertyRendererMetadataName) == null)
+        if (compilation.GetTypeByMetadataName(UnmanagedRotationMetadataName) == null)
         {
             result |= 1 << 1;
         }
-        if (compilation.GetTypeByMetadataName(UnmanagedRotationMetadataName) == null)
+        if (compilation.GetTypeByMetadataName(RotationWrapperMetadataName) == null)
         {
             result |= 1 << 2;
         }
-        if (compilation.GetTypeByMetadataName(RotationWrapperMetadataName) == null)
+        if (compilation.GetTypeByMetadataName(BossModuleMetadataName) == null)
         {
             result |= 1 << 3;
         }
-        if (compilation.GetTypeByMetadataName(BossModuleMetadataName) == null)
-        {
-            result |= 1 << 4;
-        }
         if (compilation.GetTypeByMetadataName(WorldStateMetadataName) == null)
         {
-            result |= 1 << 5;
+            result |= 1 << 4;
         }
         return result;
     }
@@ -79,25 +74,21 @@ public sealed class FactoryGenerator : IIncrementalGenerator
     {
         if ((missing & (1 << 0)) != 0)
         {
-            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, RendererMetadataName));
+            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, PropertyRendererMetadataName));
         }
         if ((missing & (1 << 1)) != 0)
         {
-            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, PropertyRendererMetadataName));
+            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, UnmanagedRotationMetadataName));
         }
         if ((missing & (1 << 2)) != 0)
         {
-            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, UnmanagedRotationMetadataName));
+            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, RotationWrapperMetadataName));
         }
         if ((missing & (1 << 3)) != 0)
         {
-            context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, RotationWrapperMetadataName));
-        }
-        if ((missing & (1 << 4)) != 0)
-        {
             context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, BossModuleMetadataName));
         }
-        if ((missing & (1 << 5)) != 0)
+        if ((missing & (1 << 4)) != 0)
         {
             context.ReportDiagnostic(Diagnostic.Create(MissingSymbol, Location.None, WorldStateMetadataName));
         }
@@ -117,23 +108,6 @@ public sealed class FactoryGenerator : IIncrementalGenerator
             }
         }
         SourceGenUtilities.SortTypesByName(knownTypes);
-
-        var renderers = new List<INamedTypeSymbol>(Math.Min(count, 64));
-        for (var i = 0; i < count; ++i)
-        {
-            var type = allTypes[i];
-            if (type.TypeKind != TypeKind.Class || type.IsAbstract || !SourceGenUtilities.Implements(type, RendererMetadataName))
-            {
-                continue;
-            }
-            if (!SourceGenUtilities.CanEmitClosedType(type) || !SourceGenUtilities.HasConstructor(type))
-            {
-                Report(context, type, "strategy renderer", "the type or its parameterless constructor is not accessible");
-                continue;
-            }
-            renderers.Add(type);
-        }
-        SourceGenUtilities.SortTypesByName(renderers);
 
         var propertyRenderers = new List<INamedTypeSymbol>(Math.Min(count, 16));
         for (var i = 0; i < count; ++i)
@@ -186,13 +160,13 @@ public sealed class FactoryGenerator : IIncrementalGenerator
         }
         rotationModels.Sort(static (left, right) => StringComparer.Ordinal.Compare(left.TypeName, right.TypeName));
 
-        context.AddSource("GeneratedFactories.g.cs", SourceText.From(Render(knownTypes, renderers, propertyRenderers, rotationModels), Encoding.UTF8));
+        context.AddSource("GeneratedFactories.g.cs", SourceText.From(Render(knownTypes, propertyRenderers, rotationModels), Encoding.UTF8));
     }
 
     // Extension declarations are named-type symbols, but cannot legally appear in a typeof expression (for example extension(Clockspot)).
     private static bool CanEmitTypeOf(INamedTypeSymbol type) => !type.IsImplicitlyDeclared && !type.IsExtension && SourceGenUtilities.CanEmitClosedType(type);
 
-    private static string Render(IReadOnlyList<INamedTypeSymbol> knownTypes, IReadOnlyList<INamedTypeSymbol> renderers, IReadOnlyList<INamedTypeSymbol> propertyRenderers, IReadOnlyList<RotationModel> rotations)
+    private static string Render(IReadOnlyList<INamedTypeSymbol> knownTypes, IReadOnlyList<INamedTypeSymbol> propertyRenderers, IReadOnlyList<RotationModel> rotations)
     {
         var countK = knownTypes.Count;
         var sb = new StringBuilder(Math.Max(1024, countK * 112));
@@ -202,22 +176,6 @@ public sealed class FactoryGenerator : IIncrementalGenerator
         sb.AppendLine();
         sb.AppendLine("internal static partial class GeneratedFactories");
         sb.AppendLine("{");
-        sb.AppendLine("    internal static partial bool TryCreateStrategyRenderer(global::System.Type type, out global::BossMod.Autorotation.IStrategyRenderer renderer)");
-        sb.AppendLine("    {");
-        var countR = renderers.Count;
-        for (var i = 0; i < countR; ++i)
-        {
-            var typeName = SourceGenUtilities.TypeName(renderers[i]);
-            sb.Append("        if (type == typeof(").Append(typeName).AppendLine("))");
-            sb.AppendLine("        {");
-            sb.Append("            renderer = new ").Append(typeName).AppendLine("();");
-            sb.AppendLine("            return true;");
-            sb.AppendLine("        }");
-        }
-        sb.AppendLine("        renderer = null!;");
-        sb.AppendLine("        return false;");
-        sb.AppendLine("    }");
-        sb.AppendLine();
         sb.AppendLine("    internal static partial bool TryCreatePropertyRenderer(global::System.Type type, out global::BossMod.PropertyRenderer renderer)");
         sb.AppendLine("    {");
         var countPR = propertyRenderers.Count;

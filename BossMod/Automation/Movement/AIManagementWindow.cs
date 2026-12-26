@@ -59,7 +59,7 @@ sealed class AIManagementWindow : UIWindow
     private void DrawThemed()
     {
         var full = _config.MovementMode == AIMovementMode.Full;
-        var positionalsUsed = !full || _config.FollowTarget;
+        var positionalsUsed = !full || _config.FollowTarget || _config.AlwaysGoToPositional;
         var modified = false;
 
         AIControls.EnabledRow(_manager, false);
@@ -72,15 +72,17 @@ sealed class AIManagementWindow : UIWindow
             modified = true;
         }
 
-        AIControls.PresetRow(_manager, null);
-
         M3Widgets.SectionLabel(Loc.T("Quick toggles"));
         var flow = new M3Flow();
         modified |= ToggleChip(ref flow, "##ai_pause", Loc.T("Pause movement"), FontAwesomeIcon.Pause, ref _config.ForbidMovement, nameof(AIConfig.ForbidMovement));
         modified |= ToggleChip(ref flow, "##ai_follow_target", Loc.T("Follow target"), FontAwesomeIcon.Crosshairs, ref _config.FollowTarget, nameof(AIConfig.FollowTarget), full);
         modified |= ToggleChip(ref flow, "##ai_mounted", Loc.T("Idle while mounted"), FontAwesomeIcon.Horse, ref _config.ForbidAIMovementMounted, nameof(AIConfig.ForbidAIMovementMounted));
         modified |= ToggleChip(ref flow, "##ai_actions", Loc.T("Use actions"), FontAwesomeIcon.Bolt, ref _config.AllowActions, nameof(AIConfig.AllowActions));
-        modified |= ToggleChip(ref flow, "##ai_manual_target", Loc.T("Manual targeting"), FontAwesomeIcon.MousePointer, ref _config.ManualTarget2, nameof(AIConfig.ManualTarget2));
+        modified |= ToggleChip(ref flow, "##ai_pick_targets", Loc.T("Pick targets"), FontAwesomeIcon.HandPointer, ref _config.PickTargets, nameof(AIConfig.PickTargets), _config.AllowActions);
+        modified |= ToggleChip(ref flow, "##ai_manual_target", Loc.T("Manual targeting"), FontAwesomeIcon.MousePointer, ref _config.ManualTarget2, nameof(AIConfig.ManualTarget2), _config.AllowActions && _config.PickTargets);
+        modified |= ToggleChip(ref flow, "##ai_auto_target", Loc.T("Automatic targeting"), FontAwesomeIcon.Bullseye, ref _config.AutoTarget, nameof(AIConfig.AutoTarget), _config.AllowActions);
+        modified |= ToggleChip(ref flow, "##ai_near_target", Loc.T("Stay near your target"), FontAwesomeIcon.CompressArrowsAlt, ref _config.StayNearTarget, nameof(AIConfig.StayNearTarget), full);
+        modified |= ToggleChip(ref flow, "##ai_fates", Loc.T("FATE helper"), FontAwesomeIcon.Flag, ref _config.FateHelper, nameof(AIConfig.FateHelper));
 
         M3Widgets.SectionLabel(Loc.T("Positional"));
         var positional = (int)_config.DesiredPositional;
@@ -111,6 +113,7 @@ sealed class AIManagementWindow : UIWindow
         }
 
         M3Text.Draw(NavigationText(), M3TextStyle.Faint);
+        AIControls.OverrideNote(_config);
 
         if (modified)
         {

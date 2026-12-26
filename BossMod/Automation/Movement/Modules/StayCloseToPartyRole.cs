@@ -2,8 +2,8 @@
 
 namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class StayCloseToPartyRole(IRotationModuleHost manager, Actor player) : PresetModule(manager, player)
+[AutomovementModule]
+public sealed class StayCloseToPartyRole(IRotationModuleHost manager, Actor player) : AutomovementModule(manager, player)
 {
     public enum Tracks
     {
@@ -18,7 +18,7 @@ public sealed class StayCloseToPartyRole(IRotationModuleHost manager, Actor play
 
     public static RotationModuleDefinition Definition()
     {
-        RotationModuleDefinition def = new("Misc AI: Stay within range of party role", "Module for use by AutoDuty preset.", "AI", "erdelf", RotationModuleQuality.Basic, new(~0ul), 1000);
+        RotationModuleDefinition def = new("Misc AI: Stay within range of party role", "Module for use by AutoDuty.", "AI", "erdelf", RotationModuleQuality.Basic, new(~0ul), 1000);
 
         var roleRef = def.Define(Tracks.Role).As<Role>("Role", "Role to stay close to");
 
@@ -27,7 +27,7 @@ public sealed class StayCloseToPartyRole(IRotationModuleHost manager, Actor play
             roleRef.AddOption(role);
         }
 
-        var rangeRef = def.Define(Tracks.Range).As<RangeDefinition>("range", "Range to ally", renderer: typeof(FakeFloatRenderer));
+        var rangeRef = def.Define(Tracks.Range).As<RangeDefinition>("range", "Range to ally");
 
         rangeRef.AddOption(RangeDefinition.OnHitbox, "Stay on edge of hitbox (+/- 1 unit)");
         for (var f = 1.1f; f <= 30f; f = MathF.Round(f + 0.1f, 1))

@@ -4,10 +4,10 @@ public sealed class ClassSCHUtilityEx(IRotationModuleHost manager, Actor player)
 {
     public struct Strategy
     {
-        [Track(Actions = [SCH.AID.Adloquium, SCH.AID.DeploymentTactics, SCH.AID.Protraction, SCH.AID.Recitation], DefaultPriority = ActionQueue.Priority.High + 300, Context = StrategyContext.Plan)]
+        [Track(Actions = [SCH.AID.Adloquium, SCH.AID.DeploymentTactics, SCH.AID.Protraction, SCH.AID.Recitation], DefaultPriority = ActionQueue.Priority.High + 300)]
         public Track<SpreadloStrategy> Spreadlo;
 
-        [Track(Actions = [SCH.AID.Adloquium, SCH.AID.Succor, SCH.AID.Concitation], Context = StrategyContext.Plan)]
+        [Track(Actions = [SCH.AID.Adloquium, SCH.AID.Succor, SCH.AID.Concitation])]
         public Track<ShieldStrategy> Shield;
     }
 

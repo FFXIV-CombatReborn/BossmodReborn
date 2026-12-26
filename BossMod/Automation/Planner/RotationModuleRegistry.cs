@@ -5,7 +5,7 @@ namespace BossMod.Autorotation;
 // database containing all registered rotation module definitions and builder functions
 public static class RotationModuleRegistry
 {
-    public readonly record struct Entry(RotationModuleDefinition Definition, Func<IRotationModuleHost, Actor, StrategyModule> Builder, bool IsPresetModule);
+    public readonly record struct Entry(RotationModuleDefinition Definition, Func<IRotationModuleHost, Actor, StrategyModule> Builder, bool IsAutomovementModule);
 
     private static readonly FrozenDictionary<string, Type> _modulesByName;
     public static readonly FrozenDictionary<Type, Entry> Modules;
@@ -21,7 +21,7 @@ public static class RotationModuleRegistry
         _modulesByName = modulesByName.ToFrozenDictionary();
     }
 
-    public static bool IsPresetModule(Type type) => Modules.TryGetValue(type, out var entry) && entry.IsPresetModule;
+    public static bool IsAutomovementModule(Type type) => Modules.TryGetValue(type, out var entry) && entry.IsAutomovementModule;
 
     public static Type? FindType(string typeName)
     {

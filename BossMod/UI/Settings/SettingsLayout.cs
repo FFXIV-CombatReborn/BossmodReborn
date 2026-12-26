@@ -32,7 +32,6 @@ internal static class SettingsLayout
 
     private const string AIMovementSection = "Automovement";
     private const string AIFollowingSection = "Following";
-    private const string AIPresetSection = "Presets";
 
     public static Node? For(Type type) => _nodes.GetValueOrDefault(type);
 
@@ -136,7 +135,7 @@ internal static class SettingsLayout
         {
             Icon = FontAwesomeIcon.Robot,
             Description = Loc.N("The automovement that follows a party member, moves to the safe spots the boss modules find, or only handles positionals"),
-            Tags = ["ai", "follow", "positional", "movement"],
+            Tags = ["ai", "follow", "positional", "movement", "preset", "targeting", "fate", "leylines", "hotkey"],
             SectionLead = static (_, section, _, _) =>
             {
                 if (AIManager.Instance is not { } ai)
@@ -152,10 +151,6 @@ internal static class SettingsLayout
                 {
                     M3Widgets.Banner("##ai_following_off", Loc.T("Following is off while Movement is set to Positional only."), M3Severity.Info, FontAwesomeIcon.InfoCircle);
                     ImGui.Dummy(new(0f, M3.Space1));
-                }
-                else if (section == AIPresetSection)
-                {
-                    AIControls.PresetRow(ai, Loc.T("When set, the preset's movement and targeting modules override the settings on this page. Leave it on None to use these settings."));
                 }
             },
         },

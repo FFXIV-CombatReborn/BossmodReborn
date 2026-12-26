@@ -20,7 +20,7 @@ public sealed class PlannerConfig : ConfigNode
         Icon
     }
 
-    [PropertyDisplay("Show preset and plan status in server bar")]
+    [PropertyDisplay("Show plan status in server bar")]
     [PropertyRadio]
     public DtrStatus ShowDTR = DtrStatus.None;
 

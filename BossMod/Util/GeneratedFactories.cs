@@ -13,11 +13,6 @@ internal static partial class GeneratedFactories
 
     private static partial void RegisterTypes(Dictionary<string, Type> types);
 
-    internal static partial bool TryCreateStrategyRenderer(Type type, out Autorotation.IStrategyRenderer renderer);
-
-    internal static Autorotation.IStrategyRenderer CreateStrategyRenderer(Type type)
-        => TryCreateStrategyRenderer(type, out var renderer) ? renderer : throw new ArgumentException($"No generated strategy renderer factory for {type.FullName}");
-
     internal static partial bool TryCreatePropertyRenderer(Type type, out PropertyRenderer renderer);
 
     internal static PropertyRenderer CreatePropertyRenderer(Type type)

@@ -1,6 +1,6 @@
 namespace BossMod.Autorotation;
 
-// the manager contains a set of rotation module instances corresponding to the selected preset/plan
+// the manager contains a set of rotation module instances corresponding to the selected plan
 public sealed class PlanManager : IRotationModuleHost, IDisposable
 {
     private readonly record struct ActiveModule(int DataIndex, RotationModuleDefinition Definition, StrategyModule Module);
@@ -10,9 +10,14 @@ public sealed class PlanManager : IRotationModuleHost, IDisposable
         get;
         set
         {
-            DirtyActiveModules(field != value);
+            var changed = field != value;
+            DirtyActiveModules(changed);
             SuspendReason = value ? field ? SuspendReason : "Suspended manually" : "";
             field = value;
+            if (changed)
+            {
+                PlannedActionsChanged?.Invoke();
+            }
         }
     }
 
@@ -215,7 +220,7 @@ public sealed class PlanManager : IRotationModuleHost, IDisposable
             var count = modules.Count;
             for (var i = 0; i < count; ++i)
             {
-                if (RotationModuleRegistry.IsPresetModule(modules[i].Type) || !_lastBossModPresses && PlanFactory.IsActionModule(modules[i].Definition))
+                if (RotationModuleRegistry.IsAutomovementModule(modules[i].Type) || !_lastBossModPresses && PlanFactory.IsActionModule(modules[i].Definition))
                 {
                     continue;
                 }
@@ -300,7 +305,7 @@ public sealed class PlanManager : IRotationModuleHost, IDisposable
             return; // don't care
         }
 
-        // note: if combat ends while player is dead, we'll reset the preset, which is desirable
+        // note: if combat ends while player is dead, we'll resume the plan, which is desirable
         if (actor.IsDead && actor.InCombat && Config.SuspendPlanOnDeath)
         {
             // player died in combat => force disable (otherwise there's a risk of dying immediately after rez)

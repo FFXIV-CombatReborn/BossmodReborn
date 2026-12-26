@@ -1,7 +1,7 @@
 namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class FateUtils(IRotationModuleHost manager, Actor player) : PresetModule(manager, player)
+[AutomovementModule]
+public sealed class FateUtils(IRotationModuleHost manager, Actor player) : AutomovementModule(manager, player)
 {
     public override bool WantsLoSFix => true;
 
@@ -56,7 +56,7 @@ public sealed class FateUtils(IRotationModuleHost manager, Actor player) : Prese
             // if the auto generated obstacle map is bad, it'll get stuck so force movement regardless
             if (target != null && ShouldForceMovement(target))
             {
-                Hints.SetForcedMovement(Player.DirectionTo(target).ToVec3(Player.PosRot.Y), HintSource.Preset);
+                Hints.SetForcedMovement(Player.DirectionTo(target).ToVec3(Player.PosRot.Y), HintSource.Module);
             }
 
             return;
@@ -83,7 +83,7 @@ public sealed class FateUtils(IRotationModuleHost manager, Actor player) : Prese
             Hints.InteractWithTarget = target;
             if (target != null && ShouldForceMovement(target))
             {
-                Hints.SetForcedMovement(Player.DirectionTo(target).ToVec3(Player.PosRot.Y), HintSource.Preset);
+                Hints.SetForcedMovement(Player.DirectionTo(target).ToVec3(Player.PosRot.Y), HintSource.Module);
             }
 
             return;

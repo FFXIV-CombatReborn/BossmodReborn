@@ -789,7 +789,7 @@ public sealed partial class RegistryGenerator
                 }
                 else
                 {
-                    rotation = new SimpleTypeSnapshot(typeName, runtime, SourceGenUtilities.Attribute(type, PresetModuleAttributeMetadataName) != null);
+                    rotation = new SimpleTypeSnapshot(typeName, runtime, SourceGenUtilities.Attribute(type, AutomovementModuleAttributeMetadataName) != null);
                 }
             }
 

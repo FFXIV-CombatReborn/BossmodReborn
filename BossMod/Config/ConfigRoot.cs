@@ -16,7 +16,7 @@ public sealed class ConfigRoot
 {
     public const int Format = 1;
     public const string CommandOwner = "command";
-    public const string LegacyOwner = "BossMod.Configuration.SetTransient";
+    public const string LegacyOwner = "BossModReborn.Configuration.SetTransient";
     private const long SaveDelayMs = 250;
     private const long SaveMaxDelayMs = 2000;
 
@@ -694,9 +694,14 @@ public sealed class ConfigRoot
 
     internal ConfigNodeState? FindNode(string key) => _byKey.GetValueOrDefault(key);
 
-    internal bool TryFind(string path, out ConfigSetting setting)
+    internal bool TryFind(string? path, out ConfigSetting setting)
     {
         setting = default;
+        if (path == null)
+        {
+            return false;
+        }
+
         var dot = path.LastIndexOf('.');
         if (dot <= 0)
         {
@@ -878,6 +883,7 @@ public sealed class ConfigRoot
     {
         var (state, index) = setting;
         List<string>? pending = null;
+        var changed = true;
         lock (_lock)
         {
             if (state.Dirty)
@@ -891,18 +897,34 @@ public sealed class ConfigRoot
                 _overrideCount = _overrides.Count;
             }
 
-            entry.Stack.RemoveAll(e => e.Owner == owner);
             var validated = ConfigValues.Validate(state, index, value);
-            entry.Stack.Add((owner, validated, ConfigValues.ToJson(setting.Field, validated)));
-            setting.Field.Setter(state.Node, validated);
+            var json = ConfigValues.ToJson(setting.Field, validated);
+            if (entry.Stack.Count > 0 && entry.Stack[^1].Owner == owner && entry.Stack[^1].Json == json && state.CurrentJson(index) == json)
+            {
+                changed = false;
+            }
+            else
+            {
+                entry.Stack.RemoveAll(e => e.Owner == owner);
+                entry.Stack.Add((owner, validated, json));
+                setting.Field.Setter(state.Node, validated);
+            }
         }
         RaiseChanged(pending);
+        if (!changed)
+        {
+            return true;
+        }
         state.Node.Modified.Fire();
         Changed.Fire(setting.Path);
         return true;
     }
 
-    public int ClearTemporary(string owner)
+    public int ClearTemporary(string owner) => ClearTemporary(owner, null);
+
+    internal bool ClearTemporary(string owner, ConfigSetting setting) => ClearTemporary(owner, (ConfigSetting?)setting) > 0;
+
+    private int ClearTemporary(string owner, ConfigSetting? only)
     {
         if (_overrideCount == 0)
         {
@@ -916,6 +938,11 @@ public sealed class ConfigRoot
             List<ConfigSetting>? finished = null;
             foreach (var (setting, entry) in _overrides)
             {
+                if (only is { } wanted && wanted != setting)
+                {
+                    continue;
+                }
+
                 var top = entry.Stack[^1];
                 if (entry.Stack.RemoveAll(e => e.Owner == owner) == 0)
                 {
@@ -980,7 +1007,7 @@ public sealed class ConfigRoot
         }
     }
 
-    public List<string> ConsoleCommand(ReadOnlySpan<string> args, bool save = true)
+    public List<string> ConsoleCommand(ReadOnlySpan<string> args, bool save = true, string owner = LegacyOwner)
     {
         List<string> result = [];
         if (!ResolveLegacy(args, result, out var setting))
@@ -1006,12 +1033,12 @@ public sealed class ConfigRoot
         }
         else
         {
-            SetTemporary(LegacyOwner, setting, value);
+            SetTemporary(owner, setting, value);
         }
         return result;
     }
 
-    public List<string> SetTransient(ReadOnlySpan<string> args)
+    public List<string> SetTransient(ReadOnlySpan<string> args, string owner = LegacyOwner)
     {
         List<string> result = [];
         if (!ResolveLegacy(args, result, out var setting))
@@ -1031,11 +1058,9 @@ public sealed class ConfigRoot
             return result;
         }
 
-        SetTemporary(LegacyOwner, setting, value);
+        SetTemporary(owner, setting, value);
         return result;
     }
-
-    public int ClearTransient() => ClearTemporary(LegacyOwner);
 
     private bool ResolveLegacy(ReadOnlySpan<string> args, List<string> result, out ConfigSetting setting)
     {
