@@ -84,7 +84,7 @@ public static class PlanEntryEditor
         return true;
     }
 
-    private static bool DrawTarget(StrategyValueTrack value, ActionTargets supported, BossModuleRegistry.Info? moduleInfo)
+    internal static bool DrawTarget(StrategyValueTrack value, ActionTargets supported, BossModuleRegistry.Info? moduleInfo)
     {
         var modified = false;
         List<StrategyTarget> targets = [];
@@ -161,12 +161,12 @@ public static class PlanEntryEditor
 
     private static bool ParamCombo<E>(string label, ref int param) where E : struct, Enum
     {
-        var value = (E)(object)param;
+        var value = EnumCast.FromInt32<E>(param);
         if (!M3Widgets.RowCombo(label, ref value))
         {
             return false;
         }
-        param = (int)(object)value;
+        param = EnumCast.ToInt32(value);
         return true;
     }
 

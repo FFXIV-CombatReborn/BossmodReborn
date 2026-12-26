@@ -12,7 +12,6 @@ internal sealed partial class SettingsWindow : RebornShellWindow
     public const string HomePageId = "home";
     public const string CommandsPage = "commands";
     public const string FightsPage = "fights";
-    public const string PresetsPage = "presets";
     public const string CooldownPlansPage = "cdplans";
 
     private static readonly string SectionGeneral = Loc.N("General");
@@ -69,7 +68,6 @@ internal sealed partial class SettingsWindow : RebornShellWindow
     private bool _appearanceSavePending;
     private bool _openPending;
     private readonly WorldState _ws;
-    private readonly UIPresetDatabaseEditor? _presets;
     private readonly Dictionary<UINode, M3Page> _nodePages = [];
     private readonly Dictionary<UINode, bool> _expanded = [];
     private float _collapsedCardStep;
@@ -77,13 +75,12 @@ internal sealed partial class SettingsWindow : RebornShellWindow
     private string _searchText = "";
     private readonly List<SearchResult> _searchResults = [];
 
-    public SettingsWindow(ConfigRoot config, WorldState ws, DirectoryInfo? replayDir, PresetDatabase presets, PlanDatabase plans) : base("BossMod Reborn###BMRConfig", "bmr", "BMR - Main", DefaultSize, DefaultSizeConstraints)
+    public SettingsWindow(ConfigRoot config, WorldState ws, DirectoryInfo? replayDir, PlanDatabase plans) : base("BossMod Reborn###BMRConfig", "bmr", "BMR - Main", DefaultSize, DefaultSizeConstraints)
     {
         _root = config;
         _ws = ws;
         _home = new(replayDir, id => ShowPage(id));
         _mv = new(plans);
-        _presets = new(presets, plans);
         _plansPage = new(plans, ws, _mv.DutyName);
         _mv.OpenPlans = info => OpenPlans(info.ModuleType);
 
@@ -165,7 +162,7 @@ internal sealed partial class SettingsWindow : RebornShellWindow
     {
         "About" => HomePageId,
         "Supported fights" => FightsPage,
-        "Presets" or "Autorotation presets" => PresetsPage,
+        "Presets" or "Autorotation presets" or "Automovement" => nameof(AI.AIConfig),
         "Cooldown plans" => CooldownPlansPage,
         "Slash commands" => CommandsPage,
         _ => tab,
@@ -225,10 +222,6 @@ internal sealed partial class SettingsWindow : RebornShellWindow
         AddNodePage(typeof(ColorConfig), SectionBossModules);
 
         AddNodePage(typeof(AI.AIConfig), SectionAutomation);
-        if (_presets != null)
-        {
-            AddPage(new(PresetsPage, Loc.N("Presets"), FontAwesomeIcon.LayerGroup, SectionAutomation, Loc.N("Presets choose automovement's movement and targeting modules and configure their strategies"), _presets.Draw));
-        }
         AddNodePage(typeof(PlannerConfig), SectionAutomation);
         AddNodePage(typeof(ZoneModuleConfig), SectionAutomation);
 

@@ -1,11 +1,25 @@
 namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class NormalMovement(IRotationModuleHost manager, Actor player) : PresetModule(manager, player)
+[AutomovementModule]
+public sealed class NormalMovement(IRotationModuleHost manager, Actor player) : AutomovementModule(manager, player)
 {
     public enum Track { Destination, Range, Cast, SpecialModes, ForbiddenZoneCushion, DelayMovement, SeparateDodgeDelay, DodgeDelayMovement }
     public enum DestinationStrategy { None, Pathfind, Explicit }
-    public enum RangeStrategy { Any, MaxRange, GreedGCDExplicit, GreedLastMomentExplicit, GreedAutomatic, Drag }
+    public enum RangeStrategy
+    {
+        [PropertyDisplay("Go straight to the safe spot")]
+        Any,
+        [PropertyDisplay("Stay at maximum range")]
+        MaxRange,
+        [PropertyDisplay("Stay in range until the last GCD")]
+        GreedGCDExplicit,
+        [PropertyDisplay("Stay in range until the last moment")]
+        GreedLastMomentExplicit,
+        [PropertyDisplay("Stay in range as long as it's safe")]
+        GreedAutomatic,
+        [PropertyDisplay("Drag the enemy to the arena center")]
+        Drag
+    }
     public enum CastStrategy { Leeway, Explicit, Greedy, FinishMove, DropMove, FinishInstants, DropInstants }
     public enum ForbiddenZoneCushionStrategy { None, Small, Medium, Large }
     public enum SpecialModesStrategy { Automatic, Ignore }
@@ -53,14 +67,13 @@ public sealed class NormalMovement(IRotationModuleHost manager, Actor player) : 
             .AddOption(DelayMovementStrategy.None, "Do not delay movement")
             .AddOption(DelayMovementStrategy.Short, "Delay movement by 0.5s")
             .AddOption(DelayMovementStrategy.Long, "Delay movement by 1s");
-        res.Define(Track.SeparateDodgeDelay).As<SeparateDodgeDelayStrategy>("SeparateDodgeDelay", "Separate Dodge Delay", 8, renderer: typeof(DefaultOffRenderer))
+        res.Define(Track.SeparateDodgeDelay).As<SeparateDodgeDelayStrategy>("SeparateDodgeDelay", "Separate Dodge Delay", 8)
             .AddOption(SeparateDodgeDelayStrategy.Disabled)
             .AddOption(SeparateDodgeDelayStrategy.Enabled);
         res.Define(Track.DodgeDelayMovement).As<DelayMovementStrategy>("DodgeDelayMovement", "Dodge Delay Movement", 7)
             .AddOption(DelayMovementStrategy.None, "Do not delay dodge movement")
             .AddOption(DelayMovementStrategy.Short, "Delay dodge movement by 0.5s")
-            .AddOption(DelayMovementStrategy.Long, "Delay dodge movement by 1s")
-            .VisibleWhen(Track.SeparateDodgeDelay, (int)SeparateDodgeDelayStrategy.Enabled);
+            .AddOption(DelayMovementStrategy.Long, "Delay dodge movement by 1s");
         return res;
     }
 

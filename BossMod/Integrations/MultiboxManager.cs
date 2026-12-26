@@ -1,17 +1,14 @@
-﻿using BossMod.Autorotation;
-using Dalamud.Game.Chat;
+﻿using Dalamud.Game.Chat;
 using Dalamud.Game.Text;
 
 namespace BossMod;
 
 internal sealed class MultiboxManager : IDisposable
 {
-    private readonly PresetDatabase _presets;
     private readonly WorldState _ws;
 
-    public MultiboxManager(PresetDatabase presets, WorldState ws)
+    public MultiboxManager(WorldState ws)
     {
-        _presets = presets;
         _ws = ws;
         Service.ChatGui.ChatMessage += OnChatMessage;
     }
@@ -22,31 +19,15 @@ internal sealed class MultiboxManager : IDisposable
     {
         if (chatMessage.LogKind == XivChatType.Echo && chatMessage.Message.TextValue == "test")
         {
-            var leaderId = _ws.Party.Members[0].ContentId;
-
-            foreach (var p in _presets.AllPresets)
-            {
+            var leader = Math.Max(0, _ws.Party.FindSlot(_ws.Party.Members[0].InstanceId));
 #if DEBUG
-                Preset.ModuleSettings? md = null;
-                foreach (var m in p.Modules)
-                {
-                    if (m.Type == typeof(Autorotation.MiscAI.FollowSlot))
-                    {
-                        md = m;
-                        break;
-                    }
-                }
-
-                if (md != null)
-                {
-                    md.TransientSettings.Add(new Preset.ModuleSetting(default, 0, new StrategyValueInt() { Value = (long)leaderId }));
-                }
-                else
-                {
-                    Service.Log($"no matching module in {p.Name}");
-                }
-#endif
+            var config = Service.Config;
+            if (config.TryFind("ai.LooseFollowSlot", out var slot) && config.TryFind("ai.LooseFollow", out var follow))
+            {
+                config.SetTemporary("multibox", slot, leader);
+                config.SetTemporary("multibox", follow, true);
             }
+#endif
         }
     }
 }

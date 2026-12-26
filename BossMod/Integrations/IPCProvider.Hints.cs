@@ -1,126 +1,56 @@
-using BossMod.Autorotation;
-
 namespace BossMod;
 
 sealed partial class IPCProvider
 {
-    private void RegisterHints(BossModuleManager bossmod, AIHints hints, PlanManager autorotation)
-    {
-        Register("Hints.NextDamageIn", () =>
-        {
-            var predicted = hints.PredictedDamage;
-            return predicted.Count == 0 ? float.MaxValue : (float)(predicted[0].Activation - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
+    private readonly record struct PredictedDamage(AIHints.PredictedDamageType Type, float In, List<ulong> Players);
+    private readonly record struct ForbiddenDirection(float Center, float HalfWidth, float In);
+    private readonly record struct Target(ulong ID, uint OID, int Priority, float AttackStrength, bool ShouldBeTanked, bool PreferProvoking, bool PreferShirking, bool ShouldBeInterrupted, bool ShouldBeStunned,
+        bool ShouldBeDispelled, bool StayAtLongRange, bool Spikes);
+    private readonly record struct QueuedAction(ActionType Type, uint ID, ulong Target, float Priority, float ExpireIn, float Delay, float CastTime, bool Manual);
 
-        Register("Hints.NextDamageType", () =>
-        {
-            var predicted = hints.PredictedDamage;
-            return predicted.Count == 0 ? 0 : (int)predicted[0].Type;
-        });
+    private void RegisterHints(AIHints hints, ZoneModuleManager zonemod)
+    {
+        RegisterDamageHints(hints);
+        RegisterPositionHints(hints);
+        RegisterTargetHints(hints);
 
         Register("Hints.MaxCastTime", () => hints.MaxCastTime);
-
+        Register("Hints.HoldCasts", () => hints.HoldCasts);
         Register("Hints.ForceCancelCastMechanic", () => hints.ForceCancelCastMechanic);
         Register("Hints.ForceCancelCastOther", () => hints.ForceCancelCastOther);
 
-        Register("Hints.ForbiddenZonesCount", () => hints.ForbiddenZones.Count);
-        Register("Hints.ForbiddenZonesNextActivation", () => hints.ForbiddenZones.Count == 0 ? float.MaxValue : (float)(hints.ForbiddenZones[0].activation - bossmod.WorldState.CurrentTime).TotalSeconds);
-        Register("Hints.ArenaCenter", () => new Vector2(hints.PathfindMapCenter.X, hints.PathfindMapCenter.Z));
-        Register("Hints.ArenaRadius", () => hints.PathfindMapBounds.Radius);
-        Register("Hints.PredictedDamagePlayers", () => hints.PredictedDamage.Count == 0 ? 0ul : hints.PredictedDamage[0].Players.Raw);
-        Register("Hints.ForbiddenDirectionsCount", () => hints.ForbiddenDirections.Count);
-        Register("Hints.ShouldCleansePlayers", () => hints.ShouldCleanse.Raw);
-        Register("Hints.InteractWithTargetOID", () => hints.InteractWithTarget?.InstanceID ?? 0ul);
-        Register("Hints.RecommendedPositional", () => (int)hints.RecommendedPositional.Pos);
-        // Type-specific damage prediction endpoints — search ALL entries for the first matching type
-        Register("Hints.NextRaidwideDamageIn", () =>
+        Register("Hints.SpecialModeIn", () => hints.ImminentSpecialMode == default ? float.MaxValue : SecondsUntil(hints.ImminentSpecialMode.activation));
+        Register("Hints.SpecialModeEndIn", () => hints.ImminentSpecialMode.finish == default ? float.MaxValue : SecondsUntil(hints.ImminentSpecialMode.finish));
+        Register("Hints.SpecialModeType", () => (int)hints.ImminentSpecialMode.mode);
+
+        Register("Hints.IsPlayerAtRisk", () => _bossmod.ActiveModule is { } module && Player is { } player && module.HasRiskHintsForPlayer(PartyState.PlayerSlot, player));
+        Register("Hints.GetPlayerHints", () =>
         {
-            var predicted = hints.PredictedDamage;
-            var now = bossmod.WorldState.CurrentTime;
-            for (var i = 0; i < predicted.Count; ++i)
+            List<(string Text, bool IsRisk)> result = [];
+            if (_bossmod.ActiveModule is { } module && Player is { } player)
             {
-                if (predicted[i].Type == AIHints.PredictedDamageType.Raidwide)
-                {
-                    return (float)(predicted[i].Activation - now).TotalSeconds;
-                }
+                result.AddRange(module.GetPlayerHintsCached(PartyState.PlayerSlot, player, out _));
             }
-            return float.MaxValue;
+            return result;
         });
-
-        Register("Hints.NextTankbusterDamageIn", () =>
+        Register("Hints.GetGlobalHints", () =>
         {
-            var predicted = hints.PredictedDamage;
-            var now = bossmod.WorldState.CurrentTime;
-            for (var i = 0; i < predicted.Count; ++i)
+            List<string> result = [];
+            if (_bossmod.ActiveModule is { } module && Player is { } player)
             {
-                if (predicted[i].Type == AIHints.PredictedDamageType.Tankbuster)
-                {
-                    return (float)(predicted[i].Activation - now).TotalSeconds;
-                }
+                result.AddRange(module.CalculateGlobalHints(player));
             }
-            return float.MaxValue;
-        });
-
-        Register("Hints.SpecialModeIn", () =>
-        {
-            return hints.ImminentSpecialMode == default
-                ? float.MaxValue
-                : (float)(hints.ImminentSpecialMode.activation - bossmod.WorldState.CurrentTime).TotalSeconds;
-        });
-
-        Register("Hints.SpecialModeType", () =>
-        {
-            return hints.ImminentSpecialMode == default ? 0 : (int)hints.ImminentSpecialMode.mode;
-        });
-
-        // Returns true if the destination position is safe (within arena bounds, not in a forbidden zone or temporary obstacle).
-        // 'from' is the player's current world position (XZ used); 'to' is the intended destination (XZ used).
-        // Use this to validate movement-ability targets before executing them.
-        Register("Hints.IsPositionSafe", (Vector3 to) =>
-        {
-            var player = bossmod.WorldState.Party.Player();
-            return player != null && ActionPredicate.IsDashSafe(player.Position, new WPos(to.X, to.Z), hints);
-        });
-
-        // Same as Hints.IsPositionSafe but with an explicit source position, useful when the dash origin differs from the player's current position.
-        Register("Hints.IsDashSafe", (Vector3 from, Vector3 to) =>
-            ActionPredicate.IsDashSafe(new WPos(from.X, from.Z), new WPos(to.X, to.Z), hints));
-
-        // Returns true if dashing forward (or backward) by 'range' yalms from the player's current position/rotation is safe.
-        // Mirrors DashFixedDistanceCheck: dest = playerPos + playerRotation * range (negated when backwards=true).
-        Register("Hints.IsFixedDashSafe", (float range, bool backwards) =>
-        {
-            var player = bossmod.WorldState.Party.Player();
-            if (player == null)
+            else if (zonemod.ActiveModule is { } zone)
             {
-                return false;
+                result.AddRange(zone.CalculateGlobalHints());
             }
-
-            var dest = player.Position + player.Rotation.ToDirection() * range * (backwards ? -1f : 1f);
-            return ActionPredicate.IsDashSafe(player.Position, dest, hints);
+            return result;
         });
 
-        // Returns true if backdashing 'range' yalms directly away from 'enemyPos' is safe.
-        // Mirrors BackdashCheck: dir = normalize(playerPos - enemyPos), dest = playerPos + dir * range.
-        Register("Hints.IsBackdashSafe", (Vector3 enemyPos, float range) =>
-        {
-            var player = bossmod.WorldState.Party.Player();
-            if (player == null)
-            {
-                return false;
-            }
-
-            var dir = (player.Position - new WPos(enemyPos.X, enemyPos.Z)).Normalized();
-            var dest = player.Position + dir * range;
-            return ActionPredicate.IsDashSafe(player.Position, dest, hints);
-        });
         Register("Rotation.ActionQueue.HasEntries", () =>
         {
-            var entries = CollectionsMarshal.AsSpan(autorotation.Hints.ActionsToExecute.Entries);
-            var len = entries.Length;
-            for (var i = 0; i < len; ++i)
+            foreach (var e in hints.ActionsToExecute.Entries)
             {
-                ref readonly var e = ref entries[i];
                 if (!e.Manual)
                 {
                     return true;
@@ -128,5 +58,156 @@ sealed partial class IPCProvider
             }
             return false;
         });
+        Register("Rotation.ActionQueue.GetEntries", () =>
+        {
+            var entries = hints.ActionsToExecute.Entries;
+            List<QueuedAction> result = [with(entries.Count)];
+            foreach (var e in entries)
+            {
+                result.Add(new(e.Action.Type, e.Action.ID, e.Target?.InstanceID ?? 0ul, e.Priority, e.Expire, e.Delay, e.CastTime, e.Manual));
+            }
+            return ToJson(result);
+        });
+    }
+
+    private void RegisterDamageHints(AIHints hints)
+    {
+        Register("Hints.NextDamageIn", () => hints.PredictedDamage.Count == 0 ? float.MaxValue : SecondsUntil(hints.PredictedDamage[0].Activation));
+        Register("Hints.NextDamageType", () => hints.PredictedDamage.Count == 0 ? 0 : (int)hints.PredictedDamage[0].Type);
+        Register("Hints.NextRaidwideDamageIn", () => NextDamageIn(hints, AIHints.PredictedDamageType.Raidwide));
+        Register("Hints.NextTankbusterDamageIn", () => NextDamageIn(hints, AIHints.PredictedDamageType.Tankbuster));
+        Register("Hints.NextSharedDamageIn", () => NextDamageIn(hints, AIHints.PredictedDamageType.Shared));
+        Register("Hints.PredictedDamagePlayers", () => hints.PredictedDamage.Count == 0 ? 0ul : hints.PredictedDamage[0].Players.Raw);
+        Register("Hints.GetPredictedDamage", () =>
+        {
+            List<PredictedDamage> result = [with(hints.PredictedDamage.Count)];
+            foreach (var d in hints.PredictedDamage)
+            {
+                result.Add(new(d.Type, SecondsUntil(d.Activation), MemberIDs(d.Players)));
+            }
+            return ToJson(result);
+        });
+        Register("Hints.ShouldCleansePlayers", () => hints.ShouldCleanse.Raw);
+        Register("Hints.GetCleanseTargets", () => MemberIDs(hints.ShouldCleanse));
+    }
+
+    private void RegisterPositionHints(AIHints hints)
+    {
+        Register("Hints.ArenaCenter", () => new Vector2(hints.PathfindMapCenter.X, hints.PathfindMapCenter.Z));
+        Register("Hints.ArenaRadius", () => hints.PathfindMapBounds.Radius);
+        Register("Hints.IsInArena", (Vector3 position) => hints.PathfindMapBounds.Contains(new WPos(position.X, position.Z) - hints.PathfindMapCenter));
+        Register("Hints.ForbiddenZonesCount", () => hints.ForbiddenZones.Count);
+        Register("Hints.ForbiddenZonesNextActivation", () => hints.ForbiddenZones.Count == 0 ? float.MaxValue : Math.Max(0f, SecondsUntil(hints.ForbiddenZones[0].activation)));
+        Register("Hints.PositionSafeFor", (Vector3 position) => PositionSafeFor(hints, new(position.X, position.Z)));
+
+        Register("Hints.ForbiddenDirectionsCount", () => hints.ForbiddenDirections.Count);
+        Register("Hints.GetForbiddenDirections", () =>
+        {
+            List<ForbiddenDirection> result = [with(hints.ForbiddenDirections.Count)];
+            foreach (var (center, halfWidth, activation) in hints.ForbiddenDirections)
+            {
+                result.Add(new(center.Rad, halfWidth.Rad, Math.Max(0f, SecondsUntil(activation))));
+            }
+            return ToJson(result);
+        });
+        Register("Hints.IsRotationSafe", (float rotation, float withinSeconds) =>
+        {
+            foreach (var (center, halfWidth, activation) in hints.ForbiddenDirections)
+            {
+                if (SecondsUntil(activation) <= withinSeconds && center.AlmostEqual(rotation.Radians(), halfWidth.Rad))
+                {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        Register("Hints.ForbidDashes", () => hints.ForbidDashes);
+        Register("Hints.IsPositionSafe", (Vector3 to) => Player is { } player && ActionPredicate.IsDashSafe(player.Position, new(to.X, to.Z), hints));
+        Register("Hints.IsDashSafe", (Vector3 from, Vector3 to) => ActionPredicate.IsDashSafe(new(from.X, from.Z), new(to.X, to.Z), hints));
+        Register("Hints.IsFixedDashSafe", (float range, bool backwards) =>
+            Player is { } player && ActionPredicate.IsDashSafe(player.Position, player.Position + player.Rotation.ToDirection() * (backwards ? -range : range), hints));
+        Register("Hints.IsBackdashSafe", (Vector3 enemyPos, float range) =>
+            Player is { } player && ActionPredicate.IsDashSafe(player.Position, player.Position + (player.Position - new WPos(enemyPos.X, enemyPos.Z)).Normalized() * range, hints));
+    }
+
+    private void RegisterTargetHints(AIHints hints)
+    {
+        Register("Hints.RecommendedPositional", () => (int)hints.RecommendedPositional.Pos);
+        Register("Hints.ForcedTargetID", () => hints.ForcedTarget?.InstanceID ?? 0ul);
+        Register("Hints.InteractTargetID", () => hints.InteractWithTarget?.InstanceID ?? 0ul);
+        Register("Hints.InteractTargetOID", () => hints.InteractWithTarget?.OID ?? 0u);
+        Register("Hints.GetTargetPriority", (ulong targetID) => FindTarget(hints, targetID)?.Priority);
+        Register("Hints.GetTargets", () =>
+        {
+            List<Target> result = [with(hints.PotentialTargets.Count)];
+            foreach (var e in hints.PotentialTargets)
+            {
+                result.Add(new(e.Actor.InstanceID, e.Actor.OID, e.Priority, e.AttackStrength, e.ShouldBeTanked, e.PreferProvoking, e.PreferShirking, e.ShouldBeInterrupted, e.ShouldBeStunned,
+                    e.ShouldBeDispelled, e.StayAtLongRange, e.Spikes));
+            }
+            return ToJson(result);
+        });
+    }
+
+    private float NextDamageIn(AIHints hints, AIHints.PredictedDamageType type)
+    {
+        foreach (var d in hints.PredictedDamage)
+        {
+            if (d.Type == type)
+            {
+                return SecondsUntil(d.Activation);
+            }
+        }
+        return float.MaxValue;
+    }
+
+    private float PositionSafeFor(AIHints hints, WPos position)
+    {
+        if (!hints.PathfindMapBounds.Contains(position - hints.PathfindMapCenter))
+        {
+            return 0f;
+        }
+        foreach (var obstacle in hints.TemporaryObstacles)
+        {
+            if (obstacle.Contains(position))
+            {
+                return 0f;
+            }
+        }
+        foreach (var (shape, activation, _) in hints.ForbiddenZones)
+        {
+            if (shape.Contains(position))
+            {
+                return Math.Max(0f, SecondsUntil(activation));
+            }
+        }
+        return float.MaxValue;
+    }
+
+    private static AIHints.Enemy? FindTarget(AIHints hints, ulong targetID)
+    {
+        foreach (var e in hints.PotentialTargets)
+        {
+            if (e.Actor.InstanceID == targetID)
+            {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private List<ulong> MemberIDs(BitMask slots)
+    {
+        List<ulong> result = [];
+        var members = _bossmod.WorldState.Party.Members;
+        for (var i = 0; i < members.Length; ++i)
+        {
+            if (slots[i] && members[i].InstanceId != 0)
+            {
+                result.Add(members[i].InstanceId);
+            }
+        }
+        return result;
     }
 }

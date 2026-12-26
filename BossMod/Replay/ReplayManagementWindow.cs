@@ -210,6 +210,8 @@ public sealed class ReplayManagementWindow : RebornPanelWindow
 
     public bool IsRecording() => _recorder != null;
 
+    public string? RecordingPath => _recorder?.LogPath;
+
     public override void OnClose()
     {
         SetVisible(false);

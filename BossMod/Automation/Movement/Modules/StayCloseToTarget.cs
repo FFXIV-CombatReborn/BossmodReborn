@@ -2,8 +2,8 @@
 
 namespace BossMod.Autorotation.MiscAI;
 
-[PresetModule]
-public sealed class StayCloseToTarget(IRotationModuleHost manager, Actor player) : PresetModule(manager, player)
+[AutomovementModule]
+public sealed class StayCloseToTarget(IRotationModuleHost manager, Actor player) : AutomovementModule(manager, player)
 {
     public enum Tracks
     {
@@ -17,9 +17,9 @@ public sealed class StayCloseToTarget(IRotationModuleHost manager, Actor player)
 
     public static RotationModuleDefinition Definition()
     {
-        RotationModuleDefinition def = new("Misc AI: Stay within range of target", "Module for use by AutoDuty preset.", "AI", "veyn", RotationModuleQuality.Basic, new(~0ul), 1000, CanUseWhileRoleplaying: true, PvP: PvPCompatibility.Any);
+        RotationModuleDefinition def = new("Misc AI: Stay within range of target", "Module for use by AutoDuty.", "AI", "veyn", RotationModuleQuality.Basic, new(~0ul), 1000, CanUseWhileRoleplaying: true, PvP: PvPCompatibility.Any);
 
-        var configRef = def.Define(Tracks.Range).As<RangeDefinition>("range", "Range to target", renderer: typeof(FakeFloatRenderer));
+        var configRef = def.Define(Tracks.Range).As<RangeDefinition>("range", "Range to target");
 
         configRef.AddOption(RangeDefinition.OnHitbox, "Stay on edge of hitbox (+/- 1 unit)");
 

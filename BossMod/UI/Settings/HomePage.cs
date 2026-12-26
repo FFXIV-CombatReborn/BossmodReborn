@@ -34,11 +34,6 @@ internal sealed class HomePage
                 Loc.N("Shows whether an incoming AOE will clip you, so you don't need to remember what every ability does."),
                 Loc.N("Works in every fight listed under Supported fights."),
             ]),
-            new(Loc.N("Presets"), FontAwesomeIcon.LayerGroup, SettingsWindow.PresetsPage, Loc.N("Edit presets"),
-            [
-                Loc.N("Override automovement's settings with movement and targeting modules."),
-                Loc.N("Other plugins can create and select presets over IPC."),
-            ]),
             new(Loc.N("Cooldown planner"), FontAwesomeIcon.CalendarAlt, SettingsWindow.FightsPage, Loc.N("Supported fights"),
             [
                 Loc.N("Creates cooldown plans for supported bosses."),
@@ -48,6 +43,7 @@ internal sealed class HomePage
             [
                 Loc.N("Moves your character to the safe spots that a fight module shows on the radar."),
                 Loc.N("Positional only mode just moves you to your target's flank or rear and ignores mechanics."),
+                Loc.N("Can also keep you near a target or party role, pick targets and help with FATEs. Other plugins can change its settings temporarily."),
                 Loc.N("Shouldn't be used when playing with players you don't know."),
             ]),
             new(Loc.N("Replays"), FontAwesomeIcon.Film, nameof(ReplayManagementConfig), Loc.N("Replay settings"),

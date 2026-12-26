@@ -39,7 +39,14 @@ sealed class AICommands : IDisposable
         ("manualtarget on/off", Loc.N("Sets manual targeting for automovement on or off.")),
         ("obstaclemaps", Loc.N("Toggles loading obstacle maps.")),
         ("obstaclemaps on/off", Loc.N("Sets loading obstacle maps on or off.")),
-        ("setpresetname X", Loc.N("Sets the preset and turns automovement on, e.g. setpresetname movement only. Use null to clear it.")),
+        ("neartarget on/off", Loc.N("Sets staying near your target on or off.")),
+        ("neartargetrange X", Loc.N("Sets the range to stay within of your target in yalms. (default = 1)")),
+        ("alwayspositional on/off", Loc.N("Sets always going to the positional on or off.")),
+        ("leylines on/off", Loc.N("Sets staying in Ley Lines on or off.")),
+        ("loosefollow on/off", Loc.N("Sets following loosely on or off.")),
+        ("picktargets on/off", Loc.N("Sets picking targets on or off.")),
+        ("autotarget on/off", Loc.N("Sets automatic targeting on or off.")),
+        ("fatehelper on/off", Loc.N("Sets the FATE helper on or off.")),
     ];
 
     private readonly record struct Toggle(string Name, string Label, Func<AIConfig, bool> Get, Action<AIConfig, bool> Set);
@@ -72,6 +79,13 @@ sealed class AICommands : IDisposable
         new("MANUALTARGET", "Manual targeting", c => c.ManualTarget2, (c, v) => c.ManualTarget2 = v),
         new("OBSTACLEMAPS", "Obstacle maps", c => c.UseObstacleMaps, (c, v) => c.UseObstacleMaps = v),
         new("NAVREBORN", "NavReborn obstacle avoidance", c => c.UseNavReborn, (c, v) => c.UseNavReborn = v),
+        new("NEARTARGET", "Stay near target", c => c.StayNearTarget, (c, v) => c.StayNearTarget = v),
+        new("ALWAYSPOSITIONAL", "Always go to the positional", c => c.AlwaysGoToPositional, (c, v) => c.AlwaysGoToPositional = v),
+        new("LEYLINES", "Stay in Ley Lines", c => c.StayInLeylines, (c, v) => c.StayInLeylines = v),
+        new("LOOSEFOLLOW", "Follow loosely", c => c.LooseFollow, (c, v) => c.LooseFollow = v),
+        new("PICKTARGETS", "Pick targets", c => c.PickTargets, (c, v) => c.PickTargets = v),
+        new("AUTOTARGET", "Automatic targeting", c => c.AutoTarget, (c, v) => c.AutoTarget = v),
+        new("FATEHELPER", "FATE helper", c => c.FateHelper, (c, v) => c.FateHelper = v),
     ];
 
     private static readonly Number[] _numbers =
@@ -81,6 +95,7 @@ sealed class AICommands : IDisposable
         new("MINDISTANCE", "Minimum distance to target", "y", "distance", (c, role, v) => SetTargetDistance(c, role, v, true)),
         new("PREFDISTANCE", "Extra distance from danger zones", "y", "distance", (c, _, v) => c.PreferredDistance = v),
         new("MOVEDELAY", "Reaction delay", "s", "delay", (c, _, v) => (float)(c.MoveDelay = v)),
+        new("NEARTARGETRANGE", "Range to target", "y", "distance", (c, _, v) => c.StayNearTargetRange = Math.Clamp(v, 1f, 30f)),
     ];
 
     private static readonly AIConfig _config = Service.Config.Get<AIConfig>();
@@ -158,9 +173,6 @@ sealed class AICommands : IDisposable
                 break;
             case "POSITIONAL":
                 Fire(HandlePositional(args));
-                break;
-            case "SETPRESETNAME":
-                Fire(HandleSetPreset(args));
                 break;
             default:
                 Echo($"[BMRAI] Unknown command: {args[0]}");
@@ -316,38 +328,6 @@ sealed class AICommands : IDisposable
         _config.DesiredPositional = positional.Value;
         Echo($"[BMRAI] Desired positional set to {_config.DesiredPositional}");
         return before != _config.DesiredPositional;
-    }
-
-    private bool HandleSetPreset(string[] args)
-    {
-        if (args.Length < 2)
-        {
-            Echo("Specify a preset name.");
-            return false;
-        }
-
-        var before = _config.PresetName;
-        var userInput = string.Join(" ", args, 1, args.Length - 1).Trim();
-        if (userInput == "null" || string.IsNullOrWhiteSpace(userInput))
-        {
-            _ai.SetPreset(null, true);
-            Echo("Cleared the preset.");
-            return before != _config.PresetName;
-        }
-
-        var preset = _ai.FindPreset(userInput);
-        if (preset == null)
-        {
-            if (_config.EchoToChat)
-            {
-                Service.ChatGui.PrintError($"Failed to find preset '{userInput}'");
-            }
-            return false;
-        }
-
-        Echo($"Changed preset from '{_ai.Preset?.Name ?? "<n/a>"}' to '{preset.Name}'");
-        _ai.SetPreset(preset, true);
-        return before != _config.PresetName;
     }
 
     private int FindPartyMemberByName(string name)

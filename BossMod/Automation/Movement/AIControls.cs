@@ -48,7 +48,7 @@ internal static class AIControls
             return (Loc.T("On, movement paused"), M3Severity.Warning);
         }
 
-        if (_config.EffectiveMovementMode == AIMovementMode.PositionalOnly)
+        if (_config.MovementMode == AIMovementMode.PositionalOnly)
         {
             return (Loc.T("On, positional only"), M3Severity.Success);
         }
@@ -63,7 +63,7 @@ internal static class AIControls
     }
 
     public static string ShortStatus(AIManager ai)
-        => ai.Beh == null ? "Off" : _config.ForbidMovement ? "Paused" : _config.EffectiveMovementMode == AIMovementMode.PositionalOnly ? "Positional" : "On";
+        => ai.Beh == null ? "Off" : _config.ForbidMovement ? "Paused" : _config.MovementMode == AIMovementMode.PositionalOnly ? "Positional" : "On";
 
     public static void SetEnabled(AIManager ai, bool enabled)
     {
@@ -122,65 +122,23 @@ internal static class AIControls
         }
     }
 
-    public static void PresetRow(AIManager ai, string? supporting)
+    public static void OverrideNote(AIConfig config)
     {
-        var (names, index) = PresetChoices(ai);
-        if (M3Widgets.RowCombo($"{Loc.T("Preset")}###ai_preset", ref index, names, supporting, search: names.Count > 12))
+        List<string>? overridden = null;
+        foreach (var field in _metadata.DisplayFields)
         {
-            SelectPreset(ai, names, index);
-        }
-    }
-
-    private static (List<string> Names, int Index) PresetChoices(AIManager ai)
-    {
-        var presets = ai.Presets.VisiblePresets;
-        var current = _config.PresetName;
-        var count = presets.Count;
-        List<string> names = [with(count + 2)];
-        names.Add(Loc.T("None"));
-        var index = 0;
-        for (var i = 0; i < count; ++i)
-        {
-            var name = presets[i].Name;
-            names.Add(name);
-            if (name == current)
+            if (Service.Config.OverrideOwner(config, field) is { } owner)
             {
-                index = i + 1;
+                (overridden ??= []).Add($"{Loc.T(field.Display!.Label)} = {ConfigValues.Format(field, field.Getter(config))} ({owner})");
             }
         }
-
-        if (current != null && index == 0)
+        if (overridden == null)
         {
-            names.Add(current);
-            index = names.Count - 1;
-        }
-        return (names, index);
-    }
-
-    private static void SelectPreset(AIManager ai, List<string> names, int index)
-    {
-        Preset? preset = null;
-        if (index > 0)
-        {
-            var presets = ai.Presets.VisiblePresets;
-            var count = presets.Count;
-            for (var i = 0; i < count; ++i)
-            {
-                if (presets[i].Name == names[index])
-                {
-                    preset = presets[i];
-                    break;
-                }
-            }
-
-            if (preset == null)
-            {
-                return;
-            }
+            return;
         }
 
-        ai.SetAIPreset(preset);
-        _config.Modified.Fire();
+        M3Text.Draw(Loc.F("Settings changed by other plugins for now: {0}", overridden.Count), M3TextStyle.Faint);
+        M3Tooltip.Hovered(string.Join("\n", overridden));
     }
 }
 

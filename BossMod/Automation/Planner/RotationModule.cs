@@ -50,14 +50,14 @@ public sealed record class RotationModuleDefinition(string DisplayName, string D
     // unfortunately, c# doesn't support partial type inference, and forcing user to spell out track enum twice is obnoxious, so here's the hopefully cheap solution
     public readonly ref struct DefineRef(List<StrategyConfig> configs, int index)
     {
-        public ConfigRef<Selector> As<Selector>(string internalName, string displayName = "", float uiPriority = 0, Type? renderer = null) where Selector : Enum
+        public ConfigRef<Selector> As<Selector>(string internalName, string displayName = "", float uiPriority = 0) where Selector : Enum
         {
             if (configs.Count != index)
             {
                 throw new ArgumentException($"Unexpected index for {internalName}: expected {index}, cur size {configs.Count}");
             }
 
-            var config = new StrategyConfigTrack(typeof(Selector), internalName, displayName, uiPriority, renderer ?? typeof(TrackRenderer));
+            var config = new StrategyConfigTrack(typeof(Selector), internalName, displayName, uiPriority);
             configs.Add(config);
             return new(config);
         }
@@ -101,13 +101,6 @@ public sealed record class RotationModuleDefinition(string DisplayName, string D
 
             return this;
         }
-
-        public ConfigRef<Index> VisibleWhen<TrackIndex>(TrackIndex track, int option) where TrackIndex : Enum
-        {
-            config.VisibleWhenTrack = (int)(object)track;
-            config.VisibleWhenOption = option;
-            return this;
-        }
     }
 
     public DefineRef Define<Index>(Index expectedIndex) where Index : Enum => new(Configs, (int)(object)expectedIndex);
@@ -121,7 +114,7 @@ public sealed record class RotationModuleDefinition(string DisplayName, string D
             throw new ArgumentException($"Unexpected index value for {internalName}: expected {idx}, cur size {Configs.Count}");
         }
 
-        Configs.Add(new StrategyConfigFloat(internalName, displayName, minValue, maxValue, uiPriority, typeof(FloatRenderer)));
+        Configs.Add(new StrategyConfigFloat(internalName, displayName, minValue, maxValue, uiPriority));
     }
 
     public void DefineInt<Index>(Index expectedIndex, string displayName = "", long minValue = 0, long maxValue = long.MaxValue, float uiPriority = 0) where Index : Enum
@@ -133,7 +126,7 @@ public sealed record class RotationModuleDefinition(string DisplayName, string D
             throw new ArgumentException($"Unexpected index value for {internalName}: expected {idx}, cur size {Configs.Count}");
         }
 
-        Configs.Add(new StrategyConfigInt(internalName, displayName, minValue, maxValue, uiPriority, typeof(IntRenderer)));
+        Configs.Add(new StrategyConfigInt(internalName, displayName, minValue, maxValue, uiPriority));
     }
 
     internal T NonDefault<T>(params T[] args) where T : struct

@@ -4,7 +4,7 @@ namespace BossMod;
 public enum HintSource
 {
     Automovement,
-    Preset,
+    Module,
     Plan,
     Encounter
 }
@@ -103,8 +103,11 @@ public sealed class AIHints
 
     public enum FateSync
     {
+        [PropertyDisplay("Leave it alone")]
         None, // do nothing
+        [PropertyDisplay("Always on")]
         Enable, // level sync to fate
+        [PropertyDisplay("Always off")]
         Disable // unsync from fate
     }
 

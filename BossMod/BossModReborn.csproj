@@ -106,12 +106,6 @@
     <ProjectReference Include="..\BossMod.SourceGen\BossMod.SourceGen.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-	<ItemGroup>
-		<None Update="RebornPresets.json">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-		</None>
-	</ItemGroup>
-
   <ItemGroup>
     <EmbeddedResource Include="Rendering\Shaders\Compiled\*">
     <LogicalName>BossMod.Shaders.Compiled.%(Filename)%(Extension)</LogicalName>
@@ -139,7 +133,7 @@
 
   <Target Name="CleanupOutput" AfterTargets="Build" BeforeTargets="DalamudPackage">
     <ItemGroup>
-      <_ExtraOutputFiles Include="$(OutputPath)*" Exclude="$(OutputPath)BossModReborn.*;$(OutputPath)RebornMaterial.dll;$(OutputPath)RebornPresets.json;" />
+      <_ExtraOutputFiles Include="$(OutputPath)*" Exclude="$(OutputPath)BossModReborn.*;$(OutputPath)RebornMaterial.dll;" />
     </ItemGroup>
     <Delete Files="@(_ExtraOutputFiles)" />
   </Target>

@@ -25,7 +25,7 @@ public sealed partial class RegistryGenerator : IIncrementalGenerator
     private const string ZoneModuleMetadataName = "BossMod.ZoneModule";
     private const string ZoneModuleInfoAttributeMetadataName = "BossMod.ZoneModuleInfoAttribute";
     private const string StrategyModuleMetadataName = "BossMod.Autorotation.StrategyModule";
-    private const string PresetModuleAttributeMetadataName = "BossMod.Autorotation.PresetModuleAttribute";
+    private const string AutomovementModuleAttributeMetadataName = "BossMod.Autorotation.AutomovementModuleAttribute";
     private const string RotationModuleHostMetadataName = "BossMod.Autorotation.IRotationModuleHost";
     private const string RotationModuleDefinitionMetadataName = "BossMod.Autorotation.RotationModuleDefinition";
     private const string ActionDefinitionsMetadataName = "BossMod.Defs";

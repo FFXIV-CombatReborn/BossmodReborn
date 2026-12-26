@@ -12,14 +12,13 @@ public struct Targeting(AIHints.Enemy target, float preferredRange = 3f, Positio
 }
 
 // constantly follow master
-sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossModuleManager bmm) : IDisposable
+sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossModuleManager bmm, AISettings settings) : IDisposable
 {
     public WorldState WorldState => ws;
     public float ForceMovementIn = float.MaxValue; // TODO: reconsider
     public bool AfkMode => _afkMode;
-    private static readonly AIConfig _config = Service.Config.Get<AIConfig>();
-    private bool _hasPreset;
-    private PresetMovement _presetMovement;
+    private AIConfig _config => settings.Current;
+    private ModuleMovement _moduleMovement;
     private NavigationDecision.Context _buildCtx = new();
     private NavigationDecision.Context _readyCtx = new();
     private readonly AIHints _buildHints = new();
@@ -41,15 +40,14 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
         _terrain.Dispose();
     }
 
-    public void Execute(Actor player, Actor master, bool hasPreset, PresetMovement presetMovement)
+    public void Execute(Actor player, Actor master, ModuleMovement moduleMovement)
     {
         if (WorldState.Client.Flying)
         {
             return;
         }
 
-        _hasPreset = hasPreset;
-        _presetMovement = presetMovement;
+        _moduleMovement = moduleMovement;
         ForceMovementIn = float.MaxValue;
         if (player.IsDead)
         {
@@ -64,7 +62,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
 
         _afkMode = _config.AutoAFK && !master.InCombat && (WorldState.CurrentTime - _masterLastMoved).TotalSeconds > _config.AFKModeTimer;
         var gazeImminent = hints.ForbiddenDirections.Count != 0 && hints.ForbiddenDirections.Ref(0).activation <= WorldState.FutureTime(0.5d);
-        var specialModes = !_presetMovement.IgnoreSpecialModes;
+        var specialModes = !_moduleMovement.IgnoreSpecialModes;
         var pyreticImminent = hints.ImminentSpecialMode.mode == AIHints.SpecialMode.Pyretic && hints.ImminentSpecialMode.activation <= WorldState.FutureTime(1d);
         var pyreticHold = specialModes && pyreticImminent;
         var misdirectionMode = specialModes && hints.ImminentSpecialMode.mode == AIHints.SpecialMode.Misdirection && hints.ImminentSpecialMode.activation <= WorldState.CurrentTime;
@@ -72,7 +70,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
         var hadNavi = _naviDecision.Destination != null;
         var playerTarget = ws.Actors.Find(player.TargetID);
         Targeting target = default;
-        if (!forbidTargeting && _hasPreset && (!_config.ForbidAIMovementMounted || _config.ForbidAIMovementMounted && player.MountId == default))
+        if (!forbidTargeting && _config.PickTargets && (!_config.ForbidAIMovementMounted || _config.ForbidAIMovementMounted && player.MountId == default))
         {
             target = SelectPrimaryTarget(player, master);
             if (_config.ManualTarget2)
@@ -95,7 +93,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
         }
 
         var followTarget = _config.FollowTarget;
-        _followMaster = master != player && _config.EffectiveMovementMode == AIMovementMode.Full;
+        _followMaster = master != player && _config.MovementMode == AIMovementMode.Full;
         var primaryTarget = hints.ForcedTarget ?? playerTarget;
 
         // note: if there are pending knockbacks, don't update navigation decision to avoid fucking up positioning
@@ -140,7 +138,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
         var moveWithMaster = masterIsMoving && _followMaster;
         ForceMovementIn = moveWithMaster || gazeImminent || pyreticHold ? default : _naviDecision.LeewaySeconds;
 
-        var moveDelay = _presetMovement.DodgeDelay is double dodgeDelay && _naviDecision.LeewaySeconds < float.MaxValue ? dodgeDelay : _presetMovement.MoveDelay ?? _config.MoveDelay;
+        var moveDelay = _moduleMovement.DodgeDelay is double dodgeDelay && _naviDecision.LeewaySeconds < float.MaxValue ? dodgeDelay : _moduleMovement.MoveDelay ?? _config.MoveDelay;
         if (moveDelay != 0d && !hadNavi && _naviDecision.Destination != null)
         {
             _navStartTime = WorldState.FutureTime(moveDelay);
@@ -319,14 +317,14 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
 
     private NavigationDecision? PlanNavigation(Actor player, Actor master, Actor? playerTarget, Targeting targeting)
     {
-        var specialModes = !_presetMovement.IgnoreSpecialModes;
-        if (_config.ForbidMovement || _presetMovement.ForbidMovement || _config.ForbidAIMovementMounted && player.MountId != default
+        var specialModes = !_moduleMovement.IgnoreSpecialModes;
+        if (_config.ForbidMovement || _moduleMovement.ForbidMovement || _config.ForbidAIMovementMounted && player.MountId != default
             || specialModes && hints.ImminentSpecialMode.mode is AIHints.SpecialMode.NoMovement or AIHints.SpecialMode.Pyretic && hints.ImminentSpecialMode.activation <= WorldState.FutureTime(1d))
         {
             return new() { LeewaySeconds = float.MaxValue };
         }
 
-        if (_config.EffectiveMovementMode == AIMovementMode.PositionalOnly)
+        if (_config.MovementMode == AIMovementMode.PositionalOnly)
         {
             return PlanPositional(player, playerTarget);
         }
@@ -346,9 +344,9 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
             return new() { Destination = forcedDestination };
         }
 
-        if (_presetMovement.Destination == NormalMovement.DestinationStrategy.Explicit)
+        if (_moduleMovement.Destination == NormalMovement.DestinationStrategy.Explicit)
         {
-            return new() { Destination = _presetMovement.ExplicitDestination, TimeToGoal = _presetMovement.DestinationExpireIn };
+            return new() { Destination = _moduleMovement.ExplicitDestination, TimeToGoal = _moduleMovement.DestinationExpireIn };
         }
 
         var primaryTarget = hints.ForcedTarget ?? playerTarget;
@@ -378,7 +376,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
             {
                 hints.GoalZones.Add(AIHints.GoalSingleTarget(master, Positional.Any, _config.FollowTarget && player.InCombat ? maxdist : _config.MaxDistanceToSlot));
             }
-            else if (_config.FollowTarget && target != null && !_presetMovement.PositionsTarget)
+            else if (_config.FollowTarget && target != null && !_moduleMovement.PositionsTarget)
             {
                 var positional = _config.FollowRSRDesiredPositional && hints.RSRDesiredPositional != Positional.Any
                     ? hints.RSRDesiredPositional
@@ -450,7 +448,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
         return null;
     }
 
-    private float PreferredDistance => _presetMovement.Cushion ?? _config.PreferredDistance;
+    private float PreferredDistance => _moduleMovement.Cushion ?? _config.PreferredDistance;
 
     private float GCD => WorldState.Client.Cooldowns[ActionDefinitions.GCDGroup].Remaining;
 
@@ -461,7 +459,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
             return;
         }
 
-        if (enemy.CanMove && (enemy.DesiredPosition != null || _presetMovement.Range == NormalMovement.RangeStrategy.Drag))
+        if (enemy.CanMove && (enemy.DesiredPosition != null || _moduleMovement.Range == NormalMovement.RangeStrategy.Drag))
         {
             var loaded = bmm.LoadedModules;
             var center = loaded.Count != 0 ? loaded[0].Arena.Center : new WPos(100f, 100f);
@@ -486,13 +484,13 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
 
     private void AdjustForRange(Actor player, Actor? primaryTarget)
     {
-        var range = _presetMovement.Range;
+        var range = _moduleMovement.Range;
         if (range is NormalMovement.RangeStrategy.Any or NormalMovement.RangeStrategy.Drag || !player.InCombat || _naviDecision.Destination is not WPos destination)
         {
             return;
         }
 
-        var rangeReference = _presetMovement.RangeReference ?? primaryTarget;
+        var rangeReference = _moduleMovement.RangeReference ?? primaryTarget;
         if (rangeReference == null)
         {
             return;
@@ -517,7 +515,7 @@ sealed class AIBehaviour(AIController ctrl, WorldState ws, AIHints hints, BossMo
                 break;
             case NormalMovement.RangeStrategy.GreedGCDExplicit:
             case NormalMovement.RangeStrategy.GreedLastMomentExplicit:
-                _naviDecision.LeewaySeconds = _presetMovement.DestinationExpireIn - uptimeToDestinationTime;
+                _naviDecision.LeewaySeconds = _moduleMovement.DestinationExpireIn - uptimeToDestinationTime;
                 if (_naviDecision.LeewaySeconds > (range == NormalMovement.RangeStrategy.GreedGCDExplicit ? GCD : 0f))
                 {
                     _naviDecision.Destination = uptimePosition;

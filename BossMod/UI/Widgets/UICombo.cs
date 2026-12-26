@@ -47,14 +47,6 @@ public static class UICombo
         return true;
     }
 
-    public static bool EnumIndex(string label, Type type, ref int value, Func<int, string>? print = null, Func<int, bool>? filter = null)
-    {
-        var values = GeneratedEnumMetadata.Values(type);
-        print ??= index => EnumString(type, (Enum)values.GetValue(index)!);
-        filter ??= static _ => true;
-        return EnumIndexCore(label, values.Length, ref value, print, filter);
-    }
-
     private static bool EnumIndexCore(string label, int count, ref int value, Func<int, string> print, Func<int, bool> filter)
     {
         var width = 300f * ImGuiHelpers.GlobalScale;
@@ -66,27 +58,6 @@ public static class UICombo
             ImGui.Text(label);
         }
         return result;
-    }
-
-    public static bool Radio(Type type, ref int value, bool oneLine, Func<int, string>? print = null)
-    {
-        var values = GeneratedEnumMetadata.Values(type);
-        print ??= index => EnumString(type, (Enum)values.GetValue(index)!);
-        var len = values.Length;
-        var labels = new string[len];
-        for (var i = 0; i < len; ++i)
-        {
-            labels[i] = print(i);
-        }
-
-        var picked = M3Widgets.RadioGroup($"##radio_{type.Name}", labels, value, oneLine);
-        if (picked < 0 || picked == value)
-        {
-            return false;
-        }
-
-        value = picked;
-        return true;
     }
 
     public static bool Int(string label, string[] values, ref int value)

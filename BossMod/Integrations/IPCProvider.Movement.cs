@@ -6,40 +6,52 @@ sealed partial class IPCProvider
 {
     private void RegisterMovement(AIHints hints, MovementOverride movement, AIManager ai)
     {
-        var aiConfig = Service.Config.Get<AIConfig>();
-        Register("Hints.ForceCancelCastMechanicAI", () => ai.Controller.ForceCancelCastMechanicAI);
-        Register("Hints.ForceCancelCastOtherAI", () => ai.Controller.ForceCancelCastOtherAI);
+        var config = Service.Config;
+        var aiConfig = config.Get<AIConfig>();
+        var pause = AISetting(nameof(AIConfig.ForbidMovement));
+        var mode = AISetting(nameof(AIConfig.MovementMode));
+
         Register("Movement.IsMoving", () => hints.ForcedMovement != null || hints.HoldCasts);
         Register("Movement.IsMoveRequested", movement.IsMoveRequested);
-        Register("AI.PauseMovement", (bool pause) => aiConfig.ForbidMovement = pause);
-        Register("AI.NaviTargetPos", () =>
+        Register("Hints.ForceCancelCastMechanicAI", () => ai.Controller.ForceCancelCastMechanicAI);
+        Register("Hints.ForceCancelCastOtherAI", () => ai.Controller.ForceCancelCastOtherAI);
+
+        Register("AI.IsEnabled", () => ai.Beh != null);
+        Register("AI.SetEnabled", (bool enabled) =>
         {
-            var pos = ai.Controller.NaviTargetPos;
-            return pos.HasValue ? new Vector3(pos.Value.X, 0, pos.Value.Z) : (Vector3?)null;
-        });
+            if (enabled == (ai.Beh != null))
+            {
+                return false;
+            }
+            AIControls.SetEnabled(ai, enabled);
+            return true;
+        }, true);
+        Register("AI.GetStatus", () => AIControls.ShortStatus(ai));
+        Register("AI.GetFollowedID", () => ai.Beh != null ? ai.WorldState.Party.Members[ai.MasterSlot].InstanceId : 0ul);
+        Register("AI.Follow", (ulong playerID) =>
+        {
+            var slot = ai.WorldState.Party.FindSlot(playerID);
+            if (slot is < 0 or >= PartyState.MaxPartySize || ai.WorldState.Party[slot] == null)
+            {
+                return false;
+            }
+            ai.SwitchToFollow(slot);
+            return true;
+        }, true);
+
+        Register("AI.IsMovementPaused", () => aiConfig.ForbidMovement);
+        Register("AI.PauseMovement", (bool paused) => paused ? config.SetTemporary(_caller, pause, true) : config.ClearTemporary(_caller, pause), true);
+        Register("AI.GetMovementMode", () => aiConfig.MovementMode.ToString());
+        Register("AI.IsMovementModeOverridden", () => config.OverrideOwner(mode) != null);
+        Register("AI.SetMovementModeOverride", (string? name) => Enum.TryParse<AIMovementMode>(name, true, out var parsed) && Enum.IsDefined(parsed) && config.SetTemporary(_caller, mode, parsed), true);
+        Register("AI.ClearMovementModeOverride", () => config.ClearTemporary(_caller, mode), true);
+
         Register("AI.IsNavigating", () => ai.Controller.NaviTargetPos != null);
+        Register("AI.NaviTargetPos", () => ai.Controller.NaviTargetPos?.ToVec3(Player?.PosRot.Y ?? 0f));
+        Register("AI.NaviLeeway", () => ai.Controller.NaviLeewaySeconds);
+        Register("AI.ForceMovementIn", () => ai.ForceMovementIn);
         Register("AI.PlayerSpeed", () => ai.WorldState.Client.MoveSpeed);
-        Register("AI.GetMovementMode", () => aiConfig.EffectiveMovementMode.ToString());
-        Register("AI.IsMovementModeOverridden", () => aiConfig.MovementModeOverride != null);
-        Register("AI.SetMovementModeOverride", (string mode) =>
-        {
-            if (!Enum.TryParse<AIMovementMode>(mode, true, out var parsed) || !Enum.IsDefined(parsed))
-            {
-                return false;
-            }
 
-            aiConfig.MovementModeOverride = parsed;
-            return true;
-        });
-        Register("AI.ClearMovementModeOverride", () =>
-        {
-            if (aiConfig.MovementModeOverride == null)
-            {
-                return false;
-            }
-
-            aiConfig.MovementModeOverride = null;
-            return true;
-        });
+        ConfigSetting AISetting(string field) => config.TryGetSetting(aiConfig, GeneratedConfigMetadata.Get<AIConfig>().FieldsByName[field], out var setting) ? setting : throw new InvalidOperationException($"Missing AI setting {field}");
     }
 }

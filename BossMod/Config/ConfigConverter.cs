@@ -213,7 +213,7 @@ public static class ConfigConverter
     {
         if (payload[typeof(AI.AIConfig).FullName!] is JsonObject ai)
         {
-            ai.TryRenameNode("AIAutorotPresetName", nameof(AI.AIConfig.PresetName));
+            ai.TryRenameNode("AIAutorotPresetName", AI.AIPresetMigration.PresetField);
         }
 
         payload.TryRenameNode("BossMod.Autorotation.AutorotationConfig", typeof(Autorotation.PlannerConfig).FullName!);

@@ -48,7 +48,7 @@ public static class PlanShare
             }
 
             var node = JsonNode.Parse(json, documentOptions: new JsonDocumentOptions() { AllowTrailingCommas = true, CommentHandling = JsonCommentHandling.Skip });
-            var version = PlanPresetConverter.PlanSchema.CurrentVersion;
+            var version = PlanConverter.Schema.CurrentVersion;
             if (node is JsonObject root && root.TryGetPropertyValue("payload", out var payload) && payload != null)
             {
                 version = root.TryGetPropertyValue("version", out var jv) && jv != null ? jv.GetValue<int>() : 0;
@@ -61,8 +61,8 @@ public static class PlanShare
             }
 
             var finfo = new FileInfo("<clipboard>");
-            var converters = PlanPresetConverter.PlanSchema.Converters;
-            for (var i = version - PlanPresetConverter.PlanSchema.MinSupportedVersion; i < converters.Count; ++i)
+            var converters = PlanConverter.Schema.Converters;
+            for (var i = version - PlanConverter.Schema.MinSupportedVersion; i < converters.Count; ++i)
             {
                 node = converters[i](node, version, finfo);
             }
