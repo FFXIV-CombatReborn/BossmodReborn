@@ -24,6 +24,8 @@ internal sealed class ConfigNodeState
     public string Key => Meta.Key;
     public int Version => Meta.Version;
 
+    public bool HasKey(string key) => Key.Equals(key, StringComparison.OrdinalIgnoreCase) || Array.Exists(Meta.Former, former => former.Equals(key, StringComparison.OrdinalIgnoreCase));
+
     public ConfigNodeState(ConfigNode node, ConfigNode defaults)
     {
         Node = node;

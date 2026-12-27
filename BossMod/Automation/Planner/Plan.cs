@@ -232,6 +232,7 @@ public class JsonPlanConverter : JsonConverter<Plan>
             ReadEntryFields(ref s, in jt);
             res.Targeting.Add(s);
         }
+        PlanMigration.Upgrade(res, encName);
         return res;
     }
 

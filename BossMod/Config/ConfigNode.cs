@@ -76,6 +76,7 @@ public sealed class ConfigKeyAttribute(string key) : Attribute
     public string Key { get; } = key;
     public int Version { get; set; } = 1;
     public string[]? Retired { get; set; }
+    public string[]? Former { get; set; }
 }
 
 [AttributeUsage(AttributeTargets.Field)]

@@ -188,7 +188,22 @@ public static class ConfigConverter
             }
             return j;
         });
+        res.Converters.Add((j, _, _) =>
+        {
+            ConvertV15MergeDSR(j.AsObject());
+            return j;
+        });
         return res;
+    }
+
+    private static void ConvertV15MergeDSR(JsonObject payload)
+    {
+        var key = typeof(Endwalker.Ultimate.DSR.DSRConfig).FullName!;
+        payload.TryRenameNode("BossMod.Endwalker.Ultimate.DSW2.DSW2Config", key);
+        if (payload.TryRemoveNode("BossMod.Endwalker.Ultimate.DSW1.DSW1Config", out var knights) && knights is JsonObject jknights && jknights.TryRemoveNode("Heavensflame", out var heavensflame))
+        {
+            (payload[key] ??= new JsonObject())[nameof(Endwalker.Ultimate.DSR.DSRConfig.P1Heavensflame)] = heavensflame;
+        }
     }
 
     private static void ConvertV13InvertAIToggles(JsonObject payload)
