@@ -61,12 +61,14 @@ public enum AID : uint
     _Weaponskill_UltimateTrophyWeapons = 47083, // Boss->self, 3.0s cast, single-target
     _Weaponskill_AssaultApex = 47084, // Boss->self, 5.0s cast, single-target
 
+    Charybdis = 46040, // Helper->player, no cast, single-target, knockback 10
     _Spell_PowerfulGust = 46041, // Helper->self, 6.0s cast, range 60 45.000-degree cone
     _Ability_ImmortalReign = 46042, // Boss->self, 3.0+1.0s cast, single-target
     _Weaponskill_OneAndOnly = 46043, // Boss->self, 6.0+2.0s cast, single-target
     _Weaponskill_OneAndOnly1 = 46044, // Helper->self, 9.0s cast, range 60 circle
     _Spell_Meteorain = 46045, // Boss->self, 5.0s cast, single-target
     _Ability_CosmicKiss = 46046, // 4AE9->self, 8.0s cast, range 4 circle
+    CometUnmitigatedExplosion = 46047, // Comet->self, no cast, range 60 circle
     _Spell_ForegoneFatality = 46048, // 4AEE->player, no cast, single-target
     _Ability_MassiveMeteor = 46051, // Helper->players, 6.0s cast, range 6 circle
     _Weaponskill_DoubleTyrannhilation = 46052, // Boss->self, no cast, single-target
@@ -86,10 +88,14 @@ public enum AID : uint
     _Weaponskill_FireAndFuryCone1 = 46073, // Helper->self, 6.0s cast, range 60 90.000-degree cone
     ExplosionKnockUp = 46061, // Helper->self, 10.0s cast, range 4 circle
     _Spell_UnmitigatedExplosion = 46062, // Helper->self, no cast, range 60 circle
-    _Weaponskill_ArcadionAvalanche = 46065, // Boss->self, 8.0+9.5s cast, single-target
-    _Weaponskill_ArcadionAvalanche1 = 46066, // Helper->self, 17.5s cast, range 40 width 40 rect
-    ArcadionAvalanche = 46069, // 4AE8->self, 8.0+9.5s cast, single-target
-    ArcadionAvalancheToss = 46070, // 233C->self, 17.5s cast, range 40 width 40 rect
+    ArcadionAvalanchePick1 = 46063, // Boss->self, 8.0+9.5s cast, single-target, west destroyed, NE slice safe
+    ArcadionAvalancheToss1 = 46064, // Helper->self, 17.5s cast, range 40 width 40 rect
+    ArcadionAvalanchePick2 = 46065, // Boss->self, 8.0+9.5s cast, single-target, west destroyed, SE slice safe
+    ArcadionAvalancheToss2 = 46066, // Helper->self, 17.5s cast, range 40 width 40 rect
+    ArcadionAvalanchePick3 = 46067, // Boss->self, 8.0+9.5s cast, single-target, east destroyed, SW slice safe
+    ArcadionAvalancheToss3 = 46068, // Helper->self, 17.5s cast, range 40 width 40 rect
+    ArcadionAvalanchePick4 = 46069, // Boss->self, 8.0+9.5s cast, single-target, east destroyed, NW slice safe
+    ArcadionAvalancheToss4 = 46070, // Helper->self, 17.5s cast, range 40 width 40 rect
     _Weaponskill_2 = 46078, // Boss->self, no cast, single-target
     _Weaponskill_HeartbreakKick = 46079, // Boss->self, 5.0+1.0s cast, single-target
     _Weaponskill_HeartbreakKick1 = 46080, // Helper->self, no cast, range 4 circle
