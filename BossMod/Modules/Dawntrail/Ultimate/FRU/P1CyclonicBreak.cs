@@ -108,6 +108,7 @@ sealed class P1CyclonicBreakCone(BossModule module) : Components.GenericAOEs(mod
                     foreach (ref var aoe in AOEs.AsSpan())
                     {
                         aoe.Rotation -= 22.5f.Degrees();
+                        aoe.Activation = WorldState.FutureTime(2.1d);
                     }
                 }
                 break;

@@ -202,7 +202,7 @@ sealed class P2BrightHunger1(BossModule module) : Components.GenericTowers(modul
 }
 
 // note: we can start showing aoes ~3s earlier if we check spawns, but it's not really needed
-sealed class P2HolyLightBurst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HolyLightBurst, 11f, 3)
+sealed class P2HolyLightBurst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HolyLightBurst, 11f, 3, 2.4d)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // there are dedicated components for hints
 }

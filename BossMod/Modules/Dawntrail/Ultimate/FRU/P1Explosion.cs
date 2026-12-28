@@ -12,6 +12,7 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
     private readonly FRUConfig _config = Service.Config.Get<FRUConfig>();
     private bool _isWideLine;
     private bool _lineDone;
+    private bool _isKnockback;
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
@@ -75,7 +76,15 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        base.AddHints(slot, actor, hints);
+        if (_isKnockback && !_lineDone)
+        {
+            AddKnockbackLaneHint(slot, actor, hints);
+        }
+        else
+        {
+            base.AddHints(slot, actor, hints);
+        }
+
         if (!_config.UseNAUR || TowerDir == default || Towers.Count != 3)
         {
             return;
@@ -117,6 +126,9 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
             case (uint)AID.ExplosionBurnout:
                 _isWideLine = true;
                 break;
+            case (uint)AID.ExplosionBlastburn:
+                _isKnockback = true;
+                break;
         }
     }
 
@@ -149,6 +161,32 @@ sealed class P1Explosion(BossModule module) : Components.GenericTowers(module)
             case (uint)AID.ExplosionBlastburn:
                 _lineDone = true;
                 break;
+        }
+    }
+
+    private void AddKnockbackLaneHint(int slot, Actor actor, TextHints hints)
+    {
+        var hasTower = false;
+        var count = Towers.Count;
+        for (var i = 0; i < count; ++i)
+        {
+            ref var t = ref Towers.Ref(i);
+            if (t.ForbiddenSoakers[slot])
+            {
+                continue;
+            }
+
+            if (Math.Abs(actor.PosRot.Z - t.Position.Z) <= 4f)
+            {
+                hints.Add("Get knocked into your tower", false);
+                return;
+            }
+            hasTower = true;
+        }
+
+        if (hasTower)
+        {
+            hints.Add("Line up with your tower!");
         }
     }
 
