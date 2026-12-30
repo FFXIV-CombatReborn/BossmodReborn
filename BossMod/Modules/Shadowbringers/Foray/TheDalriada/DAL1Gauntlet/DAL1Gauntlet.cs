@@ -15,15 +15,21 @@ public sealed class DAL1Gauntlet(WorldState ws, Actor primary) : BossModule(ws, 
     public Actor? BossAlkonost;
     public Actor? BossCrow;
 
+    internal bool LastWaveStarted => BossAlkonost is { IsTargetable: true } || BossCrow is { IsTargetable: true };
+
     protected override void UpdateModule()
     {
         BossAugur ??= GetActor((uint)OID.ForthLegionAugur1);
-        if (StateMachine.ActivePhaseIndex >= 1)
-        {
-            BossAlkonost ??= GetActor((uint)OID.TamedAlkonost);
-            BossCrow ??= GetActor((uint)OID.TamedCrow);
-        }
+        // Remember both actors even after one is removed. Never treat an actor we
+        // have not seen yet as defeated, even if they spawn on different frames.
+        BossAlkonost ??= GetActor((uint)OID.TamedAlkonost);
+        BossCrow ??= GetActor((uint)OID.TamedCrow);
     }
+
+    // A wiped or abandoned gauntlet may never spawn the remaining waves.
+    public override bool CheckReset() => PrimaryActor.IsDestroyed &&
+        (GetActor((uint)OID.Boss) is { IsDeadOrDestroyed: false } ||
+         Raid.Player() is { } player && !player.Position.InCircle(Arena.Center, 60f));
 
     protected override void DrawEnemies(int pcSlot, Actor pc)
     {
@@ -36,6 +42,7 @@ public sealed class DAL1Gauntlet(WorldState ws, Actor primary) : BossModule(ws, 
                 break;
             case 1:
                 Arena.Actor(BossAugur);
+                Arena.Actors(Enemies((uint)OID.StormborneZirnitra));
                 Arena.Actors(Enemies((uint)OID.WaveborneZirnitra));
                 Arena.Actors(Enemies((uint)OID.FlameborneZirnitra));
                 break;
