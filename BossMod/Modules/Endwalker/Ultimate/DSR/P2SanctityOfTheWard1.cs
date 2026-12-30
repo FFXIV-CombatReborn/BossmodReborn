@@ -57,7 +57,7 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
     {
         public Actor Source = source;
         public List<AOEInstance> ChargeAOEs = [];
-        public List<WPos> Spheres = [];
+        public List<AOEInstance> Spheres = [];
     }
 
     public List<ChargeInfo> Charges = [];
@@ -65,6 +65,9 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
 
     private const float _chargeHalfWidth = 3f;
     private static readonly AOEShapeCircle _brightflareShape = new(9);
+    private static readonly double[] _chargeDelays = [8.2d, 9.8d, 11.3d];
+    private static readonly double[] _sphereDelays = [10.6d, 10.9d, 11.2d, 12.2d, 12.5d, 12.8d, 13.7d, 14.1d, 14.4d];
+    private const double _warningWindow = 2d;
 
     private AOEInstance[] _aoesBuffer = [];
     public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
@@ -106,10 +109,26 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
             var max = countS > 6 ? 6 : countS;
             for (var k = 0; k < max; ++k)
             {
-                aoes[index++] = new AOEInstance(_brightflareShape, spheres[k]);
+                aoes[index++] = spheres[k];
             }
         }
         return aoes.AsSpan(0, aoesLen);
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        var deadline = WorldState.FutureTime(_warningWindow);
+        var aoes = ActiveAOEs(slot, actor);
+        var len = aoes.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref readonly var aoe = ref aoes[i];
+            if (aoe.Activation <= deadline && aoe.Check(actor.Position))
+            {
+                hints.Add(WarningText);
+                return;
+            }
+        }
     }
 
     private readonly List<Actor> _enemiesBuffer = [];
@@ -145,7 +164,7 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
             case (uint)AID.BrightFlare:
                 foreach (var c in Charges)
                 {
-                    c.Spheres.RemoveAll(s => s.AlmostEqual(caster.Position, 2f));
+                    c.Spheres.RemoveAll(s => s.Origin.AlmostEqual(caster.Position, 2f));
                 }
 
                 ++NumCasts;
@@ -207,20 +226,21 @@ sealed class P2SanctityOfTheWard1Flares(BossModule module) : Components.GenericA
         var p2 = posAt(firstPointDir + angleBetweenPoints);
         var p3 = posAt(firstPointDir + angleBetweenPoints * 2);
 
-        AOEInstance chargeAOE(WPos from, WPos to) => new(new AOEShapeRect((to - from).Length(), _chargeHalfWidth), from, Angle.FromDirection(to - from));
+        AOEInstance chargeAOE(WPos from, WPos to) => new(new AOEShapeRect((to - from).Length(), _chargeHalfWidth), from, Angle.FromDirection(to - from), WorldState.FutureTime(_chargeDelays[res.ChargeAOEs.Count]));
+        void addSphere(WPos pos) => res.Spheres.Add(new(_brightflareShape, pos, default, WorldState.FutureTime(_sphereDelays[res.Spheres.Count])));
         res.ChargeAOEs.Add(chargeAOE(p0, p1));
         res.ChargeAOEs.Add(chargeAOE(p1, p2));
         res.ChargeAOEs.Add(chargeAOE(p2, p3));
 
-        res.Spheres.Add(p0);
-        res.Spheres.Add(WPos.Lerp(p0, p1, 0.5f));
-        res.Spheres.Add(p1);
-        res.Spheres.Add(WPos.Lerp(p1, p2, 1.0f / 3));
-        res.Spheres.Add(WPos.Lerp(p1, p2, 2.0f / 3));
-        res.Spheres.Add(p2);
-        res.Spheres.Add(WPos.Lerp(p2, p3, 1.0f / 3));
-        res.Spheres.Add(WPos.Lerp(p2, p3, 2.0f / 3));
-        res.Spheres.Add(p3);
+        addSphere(p0);
+        addSphere(WPos.Lerp(p0, p1, 0.5f));
+        addSphere(p1);
+        addSphere(WPos.Lerp(p1, p2, 1.0f / 3));
+        addSphere(WPos.Lerp(p1, p2, 2.0f / 3));
+        addSphere(p2);
+        addSphere(WPos.Lerp(p2, p3, 1.0f / 3));
+        addSphere(WPos.Lerp(p2, p3, 2.0f / 3));
+        addSphere(p3);
 
         Charges.Add(res);
         return angleBetweenPoints;

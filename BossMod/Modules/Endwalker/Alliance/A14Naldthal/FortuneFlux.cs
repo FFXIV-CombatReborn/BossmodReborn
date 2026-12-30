@@ -4,7 +4,7 @@ sealed class FortuneFluxOrder(BossModule module) : BossComponent(module)
 {
     public enum Mechanic { None, AOE, Knockback }
 
-    public List<(WPos source, Mechanic mechanic, DateTime activation, Angle rotation)> Mechanics = [with(3)];
+    public List<(WPos source, Mechanic mechanic, DateTime activation)> Mechanics = [with(3)];
     public int NumComplete;
     private Actor? _currentTethered;
     private Mechanic _currentMechanic;
@@ -120,7 +120,7 @@ sealed class FortuneFluxOrder(BossModule module) : BossComponent(module)
             {
                 activation = WorldState.FutureTime(100d);
             }
-            Mechanics.Add((_currentTethered.Position, _currentMechanic, activation, _currentTethered.Rotation));
+            Mechanics.Add((_currentTethered.Position, _currentMechanic, activation));
             _currentTethered = null;
             _currentMechanic = Mechanic.None;
         }
@@ -158,6 +158,7 @@ sealed class FortuneFluxOrder(BossModule module) : BossComponent(module)
 sealed class FortuneFluxAOE(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly FortuneFluxOrder? _order = module.FindComponent<FortuneFluxOrder>();
+    private FortuneFluxKnockback? _knockback;
 
     private readonly AOEShapeCircle _shape = new(20f);
 
@@ -193,13 +194,19 @@ sealed class FortuneFluxAOE(BossModule module) : Components.GenericAOEs(module)
 
         var aoes = _aoesBuffer;
         var index = 0;
+        var risky = true;
+        _knockback ??= Module.FindComponent<FortuneFluxKnockback>();
 
         for (var i = _order.NumComplete; i < count; ++i)
         {
             var m = _order.Mechanics[i];
             if (m.mechanic == FortuneFluxOrder.Mechanic.AOE)
             {
-                aoes[index++] = new(_shape, m.source, default, m.activation);
+                aoes[index++] = new(_shape, m.source, default, m.activation, risky: risky);
+            }
+            else if (_knockback?.IsImmune(slot, m.activation) != true)
+            {
+                risky = false;
             }
         }
         return aoes.AsSpan(0, aoesLen);
@@ -209,7 +216,6 @@ sealed class FortuneFluxAOE(BossModule module) : Components.GenericAOEs(module)
 sealed class FortuneFluxKnockback(BossModule module) : Components.GenericKnockback(module)
 {
     private readonly FortuneFluxOrder? _order = module.FindComponent<FortuneFluxOrder>();
-    private readonly Angle a45 = 45f.Degrees(), a180 = 180f.Degrees();
 
     private Knockback[] _sourcesBuffer = [];
     public override ReadOnlySpan<Knockback> ActiveKnockbacks(int slot, Actor actor)
@@ -265,28 +271,62 @@ sealed class FortuneFluxKnockback(BossModule module) : Components.GenericKnockba
             return;
         }
 
-        var mechanics = _order.Mechanics;
-        var countM = mechanics.Count;
-        for (var i = _order.NumComplete; i < countM; ++i)
+        var mechanics = CollectionsMarshal.AsSpan(_order.Mechanics);
+        var len = mechanics.Length;
+        for (var i = _order.NumComplete; i < len; ++i)
         {
-            var m = _order.Mechanics[i];
-            if (m.mechanic == FortuneFluxOrder.Mechanic.Knockback)
+            ref readonly var m = ref mechanics[i];
+            if (m.mechanic != FortuneFluxOrder.Mechanic.Knockback || IsImmune(slot, m.activation))
             {
-                var act = m.activation;
-                if (!IsImmune(slot, act))
+                continue;
+            }
+
+            var center = Arena.Center;
+            ShapeDistance zone = new SDKnockbackInCircleAwayFromOrigin(center, m.source, 30f, 28f);
+            if (i + 1 < len)
+            {
+                ref readonly var next = ref mechanics[i + 1];
+                if (next.mechanic == FortuneFluxOrder.Mechanic.AOE)
                 {
-                    hints.AddForbiddenZone(new SDInvertedCone(m.source, 5f, m.rotation + a180, a45), act);
-                    for (var j = _order.NumComplete; j < countM; ++j)
-                    {
-                        var mj = _order.Mechanics[j];
-                        if (mj.mechanic == FortuneFluxOrder.Mechanic.AOE)
-                        {
-                            hints.AddForbiddenZone(new SDCone(m.source, 100f, Angle.FromDirection(m.source - mj.source), Angle.Asin(20f / (mj.source - m.source).Length())), act.AddSeconds(1d));
-                        }
-                    }
-                    return;
+                    zone = new SDKnockbackInCircleAwayFromOriginPlusAOECircles(center, m.source, 30f, 28f, [next.source], 21f, 1);
+                }
+                else if (!IsImmune(slot, next.activation))
+                {
+                    zone = new SDKnockbackInCircleAwayFromOriginMulti2(center, [new(m.source, 30f), new(next.source, 30f)], 30f, 28f);
                 }
             }
+            hints.AddForbiddenZone(zone, m.activation);
+            return;
         }
+    }
+
+    public override bool DestinationUnsafe(int slot, Actor actor, WPos pos)
+    {
+        if (!Arena.InBounds(pos))
+        {
+            return true;
+        }
+
+        if (_order == null)
+        {
+            return false;
+        }
+
+        var mechanics = CollectionsMarshal.AsSpan(_order.Mechanics);
+        var len = mechanics.Length;
+        var afterKnockback = false;
+        for (var i = _order.NumComplete; i < len; ++i)
+        {
+            ref readonly var m = ref mechanics[i];
+            if (m.mechanic == FortuneFluxOrder.Mechanic.Knockback)
+            {
+                afterKnockback = true;
+            }
+            else if (afterKnockback && pos.InCircle(m.source, 20f))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -24,6 +24,8 @@ sealed class WildfireWard(BossModule module) : Components.SimpleKnockbacks(modul
     }
 }
 
+sealed class IlluminatingGlimpse(BossModule module) : Components.RaidwideCast(module, (uint)AID.IlluminatingGlimpse);
+
 sealed class ArenaChanges(BossModule module) : Components.GenericAOEs(module)
 {
     private AOEInstance[] _aoe = [];

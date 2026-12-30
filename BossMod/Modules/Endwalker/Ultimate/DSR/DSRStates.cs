@@ -814,7 +814,7 @@ sealed class DSRStates : StateMachineBuilder
         ComponentCondition<P6Enrage>(id + 0x100u, 1.3f, static comp => comp.Enrage)
             .ActivateOnEnter<P6Enrage>()
             .ExecOnEnter<P6MortalVow>(static comp => comp.ShowNextPass());
-        ComponentCondition<P6MortalVow>(id + 0x101u, 2.3f, static comp => comp.Progress > 4, "Mortal vow pass 4")
+        ComponentCondition<P6MortalVow>(id + 0x101u, 2.3f, static comp => comp.Progress > 4 || !comp.HasVow, "Mortal vow pass 4")
             .DeactivateOnExit<P6MortalVow>();
         ComponentCondition<P6Enrage>(id + 0x102u, 22.7f, static comp => !comp.Enrage, "Enrage");
     }

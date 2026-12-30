@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Endwalker.Ultimate.DSR;
 
-sealed class P5WrathOfTheHeavensSkywardLeap(BossModule module) : Components.UniformStackSpread(module, default, 24f, raidwideOnResolve: false)
+sealed class P5WrathOfTheHeavensSkywardLeap(BossModule module) : Components.UniformStackSpread(module, default, 24f)
 {
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
     {

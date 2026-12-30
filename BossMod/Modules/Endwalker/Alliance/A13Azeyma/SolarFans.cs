@@ -46,17 +46,17 @@ sealed class RadiantRhythm(BossModule module) : Components.GenericAOEs(module, (
                 AddAOE(angle + 180f.Degrees(), act);
             }
         }
+        else if (spell.Action.ID == (uint)AID.RadiantFinish)
+        {
+            _aoes.Clear();
+        }
         void AddAOE(Angle rotation, DateTime activation) => _aoes.Add(new(_shape, new WPos(-750f, -750f).Quantized(), rotation, activation));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
         base.OnEventCast(caster, spell);
-        if (spell.Action.ID == (uint)AID.RadiantFinish)
-        {
-            _aoes.Clear();
-        }
-        else if (_aoes.Count != 0 && spell.Action.ID == WatchedAction)
+        if (_aoes.Count != 0 && spell.Action.ID == WatchedAction)
         {
             _aoes.RemoveAt(0);
         }

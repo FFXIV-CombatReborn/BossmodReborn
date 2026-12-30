@@ -51,6 +51,7 @@ public enum AID : uint
     ClassicalSculpture = 22662, // ChiseledSculpture->self, no cast, range 6 circle
     PalmOfTemperance = 19268, // Boss->self, 5.0s cast
     RapturousReachIntermission = 22663, // Guardian->self, 5.0s cast
+    RapturousReachIntermission2 = 22664, // Guardian->self, 5.0s cast, single-target
     RapturousReachRect = 22665, // Helper->self, 5.5s cast, range 30 width 30 rect (knockback)
     LaserEyeVis = 19271, // Boss->self, 5.0s cast
     LaserEyeTarget = 22666, // Guardian->TreasuredMemory, 5.0s cast
@@ -80,7 +81,7 @@ public enum AID : uint
     JunctionShiva = 22626, // Boss->self, 3.0s cast
     DiamondDustVis = 22628, // Boss->self, 5.0s cast
     DiamondDust = 22629, // Helper->self, no cast, range 60 circle
-    IceFloor = 22630, // Helper->self, 6.0s cast, range 20 circle
+    IceFloor = 22630, // Helper->self, 6.0s cast, range 20 circle, no damage, applies Thin Ice
     FrigidStone = 22631, // Helper->player, 5.0s cast, range 5 circle
     IceFloe = 22632, // Helper->player, 5.0s cast, range 6 circle
     FrigidStone2 = 22633, // Helper->player, 5.0s cast, range 5 circle
@@ -332,10 +333,29 @@ sealed class JumpPads(BossModule module) : BossComponent(module)
 
 sealed class Maleficium(BossModule module) : Components.RaidwideCast(module, (uint)AID.Maleficium);
 sealed class ParadiseLost(BossModule module) : Components.RaidwideCast(module, (uint)AID.ParadiseLost);
-sealed class EarthenFury(BossModule module) : Components.RaidwideCast(module, (uint)AID.EarthenFuryVis);
-sealed class DiamondDust(BossModule module) : Components.RaidwideCast(module, (uint)AID.DiamondDustVis);
+sealed class EarthenFury(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.EarthenFuryVis, (uint)AID.EarthenFury, 0.9d);
+sealed class DiamondDust(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.DiamondDustVis, (uint)AID.DiamondDust, 0.9d);
+sealed class KnockbackRaidwides(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.RapturousReachRect, (uint)AID.LaserEye]);
 
-sealed class FormlessJudgment(BossModule module) : Components.SingleTargetCast(module, (uint)AID.FormlessJudgment, "Tankbusters");
+sealed class FormlessJudgment(BossModule module) : Components.SingleTargetInstant(module, (uint)AID.FormlessJudgmentHit1, 5.3d, "Tankbusters")
+{
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
+    {
+        if (iconID == (uint)IconID.FormlessJudgment)
+        {
+            Targets.Add((Raid.FindSlot(actor.InstanceID), WorldState.FutureTime(Delay), actor.InstanceID, Module.PrimaryActor, actor));
+        }
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        base.OnEventCast(caster, spell);
+        if (spell.Action.ID == (uint)AID.FormlessJudgmentHit2)
+        {
+            RemoveTarget(spell.MainTargetID);
+        }
+    }
+}
 
 sealed class JudgmentJolt(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.JudgmentJolt, (uint)AID.JudgmentJoltStock], new AOEShapeCircle(10));
 sealed class TemporaryCurrent(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.TemporaryCurrent, (uint)AID.TemporaryCurrentStock], new AOEShapeRect(40, 40));
@@ -346,7 +366,16 @@ sealed class Obliteration(BossModule module) : BossComponent(module)
 {
     private Actor? _caster;
     private DateTime _activation;
+    private BitMask _baiters;
     private static readonly AOEShapeRect _shape = new(40, 3);
+
+    public override void OnEventIcon(Actor actor, uint iconID, ulong targetID)
+    {
+        if (iconID == (uint)IconID.EarthShaker)
+        {
+            _baiters.Set(Raid.FindSlot(actor.InstanceID));
+        }
+    }
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
@@ -362,12 +391,13 @@ sealed class Obliteration(BossModule module) : BossComponent(module)
         if (spell.Action.ID == (uint)AID.Obliteration)
         {
             _caster = null;
+            _baiters = default;
         }
     }
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        if (_caster != null && !_shape.Check(actor.Position, _caster.Position, _caster.CastInfo!.Rotation))
+        if (_caster?.CastInfo is { } ci && !_baiters[slot] && !_shape.Check(actor.Position, _caster.Position, ci.Rotation))
         {
             hints.Add("Stack on laser!");
         }
@@ -377,7 +407,16 @@ sealed class Obliteration(BossModule module) : BossComponent(module)
     {
         if (_caster?.CastInfo is { } ci)
         {
-            hints.AddForbiddenZone(new SDInvertedRect(_caster.Position, ci.Rotation, 40, 0, 3), _activation);
+            var stacking = Raid.WithSlot().Mask() & ~_baiters;
+            if (stacking.Any())
+            {
+                hints.AddPredictedDamage(stacking, _activation, AIHints.PredictedDamageType.Shared);
+            }
+
+            if (!_baiters[slot])
+            {
+                hints.AddForbiddenZone(new SDInvertedRect(_caster.Position, ci.Rotation, 40, 0, 3), _activation);
+            }
         }
     }
 
@@ -390,40 +429,36 @@ sealed class Obliteration(BossModule module) : BossComponent(module)
     }
 }
 
-sealed class EarthShaker(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeCone(60, 15.Degrees()), (uint)IconID.EarthShaker, (uint)AID.EarthShaker, 8.1f)
+sealed class EarthShaker(BossModule module) : Components.BaitAwayIcon(module, new AOEShapeCone(60, 15.Degrees()), (uint)IconID.EarthShaker, (uint)AID.EarthShaker, damageType: AIHints.PredictedDamageType.None)
 {
-    // whoever is casting Earth Shaker / Obliteration is the cone origin; tracked from cast events instead of scanning every actor each frame
     private Actor? _coneSource;
 
     public override Actor? BaitSource(Actor target) => _coneSource ?? Module.PrimaryActor;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
     {
-        if (spell.Action.ID is (uint)AID.EarthShaker or (uint)AID.Obliteration)
+        switch (spell.Action.ID)
         {
-            _coneSource = caster;
+            case (uint)AID.Obliteration:
+                _coneSource = caster;
+                var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+                for (var i = 0; i < baits.Length; ++i)
+                {
+                    baits[i].Source = caster;
+                }
+
+                break;
+            case (uint)AID.EarthShaker:
+                CurrentBaits.Clear();
+                break;
         }
     }
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
-        if (caster == _coneSource && spell.Action.ID is (uint)AID.EarthShaker or (uint)AID.Obliteration)
+        if (spell.Action.ID == (uint)AID.Obliteration)
         {
             _coneSource = null;
-        }
-    }
-
-    public override void Update()
-    {
-        if (_coneSource is not Actor src)
-        {
-            return;
-        }
-
-        var baits = CollectionsMarshal.AsSpan(CurrentBaits);
-        for (var i = 0; i < baits.Length; ++i)
-        {
-            baits[i].Source = src;
         }
     }
 
@@ -454,6 +489,8 @@ sealed class EarthShaker(BossModule module) : Components.BaitAwayIcon(module, ne
         }
     }
 }
+
+sealed class EarthShakerAOE(BossModule module) : Components.SimpleAOEs(module, (uint)AID.EarthShaker, new AOEShapeCone(60, 15.Degrees()));
 
 sealed class ClassicalSculptureStack : Components.UniformStackSpread
 {
@@ -525,13 +562,103 @@ sealed class FrigidStone2(BossModule module) : Components.SpreadFromCastTargets(
 
 sealed class RapturousReachCone(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.RapturousReach, (uint)AID.RapturousReach2], new AOEShapeCone(40, 105.Degrees()));
 
-sealed class RapturousReachKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.RapturousReachRect, 15, kind: Kind.DirForward, shape: new AOEShapeRect(30, 15));
+sealed class RapturousReachKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.RapturousReachRect, 20, kind: Kind.DirForward, shape: new AOEShapeRect(30, 15))
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count != 0)
+        {
+            ref readonly var c = ref Casters.Ref(0);
+            var act = c.Activation;
+            if (!IsImmune(slot, act))
+            {
+                hints.AddForbiddenZone(new SDKnockbackInCircleFixedDirection(Arena.Center, Distance * c.Direction.ToDirection(), E12EdensPromise.MemoryBounds.Radius - 1), act);
+            }
+        }
+    }
+}
 
-sealed class LaserEyeKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.LaserEye, 12);
+sealed class LaserEyeKnockback(BossModule module) : Components.SimpleKnockbacks(module, (uint)AID.LaserEye, 8)
+{
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (Casters.Count != 0)
+        {
+            ref readonly var c = ref Casters.Ref(0);
+            var act = c.Activation;
+            if (!IsImmune(slot, act))
+            {
+                hints.AddForbiddenZone(new SDKnockbackInCircleAwayFromOrigin(Arena.Center, c.Origin, Distance, E12EdensPromise.MemoryBounds.Radius - 1), act);
+            }
+        }
+    }
+}
 
-sealed class ExplosionSmall(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ExplosionSmall, 10);
-sealed class ExplosionLarge(BossModule module) : Components.SimpleAOEs(module, (uint)AID.ExplosionLarge, 22);
-sealed class IceFloor(BossModule module) : Components.SimpleAOEs(module, (uint)AID.IceFloor, 20);
+sealed class Explosions(BossModule module) : Components.GenericAOEs(module)
+{
+    private readonly List<AOEInstance> _aoes = [with(9)];
+    private static readonly AOEShapeCircle _small = new(10), _large = new(22);
+
+    public override ReadOnlySpan<AOEInstance> ActiveAOEs(int slot, Actor actor)
+    {
+        var aoes = CollectionsMarshal.AsSpan(_aoes);
+        var len = aoes.Length;
+        if (len == 0)
+        {
+            return [];
+        }
+
+        var deadline = aoes[0].Activation.AddSeconds(1d);
+        var multipleWaves = aoes[len - 1].Activation > deadline;
+        for (var i = 0; i < len; ++i)
+        {
+            ref var aoe = ref aoes[i];
+            aoe.Risky = aoe.Activation <= deadline;
+            aoe.Color = multipleWaves && aoe.Risky ? Colors.Danger : default;
+        }
+        return aoes;
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        var shape = spell.Action.ID switch
+        {
+            (uint)AID.ExplosionSmall => _small,
+            (uint)AID.ExplosionLarge => _large,
+            _ => null
+        };
+        if (shape != null)
+        {
+            _aoes.Add(new(shape, spell.LocXZ, default, Module.CastFinishAt(spell), actorID: caster.InstanceID));
+        }
+    }
+
+    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID is (uint)AID.ExplosionSmall or (uint)AID.ExplosionLarge)
+        {
+            var id = caster.InstanceID;
+            var index = _aoes.FindIndex(aoe => aoe.ActorID == id);
+            if (index >= 0)
+            {
+                _aoes.RemoveAt(index);
+            }
+        }
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        var aoes = CollectionsMarshal.AsSpan(_aoes);
+        var len = aoes.Length;
+        for (var i = 0; i < len; ++i)
+        {
+            ref readonly var aoe = ref aoes[i];
+            hints.AddForbiddenZone(aoe.Shape.Distance(aoe.Origin, default), aoe.Activation);
+        }
+    }
+}
+
+sealed class ThinIce(BossModule module) : Components.ThinIce(module, 10f, true);
 
 sealed class SculptureAdds(BossModule module) : Components.AddsMulti(module, [(uint)OID.LissomSculpture, (uint)OID.ChiseledSculpture, (uint)OID.BeastlySculpture], 1);
 
@@ -550,17 +677,18 @@ sealed class E12EdensPromiseStates : StateMachineBuilder
             .ActivateOnEnter<Ferostorm>()
             .ActivateOnEnter<Obliteration>()
             .ActivateOnEnter<EarthShaker>()
+            .ActivateOnEnter<EarthShakerAOE>()
             .ActivateOnEnter<ClassicalSculptureStack>()
             .ActivateOnEnter<RapturousReachCone>()
             .ActivateOnEnter<RapturousReachKnockback>()
             .ActivateOnEnter<LaserEyeKnockback>()
+            .ActivateOnEnter<KnockbackRaidwides>()
             .ActivateOnEnter<ParadiseLost>()
             .ActivateOnEnter<EarthenFury>()
-            .ActivateOnEnter<ExplosionSmall>()
-            .ActivateOnEnter<ExplosionLarge>()
+            .ActivateOnEnter<Explosions>()
             .ActivateOnEnter<UnderTheWeight>()
             .ActivateOnEnter<DiamondDust>()
-            .ActivateOnEnter<IceFloor>()
+            .ActivateOnEnter<ThinIce>()
             .ActivateOnEnter<FrigidStone>()
             .ActivateOnEnter<FrigidStone2>()
             .ActivateOnEnter<IceFloe>()

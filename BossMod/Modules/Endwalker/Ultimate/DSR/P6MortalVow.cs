@@ -3,6 +3,7 @@
 sealed class P6MortalVow : Components.UniformStackSpread
 {
     public int Progress; // 0 before application, N before Nth pass
+    public bool HasVow => _vow != null;
     private readonly DSRConfig _config = Service.Config.Get<DSRConfig>();
     private Actor? _vow;
     private Actor? _target;
@@ -23,8 +24,27 @@ sealed class P6MortalVow : Components.UniformStackSpread
         }
 
         _target = DetermineNextPassTarget();
-        var forbidden = _target != null ? Raid.WithSlot(true, true, true).Exclude(_target).Mask() : Raid.WithSlot(true, true, true).WhereSlot(i => _atonementExpiration[i] < _vowExpiration).Mask();
+        var forbidden = _target != null ? Raid.WithSlot(true, true, true).Exclude(_target).Mask() : Raid.WithSlot(true, true, true).WhereSlot(i => _atonementExpiration[i] >= _vowExpiration).Mask();
         AddStack(_vow, _vowExpiration, forbidden);
+    }
+
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (!IsStackTarget(actor) && PassUnassigned(slot))
+        {
+            hints.Add("Take the vow only if it's your turn!", false);
+            return;
+        }
+
+        base.AddHints(slot, actor, hints);
+    }
+
+    public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
+    {
+        if (!PassUnassigned(slot))
+        {
+            base.AddAIHints(slot, actor, assignment, hints);
+        }
     }
 
     public override void AddMovementHints(int slot, Actor actor, MovementHints movementHints)
@@ -95,6 +115,8 @@ sealed class P6MortalVow : Components.UniformStackSpread
             _target = null;
         }
     }
+
+    private bool PassUnassigned(int slot) => _target == null && Stacks.Count != 0 && !Stacks.Ref(0).ForbiddenPlayers[slot];
 
     private Actor? DetermineNextPassTarget()
     {

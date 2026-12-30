@@ -135,7 +135,9 @@ public enum TetherID : uint
 }
 
 sealed class Raidwides(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.AbyssalNox, (uint)AID.BigBang, (uint)AID.BigCrunch, (uint)AID.RendTheRift]);
-sealed class NostalgiaHint(BossModule module) : Components.RaidwideCast(module, (uint)AID.Nostalgia, "Raidwide x7");
+sealed class Nostalgia(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.Nostalgia, (uint)AID.NostalgiaBury1, 0.8d, "Raidwide x7");
+sealed class NostalgiaRaidwides(BossModule module) : Components.RaidwideCasts(module, [(uint)AID.NostalgiaBury2, (uint)AID.NostalgiaBury3, (uint)AID.NostalgiaBury4,
+    (uint)AID.NostalgiaRoar1, (uint)AID.NostalgiaRoar2, (uint)AID.NostalgiaPrimalRoar]);
 sealed class AbyssalEchoes(BossModule module) : Components.SimpleAOEs(module, (uint)AID.AbyssalEchoes, 12f);
 sealed class BigBangCrunchPuddles(BossModule module) : Components.SimpleAOEGroups(module, [(uint)AID.BigBangAOE, (uint)AID.BigCrunchAOE], 5f);
 
@@ -189,6 +191,7 @@ sealed class SableThread(BossModule module) : Components.GenericWildCharge(modul
         if (spell.Action.ID == (uint)AID.SableThreadTarget)
         {
             Source = caster;
+            Activation = WorldState.FutureTime(5.7d);
             _hits = 0;
             var party = Raid.WithSlot(true, true, true);
             for (var i = 0; i < party.Length; ++i)
@@ -197,9 +200,13 @@ sealed class SableThread(BossModule module) : Components.GenericWildCharge(modul
                 PlayerRoles[slot] = p.InstanceID == spell.MainTargetID ? PlayerRole.Target : PlayerRole.Share;
             }
         }
-        else if (spell.Action.ID == WatchedAction && ++_hits >= 5)
+        else if (spell.Action.ID == WatchedAction)
         {
-            Source = null;
+            Activation = WorldState.FutureTime(1.5d);
+            if (++_hits >= 5)
+            {
+                Source = null;
+            }
         }
     }
 }
@@ -225,7 +232,7 @@ sealed class DarkMatter(BossModule module) : Components.GenericBaitAway(module, 
     {
         if (iconID == (uint)IconID.DarkMatter)
         {
-            CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape));
+            CurrentBaits.Add(new(Module.PrimaryActor, actor, _shape, WorldState.FutureTime(4.9d)));
             _remaining = 3;
         }
     }
@@ -238,6 +245,12 @@ sealed class DarkMatter(BossModule module) : Components.GenericBaitAway(module, 
             if (--_remaining <= 0)
             {
                 CurrentBaits.Clear();
+            }
+
+            var baits = CollectionsMarshal.AsSpan(CurrentBaits);
+            for (var i = 0; i < baits.Length; ++i)
+            {
+                baits[i].Activation = WorldState.FutureTime(1.5d);
             }
         }
     }
@@ -397,6 +410,11 @@ sealed class DarkBeckons(BossModule module) : Components.UniformStackSpread(modu
 
 sealed class DarkDivides(BossModule module) : Components.UniformStackSpread(module, default, 5f)
 {
+    public override void Update()
+    {
+        EnableHints = Spreads.Count == 0 || Spreads.Ref(0).Activation <= WorldState.FutureTime(4.8d);
+    }
+
     public override void OnStatusGain(Actor actor, ref ActorStatus status)
     {
         if (status.ID == (uint)SID.DivisiveDark)
@@ -459,6 +477,17 @@ sealed class MeteorImpactCharge(BossModule module) : Components.GenericAOEs(modu
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
+        BitMask tethered = default;
+        for (var i = 0; i < _playerStates.Length; ++i)
+        {
+            tethered[i] = _playerStates[i].TetherSource != null;
+        }
+
+        if (tethered.Any())
+        {
+            hints.AddPredictedDamage(tethered, _chargeDeadline.AddSeconds(1.7d));
+        }
+
         if (_playerStates[slot].TetherSource is not Actor source)
         {
             return;
@@ -922,7 +951,8 @@ sealed class T07ZeromusStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<Raidwides>()
-            .ActivateOnEnter<NostalgiaHint>()
+            .ActivateOnEnter<Nostalgia>()
+            .ActivateOnEnter<NostalgiaRaidwides>()
             .ActivateOnEnter<AbyssalEchoes>()
             .ActivateOnEnter<BigBangCrunchPuddles>()
             .ActivateOnEnter<AbyssalNoxDoom>()

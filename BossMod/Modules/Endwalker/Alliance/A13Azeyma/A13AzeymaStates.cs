@@ -18,6 +18,7 @@ public sealed class A13AzeymaStates : StateMachineBuilder
             .ActivateOnEnter<SolarFold>()
             .ActivateOnEnter<DancingFlame>()
             .ActivateOnEnter<WildfireWard>()
+            .ActivateOnEnter<IlluminatingGlimpse>()
             .ActivateOnEnter<Sunbeam>()
             .ActivateOnEnter<SublimeSunset>();
     }

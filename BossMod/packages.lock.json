@@ -16,9 +16,9 @@
       },
       "RebornMaterial": {
         "type": "Direct",
-        "requested": "[7.5.8.29, )",
-        "resolved": "7.5.8.29",
-        "contentHash": "44YSUlRZQaAXG3N9WQEUDYrVv3m6mPfXNvhvWHn/YRwROc/3P84kH+/iyXV1jfwyhQDX1hS2EE5YroGZxqy/+w=="
+        "requested": "[7.5.8.32, )",
+        "resolved": "7.5.8.32",
+        "contentHash": "BNxAzR2kCIveCq7khUvOys8lpOoMHXg0peEQCCzN4lKQtmohWFpbhjblm9yPiBofb9cog3ym1hsAp+s7+6mIXQ=="
       },
       "TerraFX.Interop.Windows": {
         "type": "Direct",

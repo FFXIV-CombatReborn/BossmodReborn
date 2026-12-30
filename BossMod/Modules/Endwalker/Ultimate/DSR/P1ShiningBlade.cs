@@ -54,9 +54,10 @@ sealed class P1ShiningBladeKnockback(BossModule module) : Components.SimpleKnock
 
 sealed class P1ShiningBladeFlares(BossModule module) : Components.GenericAOEs(module, (uint)AID.BrightFlare, "GTFO from explosion!")
 {
-    private readonly List<WDir> _flares = []; // [0] = initial boss offset from center, [2] = first charge offset, [5] = second charge offset, [7] = third charge offset, [10] = fourth charge offset == [0]
+    private readonly List<(WDir offset, DateTime activation)> _flares = []; // [0] = initial boss offset from center, [2] = first charge offset, [5] = second charge offset, [7] = third charge offset, [10] = fourth charge offset == [0]
 
     private static readonly AOEShapeCircle _shape = new(9);
+    private static readonly double[] _explosionDelays = [2.4d, 2.7d, 3d, 3.5d, 3.8d, 4.2d, 4.5d, 4.9d, 5.6d, 6d, 6.3d];
 
     public bool Done => NumCasts > 0 && _flares.Count == 0f;
 
@@ -80,7 +81,8 @@ sealed class P1ShiningBladeFlares(BossModule module) : Components.GenericAOEs(mo
 
         for (var i = 0; i < max; ++i)
         {
-            aoes[i] = new(_shape, (Arena.Center + _flares[i]).Quantized()); // TODO: activation
+            var (offset, activation) = _flares[i];
+            aoes[i] = new(_shape, (Arena.Center + offset).Quantized(), activation: activation);
         }
 
         return aoes.AsSpan(0, aoesLen);
@@ -100,7 +102,7 @@ sealed class P1ShiningBladeFlares(BossModule module) : Components.GenericAOEs(mo
             ReportError("Unexpected boss position");
         }
 
-        _flares.Add(bossOffset);
+        _flares.Add((bossOffset, WorldState.FutureTime(10.6d)));
     }
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
@@ -111,7 +113,7 @@ sealed class P1ShiningBladeFlares(BossModule module) : Components.GenericAOEs(mo
             var startOffset = caster.Position - Arena.Center;
             var endOffset = spell.TargetXZ - Arena.Center;
             _flares.Clear();
-            _flares.Add(startOffset);
+            AddFlare(startOffset);
             AddShortFlares(startOffset, endOffset);
             AddLongFlares(endOffset, -endOffset);
             AddShortFlares(-endOffset, -startOffset);
@@ -121,17 +123,19 @@ sealed class P1ShiningBladeFlares(BossModule module) : Components.GenericAOEs(mo
 
     private void AddShortFlares(WDir startOffset, WDir endOffset)
     {
-        _flares.Add((startOffset + endOffset) * 0.5f);
-        _flares.Add(endOffset);
+        AddFlare((startOffset + endOffset) * 0.5f);
+        AddFlare(endOffset);
     }
 
     private void AddLongFlares(WDir startOffset, WDir endOffset)
     {
         const float frac = 7.5f / 22f;
-        _flares.Add(startOffset * frac);
-        _flares.Add(endOffset * frac);
-        _flares.Add(endOffset);
+        AddFlare(startOffset * frac);
+        AddFlare(endOffset * frac);
+        AddFlare(endOffset);
     }
+
+    private void AddFlare(WDir offset) => _flares.Add((offset, WorldState.FutureTime(_explosionDelays[_flares.Count])));
 
     public override void OnCastFinished(Actor caster, ActorCastInfo spell)
     {
