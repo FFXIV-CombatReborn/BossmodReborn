@@ -202,13 +202,21 @@ sealed class P2BrightHunger1(BossModule module) : Components.GenericTowers(modul
 }
 
 // note: we can start showing aoes ~3s earlier if we check spawns, but it's not really needed
-sealed class P2HolyLightBurst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HolyLightBurst, 11f, 3)
+sealed class P2HolyLightBurst(BossModule module) : Components.SimpleAOEs(module, (uint)AID.HolyLightBurst, 11f, 3, 2.4d)
 {
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // there are dedicated components for hints
 }
 
 sealed class P2PowerfulLight(BossModule module) : Components.UniformStackSpread(module, 5f, default, 4, 4)
 {
+    public override void AddHints(int slot, Actor actor, TextHints hints)
+    {
+        if (Module.FindComponent<P2LuminousHammer>()?.IsBaitTarget(actor) != true)
+        {
+            base.AddHints(slot, actor, hints);
+        }
+    }
+
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         FRUPredictedDamage.AddStackSpread(hints, Module, this);
@@ -325,13 +333,18 @@ sealed class P2LightRampantBanish(BossModule module) : P2Banish(module)
 
     public override void AddHints(int slot, Actor actor, TextHints hints)
     {
-        base.AddHints(slot, actor, hints);
+        var soaking = _tower?.Towers.Count > 0 && !_tower.Towers[0].ForbiddenSoakers[slot];
+        if (!soaking)
+        {
+            base.AddHints(slot, actor, hints);
+        }
+
         if (!_config.UseNAUR)
         {
             return;
         }
 
-        if (_tower?.Towers.Count > 0 && !_tower.Towers[0].ForbiddenSoakers[slot])
+        if (soaking)
         {
             hints.Add("NAUR: 2 light stacks, soak the center tower", false);
         }

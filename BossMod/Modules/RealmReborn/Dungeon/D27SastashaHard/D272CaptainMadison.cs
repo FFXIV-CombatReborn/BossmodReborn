@@ -42,7 +42,8 @@ class Rive(BossModule module) : Components.SimpleAOEs(module, (uint)AID.Rive, ne
 
 class Water(BossModule module) : Components.SingleTargetInstant(module, (uint)AID.Water, 1f);
 
-class CaptainMadisonAdds(BossModule module) : Components.AddsMulti(module, [(uint)OID.CaptainsGuard, (uint)OID.CaptainsBoy, (uint)OID.CaptainsLeech, (uint)OID.CaptainsSlave]);
+class CaptainMadisonAdds(BossModule module) : Components.AddsMulti(module, [(uint)OID.CaptainsGuard, (uint)OID.CaptainsBoy, (uint)OID.CaptainsLeech], 1);
+sealed class CaptainsSlaves(BossModule module) : Components.Adds(module, (uint)OID.CaptainsSlave, 2);
 
 class D272CaptainMadisonStates : StateMachineBuilder
 {
@@ -50,13 +51,20 @@ class D272CaptainMadisonStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<CaptainMadisonAdds>()
+            .ActivateOnEnter<CaptainsSlaves>()
             .ActivateOnEnter<Hornswaggle>()
             .ActivateOnEnter<Keelhaul>()
             .ActivateOnEnter<Rive>()
             .ActivateOnEnter<Water>()
-            .ActivateOnEnter<Bloodstain>();
+            .ActivateOnEnter<Bloodstain>()
+            .Raw.Update = () => module.PrimaryActor.IsDeadOrDestroyed && AllDeadOrDestroyed(D272CaptainMadison.Adds);
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, Contributors = "Zaventh", GroupID = 28, NameID = 3015)]
-public class D272CaptainMadison(WorldState ws, Actor primary) : BossModule(ws, primary, new(-103f, 136f), new ArenaBoundsRect(18f, 20f));
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, GroupType = BossModuleInfo.GroupType.CFC, Contributors = "Zaventh, The Combat Reborn Team (LTS)", GroupID = 28, NameID = 3015)]
+public class D272CaptainMadison(WorldState ws, Actor primary) : BossModule(ws, primary, arena.Center, arena)
+{
+    public static readonly uint[] Adds = [(uint)OID.CaptainsGuard, (uint)OID.CaptainsBoy, (uint)OID.CaptainsLeech, (uint)OID.CaptainsSlave];
+    private static readonly WPos[] vertices = [new(-121.0f, 115.0f), new(-86.5f, 115.0f), new(-86.5f, 153.5f), new(-116.0f, 153.5f), new(-121.0f, 148.5f)];
+    private static readonly ArenaBoundsCustom arena = new([new PolygonCustom(vertices)], AdjustForHitboxOutwards: true);
+}

@@ -285,7 +285,14 @@ sealed class P4CrystallizeTimeMaelstrom(BossModule module) : Components.GenericA
         }
 
         var max = count > 2 ? 2 : count;
-        return CollectionsMarshal.AsSpan(AOEs)[..max];
+        var aoes = CollectionsMarshal.AsSpan(AOEs)[..max];
+        var deadline = WorldState.FutureTime(4.5d);
+        for (var i = 0; i < max; ++i)
+        {
+            ref var aoe = ref aoes[i];
+            aoe.Risky = aoe.Activation <= deadline;
+        }
+        return aoes;
     }
 
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints) { } // handled by other components

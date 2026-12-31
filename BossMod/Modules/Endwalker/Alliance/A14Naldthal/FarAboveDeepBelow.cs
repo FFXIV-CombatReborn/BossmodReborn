@@ -3,6 +3,7 @@
 sealed class FarFlungFire(BossModule module) : Components.GenericWildCharge(module, 3f, fixedLength: 40f)
 {
     private bool _real;
+    private Actor? _caster;
     private ulong _targetID;
 
     public override void OnCastStarted(Actor caster, ActorCastInfo spell)
@@ -10,6 +11,7 @@ sealed class FarFlungFire(BossModule module) : Components.GenericWildCharge(modu
         if (spell.Action.ID is (uint)AID.FarAboveDeepBelowNald or (uint)AID.HearthAboveFlightBelowNald or (uint)AID.HearthAboveFlightBelowThalNald)
         {
             _real = true;
+            Activation = Module.CastFinishAt(spell, spell.Action.ID == (uint)AID.HearthAboveFlightBelowThalNald ? 1.1d : 0.8d);
             InitIfReal();
         }
     }
@@ -19,13 +21,15 @@ sealed class FarFlungFire(BossModule module) : Components.GenericWildCharge(modu
         switch (spell.Action.ID)
         {
             case (uint)AID.FarFlungFireVisual:
-                Source = caster;
+                _caster = caster;
                 _targetID = spell.MainTargetID;
                 InitIfReal();
                 break;
             case (uint)AID.FarFlungFireAOE:
                 ++NumCasts;
                 _real = false;
+                _caster = null;
+                _targetID = default;
                 Source = null;
                 break;
         }
@@ -35,6 +39,7 @@ sealed class FarFlungFire(BossModule module) : Components.GenericWildCharge(modu
     {
         if (_real && _targetID != 0)
         {
+            Source = _caster;
             var party = Raid.WithSlot(true, false, true);
             var len = party.Length;
             for (var i = 0; i < len; ++i)

@@ -58,7 +58,35 @@ class MarkOfDeath(BossModule module) : Components.SingleTargetInstant(module, (u
 
 // Cast is vulnerable to stun, but not interrupt
 class TailScrew(BossModule module) : Components.CastInterruptHint(module, (uint)AID.TailScrew, false, true);
+sealed class TailScrewDamage(BossModule module) : Components.SingleTargetCast(module, (uint)AID.TailScrew, "Tail Screw: cleanse Slime from the target!");
 class AquaBall(BossModule module) : Components.CleansableDebuff(module, (uint)SID.Slime, "Slime", "slimed");
+
+sealed class AquaBallSpread(BossModule module) : Components.UniformStackSpread(module, default, 5f)
+{
+    public override void Update()
+    {
+        if (Spreads.Count != 0 && Spreads.Ref(0).Activation.AddSeconds(1d) < WorldState.CurrentTime)
+        {
+            Spreads.Clear();
+        }
+
+        base.Update();
+    }
+
+    public override void OnEventCast(Actor caster, ActorCastEvent spell)
+    {
+        switch (spell.Action.ID)
+        {
+            case (uint)AID.Expire:
+                Spreads.Clear();
+                AddSpreads(Raid.WithoutSlot(false, true), WorldState.FutureTime(1.8d));
+                break;
+            case (uint)AID.AquaBall:
+                Spreads.Clear();
+                break;
+        }
+    }
+}
 
 class D271KarlabosStates : StateMachineBuilder
 {
@@ -66,10 +94,12 @@ class D271KarlabosStates : StateMachineBuilder
     {
         TrivialPhase()
             .ActivateOnEnter<AquaBall>()
+            .ActivateOnEnter<AquaBallSpread>()
             .ActivateOnEnter<TailScrew>()
+            .ActivateOnEnter<TailScrewDamage>()
             .ActivateOnEnter<MarkOfDeath>();
     }
 }
 
-[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Zaventh", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 28, NameID = 3014)]
-public class D271Karlabos(WorldState ws, Actor primary) : BossModule(ws, primary, new(166f, -85f), new ArenaBoundsCircle(21f));
+[ModuleInfo(BossModuleInfo.Maturity.Contributed, Contributors = "Zaventh, The Combat Reborn Team (LTS)", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 28, NameID = 3014)]
+public class D271Karlabos(WorldState ws, Actor primary) : BossModule(ws, primary, new(166.5f, -85.25f), new ArenaBoundsCircle(21.5f));

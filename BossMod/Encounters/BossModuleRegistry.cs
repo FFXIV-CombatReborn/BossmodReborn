@@ -62,6 +62,12 @@ public static class BossModuleRegistry
     public static readonly ImmutableArray<Info> OrderedModules;
     private static readonly FrozenDictionary<Type, Info> _modulesByType; // [module-type] = module info
     private static readonly FrozenDictionary<string, Info> _modulesByName; // [module-type-full-name] = module info
+    private static readonly (string Former, string Current)[] _formerNames =
+    [
+        (Autorotation.PlanMigration.FormerDSRKnights, "BossMod.Endwalker.Ultimate.DSR.DSR"),
+        (Autorotation.PlanMigration.FormerDSRThordan, "BossMod.Endwalker.Ultimate.DSR.DSR"),
+        ("BossMod.Dawntrail.Savage.M12S2Lindwurm.M12S2TheLindwurm", "BossMod.Dawntrail.Savage.M12SLindwurm.M12S2TheLindwurm")
+    ];
 
     static BossModuleRegistry()
     {
@@ -81,6 +87,13 @@ public static class BossModuleRegistry
                 Service.Log($"[ModuleRegistry] Two boss modules have same primary actor OID: {type.FullName} and {byOID[info.PrimaryActorOID].ModuleType.FullName}");
             }
         });
+        foreach (var (former, current) in _formerNames)
+        {
+            if (byName.TryGetValue(current, out var info))
+            {
+                byName[former] = info;
+            }
+        }
         RegisteredModules = byOID.ToFrozenDictionary();
         OrderedModules = [.. byOID.Values];
         _modulesByType = byType.ToFrozenDictionary();

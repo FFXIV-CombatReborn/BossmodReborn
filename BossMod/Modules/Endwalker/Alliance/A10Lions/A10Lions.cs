@@ -1,6 +1,6 @@
 ﻿namespace BossMod.Endwalker.Alliance.A10Lions;
 
-class DoubleImmolation(BossModule module) : Components.RaidwideCast(module, (uint)AID.DoubleImmolation);
+class DoubleImmolation(BossModule module) : Components.RaidwideCastDelay(module, (uint)AID.DoubleImmolation, (uint)AID.DoubleImmolationAOE, 0.3d);
 
 class A10LionsStates : StateMachineBuilder
 {

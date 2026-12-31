@@ -59,6 +59,14 @@ sealed class RhalgrBeaconKnockback(BossModule module) : Components.GenericKnockb
         }
     }
 
+    public override void OnCastFinished(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == WatchedAction)
+        {
+            _kb = [];
+        }
+    }
+
     public override void AddAIHints(int slot, Actor actor, PartyRolesConfig.Assignment assignment, AIHints hints)
     {
         if (_kb.Length == 0)
@@ -71,7 +79,7 @@ sealed class RhalgrBeaconKnockback(BossModule module) : Components.GenericKnockb
         var z = kb.Origin.Z;
         var forbidden = DetermineForbiddenZones(kb.Origin, shock, count, z);
 
-        hints.AddForbiddenZone(new SDIntersection(forbidden), DateTime.MaxValue);
+        hints.AddForbiddenZone(new SDIntersection(forbidden), kb.Activation);
     }
 
     private static ShapeDistance[] DetermineForbiddenZones(WPos sourcePos, List<Actor> shock, int count, float z)

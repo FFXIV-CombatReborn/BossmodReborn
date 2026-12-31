@@ -31,6 +31,7 @@ internal sealed class ConfigTypeMetadata
         Key = key?.Key ?? type.FullName ?? type.Name;
         Version = Math.Max(1, key?.Version ?? 1);
         Retired = key?.Retired ?? [];
+        Former = key?.Former ?? [];
         Fields = fields;
 
         var len = fields.Length;
@@ -77,6 +78,7 @@ internal sealed class ConfigTypeMetadata
     public string Key;
     public int Version;
     public string[] Retired;
+    public string[] Former;
     public ConfigFieldMetadata[] Fields;
     public ConfigFieldMetadata[] SerializableFields;
     public ConfigFieldMetadata[] DisplayFields;

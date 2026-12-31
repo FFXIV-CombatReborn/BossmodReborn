@@ -27,6 +27,7 @@ public sealed class ConfigRoot
     private readonly Lock _lock = new();
     private readonly Dictionary<ConfigNode, ConfigNodeState> _byNode = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<string, ConfigNodeState> _byKey = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ConfigNodeState> _byFormerKey = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ConfigNodeState> _byTypeName = new(StringComparer.Ordinal);
     private readonly List<ConfigNodeState> _states = [];
     private readonly SortedDictionary<string, string> _unknownNodes = new(StringComparer.Ordinal);
@@ -67,6 +68,13 @@ public sealed class ConfigRoot
         GeneratedRegistries.RegisterConfigNodes((type, node) => defaults[type] = node);
         GeneratedRegistries.RegisterConfigNodes((type, node) => RegisterNode(type, node, defaults[type]));
         _states.Sort(static (a, b) => string.CompareOrdinal(a.Key, b.Key));
+        foreach (var former in _byFormerKey.Keys)
+        {
+            if (_byKey.ContainsKey(former))
+            {
+                throw new InvalidOperationException($"Config node '{_byFormerKey[former].Key}' lists '{former}' as a former key, but it is still in use");
+            }
+        }
     }
 
     private void RegisterNode(Type type, ConfigNode node, ConfigNode defaults)
@@ -80,6 +88,11 @@ public sealed class ConfigRoot
         if (state.Version - 1 != ConfigMigrations.Count(state.Key))
         {
             throw new InvalidOperationException($"Config node '{state.Key}' is version {state.Version} but has {ConfigMigrations.Count(state.Key)} migration steps");
+        }
+
+        foreach (var former in state.Meta.Former)
+        {
+            _byFormerKey.Add(former, state);
         }
 
         _states.Add(state);
@@ -255,6 +268,17 @@ public sealed class ConfigRoot
                 case "Nodes" when prop.Value.ValueKind == JsonValueKind.Object:
                     foreach (var jnode in prop.Value.EnumerateObject())
                     {
+                        if (_byFormerKey.TryGetValue(jnode.Name, out var state) && !LoadNode(state, jnode.Value))
+                        {
+                            (failed ??= []).Add(jnode.Name);
+                        }
+                    }
+                    foreach (var jnode in prop.Value.EnumerateObject())
+                    {
+                        if (_byFormerKey.ContainsKey(jnode.Name))
+                        {
+                            continue;
+                        }
                         if (!_byKey.TryGetValue(jnode.Name, out var state))
                         {
                             _unknownNodes[jnode.Name] = ConfigValues.Compact(jnode.Value);
@@ -712,7 +736,7 @@ public sealed class ConfigRoot
         var name = path[(dot + 1)..];
         foreach (var state in _states)
         {
-            if (!state.Key.Equals(nodeKey, StringComparison.OrdinalIgnoreCase))
+            if (!state.HasKey(nodeKey))
             {
                 continue;
             }
@@ -1076,7 +1100,7 @@ public sealed class ConfigRoot
         foreach (var state in _states)
         {
             var name = state.Node.GetType().Name;
-            if (name.Equals(args[0], StringComparison.OrdinalIgnoreCase) || state.Key.Equals(args[0], StringComparison.OrdinalIgnoreCase))
+            if (name.Equals(args[0], StringComparison.OrdinalIgnoreCase) || state.HasKey(args[0]))
             {
                 selected = state;
                 break;

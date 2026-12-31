@@ -20,6 +20,7 @@ sealed class P2HallowedRay(BossModule module) : Components.GenericWildCharge(mod
             }
 
             hints.AddForbiddenZone(new SDInvertedRect(Source.Position, Angle.FromDirection(averageDir), 20f, -6f, 2f), Activation);
+            FRUPredictedDamage.AddParty(hints, Module, Activation);
         }
         else
         {

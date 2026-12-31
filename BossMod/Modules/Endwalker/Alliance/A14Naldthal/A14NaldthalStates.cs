@@ -19,7 +19,9 @@ public sealed class A14NaldthalStates : StateMachineBuilder
             .ActivateOnEnter<FortuneFluxOrder>()
             .ActivateOnEnter<FortuneFluxAOE>()
             .ActivateOnEnter<FortuneFluxKnockback>()
+            .ActivateOnEnter<FortuneFluxRaidwide>()
             .ActivateOnEnter<TippedScales>()
+            .ActivateOnEnter<TippedScalesRaidwide>()
             .ActivateOnEnter<Twingaze>()
             .ActivateOnEnter<MagmaticSpell>()
             .ActivateOnEnter<SoulVessel>();

@@ -8,6 +8,7 @@ sealed class SolarFlair(BossModule module) : Components.GenericAOEs(module)
 {
     private readonly List<WPos> _sunstorms = [with(6)];
     private BitMask _adjusted;
+    private DateTime _activation;
 
     private const float _kickDistance = 18f;
     private static readonly AOEShapeCircle _shape = new(15f);
@@ -29,7 +30,7 @@ sealed class SolarFlair(BossModule module) : Components.GenericAOEs(module)
         var aoes = _aoesBuffer;
         for (var i = 0; i < count; ++i)
         {
-            aoes[i] = new(_shape, _sunstorms[i].Quantized());
+            aoes[i] = new(_shape, _sunstorms[i].Quantized(), default, _activation);
         }
         return aoes.AsSpan(0, aoesLen);
     }
@@ -39,6 +40,15 @@ sealed class SolarFlair(BossModule module) : Components.GenericAOEs(module)
         if (actor.OID == (uint)OID.Sunstorm)
         {
             _sunstorms.Add(actor.Position);
+            _activation = WorldState.FutureTime(6.7d);
+        }
+    }
+
+    public override void OnCastStarted(Actor caster, ActorCastInfo spell)
+    {
+        if (spell.Action.ID == (uint)AID.SunShine)
+        {
+            _activation = Module.CastFinishAt(spell, 13.5d);
         }
     }
 
