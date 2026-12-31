@@ -286,7 +286,8 @@ internal static class ConfigMigrations
 
     private static readonly Dictionary<string, Step[]> _steps = new()
     {
-        ["ai"] = [AI.AIPresetMigration.Run]
+        ["ai"] = [AI.AIPresetMigration.Run],
+        ["encounter.m12slindwurm"] = [Dawntrail.Savage.M12SLindwurm.M12SLindwurmConfigMigration.Run]
     };
 
     public static JsonNode Run(string key, int fromVersion, JsonNode node)

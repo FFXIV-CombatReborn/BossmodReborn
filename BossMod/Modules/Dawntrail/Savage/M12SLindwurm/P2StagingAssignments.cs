@@ -1,5 +1,5 @@
 #pragma warning disable IDE0028
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 public enum CloneShape
 {
@@ -25,7 +25,7 @@ abstract class StagingAssignment<TRole>(
     public bool PlayersAssigned { get; private set; }
     public bool WurmsAssigned { get; private set; }
 
-    private readonly M12S2LindwurmConfig _positions = Service.Config.Get<M12S2LindwurmConfig>();
+    private readonly M12SLindwurmConfig _positions = Service.Config.Get<M12SLindwurmConfig>();
     private bool _wurmsOrganized;
     public bool WatchSpawns = true;
 
@@ -120,7 +120,7 @@ abstract class StagingAssignment<TRole>(
             }
         }
 
-        if ((OID)source.OID is OID.Lindschrat or OID.Boss)
+        if ((OID)source.OID is OID.Lindschrat or OID.BossP2)
         {
             var slot = Raid.FindSlot(targetID);
             if (slot >= 0)

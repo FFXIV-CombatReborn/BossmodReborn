@@ -1,9 +1,9 @@
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
-using static M12S2LindwurmConfig;
+using static M12SLindwurmConfig;
 using static PartyRolesConfig;
 
-sealed partial class WTFDIGPositions
+sealed partial class P2WTFDIGPositions
 {
     private sealed record Plan(int[] Group, WDir[] Stack, WDir[] Wait, WDir[] Defamation);
 
@@ -26,10 +26,10 @@ sealed partial class WTFDIGPositions
     private static readonly WDir[] _platformCorners = [new(-9.1f, -4.9f), new(9.1f, 4.9f), new(-18.9f, -4.9f), new(18.9f, 4.9f), new(-9.1f, 4.9f), new(9.1f, -4.9f), new(-18.9f, 4.9f), new(18.9f, -4.9f)];
     private static readonly WDir[] _platformDodges = [new(7.5f, 0f), new(-7.5f, 0f), new(14f, -6.5f), new(-14f, -6.5f), new(14f, 6.5f), new(-14f, 6.5f)];
 
-    private bool CaroFamily => _config.WTFDIGIdyllic is IdyllicStrategy.Caro or IdyllicStrategy.CaroUptime;
-    private bool Emergency => _config.WTFDIGIdyllic == IdyllicStrategy.EmergencyMeeting;
+    private bool CaroFamily => _config.Idyllic is IdyllicStrategy.Caro or IdyllicStrategy.CaroUptime;
+    private bool Emergency => _config.Idyllic == IdyllicStrategy.EmergencyMeeting;
 
-    private Plan CurrentPlan => _config.WTFDIGIdyllic switch
+    private Plan CurrentPlan => _config.Idyllic switch
     {
         IdyllicStrategy.DNUptime => _dnUptime,
         IdyllicStrategy.Cozy => _cozy,
@@ -112,7 +112,7 @@ sealed partial class WTFDIGPositions
         return best;
     }
 
-    private int TowerFor(Assignment assignment)
+    private int TowerFor(int slot, Assignment assignment)
     {
         var corner = _platformCorners[(int)assignment];
         var own = TowerAt(corner);
@@ -121,25 +121,11 @@ sealed partial class WTFDIGPositions
         {
             return own;
         }
-        var partner = (Assignment)((int)assignment ^ 4);
-        return IsBlocked(assignment, own) || IsBlocked(partner, other) ? other : own;
+        var light = _lightVuln[slot];
+        return light && IsLightTower(own) || !light && _lightVuln.Any() && IsLightTower(other) ? other : own;
     }
 
-    private bool IsBlocked(Assignment assignment, int tower)
-    {
-        if (_towers[tower].Element is not (Element.Wind or Element.Dark))
-        {
-            return false;
-        }
-        for (var i = 0; i < PartyState.MaxPartySize; ++i)
-        {
-            if (AssignmentOf(i) == assignment)
-            {
-                return _lightVuln[i];
-            }
-        }
-        return false;
-    }
+    private bool IsLightTower(int tower) => _towers[tower].Element is Element.Wind or Element.Dark;
 
     private string ResolveIdyllic(int slot, Actor actor, Assignment assignment, IdyllicDreamArena arena)
     {
@@ -258,7 +244,7 @@ sealed partial class WTFDIGPositions
     private string ResolveTowers(int slot, Assignment assignment, IdyllicDreamElementalMeteor meteors)
     {
         var resolving = meteors.DrawIcons;
-        var tower = resolving && meteors.GetAssignedTower(slot) is >= 0 and var assigned && assigned < _towers.Count ? assigned : TowerFor(assignment);
+        var tower = resolving && meteors.GetAssignedTower(slot) is >= 0 and var assigned && assigned < _towers.Count ? assigned : TowerFor(slot, assignment);
         if (tower < 0)
         {
             AddSpot(_platformCorners[(int)assignment]);

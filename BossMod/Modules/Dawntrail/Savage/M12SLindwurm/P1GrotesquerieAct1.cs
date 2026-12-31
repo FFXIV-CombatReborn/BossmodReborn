@@ -162,7 +162,7 @@ sealed class Act1StackSpread(BossModule module) : Components.UniformStackSpread(
     }
 }
 
-sealed class DirectedGrotesquerie(BossModule module) : Components.GenericBaitAway(module, (uint)AID.HemorrhagicProjection, centerAtTarget: true)
+sealed class DirectedGrotesquerie(BossModule module) : Components.GenericBaitAway(module, (uint)AID.HemorrhagicProjectionP1, centerAtTarget: true)
 {
     private const uint Front = 0x40Cu;
     private const uint Left = 0x40Fu;

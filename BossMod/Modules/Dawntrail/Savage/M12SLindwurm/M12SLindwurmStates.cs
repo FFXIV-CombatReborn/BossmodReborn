@@ -5,7 +5,7 @@ sealed class M12SLindwurmStates : StateMachineBuilder
     public M12SLindwurmStates(BossModule module) : base(module)
     {
         DeathPhase(default, SinglePhase)
-            .ActivateOnEnter<WTFDIGPositions>()
+            .ActivateOnEnter<P1WTFDIGPositions>()
             .Raw.Update = () => Module.PrimaryActor.IsDeadOrDestroyed || Module.PrimaryActor.HPMP.CurHP <= 1u && Module.PrimaryActor.CastInfo == null;
     }
 

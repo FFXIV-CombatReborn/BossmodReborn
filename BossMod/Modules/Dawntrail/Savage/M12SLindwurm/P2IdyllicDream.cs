@@ -1,9 +1,9 @@
 #pragma warning disable IDE0028
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 sealed class IdyllicDreamStaging(BossModule module) : StagingAssignment<Replication3Role>(module, playerGroupSize: 4, cloneGroupSize: 2, hasBossTether: false)
 {
-    private static readonly M12S2LindwurmConfig _config = Service.Config.Get<M12S2LindwurmConfig>();
+    private static readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
 
     public bool WurmsFinished;
 
@@ -55,7 +55,7 @@ sealed class IdyllicDreamStaging(BossModule module) : StagingAssignment<Replicat
 
     public override void Update()
     {
-        if (!WurmsOrganized || WurmsAssigned || !_config.UseWTFDIG || _config.WTFDIGIdyllic != M12S2LindwurmConfig.IdyllicStrategy.EmergencyMeeting)
+        if (!WurmsOrganized || WurmsAssigned || !_config.UseWTFDIG || _config.Idyllic != M12SLindwurmConfig.IdyllicStrategy.EmergencyMeeting)
         {
             return;
         }

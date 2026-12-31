@@ -2,7 +2,7 @@ namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 using static PartyRolesConfig;
 
-sealed class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
+sealed class P1WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
 {
     private readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
     private readonly List<WPos> _bursts = [with(6)];
@@ -149,7 +149,7 @@ sealed class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
 
     private string ResolveSlayer(Assignment assignment, MortalSlayer slayer)
     {
-        var conga = _config.WTFDIGMortalSlayer == M12SLindwurmConfig.WTFDIGMortal.Toxic;
+        var conga = _config.Mortal == M12SLindwurmConfig.WTFDIGMortal.Toxic;
         var pair = slayer.CurrentPair * 2;
         var count = slayer.Orbs.Count;
         for (var i = 0; i < count; ++i)

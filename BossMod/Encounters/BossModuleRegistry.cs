@@ -65,7 +65,8 @@ public static class BossModuleRegistry
     private static readonly (string Former, string Current)[] _formerNames =
     [
         (Autorotation.PlanMigration.FormerDSRKnights, "BossMod.Endwalker.Ultimate.DSR.DSR"),
-        (Autorotation.PlanMigration.FormerDSRThordan, "BossMod.Endwalker.Ultimate.DSR.DSR")
+        (Autorotation.PlanMigration.FormerDSRThordan, "BossMod.Endwalker.Ultimate.DSR.DSR"),
+        ("BossMod.Dawntrail.Savage.M12S2Lindwurm.M12S2TheLindwurm", "BossMod.Dawntrail.Savage.M12SLindwurm.M12S2TheLindwurm")
     ];
 
     static BossModuleRegistry()

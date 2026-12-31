@@ -1,4 +1,4 @@
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 sealed class SnakingKick(BossModule module) : Components.SimpleAOEs(module, (uint)AID.SnakingKick, new AOEShapeCone(40, 90.Degrees()));
 
@@ -739,8 +739,8 @@ sealed class Replication1Guidance : BossComponent
     readonly Replication1SecondBait _bait;
     readonly PartyRolesConfig _prc = Service.Config.Get<PartyRolesConfig>();
     readonly PartyRolesConfig.Assignment[] _assignments;
-    readonly M12S2LindwurmConfig _config = Service.Config.Get<M12S2LindwurmConfig>();
-    readonly M12S2LindwurmConfig.Replication1Effective _rep1;
+    readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
+    M12SLindwurmConfig.Replication1Effective Rep1 => _config.GetReplication1();
 
     // Cached on first non-null hit so we don't pay FindComponent's type-lookup every frame. The two components are
     // activated AFTER this one, so the lookup has to be lazy rather than done in the constructor.
@@ -788,7 +788,6 @@ sealed class Replication1Guidance : BossComponent
     {
         _bait = module.FindComponent<Replication1SecondBait>()!;
         _assignments = _prc.AssignmentsPerSlot(Module.WorldState.Party);
-        _rep1 = Service.Config.Get<M12S2LindwurmConfig>().GetReplication1();
     }
 
     // ------------------------------------------------------------
@@ -816,13 +815,13 @@ sealed class Replication1Guidance : BossComponent
 
     WPos InitialPosition(PartyRolesConfig.Assignment a)
     {
-        if (_rep1.IsStatic)
+        if (Rep1.IsStatic)
         {
             return StaticInitialPosition(a);
         }
-        else if ((_rep1.IsCaro || _rep1.IsBananaCodex) && a < PartyRolesConfig.Assignment.Unassigned)
+        else if ((Rep1.IsCaro || Rep1.IsBananaCodex) && a < PartyRolesConfig.Assignment.Unassigned)
         {
-            return Center + (_rep1.IsCaro ? CaroInitial : BananaInitial)[(int)a];
+            return Center + (Rep1.IsCaro ? CaroInitial : BananaInitial)[(int)a];
         }
         else
         {
@@ -837,7 +836,7 @@ sealed class Replication1Guidance : BossComponent
     public bool TakesFire(Actor actor) => BaitType(actor) == Replication1SecondBait.Assignment.Fire;
 
     public WPos? Position(int slot, Actor actor, PartyRolesConfig.Assignment assignment)
-        => !DebuffsAssigned() ? InitialPosition(assignment) : _assignments.Length == 8 ? FinalPosition(slot, actor) : null;
+        => !DebuffsAssigned() ? InitialPosition(assignment) : FinalPosition(slot, actor, assignment);
 
     WPos CloneRelativeOrDNInitialPosition(PartyRolesConfig.Assignment a)
     {
@@ -1057,7 +1056,7 @@ sealed class Replication1Guidance : BossComponent
     // FINAL POSITION
     // ------------------------------------------------------------
 
-    WPos? FinalPosition(int slot, Actor actor)
+    WPos? FinalPosition(int slot, Actor actor, PartyRolesConfig.Assignment assignment)
     {
         if (!TryGetFormation(out var nearFire, out var farFire,
                              out var nearDark, out var farDark))
@@ -1065,14 +1064,13 @@ sealed class Replication1Guidance : BossComponent
             return null;
         }
 
-        return _rep1.IsStatic ? StaticFinalPosition(slot, actor, farDark, nearDark)
-            : _rep1.IsCaro || _rep1.IsBananaCodex ? CaroOrBananaFinalPosition(slot, actor, nearFire, farFire, nearDark, farDark)
-                              : CloneRelativeOrDNFinalPosition(slot, actor, nearFire, farFire, nearDark, farDark);
+        return Rep1.IsStatic ? StaticFinalPosition(slot, actor, assignment, farDark, nearDark)
+            : Rep1.IsCaro || Rep1.IsBananaCodex ? CaroOrBananaFinalPosition(actor, assignment, nearFire, farFire, nearDark, farDark)
+                              : CloneRelativeOrDNFinalPosition(actor, assignment, nearFire, farFire, nearDark, farDark);
     }
 
-    WPos? CaroOrBananaFinalPosition(int slot, Actor actor, WPos nearFire, WPos farFire, WPos nearDark, WPos farDark)
+    WPos? CaroOrBananaFinalPosition(Actor actor, PartyRolesConfig.Assignment assignment, WPos nearFire, WPos farFire, WPos nearDark, WPos farDark)
     {
-        var assignment = _assignments[slot];
         if (assignment >= PartyRolesConfig.Assignment.Unassigned)
         {
             return null;
@@ -1093,7 +1091,7 @@ sealed class Replication1Guidance : BossComponent
             return Center + (vertical ? new WDir(along * x, across * z) : new WDir(across * x, along * z));
         }
 
-        if (_rep1.IsBananaCodex)
+        if (Rep1.IsBananaCodex)
         {
             return Center + (fire || first ? new WDir(0f, 6.5f * z) : new WDir(7f * x, 0f));
         }
@@ -1105,9 +1103,8 @@ sealed class Replication1Guidance : BossComponent
         return Center + (first ? vertical ? new WDir(0.7f * x, 1.5f * z) : new WDir(1.4f * x, 0.4f * z) : vertical ? new WDir(0f, 7.9f * z) : new WDir(8.5f * x, 0f));
     }
 
-    WPos? CloneRelativeOrDNFinalPosition(int slot, Actor actor, WPos nearFire, WPos farFire, WPos nearDark, WPos farDark)
+    WPos? CloneRelativeOrDNFinalPosition(Actor actor, PartyRolesConfig.Assignment assign, WPos nearFire, WPos farFire, WPos nearDark, WPos farDark)
     {
-        var assign = _assignments[slot];
         var mech = BaitType(actor);
 
         var inner =
@@ -1140,7 +1137,7 @@ sealed class Replication1Guidance : BossComponent
 
             int target;
 
-            if (_rep1.IsDN)
+            if (Rep1.IsDN)
             {
                 // DN: pick first valid in N→E→S→W
                 target = SelectByOrder(cwFire, ccwFire, OrderNESW);
@@ -1162,7 +1159,7 @@ sealed class Replication1Guidance : BossComponent
 
         int targetDark;
 
-        if (_rep1.IsDN)
+        if (Rep1.IsDN)
         {
             targetDark = support
                 ? SelectByOrder(cwDark, ccwDark, OrderNESW)
@@ -1220,14 +1217,13 @@ sealed class Replication1Guidance : BossComponent
         => assignment is PartyRolesConfig.Assignment.MT or PartyRolesConfig.Assignment.OT
                       or PartyRolesConfig.Assignment.M1 or PartyRolesConfig.Assignment.M2;
 
-    WPos? StaticFinalPosition(int slot, Actor actor, WPos farDark, WPos nearDark)
+    WPos? StaticFinalPosition(int slot, Actor actor, PartyRolesConfig.Assignment assignment, WPos farDark, WPos nearDark)
     {
         if (!BuildNewNorthBasis(farDark, out var north, out var east))
         {
             return null;
         }
 
-        var assignment = _assignments[slot];
         var baitsDark = BaitType(actor) == Replication1SecondBait.Assignment.Dark;
 
         // Bait-dark melee/tank hug the non-new-north dark clone, just off it on their side, in the cone's safe gap.
@@ -1375,13 +1371,13 @@ sealed class Replication1Guidance : BossComponent
         }
 
         // Mark the wall-dark clone as "new North" for Static strategy.
-        if (_rep1.IsStatic && TryGetFormation(out _, out _, out _, out var farDark))
+        if (Rep1.IsStatic && TryGetFormation(out _, out _, out _, out var farDark))
         {
             Arena.ZoneCircleOutline(farDark, 1.25f, Colors.Other1);
         }
 
         var pos = DebuffsAssigned()
-            ? FinalPosition(pcSlot, pc)
+            ? FinalPosition(pcSlot, pc, _assignments[pcSlot])
             : InitialPosition(_assignments[pcSlot]);
 
         if (pos == null)

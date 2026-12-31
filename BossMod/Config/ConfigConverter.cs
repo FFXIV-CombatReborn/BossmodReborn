@@ -193,6 +193,11 @@ public static class ConfigConverter
             ConvertV15MergeDSR(j.AsObject());
             return j;
         });
+        res.Converters.Add((j, _, _) =>
+        {
+            Dawntrail.Savage.M12SLindwurm.M12SLindwurmConfigMigration.MergePhases(j.AsObject());
+            return j;
+        });
         return res;
     }
 

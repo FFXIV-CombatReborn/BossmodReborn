@@ -1,11 +1,11 @@
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 class M12S2LindwurmStates : StateMachineBuilder
 {
     public M12S2LindwurmStates(BossModule module) : base(module)
     {
         DeathPhase(0u, SinglePhase)
-            .ActivateOnEnter<WTFDIGPositions>();
+            .ActivateOnEnter<P2WTFDIGPositions>();
     }
 
     private void SinglePhase(uint id)

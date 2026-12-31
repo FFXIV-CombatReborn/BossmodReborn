@@ -1,5 +1,5 @@
 #pragma warning disable IDE0028
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 sealed class ManaSphere(BossModule module) : BossComponent(module)
 {

@@ -1,6 +1,6 @@
 using Dalamud.Interface;
 
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 sealed class IdyllicDreamArena(BossModule module) : Components.GenericAOEs(module, warningText: "Go to correct plattform!")
 {
@@ -238,7 +238,7 @@ sealed class IdyllicDreamElementalMeteor(BossModule module) : Components.Generic
             return;
         }
 
-        var config = Service.Config.Get<M12S2LindwurmConfig>();
+        var config = Service.Config.Get<M12SLindwurmConfig>();
 
         var mtSlot = roleAssignments[(int)PartyRolesConfig.Assignment.MT];
         var otSlot = roleAssignments[(int)PartyRolesConfig.Assignment.OT];
@@ -1561,7 +1561,7 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
         base.AddHints(slot, actor, hints);
 
         // Add positional hint if config enabled
-        var config = Service.Config.Get<M12S2LindwurmConfig>();
+        var config = Service.Config.Get<M12SLindwurmConfig>();
         if (config.ShowLindwurmsPortentHints && !config.UseWTFDIG && _assignedPositions.TryGetValue(slot, out var assignedPos))
         {
             var dist = (actor.Position - assignedPos).Length();
@@ -1577,7 +1577,7 @@ sealed class LindwurmsPortent(BossModule module) : Components.GenericBaitAway(mo
         base.DrawArenaForeground(pcSlot, pc);
 
         // Draw only the assigned position for this player if config enabled
-        var config = Service.Config.Get<M12S2LindwurmConfig>();
+        var config = Service.Config.Get<M12SLindwurmConfig>();
         if (config.ShowLindwurmsPortentHints && !config.UseWTFDIG && _assignedPositions.TryGetValue(pcSlot, out var assignedPos))
         {
             Arena.ZoneCircleOutline(assignedPos, 1, Colors.Safe);

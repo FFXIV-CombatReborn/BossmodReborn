@@ -1,9 +1,9 @@
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 class Replication2Staging(BossModule module)
     : StagingAssignment<Replication2Role>(module, playerGroupSize: 2, cloneGroupSize: 6, hasBossTether: true)
 {
-    readonly M12S2LindwurmConfig _config = Service.Config.Get<M12S2LindwurmConfig>();
+    readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
     readonly List<WurmClone> _sortedClones = [];
 
     private float RelativeAngle(Actor clone, Angle north)
@@ -231,7 +231,7 @@ class Replication2ScaldingWaves : Components.GenericBaitProximity
         }
 
         // Calculate bait position behind boss tether player
-        var config = Service.Config.Get<M12S2LindwurmConfig>();
+        var config = Service.Config.Get<M12SLindwurmConfig>();
         var eff = config.GetReplication2();
 
         // Boss player goes to relative north for DN or relative west for BC
@@ -417,7 +417,7 @@ class Replication2ManaBurst : Components.UniformStackSpread
         }
 
         // Calculate safe spread positions for no-tether and defamation players
-        var config = Service.Config.Get<M12S2LindwurmConfig>();
+        var config = Service.Config.Get<M12SLindwurmConfig>();
         var eff = config.GetReplication2();
 
         // Boss tether players go to relative north (DN) or west (BC)
@@ -525,7 +525,7 @@ class Replication2HeavySlam : Components.UniformStackSpread
         }
 
         var playerRole = playerClone.AssignedRole;
-        var config = Service.Config.Get<M12S2LindwurmConfig>();
+        var config = Service.Config.Get<M12SLindwurmConfig>();
         var eff = config.GetReplication2();
         var isBCStrat = eff.RelativeNorth == Clockspot.W;
 
@@ -742,7 +742,7 @@ sealed class Replication2HemorrhagicProjection : Components.GenericBaitAway
 
     public override void OnEventCast(Actor caster, ActorCastEvent spell)
     {
-        if (spell.Action.ID != (uint)AID.HemorrhagicProjection)
+        if (spell.Action.ID != (uint)AID.HemorrhagicProjectionP2)
         {
             return;
         }
@@ -1284,7 +1284,7 @@ sealed class Replication2TimelessSpite(BossModule module) : Components.UniformSt
         }
 
         var role = clone.AssignedRole;
-        var config = Service.Config.Get<M12S2LindwurmConfig>();
+        var config = Service.Config.Get<M12SLindwurmConfig>();
         var eff = config.GetReplication2();
         var isBCStrat = eff.RelativeNorth == Clockspot.W;
 

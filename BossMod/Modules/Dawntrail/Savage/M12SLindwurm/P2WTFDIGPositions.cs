@@ -1,10 +1,10 @@
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 using static PartyRolesConfig;
 
-sealed partial class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
+sealed partial class P2WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
 {
-    private readonly M12S2LindwurmConfig _config = Service.Config.Get<M12S2LindwurmConfig>();
+    private readonly M12SLindwurmConfig _config = Service.Config.Get<M12SLindwurmConfig>();
     private ManaSphere.Sphere? _northOrb;
     private ManaSphere.Sphere? _southOrb;
 
@@ -20,7 +20,7 @@ sealed partial class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
 
     protected override bool Enabled => _config.UseWTFDIG;
 
-    private bool Banana => _config.Rep2Strategy == Replication2Strategy.BananaCodex;
+    private bool Banana => _config.Replication2 == Replication2Strategy.BananaCodex;
 
     private WDir Relative(WDir offset) => Banana ? new(offset.Z, -offset.X) : offset;
 
@@ -108,7 +108,7 @@ sealed partial class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
         }
 
         var role = staging.WurmsBySlot[slot]?.AssignedRole ?? Replication2Role.None;
-        var start = Relative((_config.Rep2Strategy == Replication2Strategy.CloneZone ? _cloneZoneStart : _wallStart)[(int)role]);
+        var start = Relative((_config.Replication2 == Replication2Strategy.CloneZone ? _cloneZoneStart : _wallStart)[(int)role]);
         if (Module.FindComponent<Replication2ManaBurst>() != null)
         {
             AddSpot(start);
@@ -123,7 +123,7 @@ sealed partial class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
         {
             var side = IsEast(role) ? 1f : -1f;
             var cone = role.IsCone;
-            AddSpot(Relative(_config.Rep2Strategy switch
+            AddSpot(Relative(_config.Replication2 switch
             {
                 Replication2Strategy.CloneZone => cone ? new(4.6f * side, -8.4f) : new(6.1f * side, -7f),
                 Replication2Strategy.BananaCodex => cone ? new(3f * side, -7.7f) : new(5f * side, -5f),
@@ -182,7 +182,7 @@ sealed partial class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
                 AddSpot(start);
                 return "bait a protean";
             }
-            var cloneZone = _config.Rep2Strategy == Replication2Strategy.CloneZone;
+            var cloneZone = _config.Replication2 == Replication2Strategy.CloneZone;
             var partner = role is Replication2Role.Boss or Replication2Role.None;
             if (far == null)
             {
@@ -222,7 +222,7 @@ sealed partial class WTFDIGPositions(BossModule module) : WTFDIGSpots(module)
             AddSpot(new WDir(close ? 13.6f : -13.6f, 0f));
             return $"clone stack {(close ? "east" : "west")}";
         }
-        var dodge = _config.Rep2Strategy != Replication2Strategy.CloneZone ? new WDir(close ? 3f : -3f, -15f)
+        var dodge = _config.Replication2 != Replication2Strategy.CloneZone ? new WDir(close ? 3f : -3f, -15f)
             : resolved < 4 ? close ? new(12.6f, -9.1f) : new(-13.5f, -12f) : close ? new(10.4f, -11.8f) : new WDir(-13.8f, 0f);
         AddSpot(NearestSafe(Arena.Center + dodge, slot, actor, 0.7f, replay));
         return resolved < 4 ? "dodge the first defamation and cleave" : "dodge the second defamation and cleave";

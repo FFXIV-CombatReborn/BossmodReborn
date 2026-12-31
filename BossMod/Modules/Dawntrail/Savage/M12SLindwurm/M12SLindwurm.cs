@@ -6,7 +6,7 @@ sealed class Slaughtershed(BossModule module) : Components.RaidwideCastsDelay(mo
 
 [ModuleInfo(BossModuleInfo.Maturity.Contributed,
     Contributors = "SRP, additional enhancements by Topas",
-    PrimaryActorOID = (uint)OID.Boss,
+    PrimaryActorOID = (uint)OID.BossP1,
     GroupType = BossModuleInfo.GroupType.CFC,
     GroupID = 1075u,
     NameID = 14378u,

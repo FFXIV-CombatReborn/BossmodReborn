@@ -1,4 +1,4 @@
-namespace BossMod.Dawntrail.Savage.M12S2Lindwurm;
+namespace BossMod.Dawntrail.Savage.M12SLindwurm;
 
 sealed class ArcadiaAflame(BossModule module) : Components.RaidwideCast(module, (uint)AID.ArcadiaAflame);
 sealed class IdyllicDreamRaidwide(BossModule module) : Components.RaidwideCast(module, (uint)AID.IdyllicDream);
@@ -9,12 +9,12 @@ sealed class ArcadianHell9x(BossModule module) : Components.RaidwideCast(module,
 [ModuleInfo(BossModuleInfo.Maturity.Contributed,
 GroupType = BossModuleInfo.GroupType.CFC,
 StatesType = typeof(M12S2LindwurmStates),
-ConfigType = typeof(M12S2LindwurmConfig),
+ConfigType = typeof(M12SLindwurmConfig),
 ObjectIDType = typeof(OID),
 ActionIDType = typeof(AID),
 StatusIDType = typeof(SID),
 TetherIDType = typeof(TetherID),
-PrimaryActorOID = (uint)OID.Boss,
+PrimaryActorOID = (uint)OID.BossP2,
 Contributors = "xan (ported from upstream and modified by The Combat Reborn Team - Topas)",
 GroupID = 1075u,
 NameID = 14379u,
